@@ -9,6 +9,8 @@ import { allMods } from '../engine/mods';
 import { computeStats, extraOf } from '../engine/stats';
 import type { SlotId } from '../engine/types';
 import { fmt } from './format';
+import { Px } from './Px';
+import { resUrl } from '../art/render';
 
 const num = (v: number) => String(v).replace('.', ',');
 
@@ -27,15 +29,16 @@ export function AwakenChoice({ game, slot, onDone }: { game: Game; slot: SlotId;
   const mods = allMods(s), extra = extraOf(s);
   const base = computeStats({ ...s.eq, [slot]: { ...it, aw: null } }, mods, extra);
   const capped = (k: AwStat) => computeStats({ ...s.eq, [slot]: { ...it, aw: awakeningOf(k) } }, mods, extra)[k] - base[k] < 1e-6;
+  const gold = (n: number) => <span class="awc-gold"><Px src={resUrl('zloto')} size={16} />{fmt(n)}</span>;
   const label = pick === cur
     ? (first ? `Zostawiam: ${SUBS[pick].n}` : 'To obecna cecha')
-    : first ? `Wybieram: ${SUBS[pick].n}` : lack ? `Za mało złota (${fmt(cost)})` : `Zmień na: ${SUBS[pick].n} · ${fmt(cost)} złota`;
+    : first ? `Wybieram: ${SUBS[pick].n}` : lack ? <>Za mało złota · {gold(cost)}</> : <>Zmień na: {SUBS[pick].n} · {gold(cost)}</>;
   return (
     <div class="awc">
       <p class="sub awc-note">
         {first
-          ? <>Pierwszy wybór jest <b>darmowy</b>. Później każda zmiana kosztuje {fmt(later)} złota.</>
-          : <>Zmiana cechy kosztuje {fmt(later)} złota.</>}
+          ? <>Pierwszy wybór jest <b>darmowy</b>. Później każda zmiana kosztuje {gold(later)}.</>
+          : <>Zmiana cechy kosztuje {gold(later)}.</>}
       </p>
       <div class="awc-list" role="radiogroup" aria-label="Cecha przebudzenia">
         {AW_STATS.map(k => (

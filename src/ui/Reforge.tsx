@@ -126,7 +126,10 @@ export function Reforge({ game, it }: { game: Game; it: Item }) {
   const block = reforgeBlock(s, cur);
   const c = reforgeCost(s, cur);
   const cost = (
-    <span class="rf-cost"><Px src={oreUrl(c.ore)} size={16} />{fmt(c.n)} {ORES[c.ore].n} <Px src={resUrl('zloto')} size={16} />{fmt(c.gold)}</span>
+    <span class="rf-cost" title={`${fmt(c.n)} ${ORES[c.ore].n} i ${fmt(c.gold)} złota`}>
+      <span class="rf-pill"><Px src={oreUrl(c.ore)} size={16} />{fmt(c.n)}</span>
+      <span class="rf-pill"><Px src={resUrl('zloto')} size={16} />{fmt(c.gold)}</span>
+    </span>
   );
 
   const roll = async (i: number) => {
@@ -173,12 +176,21 @@ export function Reforge({ game, it }: { game: Game; it: Item }) {
 
   return (
     <div class="reforge">
-      <div class="row"><div class="eyebrow">Przekuwanie</div>{cost}</div>
-      <p class="sub rf-how">Losujesz od nowa jedną statystykę. Po losowaniu wybierasz, którą wersję zostawić.</p>
+      <div class="rf-head">
+        <span class="rf-hic"><AnvilIcon /></span>
+        <div><b>Przekuwanie</b><small>Losuj jedną statystykę od nowa, potem wybierz lepszą wersję.</small></div>
+      </div>
+      <div class="rf-costrow"><small>Koszt jednego przekucia</small>{cost}</div>
       <ul class="rf-list">
         {cur.subs.map((x, i) => (
           <li key={i} class={ph.k === 'ask' && ph.i === i ? 'ask' : ''}>
-            <span>{subText(x)} <small class="rf-qs" title="Jakość rzutu: gdzie w zakresie wypadła wartość">{Math.round(rollQuality(cur, x) * 100)}%</small></span>
+            <span class="rf-stat">
+              <span>{subText(x)}</span>
+              <span class="rf-qline" title="Jakość rzutu: gdzie w zakresie wypadła wartość">
+                <i class="rf-qmini"><i style={{ width: rollQuality(cur, x) * 100 + '%', background: TIER_COL[tierOf(rollQuality(cur, x)).k] }} /></i>
+                <small>{Math.round(rollQuality(cur, x) * 100)}% zakresu</small>
+              </span>
+            </span>
             {ph.k === 'ask' && ph.i === i ? null
               : <button class="btn small rf-go" disabled={!!block} onClick={() => setPh({ k: 'ask', i })}><AnvilIcon />Przekuj</button>}
             {ph.k === 'ask' && ph.i === i && (

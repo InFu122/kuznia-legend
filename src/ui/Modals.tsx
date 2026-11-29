@@ -272,11 +272,15 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
       return (
         <>
           <ItemCard it={worn ? s.eq[m.item.slot]! : m.item} history proof={game.net && worn ? hasProof(s.eq[m.item.slot]!) : undefined} />
+          {worn && s.seals > 0 && (
+            <div class="seal-row">
+              <span class="seal-ic"><Px src={resUrl('pieczec')} size={26} /><b>{s.seals}</b></span>
+              <span class="seal-t"><b>Pieczęć Legendy</b><small>+{fmt(SEAL_FAME)} Sławy dla tego przedmiotu</small></span>
+              <button class="btn small" onClick={() => game.useSeal(m.item.slot)}>Użyj</button>
+            </div>
+          )}
           {worn && <AwakenBox game={game} slot={m.item.slot} />}
           {worn && <Reforge game={game} it={m.item} />}
-          {worn && s.seals > 0 && (
-            <button class="btn" onClick={() => game.useSeal(m.item.slot)}>Użyj Pieczęci Legendy (+{SEAL_FAME} Sławy) · masz {s.seals}</button>
-          )}
           <Close onClose={close} label="Zamknij" />
         </>
       );
