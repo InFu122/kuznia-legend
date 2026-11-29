@@ -437,9 +437,9 @@ export function ClanShopTab({ game }: { game: Game }) {
           const left = shopLeft(s, id, now);
           const sold = !locked && left <= 0;
           const poor = !locked && !sold && s.clanCoins < it.cost;
-          const top = id === 'pieczec' || id === 'jajo' || id === 'zsiodlo' || id === 'ejajo';
+          const top = id === 'pieczec' || id === 'jajo' || id === 'ejajo';
           return (
-            <li key={id} class={`cs-it${locked ? ' locked' : ''}${sold ? ' sold' : ''}${top ? ' top' : ''}${id === 'zsiodlo' ? ' gold' : ''}`}>
+            <li key={id} class={`cs-it${locked ? ' locked' : ''}${sold ? ' sold' : ''}${top ? ' top' : ''}`}>
               <span class={`cs-ic${got?.id === id ? ' pop' : ''}`} key={got?.id === id ? got.key : id}><Px src={shopIcon(s, id)} size={40} /></span>
               <b class="cs-n">{it.n}</b>
               {locked ? <small class="cs-r">od <b>{it.lvl}.</b> poziomu klanu</small>

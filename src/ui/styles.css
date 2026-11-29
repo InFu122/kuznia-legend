@@ -2784,9 +2784,6 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .cs-it.top{border-color:color-mix(in srgb, #b07cff 55%, var(--rivet)); background:radial-gradient(120% 80% at 50% 0%, rgba(176,124,255,.2), transparent 60%), linear-gradient(180deg, var(--plate-2), #17120e)}
 .cs-ic{display:grid; place-items:center; width:62px; height:62px; border-radius:50%; background:radial-gradient(circle at 50% 42%, rgba(231,190,98,.28), transparent 70%)}
 .cs-it.top .cs-ic{background:radial-gradient(circle at 50% 42%, rgba(176,124,255,.35), transparent 70%)}
-.cs-it.top.gold{border-color:color-mix(in srgb, #ffcf5a 60%, var(--rivet)); background:radial-gradient(120% 80% at 50% 0%, rgba(255,200,80,.22), transparent 60%), linear-gradient(180deg, var(--plate-2), #17120e)}
-.cs-it.top.gold .cs-ic{background:radial-gradient(circle at 50% 42%, rgba(255,205,90,.4), transparent 70%)}
-.cs-it.top.gold .cs-ic img{filter:sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 6px rgba(255,200,80,.6))}
 .cs-ic.pop{animation:csPop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes csPop{0%{transform:scale(.6)} 100%{transform:none}}
 .cs-n{font-size:13px; line-height:1.15}

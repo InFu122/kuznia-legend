@@ -125,18 +125,6 @@ export function selectPet(ctx: Ctx, id: PetId | null): boolean {
 
 /* ---------- wierzchowce ---------- */
 
-/** Wierzchowiec od rzadkości `min` wzwyż, od razu (Złote Siodło ze sklepu klanowego). */
-export function drawMount(ctx: Ctx, min: number): DrawResult<MountId> {
-  const s = ctx.s;
-  const r = drawRarity(ctx, min);
-  const id = pick(ctx.rng, MOUNT_IDS.filter(k => MOUNTS[k].r === r));
-  const res = grant(ctx, s.mounts, id, MOUNTS[id].r);
-  if (!s.mountSel) s.mountSel = id;
-  invalidate(ctx);
-  ctx.dirty = true;
-  return res;
-}
-
 export function openSaddle(ctx: Ctx): DrawResult<MountId> | null {
   const s = ctx.s;
   if (s.saddles < 1 || !mountsUnlocked(s)) return null;

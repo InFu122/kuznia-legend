@@ -1,7 +1,7 @@
 // Życie klanu po stronie gry: nagrody od serwera (każda raz), pomoc klanu w ulepszeniu kuźni i sklep klanowy.
 // Wspólną Kuźnię, bossa klanowego, prośby o pomoc i rudę prowadzi serwer (server/src/clanlife.ts).
-import { CLAN, CLAN_SEASON_REWARDS, CLAN_SHOP, ELEM_KEYS, FRAMES, MOUNTS, SKINS, RAID_PHASES, SHOP_GOLD_WAVES, WAR_TROPHIES, landDef, type ClanShopId } from '../data';
-import { drawMount, mountsUnlocked, petsUnlocked } from './companions';
+import { CLAN, CLAN_SEASON_REWARDS, CLAN_SHOP, ELEM_KEYS, FRAMES, SKINS, RAID_PHASES, SHOP_GOLD_WAVES, WAR_TROPHIES, landDef, type ClanShopId } from '../data';
+import { mountsUnlocked, petsUnlocked } from './companions';
 import { toast, type Ctx } from './context';
 import { upgradeTime } from './forge';
 import { goldWave, goldWaveOf } from './formulas';
@@ -100,7 +100,6 @@ export function shopReward(s: GameState, id: ClanShopId): Reward {
     case 'siodlo': return { saddles: 1 };
     case 'ruda': return { ores: { [landDef(s.maxLand).rare]: 10 } };
     case 'jajo': return { eggs: { 2: 1 } };
-    case 'zsiodlo': return {}; // losowanie wierzchowca od razu (buyClanShop)
     case 'pieczec': return { seals: 1 };
     case 'ejajo': return { eggs: { 3: 1 } };
   }
@@ -126,10 +125,7 @@ export function buyClanShop(ctx: Ctx, id: ClanShopId): boolean {
   s.clanCoins -= CLAN_SHOP[id].cost;
   s.clanShop.n[id] = (s.clanShop.n[id] ?? 0) + 1;
   grant(ctx, shopReward(s, id));
-  if (id === 'zsiodlo') {
-    const m = drawMount(ctx, 3);
-    toast(ctx, `Złote Siodło: ${MOUNTS[m.id].n}${m.dupe ? ' (kopia)' : ''}!`, 'good');
-  } else toast(ctx, `Kupiono: ${CLAN_SHOP[id].n}.`, 'good');
+  toast(ctx, `Kupiono: ${CLAN_SHOP[id].n}.`, 'good');
   return true;
 }
 
