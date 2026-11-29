@@ -1,7 +1,7 @@
 // Zakładka Lochy: pasek kluczy, dostępne lochy jako szerokie karty (jak Krainy) z nagrodą, kluczami i rekordem,
 // a na końcu krótka lista tych, które dopiero się odblokują. Szczegóły lochu — w oknie „i” (DungInfoView).
 // Wydarzenie i sezon są nad zakładkami Przygody (Adventure.tsx), Arena — w osobnej zakładce (Pvp.tsx).
-import { DUNGEONS, DUNGEON_FOES, DUNG_ORDER, ELEM, EVENT, KRYPTA_RULES, ORES, SETS, setOfLand, landDef } from '../../data';
+import { DUNGEONS, DUNGEON_FOES, DUNG_ORDER, ELEM, EVENT, KRYPTA_RULES, ORES, SEAL_FAME, SETS, setOfLand, landDef } from '../../data';
 import { dungeonBgUrl, elemUrl, foeUrl, frameAt, itemUrl, oreUrl, resUrl, setOreUrl } from '../../art/render';
 import { LockIcon } from '../icons';
 import { dungUnlockText, elementOfDay, kryptaRule, lezaBosses } from '../../engine/dungeon';
@@ -55,7 +55,7 @@ export function rewardList(game: Game, id: DungId): [string, string][] {
     case 'kopalnia': return [[resUrl('kamien'), 'Kamienie z każdej fali'], [resUrl('siodlo'), 'Siodło za 10. falę (od aktu III)']];
     case 'labirynt': return [[oreUrl(Math.min(6, game.dungTier())), 'Rzadkie rudy'], [resUrl('ksiega'), 'Księgi Wiedzy'], [resUrl('zwoj'), 'Zwoje zaklęć']];
     case 'zbrojownia': return [[itemUrl('Miecz', 3, 3), 'Przedmioty z historią dawnych kowali (do decyzji)']];
-    case 'krypta': return [[resUrl('pieczec'), 'Pieczęcie Legendy (+1000 Sławy Czynów)']];
+    case 'krypta': return [[resUrl('pieczec'), `Pieczęcie Legendy (+${fmt(SEAL_FAME)} Sławy Czynów)`]];
     case 'sezon': {
       const ev = eventOf(now);
       return [

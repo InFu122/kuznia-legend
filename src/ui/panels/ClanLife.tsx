@@ -1,7 +1,7 @@
 // Życie klanu w zakładce Klan: Wspólna Kuźnia, boss klanowy, pomoc (ulepszenia i ruda) oraz sklep klanowy.
 // Stan przychodzi z serwera (clan_sync i akcje klanu); nagrody i pomoc klanu od razu trafiają do gry.
 import { useEffect, useState } from 'preact/hooks';
-import { CLAN, CLAN_LEVELS, CLAN_SHOP, CLAN_SHOP_IDS, CLAN_WEEK, ORES, ORE_ORDER, ORE_WANT, TECH, TECH_UNLOCK_FORGE, type ClanEff, type ClanShopId } from '../../data';
+import { CLAN, CLAN_LEVELS, CLAN_SHOP, CLAN_SHOP_IDS, CLAN_WEEK, ORES, ORE_ORDER, ORE_WANT, TECH, TECH_UNLOCK_FORGE, landDef, type ClanEff, type ClanShopId } from '../../data';
 import { techKey, techLvl } from '../../engine/mods';
 import { bossUrl, dungeonBgUrl, oreUrl, resUrl } from '../../art/render';
 import { ChestIcon, icUrl } from './ClanUi';
@@ -393,7 +393,11 @@ export function ClanHelpTab({ game }: { game: Game }) {
 
 /* ---------- sklep klanowy ---------- */
 
-const shopIcon = (id: ClanShopId) => { const k = CLAN_SHOP[id].icon; return k.startsWith('ore') ? oreUrl(Number(k.slice(3))) : resUrl(k); };
+const shopIcon = (s: Game['s'], id: ClanShopId) => {
+  if (id === 'ruda') return oreUrl(landDef(s.maxLand).rare);
+  const k = CLAN_SHOP[id].icon;
+  return k.startsWith('ore') ? oreUrl(Number(k.slice(3))) : resUrl(k);
+};
 /** Czas do najbliższego poniedziałku (wtedy odnawiają się limity sklepu). */
 const toMonday = (now: number) => {
   const d = new Date(now);
@@ -433,12 +437,14 @@ export function ClanShopTab({ game }: { game: Game }) {
           const left = shopLeft(s, id, now);
           const sold = !locked && left <= 0;
           const poor = !locked && !sold && s.clanCoins < it.cost;
-          const top = id === 'pieczec' || id === 'jajo';
+          const top = id === 'pieczec' || id === 'jajo' || id === 'zsiodlo' || id === 'ejajo';
           return (
-            <li key={id} class={`cs-it${locked ? ' locked' : ''}${sold ? ' sold' : ''}${top ? ' top' : ''}`}>
-              <span class={`cs-ic${got?.id === id ? ' pop' : ''}`} key={got?.id === id ? got.key : id}><Px src={shopIcon(id)} size={40} /></span>
+            <li key={id} class={`cs-it${locked ? ' locked' : ''}${sold ? ' sold' : ''}${top ? ' top' : ''}${id === 'zsiodlo' ? ' gold' : ''}`}>
+              <span class={`cs-ic${got?.id === id ? ' pop' : ''}`} key={got?.id === id ? got.key : id}><Px src={shopIcon(s, id)} size={40} /></span>
               <b class="cs-n">{it.n}</b>
-              {locked ? <small class="cs-r">od <b>{it.lvl}.</b> poziomu klanu</small> : id === 'zloto' ? <small class="cs-r"><RewardIcons r={shopReward(s, id)} size={13} /></small> : null}
+              {locked ? <small class="cs-r">od <b>{it.lvl}.</b> poziomu klanu</small>
+                : id === 'zloto' || id === 'ruda' ? <small class="cs-r"><RewardIcons r={shopReward(s, id)} size={13} /></small>
+                : it.d ? <small class="cs-r">{it.d}</small> : null}
               {!locked && <span class="cs-left"><Pips n={left} max={Math.min(it.week, 10)} /><small class="num">{left}/{it.week} w tyg.</small></span>}
               {locked ? <span class="cs-lock">🔒 Poziom {it.lvl}</span> : (
                 <button class={`btn small price${!block ? ' primary' : ''}${poor ? ' poor' : ''}`} disabled={!!block} title={block ?? ''}

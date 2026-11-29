@@ -81,17 +81,24 @@ export const clanBossHp = (power: number, lvl: number) =>
   Math.round(Math.max(CLAN.BOSS_HP_MIN, power * CLAN.BOSS_HP_POWER) * Math.pow(CLAN.BOSS_HP_GROWTH, lvl));
 
 /** Sklep klanowy: ceny w Monetach, limity tygodniowe, wymagany poziom klanu. */
-export type ClanShopId = 'zloto' | 'ksiega' | 'zwoj' | 'kamienie' | 'siodlo' | 'smocza' | 'jajo' | 'pieczec';
-export interface ClanShopItem { n: string; cost: number; week: number; lvl: number; icon: string }
+export type ClanShopId = 'zloto' | 'ksiega' | 'zwoj' | 'kamienie' | 'siodlo' | 'ruda' | 'jajo' | 'zsiodlo' | 'pieczec' | 'ejajo';
+/** `d` — krótki opis pod nazwą; `need` — towar dla odblokowanych już towarzyszy. */
+export interface ClanShopItem { n: string; cost: number; week: number; lvl: number; icon: string; d?: string; need?: 'pets' | 'mounts' }
+/**
+ * Sklep klanowy (limity tygodniowe). Listopad 2026: zamiast stałych 5 × Smocza Stal — rzadka ruda najdalszej krainy
+ * (rośnie z graczem); nowe na wyższych poziomach klanu: Złote Siodło i Epickie jajo (od rzadkości Epicki wzwyż).
+ */
 export const CLAN_SHOP: Record<ClanShopId, ClanShopItem> = {
   zloto: { n: 'Sakiewka złota', cost: 10, week: 10, lvl: 0, icon: 'zloto' },
   ksiega: { n: 'Księga Wiedzy', cost: 40, week: 3, lvl: 1, icon: 'ksiega' },
   zwoj: { n: 'Zwój zaklęć', cost: 30, week: 5, lvl: 2, icon: 'zwoj' },
   kamienie: { n: '10 Kamieni', cost: 25, week: 5, lvl: 3, icon: 'kamien' },
-  siodlo: { n: 'Siodło', cost: 50, week: 2, lvl: 4, icon: 'siodlo' },
-  smocza: { n: '5 × Smocza Stal', cost: 35, week: 3, lvl: 5, icon: 'ore5' },
-  jajo: { n: 'Jajo (Rzadkie)', cost: 60, week: 1, lvl: 6, icon: 'jajo2' },
-  pieczec: { n: 'Pieczęć Legendy', cost: 150, week: 1, lvl: 8, icon: 'pieczec' },
+  siodlo: { n: 'Siodło', cost: 50, week: 2, lvl: 4, icon: 'siodlo', need: 'mounts' },
+  ruda: { n: 'Rzadka ruda ×10', cost: 35, week: 3, lvl: 5, icon: 'ore4', d: 'z twojej najdalszej krainy' }, // ikona w sklepie: rzadka ruda krainy
+  jajo: { n: 'Jajo (Rzadkie)', cost: 60, week: 1, lvl: 6, icon: 'jajo2', need: 'pets' },
+  zsiodlo: { n: 'Złote Siodło', cost: 150, week: 1, lvl: 7, icon: 'siodlo', d: 'wierzchowiec Epicki lub lepszy', need: 'mounts' },
+  pieczec: { n: 'Pieczęć Legendy', cost: 150, week: 1, lvl: 8, icon: 'pieczec', d: '+20 000 Sławy dla przedmiotu' },
+  ejajo: { n: 'Epickie jajo', cost: 200, week: 1, lvl: 9, icon: 'jajo3', d: 'chowaniec Epicki lub lepszy', need: 'pets' },
 };
 export const CLAN_SHOP_IDS = Object.keys(CLAN_SHOP) as ClanShopId[];
 /** Sakiewka złota = tyle fal złota. */

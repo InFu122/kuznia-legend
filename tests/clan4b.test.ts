@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLAN, CLAN_LEVELS, CLAN_SHOP, clanBonus, clanBossHp, clanLevelOf } from '../src/data';
+import { CLAN, CLAN_LEVELS, CLAN_SHOP, MOUNTS, MOUNTS_UNLOCK_LAND, clanBonus, clanBossHp, clanLevelOf, landDef } from '../src/data';
 import { applyClanHelp, clanBossChest, cleanReward, donateCost, shopBlock, shopLeft, takeServerRewards } from '../src/engine/clan';
 import { upgradeTime } from '../src/engine/forge';
 import { allMods } from '../src/engine/mods';
@@ -108,6 +108,29 @@ describe('sklep klanowy', () => {
     expect(shopLeft(s, 'ksiega', now)).toBe(0);
     expect(s.books).toBe(CLAN_SHOP.ksiega.week);
     expect(s.clanCoins).toBe(1000 - CLAN_SHOP.ksiega.week * CLAN_SHOP.ksiega.cost);
+  });
+
+  it('nowe towary: rzadka ruda z najdalszej krainy, Złote Siodło (Epicki+ od razu), Epickie jajo; towarzysze muszą być odblokowani', () => {
+    const { g, s, ctx } = makeGame(5);
+    const now = ctx.now();
+    s.clanCoins = 10000;
+    s.clanLvl = 10;
+    s.maxLand = 3;
+    const rare = landDef(3).rare;
+    const before = s.ores[rare];
+    expect(g.buyClan('ruda')).toBe(true);
+    expect(s.ores[rare]).toBe(before + 10);
+    expect(shopBlock(s, 'zsiodlo', now)).toMatch(/wierzchowce/); // jeszcze przed aktem III
+    s.maxLand = MOUNTS_UNLOCK_LAND; // akt III: wierzchowce i chowańce
+    expect(shopBlock(s, 'zsiodlo', now)).toBeNull();
+    expect(g.buyClan('zsiodlo')).toBe(true);
+    const owned = (Object.keys(s.mounts) as (keyof typeof MOUNTS)[]).filter(k => s.mounts[k]);
+    expect(owned.length).toBe(1);
+    expect(MOUNTS[owned[0]].r).toBeGreaterThanOrEqual(3);
+    expect(s.saddles).toBe(0); // losowanie od razu, bez siodła w zapasie
+    const eggs = s.eggs[3] ?? 0;
+    expect(g.buyClan('ejajo')).toBe(true);
+    expect(s.eggs[3]).toBe(eggs + 1);
   });
 
   it('limity odnawiają się w nowym tygodniu', () => {

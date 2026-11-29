@@ -1,6 +1,7 @@
 // Życie klanu po stronie gry: nagrody od serwera (każda raz), pomoc klanu w ulepszeniu kuźni i sklep klanowy.
 // Wspólną Kuźnię, bossa klanowego, prośby o pomoc i rudę prowadzi serwer (server/src/clanlife.ts).
-import { CLAN, CLAN_SEASON_REWARDS, CLAN_SHOP, ELEM_KEYS, FRAMES, SKINS, RAID_PHASES, SHOP_GOLD_WAVES, WAR_TROPHIES, type ClanShopId } from '../data';
+import { CLAN, CLAN_SEASON_REWARDS, CLAN_SHOP, ELEM_KEYS, FRAMES, MOUNTS, SKINS, RAID_PHASES, SHOP_GOLD_WAVES, WAR_TROPHIES, landDef, type ClanShopId } from '../data';
+import { drawMount, mountsUnlocked, petsUnlocked } from './companions';
 import { toast, type Ctx } from './context';
 import { upgradeTime } from './forge';
 import { goldWave, goldWaveOf } from './formulas';
@@ -97,9 +98,11 @@ export function shopReward(s: GameState, id: ClanShopId): Reward {
     case 'zwoj': return { scrolls: 1 };
     case 'kamienie': return { stones: 10 };
     case 'siodlo': return { saddles: 1 };
-    case 'smocza': return { ores: { 5: 5 } };
+    case 'ruda': return { ores: { [landDef(s.maxLand).rare]: 10 } };
     case 'jajo': return { eggs: { 2: 1 } };
+    case 'zsiodlo': return {}; // losowanie wierzchowca od razu (buyClanShop)
     case 'pieczec': return { seals: 1 };
+    case 'ejajo': return { eggs: { 3: 1 } };
   }
 }
 
@@ -107,6 +110,8 @@ export function shopReward(s: GameState, id: ClanShopId): Reward {
 export function shopBlock(s: GameState, id: ClanShopId, now: number): string | null {
   const it = CLAN_SHOP[id];
   if (s.clanLvl < it.lvl) return `od ${it.lvl}. poziomu klanu`;
+  if (it.need === 'mounts' && !mountsUnlocked(s)) return 'wierzchowce jeszcze zablokowane';
+  if (it.need === 'pets' && !petsUnlocked(s)) return 'chowańce jeszcze zablokowane';
   if (shopLeft(s, id, now) <= 0) return 'wyprzedane do poniedziałku';
   if (s.clanCoins < it.cost) return 'za mało Monet';
   return null;
@@ -121,7 +126,10 @@ export function buyClanShop(ctx: Ctx, id: ClanShopId): boolean {
   s.clanCoins -= CLAN_SHOP[id].cost;
   s.clanShop.n[id] = (s.clanShop.n[id] ?? 0) + 1;
   grant(ctx, shopReward(s, id));
-  toast(ctx, `Kupiono: ${CLAN_SHOP[id].n}.`, 'good');
+  if (id === 'zsiodlo') {
+    const m = drawMount(ctx, 3);
+    toast(ctx, `Złote Siodło: ${MOUNTS[m.id].n}${m.dupe ? ' (kopia)' : ''}!`, 'good');
+  } else toast(ctx, `Kupiono: ${CLAN_SHOP[id].n}.`, 'good');
   return true;
 }
 

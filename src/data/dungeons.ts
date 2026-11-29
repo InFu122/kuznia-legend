@@ -16,7 +16,7 @@ export const DUNGEONS: Record<DungId, DungeonInfo> = {
   kopalnia: { n: 'Kopalnia Kryształów', short: 'Kamienie', reward: 'Kamienie do chowańców i wierzchowców', how: '10 fal kryształowych golemów, coraz silniejszych. Każda fala daje Kamienie; po 10. fali, Siodło (od aktu III).', keys: 2 },
   labirynt: { n: 'Labirynt Minotaura', short: 'Rzadkie rudy i Księgi', reward: 'Rzadkie rudy, Księgi Wiedzy, Zwoje', how: '10 komnat. Przed każdą wybierasz jedne z dwojga drzwi: walka, elita, skarb, źródło albo ołtarz z błogosławieństwem na resztę biegu. Na końcu czeka Minotaur.', keys: 1 },
   zbrojownia: { n: 'Zapomniana Zbrojownia', short: 'Przedmioty z historią', reward: 'Przedmioty dawnych kowali', how: 'Trzy skrzynie strzeżone przez duchy dawnych właścicieli. Każdy pokonany duch oddaje przedmiot z jego historią.', keys: 1 },
-  krypta: { n: 'Krypta Bohaterów', short: 'Pieczęcie Legendy', reward: 'Pieczęcie Legendy (+1000 Sławy Czynów)', how: 'Walczysz tylko przedmiotami z legendą, reszta zostaje przed wejściem. 5 strażników, a zasady zmieniają się co tydzień.', keys: 1 },
+  krypta: { n: 'Krypta Bohaterów', short: 'Pieczęcie Legendy', reward: 'Pieczęcie Legendy (+20 000 Sławy Czynów)', how: 'Walczysz tylko przedmiotami z legendą, reszta zostaje przed wejściem. 5 strażników, a zasady zmieniają się co tydzień.', keys: 1 },
   sezon: { n: 'Loch sezonowy', short: 'Punkty wydarzenia', reward: 'Punkty wydarzenia, na końcu skrzynia', how: '10 pięter wrogów wydarzenia, coraz silniejszych; na ostatnim czeka boss. Każde piętro daje punkty wydarzenia, także gdy przegrasz dalej. Loch zmienia się z każdym wydarzeniem.', keys: 2 },
   oltarze: { n: 'Ołtarze Żywiołów', short: 'Domieszki', reward: 'Domieszki żywiołu dnia', how: '5 strażników żywiołu. Każdego dnia tygodnia inny żywioł; porażka zabiera połowę nagrody.', keys: 2 },
 };
@@ -68,6 +68,7 @@ export const KRYPTA_RULES: Record<KryptaRule, { n: string; d: string }> = {
 };
 export const KRYPTA_ORDER: KryptaRule[] = ['zywioly', 'szybkosc', 'krew', 'giganci'];
 export const KRYPTA_FLOORS = 5;
-export const SEAL_FAME = 1000;
+/** Pieczęć Legendy: tyle Sławy Czynów dla wybranego założonego przedmiotu (listopad 2026: od razu próg Przebudzony; dawniej 1000). */
+export const SEAL_FAME = 20000;
 export const ZBROJOWNIA_CHESTS = 3;
 export const KOPALNIA_WAVES = 10;

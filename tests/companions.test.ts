@@ -129,13 +129,14 @@ describe('wierzchowce i Kamienie', () => {
 });
 
 describe('Pieczęcie Legendy i nagrody z bossów', () => {
-  it('Pieczęć dodaje Sławę Czynów i może podnieść próg legendy', () => {
+  it('Pieczęć dodaje Sławę Czynów i od razu przebudza nowy przedmiot', () => {
     const { g, ctx, s } = makeGame();
     equip(ctx, smelt(ctx, 1, null)!, true);
     s.seals = 1;
     expect(g.useSeal('bron')).toBe(true);
     expect(s.eq.bron!.fame).toBe(SEAL_FAME);
-    expect(s.eq.bron!.ls).toBe(1);
+    expect(s.eq.bron!.ls).toBe(3);
+    expect(s.eq.bron!.aw).not.toBeNull();
     expect(g.useSeal('bron')).toBe(false);
   });
 

@@ -125,6 +125,18 @@ export function selectPet(ctx: Ctx, id: PetId | null): boolean {
 
 /* ---------- wierzchowce ---------- */
 
+/** Wierzchowiec od rzadkości `min` wzwyż, od razu (Złote Siodło ze sklepu klanowego). */
+export function drawMount(ctx: Ctx, min: number): DrawResult<MountId> {
+  const s = ctx.s;
+  const r = drawRarity(ctx, min);
+  const id = pick(ctx.rng, MOUNT_IDS.filter(k => MOUNTS[k].r === r));
+  const res = grant(ctx, s.mounts, id, MOUNTS[id].r);
+  if (!s.mountSel) s.mountSel = id;
+  invalidate(ctx);
+  ctx.dirty = true;
+  return res;
+}
+
 export function openSaddle(ctx: Ctx): DrawResult<MountId> | null {
   const s = ctx.s;
   if (s.saddles < 1 || !mountsUnlocked(s)) return null;
@@ -168,7 +180,7 @@ export function levelUp(ctx: Ctx, kind: 'pet' | 'mount', id: PetId | MountId): b
 
 /* ---------- Pieczęcie Legendy ---------- */
 
-/** Pieczęć Legendy dodaje 1000 Sławy Czynów założonemu przedmiotowi. */
+/** Pieczęć Legendy dodaje SEAL_FAME Sławy Czynów założonemu przedmiotowi. */
 export function useSeal(ctx: Ctx, slot: SlotId): boolean {
   const it = ctx.s.eq[slot];
   if (!it || ctx.s.seals < 1) return false;
