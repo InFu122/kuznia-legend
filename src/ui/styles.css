@@ -91,8 +91,6 @@ button:focus-visible, input:focus-visible{outline:2px solid var(--straw); outlin
 
 /* panele */
 .panel{display:flex; flex-direction:column; gap:12px}
-/* Zapas pod treścią: pasek zakładek zawsze może dojechać na górę ekranu, nawet przy krótkiej zakładce. */
-.panel:has(.tab-anchor, .adv-seg, .clan-seg-anchor)::after{content:''; flex:none; height:calc(100svh - 240px)}
 .card{background:var(--plate); border:1px solid var(--rivet); border-radius:14px; padding:14px}
 .h{font-family:var(--f-display); font-size:22px; line-height:1.1; margin:0 0 4px; font-weight:500}
 .sub{color:var(--ash); font-size:13px; margin:0}
