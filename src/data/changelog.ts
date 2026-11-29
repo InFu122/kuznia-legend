@@ -18,6 +18,22 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-11-29-b',
+    date: '29 listopada 2026',
+    add: [
+      'Skrzynia tygodnia: za komplet misji tygodniowych dostajesz epicką umiejętność, rzadką rudę, Księgi Wiedzy i Kamienie.',
+      'Klejnoty za reklamę także z pola walki: ikonka pod ×2 ruda i ×2 złoto.',
+    ],
+    change: [
+      'Cechy przebudzenia: zamiast „Zguby” i „Pogromcy” przebudzony przedmiot daje dodatkową statystykę do wyboru (★): krytyk, obrażenia krytyczne, szybkość ataku, kradzież życia, unik albo regenerację. Liczy się do Mocy. Dawne cechy zamieniły się same, a pierwszy wybór jest darmowy.',
+      'Porównanie nowego przedmiotu uwzględnia legendę, którą przejmie po założeniu: połowę Sławy, próg i wybraną cechę ★. Lepszy przedmiot nie zostanie już sprzedany przez pomyłkę.',
+      'Misje dzienne są trochę trudniejsze, ale zawsze do zrobienia: badania są tylko w tygodniowych, a bossów pokonasz w Leżu Bossów.',
+      'Nowy wygląd zadań i kalendarza logowania. 7. dzień kalendarza to epicka umiejętność, losowana od razu.',
+      'Karta przedmiotu pokazuje, co daje każdy próg legendy. Kuźnia ma krótsze opisy i nowe kamienie milowe.',
+      'Sklep: Księgi Wiedzy i Zwoje zaklęć zdobywasz tylko w grze, zniknął Wóz rudy, Kamienie kupisz raz dziennie, a reklama daje 10 Klejnotów.',
+    ],
+  },
+  {
     id: '2026-11-29',
     date: '29 listopada 2026',
     change: [
