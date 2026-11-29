@@ -50,11 +50,32 @@ Skrypt loguje się kontem testowym i sprawdza czas serwera, zapis, ziarna wytopu
 ```bash
 git pull && docker compose up -d --build                  # aktualizacja gry i serwera
 docker compose logs -f nakama                             # logi serwera
-docker compose exec postgres pg_dump -U nakama nakama > kopia.sql   # kopia zapasowa bazy
 docker compose down                                       # wyłączenie (dane zostają)
 ```
 
 `docker compose down -v` usuwa także bazę z kontami i zapisami — używaj tylko, gdy chcesz zacząć od zera.
+
+### Kopie zapasowe bazy graczy
+
+Usługa `kopia` robi kopię bazy (konta, zapisy, klany) do katalogu `kopie/` obok `docker-compose.yml`:
+od razu po starcie serwera (np. po zaniku prądu) i potem codziennie o 4:00 czasu polskiego (3:00 UTC).
+Zostaje 14 najnowszych kopii (liczba: `KOPIE_ILE` w `.env`), starsze znikają same.
+
+```bash
+ls -lh kopie/                                  # lista kopii
+docker compose logs kopia                      # czy kopie się udają („kopia gotowa” albo „BŁĄD”)
+```
+
+Przywracanie bazy z kopii (gra na chwilę przestaje działać; postęp z czasu po kopii przepada):
+
+```bash
+docker compose stop nakama
+docker compose exec -T postgres pg_restore -U nakama -d nakama --clean --if-exists < kopie/kuznia-2026-11-30_0300.dump
+docker compose start nakama
+```
+
+Kopie leżą na tym samym dysku co baza — przed awarią dysku chroni dopiero kopia gdzie indziej. Co jakiś czas skopiuj
+najnowszy plik z `kopie/` na pendrive albo do chmury (np. przez aplikację Pliki w CasaOS).
 
 Jeśli port 8080 jest zajęty (np. przez inną aplikację CasaOS), zmień `WEB_PORT` w `.env` i uruchom `docker compose up -d` ponownie.
 

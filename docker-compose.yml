@@ -85,5 +85,23 @@ services:
     ports:
       - "${WEB_PORT:-8080}:80"
 
+  # Codzienna kopia zapasowa bazy graczy do katalogu kopie/ obok tego pliku: od razu po starcie serwera
+  # i potem codziennie o 4:00 czasu polskiego (3:00 UTC); zostaje 14 najnowszych. Przywracanie: docs/SERWER.md.
+  kopia:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      KOPIE_ILE: ${KOPIE_ILE:-14}
+      KOPIA_GODZINA: ${KOPIA_GODZINA:-3}
+    volumes:
+      - ./kopie:/kopie
+      - ./deploy/kopia.sh:/kopia.sh:ro
+    entrypoint: ["/bin/sh", "/kopia.sh"]
+
 volumes:
   pgdata:

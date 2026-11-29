@@ -8,5 +8,6 @@ server/build
 .env
 __pycache__/
 sekrety/
+kopie/
 *.jks
 .tmp-art/

@@ -5,6 +5,8 @@ balans
 server/build
 .git
 .env
+kopie
+sekrety
 *.log
 android
 .github
