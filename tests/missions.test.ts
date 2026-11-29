@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DAILY_COUNT, SKILLS, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT } from '../src/data';
+import { DAILY_COUNT, EQUIP_MISSION_MAX_FORGE, SKILLS, TECH_UNLOCK_FORGE, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT } from '../src/data';
 import { smelt } from '../src/engine/forge';
 import { upTime } from '../src/engine/formulas';
-import { canClaimLogin, chestReady, claimChest, claimLogin, claimMission, ensureMissions, track } from '../src/engine/missions';
+import { canClaimLogin, chestReady, claimChest, claimLogin, claimMission, claimWeekChest, ensureMissions, track, weekChestReady } from '../src/engine/missions';
 import { dungKeys } from '../src/engine/dungeon';
 import { gearHint } from '../src/engine/tutorial';
 import { makeGame, simulate } from './helpers';
@@ -41,6 +41,43 @@ describe('misje', () => {
     expect(claimChest(ctx)).not.toBeNull();
     expect(s.books).toBe(books + 2);
     expect(claimChest(ctx)).toBeNull();
+  });
+
+  it('w puli są tylko misje wykonalne: badania tylko tygodniowe, bossowie z Leżem, zakładanie do 25. poziomu kuźni', () => {
+    const { ctx, s, advance } = makeGame();
+    const seen = (scope: 'daily' | 'weekly', days = 60) => {
+      const k = new Set<string>();
+      for (let d = 0; d < days; d++) { advance((scope === 'daily' ? 1 : 7) * 24 * 3600 * 1000); ensureMissions(ctx); s.missions[scope].forEach(m => k.add(m.kind)); }
+      return k;
+    };
+    let d = seen('daily');
+    expect(d.has('boss')).toBe(false); // jeszcze bez Leża Bossów
+    expect(d.has('research')).toBe(false);
+    expect(d.has('equip')).toBe(true);
+    s.cleared = s.cleared.map(() => true);
+    s.forge.lvl = EQUIP_MISSION_MAX_FORGE;
+    d = seen('daily');
+    expect(d.has('boss')).toBe(true);
+    expect(d.has('equip')).toBe(false);
+    expect(d.has('research')).toBe(false);
+    s.forge.lvl = Math.max(TECH_UNLOCK_FORGE, EQUIP_MISSION_MAX_FORGE);
+    expect(seen('weekly', 40).has('research')).toBe(true);
+  });
+
+  it('komplet misji tygodniowych otwiera Skrzynię tygodnia (raz na tydzień)', () => {
+    const { ctx, s, advance } = makeGame();
+    ensureMissions(ctx);
+    expect(weekChestReady(s)).toBe(false);
+    s.missions.weekly.forEach((m, i) => { m.n = m.goal; claimMission(ctx, 'weekly', i); });
+    expect(weekChestReady(s)).toBe(true);
+    const books = s.books;
+    expect(claimWeekChest(ctx)).not.toBeNull();
+    expect(s.books).toBe(books + 5);
+    expect(claimWeekChest(ctx)).toBeNull();
+    advance(7 * 24 * 3600 * 1000);
+    ensureMissions(ctx);
+    expect(s.missions.wchest).toBe(false);
+    expect(weekChestReady(s)).toBe(false);
   });
 
   it('misja tygodniowa daje Księgi Wiedzy', () => {

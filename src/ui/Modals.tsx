@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX } from 'preact';
 import {
-  B, DIVINE_JUMP, DIVINE_ORE, ELEM, ELEM_KEYS, EVENT, SET_IDS, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, MOUNTS, ORES, PETS, RAR, SEAL_FAME, SETS, SET_FORGE_LVL,
+  B, DIVINE_ORE, ELEM, ELEM_KEYS, EVENT, SET_IDS, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, MOUNTS, ORES, PETS, RAR, SEAL_FAME, SETS, SET_FORGE_LVL,
   MOUNTS_UNLOCK_LAND, PETS_UNLOCK_LAND, SKILLS, SKILL_MAX, STARS_MAX, TECH, TECH_UNLOCK_FORGE, FORGE_UNLOCKS, FEATURES, ORE_ORDER, rAt, rRank, type FeatureId, isRareOre, oreShares, setOfLand, landDef, LEGEND, ABYSS_FROM, actName, isAbyss, abyssCircle, QUAL, QUAL_UNIQ_IV } from '../data';
 import type { MountId, PetId, SkillId } from '../engine/types';
 import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo } from './panels/InfoSheets';
@@ -13,7 +13,7 @@ import { tutStep } from '../engine/tutorial';
 import { DEFAULT_NAME, NAME_MAX, nickFormatProblem, suggestNick, tidyName } from '../engine/nick';
 import { ServerError, getLink } from '../save/server';
 import { onBack } from './back';
-import { JUMP_TO_MULT_RANK, baseName, dist, gOf, goldWaveOf, itemName, oreNominal, recPower } from '../engine/formulas';
+import { baseName, dist, gOf, goldWaveOf, itemName, oreNominal, recPower } from '../engine/formulas';
 import { allMods } from '../engine/mods';
 import type { Game } from '../engine/game';
 import { techLvl, techMods } from '../engine/mods';
@@ -342,11 +342,7 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
   }
 }
 
-/** Liczba z przecinkiem dziesiętnym (0,55). */
-const f2 = (v: number) => String(v).replace('.', ',');
 
-/** Mnożniki przeskoku na Boski według rudy (np. „zwykle ×0,04, Eteryt ×0,07, …”). */
-const divMults = 'zwykle ×' + f2(DIVINE_JUMP) + ', ' + ORE_ORDER.filter(i => ORES[i].div).map(i => `${ORES[i].n} ×${f2(ORES[i].div!)}`).join(', ');
 
 /** Okno „Jak działa wytop”: trzy kroki, szanse każdej rudy na pasku i krótkie karty z zasadami. */
 function ForgeInfo({ game, close }: { game: Game; close: () => void }) {
@@ -366,12 +362,12 @@ function ForgeInfo({ game, close }: { game: Game; close: () => void }) {
   };
   const moved = (a: number, b: number) => Math.abs(a - b) >= 0.05;
   const tips: [string, string, JSX.Element][] = [
-    [resUrl('czas'), 'Gwarancja przeskoku', <>Po {B.PITY_MAX} wytopach bez przeskoku następny przeskakuje na pewno o 1 (ale nie na Boski). Twój licznik: <b>{s.pity}/{B.PITY_MAX}</b>.</>],
-    [resUrl('kowadlo'), 'Im rzadsze, tym trudniej', <>Przeskok na Heroiczny ma ×{f2(JUMP_TO_MULT_RANK[5])} szansy bazowej, na Legendarny ×{f2(JUMP_TO_MULT_RANK[6])}, Pradawny ×{f2(JUMP_TO_MULT_RANK[7])}, Mityczny ×{f2(JUMP_TO_MULT_RANK[8])}, a na Boski {divMults}. Paski wyżej już to uwzględniają.</>],
-    [oreUrl(4), 'Ruda dojrzewa z kuźnią', <>Ruda nie ma sztywnego minimum: tuż po odblokowaniu daje mieszankę dwóch sąsiednich rzadkości, a z każdym poziomem kuźni wyniki przesuwają się w górę, aż do jakości docelowej rudy (wyżej przełącz poziom, żeby to zobaczyć).</>],
-    [oreUrl(DIVINE_ORE), 'Boski przedmiot', <>Żadna ruda nie daje go na pewno. Ma własne imię, złotą ramkę i Boską aurę (+{B.DIVINE_AURA}% obrażeń i zdrowia za każdy założony), a serwer ogłasza go na czacie. {ORES[DIVINE_ORE].n}: bossowie aktu IV, loch sezonowy, wydarzenia i Przepustka.</>],
-    [resUrl('iskra'), 'Jakość I–V', <>Każdy wytop losuje też jakość: {QUAL.map(q => `${q.n} ${q.p}%`).join(' · ')}. Wyższa jakość to więcej głównej i dodatkowych statystyk, od +{QUAL[1].b}% (II) do +{QUAL[4].b}% (V).</>],
-    [elemUrl('zar'), `Domieszki · od ${B.ELEM_FORGE_LVL}. poziomu`, <>Nadają przedmiotowi żywioł i mały efekt (np. +{ELEM.burz.v.toLocaleString('pl-PL')}% obrażeń). Każda założona część z domieszką dodaje swój. Nie zmieniają szans.</>],
+    [resUrl('czas'), 'Gwarancja przeskoku', <>Po {B.PITY_MAX} wytopach bez przeskoku następny przeskoczy na pewno. Twój licznik: <b>{s.pity}/{B.PITY_MAX}</b>.</>],
+    [resUrl('kowadlo'), 'Im rzadsze, tym trudniej', <>Im wyższa rzadkość, tym rzadszy przeskok. Paski wyżej pokazują twoje szanse.</>],
+    [oreUrl(4), 'Ruda dojrzewa z kuźnią', <>Świeżo odblokowana ruda daje słabsze przedmioty. Z każdym poziomem kuźni wypada coraz lepiej.</>],
+    [oreUrl(DIVINE_ORE), 'Boski przedmiot', <>Najrzadszy w grze: ma własne imię i Boską aurę, która wzmacnia całego bohatera. Najłatwiej o niego z Boskiej Rudy.</>],
+    [resUrl('iskra'), 'Jakość I–V', <>Każdy wytop losuje jakość. Wyższa jakość to mocniejsze statystyki.</>],
+    [elemUrl('zar'), `Domieszki · od ${B.ELEM_FORGE_LVL}. poziomu`, <>Dodają przedmiotowi żywioł z małą premią. Nie zmieniają szans.</>],
     [setOreUrl('lowca'), `Rudy unikalne · od ${SET_FORGE_LVL}. poziomu`, <>Dają wytopowi pewną jakość IV albo V. Wypadają z bossów i Leży Bossów.</>],
     [techUrl('k_hart'), `Hartowanie · od ${TECH_UNLOCK_FORGE}. poziomu`, <>Badanie w Nauce mnoży szanse na przeskok.{rel ? <> Twoja premia: <b>+{pct(rel)}</b>, już w paskach.</> : ''}</>],
     [resUrl('zloto'), 'Sprzedaż', <>Niepotrzebny przedmiot sprzedajesz za złoto.</>],

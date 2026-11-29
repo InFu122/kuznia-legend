@@ -1,10 +1,11 @@
 // Misje dzienne i tygodniowe oraz kalendarz logowania.
-import { DAILY_COUNT, LOGIN_DAYS, MISSIONS, SKILLS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
+import { DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, MISSIONS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
 import { drawSkill, petsUnlocked, skillsUnlocked } from './companions';
 import { toast, type Ctx } from './context';
 import { goldWaveOf, todayStr } from './formulas';
 import { grant } from './reward';
 import { shuffle } from './rng';
+import { techBlock } from './tech';
 import type { GameState, Mission, MissionKind, Reward, SkillId } from './types';
 
 /** Numer tygodnia (od poniedziałku) w czasie lokalnym. */
@@ -14,13 +15,18 @@ export function weekStr(now: number): string {
   return 'w' + Math.floor((day + 3) / 7); // 1970-01-01 to czwartek
 }
 
-/** Misje, które gracz może już wykonać. */
+/** Leże Bossów otwarte: tam co dzień są 3 klucze na bossa, więc misja „Pokonaj bossów” jest zawsze wykonalna. */
+const lezaOpen = (s: GameState) => !!s.cleared[(DUNG_UNLOCK.leza.boss ?? 1) - 1] || (s.dungeons.leza?.best ?? 0) > 0;
+
+/** Misje, które gracz na pewno może dziś (w tym tygodniu) wykonać. */
 function available(s: GameState, scope: 'daily' | 'weekly'): MissionKind[] {
   return (Object.keys(MISSIONS) as MissionKind[]).filter(k => {
     if (!MISSIONS[k][scope]) return false;
     switch (k) {
-      case 'boss': case 'dung': return s.cleared[0];
-      case 'research': return s.forge.lvl >= TECH_UNLOCK_FORGE;
+      case 'boss': return lezaOpen(s);
+      case 'dung': return s.cleared[0];
+      case 'equip': return s.forge.lvl < EQUIP_MISSION_MAX_FORGE;
+      case 'research': return s.forge.lvl >= TECH_UNLOCK_FORGE && TECH_IDS.some(id => !['max', 'tier', 'forge'].includes(techBlock(s, id) ?? ''));
       case 'scroll': return skillsUnlocked(s) && s.scrolls > 0;
       default: return true;
     }
@@ -48,6 +54,7 @@ export function ensureMissions(ctx: Ctx): void {
   if (s.missions.week !== week) {
     s.missions.week = week;
     s.missions.weekly = roll(ctx, 'weekly', WEEKLY_COUNT);
+    s.missions.wchest = false;
     ctx.dirty = true;
   }
 }
@@ -86,6 +93,30 @@ export function claimMission(ctx: Ctx, scope: 'daily' | 'weekly', i: number): Re
   return r;
 }
 
+/** Skrzynia za komplet misji tygodniowych: Epicki Zwój zaklęć (jak 7. dzień kalendarza), rzadka ruda i Księgi. */
+export function weekChestReward(s: GameState): Reward {
+  const L = landDef(s.maxLand);
+  const r: Reward = { ores: { [L.rare]: 8 }, books: 5 };
+  if (!skillsUnlocked(s)) r.scrolls = 3;
+  if (petsUnlocked(s)) r.stones = 20;
+  return r;
+}
+
+export const weekChestReady = (s: GameState) => !s.missions.wchest && s.missions.weekly.length > 0 && s.missions.weekly.every(m => m.claimed);
+
+export function claimWeekChest(ctx: Ctx): { reward: Reward; skill: { id: SkillId; dupe: boolean } | null } | null {
+  const s = ctx.s;
+  if (!weekChestReady(s)) return null;
+  s.missions.wchest = true;
+  const reward = weekChestReward(s);
+  grant(ctx, reward);
+  const skill = skillsUnlocked(s) ? drawSkill(ctx, 3) : null;
+  ctx.emit({ t: 'sfx', k: 'rare', r: 3 });
+  if (skill) toast(ctx, `Epicki Zwój: ${SKILLS[skill.id].n}${skill.dupe ? ' (kopia)' : ''}`, 'good');
+  ctx.dirty = true;
+  return { reward, skill };
+}
+
 export const chestReady = (s: GameState) => !s.missions.chest && s.missions.daily.length > 0 && s.missions.daily.every(m => m.claimed);
 
 export function claimChest(ctx: Ctx): Reward | null {
@@ -102,7 +133,7 @@ export function claimable(ctx: Ctx): number {
   ensureMissions(ctx);
   const s = ctx.s;
   const done = (m: Mission) => m.n >= m.goal && !m.claimed;
-  return s.missions.daily.filter(done).length + s.missions.weekly.filter(done).length + (chestReady(s) ? 1 : 0) + (canClaimLogin(ctx) ? 1 : 0);
+  return s.missions.daily.filter(done).length + s.missions.weekly.filter(done).length + (chestReady(s) ? 1 : 0) + (weekChestReady(s) ? 1 : 0) + (canClaimLogin(ctx) ? 1 : 0);
 }
 
 /* ---------- kalendarz logowania ---------- */

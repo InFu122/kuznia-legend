@@ -1,31 +1,76 @@
 import { useState } from 'preact/hooks';
 import { LOGIN_DAYS, missionText } from '../../data';
 import type { Game } from '../../engine/game';
-import { canClaimLogin, chestReady, chestReward, loginReward, missionReward } from '../../engine/missions';
-import type { Mission, Reward } from '../../engine/types';
-import { fmt } from '../format';
-import { RewardIcons } from '../RewardIcons';
+import { canClaimLogin, chestReady, chestReward, loginReward, missionReward, weekChestReady, weekChestReward } from '../../engine/missions';
+import type { Mission, MissionKind, Reward } from '../../engine/types';
+import { fmt, tfmt } from '../format';
+import { RewardIcons, rewardChips } from '../RewardIcons';
 import { Px } from '../Px';
-import { resUrl } from '../../art/render';
+import { resUrl, techUrl } from '../../art/render';
 import { achCount } from '../../engine/achievements';
+import { skillsUnlocked } from '../../engine/companions';
 import { AchievementsView } from './Achievements';
+import { ChestIcon } from './ClanUi';
 
 type Tab = 'daily' | 'weekly' | 'login' | 'ach';
 const TABS: [Tab, string][] = [['daily', 'Dzienne'], ['weekly', 'Tygodniowe'], ['login', 'Logowanie'], ['ach', 'Osiągnięcia']];
 
+/** Ikona misji: od razu widać, czego dotyczy. */
+const MICON: Record<MissionKind, () => string> = {
+  smelt: () => resUrl('kowadlo'), wave: () => resUrl('moc'), boss: () => techUrl('w_pogromca'), jump: () => resUrl('iskra'),
+  sell: () => resUrl('zloto'), equip: () => resUrl('tarcza'), dung: () => resUrl('klucz'), research: () => resUrl('ksiega'), scroll: () => resUrl('zwoj'),
+};
+
+/** Nagroda krótko: ikonka i liczba (pełny opis w podpowiedzi). */
+function RewardPill({ r }: { r: Reward }) {
+  const c = rewardChips(r)[0];
+  if (!c) return null;
+  return <span class="mis-rw" title={c.t}><Px src={c.ic!} size={16} /><b>{c.n}</b></span>;
+}
+
 function MissionRow({ m, reward, onClaim }: { m: Mission; reward: Reward; onClaim: () => void }) {
   const done = m.n >= m.goal;
   return (
-    <li class={m.claimed ? 'claimed' : ''}>
-      <div class="cmain">
-        <div class="cname">{missionText(m.kind, m.goal)}</div>
-        <div class="bar" style={{ marginTop: '5px' }}><i style={{ width: Math.min(100, (m.n / m.goal) * 100) + '%' }} /></div>
-        <div class="tech-cost mrow"><span>{fmt(m.n)}/{fmt(m.goal)}</span><RewardIcons r={reward} size={16} /></div>
+    <li class={`mis${m.claimed ? ' claimed' : done ? ' done' : ''}`}>
+      <span class="mis-ic"><Px src={MICON[m.kind]()} size={26} />{m.claimed && <i class="mis-ok" aria-label="odebrano">✓</i>}</span>
+      <div class="mis-main">
+        <div class="mis-n">{missionText(m.kind, m.goal)}</div>
+        <div class="mis-bar" aria-label={`${m.n} z ${m.goal}`}><i style={{ width: Math.min(100, (m.n / m.goal) * 100) + '%' }} /><span>{fmt(m.n)} / {fmt(m.goal)}</span></div>
       </div>
-      {m.claimed ? <span class="tech-busy">Odebrano</span>
-        : <button class={`btn small${done ? ' primary' : ''}`} disabled={!done} onClick={onClaim}>{done ? 'Odbierz' : 'W toku'}</button>}
+      {m.claimed ? <span class="mis-got">Odebrano</span>
+        : done ? <button class="btn small primary mis-go" onClick={onClaim}>Odbierz<RewardPill r={reward} /></button>
+        : <RewardPill r={reward} />}
     </li>
   );
+}
+
+/** Skrzynia za komplet: odcinki paska to misje (odebrane świecą), skrzynia otwiera się po ostatniej. */
+function ChestCard({ title, list, ready, opened, reward, tier, epic, onOpen }: {
+  title: string; list: Mission[]; ready: boolean; opened: boolean; reward: Reward; tier: number; epic?: boolean; onOpen: () => void;
+}) {
+  const got = list.filter(m => m.claimed).length;
+  return (
+    <div class={`mchest${ready ? ' ready' : ''}${opened ? ' opened' : ''}`}>
+      <span class="mchest-ic"><ChestIcon tier={tier} state={opened ? 'got' : 'open'} size={46} /></span>
+      <div class="mchest-main">
+        <div class="mchest-h"><b>{title}</b><span>{opened ? 'odebrana' : `${got}/${list.length}`}</span></div>
+        <div class="mchest-seg" aria-hidden="true">{list.map((m, i) => <i key={i} class={m.claimed ? 'on' : m.n >= m.goal ? 'half' : ''} />)}</div>
+        <div class="mchest-rw">
+          {epic && <span class="rwi"><span class="rwc rt3"><Px src={resUrl('zwoj')} size={16} /><span><b>Epicki</b> Zwój zaklęć</span></span></span>}
+          <RewardIcons r={reward} size={16} />
+        </div>
+      </div>
+      {ready && <button class="btn small primary" onClick={onOpen}>Otwórz</button>}
+    </div>
+  );
+}
+
+/** Do północy (dzienne) albo do poniedziałku (tygodniowe), czas lokalny. */
+function untilReset(now: number, weekly: boolean): number {
+  const d = new Date(now);
+  const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  if (weekly) next.setDate(next.getDate() + ((8 - next.getDay()) % 7));
+  return next.getTime() - now;
 }
 
 export function MissionsView({ game, initial, close }: { game: Game; initial?: Tab; close: () => void }) {
@@ -33,7 +78,7 @@ export function MissionsView({ game, initial, close }: { game: Game; initial?: T
   const s = game.s;
   const dot = (t: Tab) => {
     const ready = (l: Mission[]) => l.some(m => m.n >= m.goal && !m.claimed);
-    return t === 'daily' ? ready(ms.daily) || chestReady(s) : t === 'weekly' ? ready(ms.weekly) : t === 'ach' ? achCount(s) > 0 : canClaimLogin(game.ctx);
+    return t === 'daily' ? ready(ms.daily) || chestReady(s) : t === 'weekly' ? ready(ms.weekly) || weekChestReady(s) : t === 'ach' ? achCount(s) > 0 : canClaimLogin(game.ctx);
   };
   // Bez wskazanej zakładki: pierwsza, w której jest coś do odebrania (inaczej „1 do odebrania” w Menu prowadzi w pustkę).
   const [tab, setTab] = useState<Tab>(() => initial ?? TABS.find(([id]) => dot(id))?.[0] ?? 'daily');
@@ -49,26 +94,21 @@ export function MissionsView({ game, initial, close }: { game: Game; initial?: T
       </div>
       {tab === 'daily' && (
         <>
-          <ul class="clist">
+          <ChestCard title="Skrzynia za komplet" list={ms.daily} ready={chestReady(s)} opened={ms.chest} reward={chestReward(s)} tier={2} onOpen={() => game.claimChest()} />
+          <ul class="mlist">
             {ms.daily.map((m, i) => <MissionRow key={m.kind} m={m} reward={missionReward(s, 'daily')} onClaim={() => game.claimMission('daily', i)} />)}
           </ul>
-          <div class={`chest${chestReady(s) ? ' ready' : ''}`}>
-            <div>
-              <b>Skrzynia za komplet</b>
-              <div class="sub"><RewardIcons r={chestReward(s)} size={16} /></div>
-            </div>
-            {ms.chest ? <span class="tech-busy">Odebrano</span>
-              : <button class={`btn small${chestReady(s) ? ' primary' : ''}`} disabled={!chestReady(s)} onClick={() => game.claimChest()}>Otwórz</button>}
-          </div>
-          <p class="sub">Nowe misje o północy.</p>
+          <p class="sub mreset"><Px src={resUrl('czas')} size={14} /> Nowe misje za {tfmt(untilReset(game.ctx.now(), false))}</p>
         </>
       )}
       {tab === 'weekly' && (
         <>
-          <ul class="clist">
+          <ChestCard title="Skrzynia tygodnia" list={ms.weekly} ready={weekChestReady(s)} opened={!!ms.wchest} reward={weekChestReward(s)} tier={4}
+            epic={skillsUnlocked(s)} onOpen={() => game.claimWeekChest()} />
+          <ul class="mlist">
             {ms.weekly.map((m, i) => <MissionRow key={m.kind} m={m} reward={missionReward(s, 'weekly')} onClaim={() => game.claimMission('weekly', i)} />)}
           </ul>
-          <p class="sub">Nowe misje tygodniowe w poniedziałek.</p>
+          <p class="sub mreset"><Px src={resUrl('czas')} size={14} /> Nowe misje tygodniowe za {tfmt(untilReset(game.ctx.now(), true))}</p>
         </>
       )}
       {tab === 'login' && <LoginView game={game} />}
@@ -81,23 +121,41 @@ export function MissionsView({ game, initial, close }: { game: Game; initial?: T
 function LoginView({ game }: { game: Game }) {
   const s = game.s;
   const can = canClaimLogin(game.ctx);
+  const today = s.login.idx;
   return (
     <>
-      <p class="sub">Zaglądaj codziennie: każdego dnia jedna nagroda, a 7. dnia epicki Zwój zaklęć. Opuszczony dzień nie przepada, kalendarz czeka.</p>
-      <div class="cal">
+      <div class="lcal-head">
+        <b>Kalendarz · dzień {today + 1} z 7</b>
+        <small>Opuszczony dzień nie przepada, kalendarz czeka.</small>
+      </div>
+      <div class="lcal">
         {LOGIN_DAYS.map((d, i) => {
-          const state = i < s.login.idx ? 'got' : i === s.login.idx ? (can ? 'now' : 'next') : '';
+          const state = i < today ? 'got' : i === today ? (can ? 'now' : 'next') : 'soon';
           const r = loginReward(s, i);
+          const chips = rewardChips(r);
+          const epic = i === 6 && !chips.length;
           return (
-            <div key={i} class={`calday ${state}${i === 6 ? ' big' : ''}`}>
-              <small>Dzień {i + 1}{state === 'got' && <span class="cal-ok"> · ✓ odebrano</span>}</small>
-              <b>{d.n}</b>
-              <span>{i === 6 && !Object.keys(r).length ? <span class="rwi"><span class="rwc"><Px src={resUrl('zwoj')} size={16} /><span>Zwój zaklęć (epicki lub lepszy)</span></span></span> : <RewardIcons r={r} size={16} />}</span>
+            <div key={i} class={`lday ${state}${i === 6 ? ' big' : ''}`}>
+              <span class="lday-n">Dzień {i + 1}</span>
+              {state === 'now' && <span class="lday-today">Dziś</span>}
+              {state === 'next' && <span class="lday-today soon">Jutro</span>}
+              {epic ? (
+                <>
+                  <span class="lday-ic"><Px src={resUrl('zwoj')} size={40} /></span>
+                  <span class="lday-t"><b>{d.n}</b><small>losowa umiejętność, epicka lub lepsza</small></span>
+                </>
+              ) : (
+                <>
+                  <span class="lday-ic">{chips.map(c => <Px key={c.key} src={c.ic!} size={chips.length > 1 ? 26 : 32} />)}</span>
+                  <span class="lday-t">{chips.map(c => <span key={c.key}><b>{c.n}</b> {c.nm}</span>)}</span>
+                </>
+              )}
+              {state === 'got' && <i class="lday-ok" aria-label="odebrano">✓</i>}
             </div>
           );
         })}
       </div>
-      <button class="btn primary" disabled={!can} onClick={() => game.claimLogin()}>{can ? `Odbierz nagrodę dnia ${s.login.idx + 1}` : 'Następna nagroda jutro'}</button>
+      <button class="btn primary" disabled={!can} onClick={() => game.claimLogin()}>{can ? `Odbierz nagrodę dnia ${today + 1}` : 'Następna nagroda jutro'}</button>
     </>
   );
 }

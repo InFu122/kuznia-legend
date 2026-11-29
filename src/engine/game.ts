@@ -5,7 +5,7 @@ import { challengeBoss, goLand } from './combat';
 import { toast, type Ctx } from './context';
 import { dungContinue, dungEnd, dungKeys, dungTick, dungTier, dungUnlocked, labChoose, startDungeon } from './dungeon';
 import { equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
-import { canClaimLogin, claimChest, claimLogin, claimMission, claimable, ensureMissions } from './missions';
+import { canClaimLogin, claimChest, claimLogin, claimMission, claimWeekChest, claimable, ensureMissions } from './missions';
 import { tutTick } from './tutorial';
 import { autoHandle, autoTarget, autoTargets, canSmelt, equip, refine, sell, smelt, startUpgrade, tickForge, upgradeCost, upgradeTime, refineTo } from './forge';
 import { itemName, type AwStat } from './formulas';
@@ -388,6 +388,7 @@ export class Game {
 
   claimMission(scope: 'daily' | 'weekly', i: number) { const r = claimMission(this.ctx, scope, i); this.changed(); return r; }
   claimChest() { const r = claimChest(this.ctx); this.changed(); return r; }
+  claimWeekChest() { const r = claimWeekChest(this.ctx); this.changed(); return r; }
   claimLogin() { const r = claimLogin(this.ctx); this.changed(); return r; }
   claimable(): number { return claimable(this.ctx) + achCount(this.s); }
   claimAch(id: AchId): Reward | null { return this.done(claimAch(this.ctx, id)); }

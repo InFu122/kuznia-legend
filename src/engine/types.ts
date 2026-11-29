@@ -151,7 +151,7 @@ export interface GameState {
   stones: number;                                      // Kamienie
   seals: number;                                       // Pieczęcie Legendy
   found: Item[];                                       // znaleziska ze Zbrojowni czekające na decyzję
-  missions: { day: string; daily: Mission[]; chest: boolean; week: string; weekly: Mission[] };
+  missions: { day: string; daily: Mission[]; chest: boolean; week: string; weekly: Mission[]; wchest?: boolean }; // wchest: skrzynia tygodniowa odebrana
   login: { last: string; idx: number };                // kalendarz logowania: ostatni odbiór, następny dzień 0–6
   tut: number;                                         // krok samouczka (TUTORIAL.length = ukończony)
   unl: string[];                                       // odblokowane funkcje, które gra już ogłosiła (FeatureId)

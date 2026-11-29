@@ -7,13 +7,12 @@ import {
 } from '../../data';
 import { itemUrl, oreUrl, resUrl, techUrl } from '../../art/render';
 import { upgradeCost, upgradeTime } from '../../engine/forge';
-import { JUMP_TO_MULT_RANK, jumpChances } from '../../engine/formulas';
+import { jumpChances } from '../../engine/formulas';
 import { techMods } from '../../engine/mods';
 import type { Game } from '../../engine/game';
 import { runeCost, runeLvl } from '../../engine/runes';
 import { fmt, pct, tfmt } from '../format';
 
-const f2 = (v: number) => String(v).replace('.', ',');
 import { Px } from '../Px';
 import { CompPortrait } from './Companions';
 
@@ -166,21 +165,8 @@ export function MountsInfo({ close }: { close: () => void }) {
 
 /* ---------- poziom kuźni ---------- */
 
-/** Łączny czas ulepszeń z poziomu `from` do `to` (z premiami gracza). */
-const timeTo = (game: Game, from: number, to: number) => {
-  let ms = 0;
-  for (let n = from + 1; n <= to; n++) ms += upgradeTime(game.s, n);
-  return ms;
-};
-/** Czas w dniach/godzinach, krótko (np. „ok. 3 dni”, „ok. 5 h”). */
-const longT = (ms: number) => {
-  const h = ms / 3600000;
-  if (h < 1) return tfmt(ms);
-  if (h < 48) return `ok. ${Math.round(h)} h`;
-  const d = h / 24;
-  if (d < 60) return `ok. ${Math.round(d)} dni`;
-  return `ok. ${Math.round(d / 30)} mies.`;
-};
+/** Pierwsza litera wielka („wytop Srebra” → „Wytop Srebra”). */
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export function ForgeLevelInfo({ game, close }: { game: Game; close: () => void }) {
   const s = game.s;
@@ -198,40 +184,37 @@ export function ForgeLevelInfo({ game, close }: { game: Game; close: () => void 
     <Sheet
       eyebrow={`Kuźnia · poziom ${lvl} z ${B.FORGE_MAX}`} title="Co daje poziom kuźni" close={close}
       steps={[
-        [resUrl('kowadlo'), '1. Przeskok', `szansa na rzadkość wyżej: ${pct(jp(lvl))} teraz, ${pct(jp(B.FORGE_MAX))} na ${B.FORGE_MAX}. poziomie`],
-        [oreUrl(nextOre ?? DIVINE_ORE), '2. Nowe rudy', nextOre !== undefined ? `następna: ${ORES[nextOre].n} od ${ORES[nextOre].lvl}. poziomu` : 'wszystkie rudy już otwarte'],
-        [weapon ? itemUrl(weapon.kind, weapon.ore, weapon.r) : itemUrl('Miecz', 1, 1), '3. Moc przedmiotów', 'każdy poziom to +2 poziomy nowych przedmiotów'],
+        [resUrl('kowadlo'), 'Przeskok', 'większa szansa na rzadszy przedmiot'],
+        [oreUrl(nextOre ?? DIVINE_ORE), 'Nowe rudy', 'co kilka poziomów lepsza ruda'],
+        [weapon ? itemUrl(weapon.kind, weapon.ore, weapon.r) : itemUrl('Miecz', 1, 1), 'Moc przedmiotów', 'nowe przedmioty są silniejsze'],
       ]}
       tips={[
-        [resUrl('czas'), 'Ile to trwa', <>Pierwsze 20 poziomów mija w kilka dni, dalej każdy poziom to od półtora do prawie trzech dni, cała kuźnia to mniej więcej rok gry. Kuźnia działa normalnie w trakcie ulepszania.</>],
         [techUrl('k_miech'), 'Jak skrócić', <>{miech.n} w Nauce skracają każde ulepszenie, pomoc klanu odejmuje minuty, a przyspieszenie kosztuje 1 Klejnot za minutę.</>],
-        [oreUrl(4), 'Ruda dojrzewa z kuźnią', <>Każda ruda tuż po odblokowaniu daje mieszankę dwóch sąsiednich rzadkości, a z każdym poziomem kuźni wyniki przesuwają się w górę, aż do jakości docelowej rudy.</>],
-        [resUrl('klejnot'), 'Im rzadsze, tym trudniej', <>Przeskok na Legendarny ma ×{f2(JUMP_TO_MULT_RANK[6])} szansy, na Mityczny ×{f2(JUMP_TO_MULT_RANK[8])}, a na Boski zależy od rudy (najwięcej z Boskiej Rudy).{rel ? ` Hartowanie dodaje +${pct(rel)} względnie, już wliczone.` : ''}</>],
+        [resUrl('czas'), 'Kuj dalej', <>W trakcie ulepszania kuźnia normalnie wytapia.</>],
+        [oreUrl(4), 'Ruda dojrzewa z kuźnią', <>Świeżo odblokowana ruda daje jeszcze słabsze przedmioty. Z każdym poziomem kuźni wypada coraz lepiej.</>],
+        [resUrl('klejnot'), 'Im rzadsze, tym trudniej', <>Im wyższa rzadkość, tym rzadszy przeskok. Najrzadsze przedmioty łatwiej wykuć z lepszych rud.</>],
       ]}
     >
       <div class="fl-prog">
-        <div class="fl-row"><b>Poziom {lvl}</b><small>{B.FORGE_MAX - lvl > 0 ? `do ${B.FORGE_MAX}. poziomu: ${longT(timeTo(game, lvl, B.FORGE_MAX))}` : 'najwyższy poziom'}</small></div>
+        <div class="fl-row"><b>Poziom {lvl}</b><small>{B.FORGE_MAX - lvl > 0 ? `z ${B.FORGE_MAX}` : 'najwyższy poziom'}</small></div>
         <div class="bar"><i style={{ width: (lvl / B.FORGE_MAX) * 100 + '%' }} /></div>
-        {next && <small class="muted">Następny kamień milowy: <b>{next}. poziom</b>: {FORGE_UNLOCKS[next]} (za {next - lvl} {next - lvl === 1 ? 'poziom' : next - lvl < 5 ? 'poziomy' : 'poziomów'}, {longT(timeTo(game, lvl, next))}).</small>}
+        {next && <small class="muted">Następny kamień milowy: <b>{next}. poziom</b>, {FORGE_UNLOCKS[next]}.</small>}
       </div>
       <div class="fi-sec">Kamienie milowe</div>
-      <ul class="fi-odds fl-miles">
-        <li class={lvl >= 1 ? 'done' : ''}>
-          <span class="fl-lv">1</span>
-          <div class="fi-o"><div class="fi-on"><b>Miedź i Żelazo</b><small>✓</small></div><small class="muted">pierwsze rudy, pierwszy przedmiot</small></div>
-          <span class="fl-ores">{oresAt(1).map(i => <Px key={i} src={oreUrl(i)} size={20} />)}</span>
-        </li>
-        {miles.map(m => (
+      <ol class="fl-tl">
+        {[1, ...miles].map(m => (
           <li key={m} class={m <= lvl ? 'done' : m === next ? 'sel' : ''}>
-            <span class="fl-lv">{m}</span>
-            <div class="fi-o">
-              <div class="fi-on"><b>{FORGE_UNLOCKS[m]}</b><small>{m <= lvl ? '✓' : longT(timeTo(game, lvl, m))}</small></div>
-              <small class="muted">przeskok {pct(jp(m))}</small>
+            <span class="fl-lv">{m <= lvl ? '✓' : m}</span>
+            <div class="fl-card">
+              <div class="fl-t">
+                <b>{m === 1 ? 'Miedź i Żelazo' : cap(FORGE_UNLOCKS[m])}</b>
+                <small>{m === 1 ? 'pierwsze rudy, pierwszy przedmiot' : <>{m}. poziom · przeskok {pct(jp(m))}</>}</small>
+              </div>
+              {oresAt(m).length > 0 && <span class="fl-ores">{oresAt(m).map(i => <Px key={i} src={oreUrl(i)} size={22} />)}</span>}
             </div>
-            <span class="fl-ores">{oresAt(m).map(i => <Px key={i} src={oreUrl(i)} size={20} />)}</span>
           </li>
         ))}
-      </ul>
+      </ol>
       {soon.length > 0 && (
         <>
           <div class="fi-sec">Najbliższe ulepszenia</div>

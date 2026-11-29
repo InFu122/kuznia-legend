@@ -8,22 +8,29 @@ export interface MissionDef {
   weekly: number;     // cel tygodniowy (0 = nie ma w tygodniowych)
 }
 
-/** Pula misji. Silnik losuje 5 dziennych spośród odblokowanych i 4 tygodniowe. */
+/**
+ * Pula misji. Silnik losuje 5 dziennych spośród odblokowanych i 4 tygodniowe. Listopad 2026: dzienne nieco trudniejsze
+ * (testerzy robili je w kilka minut), a w puli są tylko misje wykonalne każdego dnia: badanie trwa często dłużej niż
+ * dobę (jest tylko w tygodniowych), lepsze przedmioty do założenia trafiają się rzadko po 25. poziomie kuźni, bossa
+ * zawsze można pokonać w Leżu Bossów (3 klucze dziennie).
+ */
 export const MISSIONS: Record<MissionKind, MissionDef> = {
-  smelt: { kind: 'smelt', n: 'Przetop rudy: {n}', daily: 30, weekly: 400 },
-  wave: { kind: 'wave', n: 'Pokonaj fale wrogów: {n}', daily: 150, weekly: 2000 },
-  boss: { kind: 'boss', n: 'Pokonaj bossa: {n}', daily: 1, weekly: 10 },
-  jump: { kind: 'jump', n: 'Wykuj przedmioty z przeskokiem: {n}', daily: 3, weekly: 30 },
-  sell: { kind: 'sell', n: 'Sprzedaj przedmioty: {n}', daily: 10, weekly: 0 },
-  equip: { kind: 'equip', n: 'Załóż nowe przedmioty: {n}', daily: 5, weekly: 0 },
+  smelt: { kind: 'smelt', n: 'Przetop rudy: {n}', daily: 60, weekly: 500 },
+  wave: { kind: 'wave', n: 'Pokonaj fale wrogów: {n}', daily: 250, weekly: 2000 },
+  boss: { kind: 'boss', n: 'Pokonaj bossów: {n}', daily: 2, weekly: 12 },
+  jump: { kind: 'jump', n: 'Wykuj przedmioty z przeskokiem: {n}', daily: 6, weekly: 40 },
+  sell: { kind: 'sell', n: 'Sprzedaj przedmioty: {n}', daily: 20, weekly: 0 },
+  equip: { kind: 'equip', n: 'Załóż nowe przedmioty: {n}', daily: 3, weekly: 0 },
   dung: { kind: 'dung', n: 'Ukończ wyprawy do lochów: {n}', daily: 2, weekly: 12 },
-  research: { kind: 'research', n: 'Rozpocznij badanie w Akademii: {n}', daily: 1, weekly: 0 },
+  research: { kind: 'research', n: 'Rozpocznij badania w Akademii: {n}', daily: 0, weekly: 2 },
   scroll: { kind: 'scroll', n: 'Otwórz Zwój zaklęć: {n}', daily: 1, weekly: 0 },
 };
 export const DAILY_COUNT = 5;
 export const WEEKLY_COUNT = 4;
 /** Nagroda tygodniowa za każdą misję: Księgi Wiedzy. */
 export const WEEKLY_BOOKS = 5;
+/** Misja „Załóż nowe przedmioty” tylko do tego poziomu kuźni (później lepszy przedmiot trafia się rzadko). */
+export const EQUIP_MISSION_MAX_FORGE = 25;
 
 /** Kalendarz logowania: 7 dni, 7. dnia epicki Zwój (losowanie od rzadkości Epicki wzwyż). */
 export const LOGIN_DAYS = [
