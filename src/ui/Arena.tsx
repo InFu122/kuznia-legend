@@ -219,8 +219,8 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent }: { game: Ga
       <div class={`stage${e?.boss ? ' boss' : ''}${side ? ' has-side' : ''}${mount ? ' with-mount' : ''}${pet ? ' with-pet' : ''}`}>
         <div class={`st-tag${e?.boss ? ' boss' : ''}`}>{label}</div>
         <div class={`actor hero${best >= 2 ? ' r' + best : ''}${hp <= 0 ? ' dead' : ''}`} ref={heroRef}>
-          {/* Wierzchowiec stoi za bohaterem (rusza się razem z nim), chowaniec u jego stóp skacze na wroga przy ataku. */}
-          {mount && <img class="px comp-mount" src={companionUrl(mount, hp > 0 ? frameAt(tnow + 140, 600) : 0)} width={96} height={96} alt="" aria-hidden="true" draggable={false} />}
+          {/* Wierzchowiec stoi obok bohatera, z lewej (rusza się razem z nim), chowaniec u jego stóp skacze na wroga przy ataku. */}
+          {mount && <span class="comp-mount" aria-hidden="true"><img class="px" src={companionUrl(mount, hp > 0 ? frameAt(tnow + 140, 600) : 0)} width={104} height={104} alt="" draggable={false} /></span>}
           <HeroSprite eq={s.eq} skin={s.look.skin} frame={hp > 0 ? frameAt(tnow, 520) : 0} />
           {pet && <div class="comp-pet" ref={petRef}><img class="px" src={companionUrl(pet, frameAt(tnow + 300, 420))} width={56} height={56} alt="" aria-hidden="true" draggable={false} /></div>}
         </div>
