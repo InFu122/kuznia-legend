@@ -30,7 +30,6 @@ export type ShopTab = 'sklep' | 'przepustka' | 'klejnoty';
 const TABS: [ShopTab, string][] = [['sklep', 'Sklep'], ['przepustka', 'Przepustka'], ['klejnoty', 'Klejnoty']];
 
 const GemIco = ({ size = 16 }: { size?: number }) => <Px src={resUrl('klejnot')} size={size} />;
-const pln = (v: number) => v.toFixed(2).replace('.', ',') + ' zł';
 const dec = (v: number) => String(v).replace('.', ',');
 const ITEM_ICON: Record<GemItemId, string> = { zloto: 'zloto', kamienie: 'kamien', siodlo: 'siodlo', jajo: 'jajo2', klucze: 'klucz' };
 
@@ -442,7 +441,8 @@ function GemsTabView({ game }: { game: Game }) {
   const testServer = game.net && (l?.testSpeed ?? 1) > 1;
   const free = !game.net || testServer; // gra bez serwera albo serwer w trybie testowym: zakup bez płatności
   const play = game.net && !testServer && billingNative(); // aplikacja z Google Play: prawdziwa płatność
-  const [prices, setPrices] = useState<Record<string, string>>({});
+  // Ceny wyłącznie z Google Play (w walucie gracza, tak jak w Konsoli Play); null — jeszcze się wczytują.
+  const [prices, setPrices] = useState<Record<string, string> | null>(null);
   useEffect(() => {
     if (!play) return;
     void storePrices().then(setPrices);
@@ -481,7 +481,9 @@ function GemsTabView({ game }: { game: Game }) {
       <ul class="clist shoplist">
         {GEM_PACKS.map(p => {
           const done = !!p.once && bought.includes(p.id);
-          const price = prices[p.id] ?? pln(p.pln);
+          const price = prices?.[p.id];
+          // Bez ceny z Google Play nie ma zakupu: gra nigdy nie pokazuje własnej ceny, która mogłaby się różnić.
+          const noPrice = play && !free && !price;
           return (
             <li key={p.id} class={p.once ? 'starter' : ''}>
               <GemIco size={28} />
@@ -489,9 +491,9 @@ function GemsTabView({ game }: { game: Game }) {
                 <div class="cname">{p.n}{p.bonus > 0 && <span class="tag">+{fmt(p.bonus)} gratis</span>}</div>
                 <div class="tech-cost">{packReward(p.id) ? <RewardIcons r={packReward(p.id)!} size={14} /> : <Res r={{ gems: p.gems + p.bonus }} />}</div>
               </div>
-              <button class="btn small primary" disabled={a.busy || done || (!free && !play)}
+              <button class="btn small primary" disabled={a.busy || done || (!free && !play) || noPrice}
                 onClick={() => (play ? void buyPlay(p.id) : void a.act(() => game.buyPack(p.id), lk => lk.iapTest(p.id), `${p.n}: +${gemsText(p.gems + p.bonus)}.`))}>
-                {done ? 'Kupiony' : free ? `Test · ${pln(p.pln)}` : price}
+                {done ? 'Kupiony' : free ? 'Test · za darmo' : !play ? 'W aplikacji' : price ?? (prices ? 'Niedostępny' : '…')}
               </button>
             </li>
           );
