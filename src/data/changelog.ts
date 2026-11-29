@@ -18,6 +18,23 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-11-29-c',
+    date: '29 listopada 2026',
+    add: [
+      'Sklep klanowy: Rzadka ruda ×10 z twojej najdalszej krainy (zamiast Smoczej Stali) i Epickie jajo na 9. poziomie klanu.',
+    ],
+    change: [
+      'Pieczęć Legendy daje 20 000 Sławy: przedmiot od razu staje się Przebudzony.',
+      'Wierzchowiec stoi na polu walki obok bohatera i jest dobrze widoczny.',
+      'Zakładki w Bohaterze, klanie, arenie i Kodeksie po wyborze przewijają się na górę ekranu, tak jak w Przygodzie.',
+      'Okno przedmiotu: czytelniejsze Przekuwanie z paskiem jakości rzutu, mniejszy przycisk Pieczęci Legendy, koszt zmiany cechy z ikonką złota.',
+      'Ceny pakietów Klejnotów pochodzą wprost z Google Play.',
+    ],
+    fix: [
+      'Na telefonie pasek zakładek nie chowa się już pod paskiem z godziną i baterią.',
+    ],
+  },
+  {
     id: '2026-11-29-b',
     date: '29 listopada 2026',
     add: [
