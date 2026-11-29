@@ -4,11 +4,11 @@
 // Pakiety Klejnotów: w aplikacji z Google Play — płatność Google (billing.ts); serwer w trybie testowym — bez płatności.
 import { useEffect, useState } from 'preact/hooks';
 import { AD, AD_BUFFS, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, PASS, PASS_LEVELS, type BuffId, type GemItemId } from '../../data';
-import { dungeonBgUrl, oreUrl, resUrl } from '../../art/render';
+import { dungeonBgUrl, resUrl } from '../../art/render';
 import type { Game } from '../../engine/game';
 import type { Reward } from '../../engine/types';
 import {
-  addReward, adUpInfo, bestOre, gemItemBlock, gemItemLeft, gemItemOpen, gemItemReward, giftReward, passItemsReward, passLevel, passUnclaimed, packReward, passXp, seasonOf, speedupCost,
+  addReward, adUpInfo, gemItemBlock, gemItemLeft, gemItemOpen, gemItemReward, giftReward, passItemsReward, passLevel, passUnclaimed, packReward, passXp, seasonOf, speedupCost,
 } from '../../engine/shop';
 import { clanLife } from '../../save/clanlife';
 import { flushSave, getLink, type ServerLink, type ShopResp } from '../../save/server';
@@ -32,7 +32,7 @@ const TABS: [ShopTab, string][] = [['sklep', 'Sklep'], ['przepustka', 'Przepustk
 const GemIco = ({ size = 16 }: { size?: number }) => <Px src={resUrl('klejnot')} size={size} />;
 const pln = (v: number) => v.toFixed(2).replace('.', ',') + ' zł';
 const dec = (v: number) => String(v).replace('.', ',');
-const ITEM_ICON: Record<GemItemId, string> = { zloto: 'zloto', ruda: '', ksiegi: 'ksiega', kamienie: 'kamien', zwoj: 'zwoj', siodlo: 'siodlo', jajo: 'jajo2', klucze: 'klucz' };
+const ITEM_ICON: Record<GemItemId, string> = { zloto: 'zloto', kamienie: 'kamien', siodlo: 'siodlo', jajo: 'jajo2', klucze: 'klucz' };
 
 /** Odpowiedź serwera sklepu: stan do gry, nagrody z kolejki, odnowienie kluczy. */
 function applyResp(game: Game, r: ShopResp): void {
@@ -113,32 +113,39 @@ export function useAdWatch() {
 
 /* ---------- okno ikonki reklamy z pola walki ---------- */
 
-export function AdOfferView({ game, what, close }: { game: Game; what: BuffId; close: () => void }) {
+export function AdOfferView({ game, what, close }: { game: Game; what: BuffId | 'gems'; close: () => void }) {
   const a = useShopAct(game);
   const ad = useAdWatch();
-  const B = AD_BUFFS[what];
+  const gems = what === 'gems';
+  const B = gems ? null : AD_BUFFS[what];
+  const max = gems ? AD.GEMS_DAY : B!.day;
   const used = game.shopNow.ads[what] ?? 0;
-  const until = game.s.buffs[what] ?? 0;
+  const until = gems ? 0 : game.s.buffs[what] ?? 0;
   const now = game.ctx.now();
   const reward = () => {
-    game.dismissAdOffer();
-    void a.act(() => game.adReward(what), l => l.adReward(what), `${B.n}: ${B.d}!`).then(() => setTimeout(close, 900));
+    if (!gems) game.dismissAdOffer();
+    void a.act(() => game.adReward(what), l => l.adReward(what), gems ? `+${gemsText(AD.GEMS)}!` : `${B!.n}: ${B!.d}!`).then(() => setTimeout(close, 900));
   };
   if (ad.view) return ad.view;
   return (
     <>
       <div class="eyebrow">Nagroda za reklamę</div>
       <div class="adhero">
-        <span class="adoffer big" aria-hidden="true"><Px src={buffIcon(game, what)} size={40} /><b>×{B.mult}</b></span>
-        <div><div class="h">{B.n}</div><p class="sub">{B.d}. Działa też w nagrodach za nieobecność.</p></div>
+        {gems
+          ? <span class="adoffer big" aria-hidden="true"><GemIco size={40} /><b>+{AD.GEMS}</b></span>
+          : <span class="adoffer big" aria-hidden="true"><Px src={buffIcon(game, what)} size={40} /><b>×{B!.mult}</b></span>}
+        <div>
+          <div class="h">{gems ? gemsText(AD.GEMS) : B!.n}</div>
+          <p class="sub">{gems ? `Obejrzyj reklamę do końca, a Klejnoty od razu trafią do skarbca.` : `${B!.d}. Działa też w nagrodach za nieobecność.`}</p>
+        </div>
       </div>
       {until > now && <p class="sub">Już trwa jeszcze {tfmt(until - now)}, kolejna reklama przedłuży je o godzinę (najwyżej do 3 h naprzód).</p>}
-      <p class="tech-cost">Dziś: {used}/{B.day}</p>
+      <p class="tech-cost">Dziś: {used}/{max}</p>
       <Note msg={a.msg || ad.msg} />
-      <button class="btn primary" disabled={a.busy || ad.loading || used >= B.day} onClick={() => ad.watch(reward)}>
-        {used >= B.day ? 'Na dziś koniec' : ad.loading ? 'Wczytywanie reklamy…' : 'Obejrzyj reklamę'}
+      <button class="btn primary" disabled={a.busy || ad.loading || used >= max} onClick={() => ad.watch(reward)}>
+        {used >= max ? 'Na dziś koniec' : ad.loading ? 'Wczytywanie reklamy…' : 'Obejrzyj reklamę'}
       </button>
-      <button class="btn" onClick={() => { game.dismissAdOffer(); close(); }}>Nie teraz</button>
+      <button class="btn" onClick={() => { if (!gems) game.dismissAdOffer(); close(); }}>Nie teraz</button>
     </>
   );
 }
@@ -258,7 +265,7 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
         <span class="adoffer small" aria-hidden="true">{k === 'gems' ? <GemIco size={22} /> : <><Px src={buffIcon(game, k)} size={22} /><b>×{AD_BUFFS[k].mult}</b></>}</span>
         <div class="cmain">
           <div class="cname">{k === 'gems' ? <Res r={{ gems: AD.GEMS }} /> : AD_BUFFS[k].n}</div>
-          <div class="tech-cost">{k === 'gems' ? 'raz dziennie' : AD_BUFFS[k].d}{until > now ? ` · trwa jeszcze ${tfmt(until - now)}` : ''} · dziś {used}/{max}</div>
+          <div class="tech-cost">{k === 'gems' ? (AD.GEMS_DAY === 1 ? 'raz dziennie' : `${AD.GEMS_DAY} razy dziennie`) : AD_BUFFS[k].d}{until > now ? ` · trwa jeszcze ${tfmt(until - now)}` : ''} · dziś {used}/{max}</div>
         </div>
         <button class="btn small" disabled={a.busy || ad.loading || used >= max} onClick={() => watch(k)}><Px src={resUrl('reklama')} size={16} /> {ad.loading ? '…' : 'Obejrzyj'}</button>
       </li>
@@ -287,7 +294,7 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
           const rnd = RANDOM.includes(id as OddsWhat) ? (id as OddsWhat) : null;
           return (
             <li key={id} class={left <= 0 ? 'out' : ''}>
-              <Px src={id === 'ruda' ? oreUrl(bestOre(s)) : resUrl(ITEM_ICON[id])} size={28} />
+              <Px src={resUrl(ITEM_ICON[id])} size={28} />
               <b>{it.n}</b>
               <small>{id === 'klucze' ? it.d : <RewardIcons r={r} size={14} />}</small>
               {rnd && <button class={`linkbtn odds-btn${odds === rnd ? ' on' : ''}`} aria-expanded={odds === rnd} onClick={() => setOdds(odds === rnd ? null : rnd)}>Szanse</button>}

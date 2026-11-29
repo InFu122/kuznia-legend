@@ -1061,6 +1061,8 @@ a.linkbtn{display:inline-block}
 .sideic.on{border-color:var(--good); background:radial-gradient(circle at 50% 40%, rgba(109,197,123,.35), rgba(20,14,10,.78) 72%); box-shadow:0 0 12px rgba(109,197,123,.45)}
 .sideic.on b{background:var(--good); color:#0d1a0f}
 .sideic.spent{opacity:.55; filter:grayscale(.6)}
+.sideic.gems{border-color:rgba(255,95,140,.65); background:radial-gradient(circle at 50% 40%, rgba(255,80,130,.3), rgba(20,14,10,.78) 72%)}
+.sideic.gems b{background:#ff7aa6; color:#2a0614}
 .sideic.pass{border-color:rgba(240,122,90,.7); background:radial-gradient(circle at 50% 40%, rgba(216,67,58,.35), rgba(20,14,10,.78) 72%)}
 .sideic.pass b{background:#f07a5a; color:#1b0806}
 .sideic.event{border-color:rgba(176,162,255,.7); background:radial-gradient(circle at 50% 40%, rgba(140,124,240,.35), rgba(20,14,10,.78) 72%)}

@@ -150,10 +150,7 @@ export function gemItemBlock(s: GameState, sh: ShopState, id: GemItemId, gems: n
 export function gemItemReward(s: GameState, id: GemItemId): Reward {
   switch (id) {
     case 'zloto': return { gold: goldWaveOf(s) * 300 };
-    case 'ruda': return { ores: { [bestOre(s)]: 200 } };
-    case 'ksiegi': return { books: 5 };
     case 'kamienie': return { stones: 30 };
-    case 'zwoj': return { scrolls: 1 };
     case 'siodlo': return { saddles: 1 };
     case 'jajo': return { eggs: { 2: 1 } };
     case 'klucze': return {};

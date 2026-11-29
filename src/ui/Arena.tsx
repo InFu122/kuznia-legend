@@ -1,7 +1,7 @@
 import { dungScene, eventIcon, eventOf, eventReached } from '../engine/events';
 import { skinOr } from '../engine/cosmetics';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { AD_BUFFS, BUFF_IDS, ORES, SETS, SKILLS, SLOT_ORDER, TUTORIAL, type BuffId, actName, landDef, rRank } from '../data';
+import { AD, AD_BUFFS, BUFF_IDS, ORES, SETS, SKILLS, SLOT_ORDER, TUTORIAL, type BuffId, actName, landDef, rRank } from '../data';
 import { companionUrl, dungeonBgUrl, elemUrl, foeSize, foeUrl, frameAt, heroUrl, itemUrl, landBgUrl, oreUrl, resUrl, setOreUrl, skillUrl } from '../art/render';
 import { passLevel, passUnclaimed } from '../engine/shop';
 import { foeTemplate } from '../art/actors';
@@ -61,7 +61,7 @@ export function FoeSprite({ e, now = 0 }: { e: Enemy; now?: number }) {
  * Ikonki po prawej stronie pola walki: ×2 ruda i ×2 złoto za reklamę (godzina; gdy trwa — zostały minuty)
  * i Przepustka Kowala (poziom, czerwona kropka, gdy są nagrody do odebrania).
  */
-function SideIcons({ game, onAd, onPass, onEvent, ads }: { game: Game; onAd?: (what: BuffId) => void; onPass?: () => void; onEvent?: () => void; ads: boolean }) {
+function SideIcons({ game, onAd, onPass, onEvent, ads }: { game: Game; onAd?: (what: BuffId | 'gems') => void; onPass?: () => void; onEvent?: () => void; ads: boolean }) {
   const s = game.s;
   const now = game.ctx.now();
   const sh = game.shopNow;
@@ -88,6 +88,18 @@ function SideIcons({ game, onAd, onPass, onEvent, ads }: { game: Game; onAd?: (w
           </button>
         );
       })}
+      {ads && onAd && (() => {
+        // Klejnoty za reklamę: kilka razy dziennie, także stąd (nie tylko ze sklepu).
+        const left = Math.max(0, AD.GEMS_DAY - (sh.ads.gems ?? 0));
+        return (
+          <button class={`sideic gems${left ? '' : ' spent'}`} onClick={() => onAd('gems')}
+            aria-label={`${AD.GEMS} Klejnotów za reklamę: ${left ? `zostało dziś ${left}` : 'na dziś koniec'}`}>
+            <Px src={resUrl('klejnot')} size={22} />
+            <b>+{AD.GEMS}</b>
+            {left > 0 && <i class="ad-mark" aria-hidden="true"><Px src={resUrl('reklama')} size={10} /></i>}
+          </button>
+        );
+      })()}
     </div>
     <div class="side-icons left">
       {p && onPass && (
@@ -109,7 +121,7 @@ function SideIcons({ game, onAd, onPass, onEvent, ads }: { game: Game; onAd?: (w
   );
 }
 
-export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent }: { game: Game; onTab: (t: Tab) => void; onInfo: (land: number) => void; onAd?: (what: BuffId) => void; onPass?: () => void; onEvent?: () => void }) {
+export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent }: { game: Game; onTab: (t: Tab) => void; onInfo: (land: number) => void; onAd?: (what: BuffId | 'gems') => void; onPass?: () => void; onEvent?: () => void }) {
   const [, setFrame] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
   const [loots, setLoots] = useState<Loot[]>([]);

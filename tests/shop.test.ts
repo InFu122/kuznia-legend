@@ -82,27 +82,31 @@ describe('sklep i reklamy', () => {
   it('limity dzienne, dostępność towarów i Klejnoty', () => {
     const { s } = makeGame(5);
     const sh = shopToday(undefined, T0);
-    expect(gemItemBlock(s, sh, 'ksiegi', 0)).toBe('za mało Klejnotów');
-    expect(gemItemBlock(s, sh, 'ksiegi', 100)).toBeNull();
+    expect(gemItemBlock(s, sh, 'zloto', 0)).toBe('za mało Klejnotów');
+    expect(gemItemBlock(s, sh, 'zloto', 100)).toBeNull();
     expect(gemItemBlock(s, sh, 'jajo', 1000)).toBe('jeszcze niedostępne'); // chowańce później
-    expect(gemItemBlock(s, { ...sh, n: { ksiegi: GEM_SHOP.ksiegi.day } }, 'ksiegi', 1000)).toBe('na dziś wyprzedane');
-    expect(shopToday({ ...sh, n: { ksiegi: 3 }, once: ['starter'] }, T0 + DAY).n).toEqual({});
+    expect(gemItemBlock(s, { ...sh, n: { zloto: GEM_SHOP.zloto.day } }, 'zloto', 1000)).toBe('na dziś wyprzedane');
+    // Księgi, Zwoje i Wóz rudy zniknęły ze sklepu (stare wersje gry dostaną odmowę)
+    expect(gemItemBlock(s, sh, 'ksiegi' as never, 1000)).toBe('nieznany towar');
+    expect(gemItemBlock(s, sh, 'ruda' as never, 1000)).toBe('nieznany towar');
+    expect(shopToday({ ...sh, n: { zloto: 3 }, once: ['starter'] }, T0 + DAY).n).toEqual({});
     expect(shopToday({ ...sh, once: ['starter'] }, T0 + DAY).once).toEqual(['starter']);
   });
 
   it('zakupy bez serwera: towar, prezent dnia, pakiet testowy, przepustka', () => {
     const { g, s } = makeGame(6);
-    expect(g.buyGemItem('ksiegi')).toBe(false);
+    expect(g.buyGemItem('zloto')).toBe(false);
     expect(g.buyPack('starter')).toBe(true);
     expect(s.gems).toBe(300);
     expect(s.books).toBe(10);
     expect(g.buyPack('starter')).toBe(false);
-    expect(g.buyGemItem('ksiegi')).toBe(true);
-    expect(s.gems).toBe(300 - GEM_SHOP.ksiegi.cost);
-    expect(s.books).toBe(15);
+    const gold = s.gold;
+    expect(g.buyGemItem('zloto')).toBe(true);
+    expect(s.gems).toBe(300 - GEM_SHOP.zloto.cost);
+    expect(s.gold).toBeGreaterThan(gold);
     expect(g.claimGift()).not.toBeNull();
     expect(g.claimGift()).toBeNull();
-    expect(g.buyPass()).toBe(false);          // 240 < 500
+    expect(g.buyPass()).toBe(false);          // 260 < 500
     g.buyPack('gems_550');
     expect(g.buyPass()).toBe(true);
     expect(s.pass!.prem).toBe(true);
@@ -119,9 +123,9 @@ describe('sklep i reklamy', () => {
     // nieobecność 4 h, wzmocnienie jeszcze przez 1 h → ×1,25
     s.buffs = { zloto: T0 + 3600000 };
     expect(buffMultSpan(s, 'zloto', T0, T0 + 4 * 3600000)).toBeCloseTo(1.25);
-    expect(g.adReward('gems')).toBe(true);
+    for (let i = 0; i < AD.GEMS_DAY; i++) expect(g.adReward('gems')).toBe(true);
     expect(g.adReward('gems')).toBe(false);
-    expect(s.gems).toBe(AD.GEMS);
+    expect(s.gems).toBe(AD.GEMS * AD.GEMS_DAY);
   });
 
   it('wzmocnienie rudy podwaja rudę za nieobecność', () => {

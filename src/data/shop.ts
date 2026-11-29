@@ -21,15 +21,15 @@ export const STARTER_EXTRA = { books: 10, scrolls: 2, eggs: { 2: 1 } };
 
 /* ---------- towary za Klejnoty ---------- */
 
-export type GemItemId = 'zloto' | 'ruda' | 'ksiegi' | 'kamienie' | 'zwoj' | 'siodlo' | 'jajo' | 'klucze';
+export type GemItemId = 'zloto' | 'kamienie' | 'siodlo' | 'jajo' | 'klucze';
 export interface GemItem { n: string; d: string; cost: number; day: number; need?: 'skills' | 'pets' | 'mounts' | 'dungeons' }
-/** Towary za Klejnoty z dziennym limitem (od północy UTC). */
+/**
+ * Towary za Klejnoty z dziennym limitem (od północy UTC). Listopad 2026: bez Ksiąg Wiedzy, Zwojów zaklęć i Wozu rudy
+ * (Księgi i Zwoje tylko z gry; Wóz dawał 600 najlepszej rudy dziennie, czyli wprost rzadsze przedmioty), Kamienie raz dziennie.
+ */
 export const GEM_SHOP: Record<GemItemId, GemItem> = {
   zloto: { n: 'Sakwa złota', d: 'złoto za 300 fal z najdalszego etapu', cost: 40, day: 5 },
-  ruda: { n: 'Wóz rudy', d: '200 sztuk najlepszej rudy, którą wytapiasz', cost: 50, day: 3 },
-  ksiegi: { n: 'Księgi Wiedzy ×5', d: 'do badań w Nauce', cost: 60, day: 3 },
-  kamienie: { n: 'Kamienie ×30', d: 'do gwiazdek chowańców i wierzchowców', cost: 40, day: 3 },
-  zwoj: { n: 'Zwój zaklęć', d: 'losuje umiejętność', cost: 90, day: 2, need: 'skills' },
+  kamienie: { n: 'Kamienie ×30', d: 'do gwiazdek chowańców i wierzchowców', cost: 40, day: 1 },
   siodlo: { n: 'Siodło', d: 'losuje wierzchowca', cost: 120, day: 1, need: 'mounts' },
   jajo: { n: 'Rzadkie jajo', d: 'wykluwa chowańca co najmniej rzadkiego', cost: 150, day: 1, need: 'pets' },
   klucze: { n: 'Komplet kluczy', d: 'odnawia dzisiejsze klucze do wszystkich lochów', cost: 80, day: 1, need: 'dungeons' },
@@ -57,7 +57,7 @@ export const AD_BUFFS: Record<BuffId, { n: string; d: string; mult: number; ms: 
 };
 export const BUFF_IDS = Object.keys(AD_BUFFS) as BuffId[];
 export const AD = {
-  GEMS: 5,                    // Klejnoty za reklamę w sklepie
+  GEMS: 10,                   // Klejnoty za reklamę (sklep i ikonka na polu walki)
   GEMS_DAY: 1,
   BUFF_MAX_MS: 3 * 3600000,   // kolejne reklamy przedłużają wzmocnienie najwyżej do 3 godzin naprzód
   OFFER_EVERY_MS: 4 * 60000,  // co tyle minut gry na polu walki pojawia się ikonka reklamy

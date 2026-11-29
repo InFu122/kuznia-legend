@@ -288,7 +288,7 @@ export type ModalData =
   | { kind: 'info'; k: 'forge' | 'level' | 'runes' | 'pets' | 'mounts' }
   | { kind: 'reset' }
   | { kind: 'shop'; tab?: 'sklep' | 'przepustka' | 'klejnoty' }
-  | { kind: 'adOffer'; what: BuffId }
+  | { kind: 'adOffer'; what: BuffId | 'gems' }
   | { kind: 'menu' }
   | { kind: 'ores' }
   | { kind: 'auto' }
