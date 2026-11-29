@@ -1,8 +1,8 @@
 import {
   B, DIVINE_JUMP, ENEMY_SCALE_AT_BOSS, FORGE_AT_BOSS, GOLD_CUT, GOLD_CUT_FROM, GOLD_CUT_TO, GOLD_TIME_K, GOLD_WAVES, GOLD_WAVES_GROWTH, ITEM_LVL_GROWTH, ITEM_LVL_GROWTH_HI, ITEM_LVL_SOFT,
-  FOE_GENITIVE, JUMP_TABLE, LANDS, LEGEND, ORES, ORE_LVL_V4, ORE_ORDER, RANK_MAX, RARITY_AT_BOSS, RAR, R, SLOTS, SMITH_TITLES, UPGRADE_MIN, oreRank, qMult, rAt,
+  JUMP_TABLE, LANDS, LEGEND, ORES, ORE_LVL_V4, ORE_ORDER, RANK_MAX, RARITY_AT_BOSS, RAR, R, SLOTS, SMITH_TITLES, SUBS, UPGRADE_MIN, oreRank, qMult, rAt,
 } from '../data';
-import type { Awakening, FoeType, GameState, Item } from './types';
+import type { Awakening, GameState, Item, SlotId } from './types';
 
 /** Globalny indeks trudności: kraina × 10 + etap (kampania 0–159, dalej kręgi Otchłani). */
 export const gOf = (land: number, stage: number) => land * 10 + (stage - 1);
@@ -257,35 +257,33 @@ export function dist(ore: number, lvl: number, rel = 0, ver = JUMP_V): [number, 
 
 /* ---------- cecha przebudzenia (Przebudzony, 20 000 Sławy) ---------- */
 
-/** Do wyboru przy przebudzeniu: przeciw jednemu rodzajowi wrogów albo przeciw bossom. */
-export type AwKey = FoeType | 'boss';
-export const AW_KEYS: AwKey[] = ['Bestie', 'Nieumarli', 'Demony', 'Smoki', 'boss'];
-export const AW_TYPE_V = 25;
-export const AW_BOSS_V = 15;
-/** „wobec …” — dopełniacz pełnej nazwy rodzaju wrogów. */
-export const AW_VS: Record<FoeType, string> = { Bestie: 'Bestii', Nieumarli: 'Nieumarłych', Demony: 'Demonów', Smoki: 'Smoków' };
-export const awKey = (a: Awakening): AwKey => (a.kind === 'boss' || !a.t ? 'boss' : a.t);
-export function awakeningOf(k: AwKey): Awakening {
-  return k === 'boss' ? { kind: 'boss', v: AW_BOSS_V, name: 'Pogromca' } : { kind: 'type', t: k, v: AW_TYPE_V, name: 'Zguba ' + FOE_GENITIVE[k] };
+/**
+ * Cecha przebudzenia: dodatkowa statystyka do wyboru (★), stała wartość. Liczy się do Mocy, a limity statystyk
+ * (STAT_CAPS) pilnują, żeby nie dało się przesadzić. Listopad 2026: dawniej „Zguba …” (+25% obrażeń wobec jednego
+ * rodzaju wrogów) i „Pogromca” (+15% wobec bossów) — sumowały się do +200%, a Moc tego nie pokazywała.
+ */
+export type AwStat = 'crit' | 'critd' | 'spd' | 'ls' | 'dodge' | 'regen';
+export const AW_STATS: AwStat[] = ['crit', 'critd', 'spd', 'ls', 'dodge', 'regen'];
+export const AW_V: Record<AwStat, number> = { crit: 1, critd: 4, spd: 1.5, ls: 0.5, dodge: 0.5, regen: 0.1 };
+/** Cecha na start (i podpowiedź) według miejsca w ekwipunku. */
+const AW_SLOT: Record<SlotId, AwStat> = {
+  bron: 'critd', helm: 'regen', zbroja: 'dodge', rekawice: 'crit', buty: 'spd', pas: 'ls', pierscien: 'crit', amulet: 'critd',
+};
+export const awakeningOf = (s: AwStat): Awakening => ({ s, v: AW_V[s] });
+/** „Szansa na krytyk +2%” — co daje cecha. */
+export const awText = (a: Awakening) => `${SUBS[a.s].n} +${String(a.v).replace('.', ',')}${SUBS[a.s].u}`;
+/** Cecha na start: według miejsca w ekwipunku (gracz zmienia ją pierwszy raz za darmo). */
+export function awakeningFor(it: Pick<Item, 'slot'>): Awakening {
+  return awakeningOf(AW_SLOT[it.slot] ?? 'crit');
 }
-/** Co daje cecha — jednym zdaniem. */
-export const awText = (a: Awakening) => `+${a.v}% obrażeń wobec ${a.kind === 'boss' || !a.t ? 'bossów' : AW_VS[a.t]}`;
-/** Podpowiedź (i cecha domyślna): skąd przedmiot ma najwięcej Sławy — rodzaj wrogów albo bossowie. */
-export function awakeningFor(it: Item): Awakening {
-  const bossFame = (it.bosses || 0) * B.FAME_BOSS;
-  let best: FoeType | null = null;
-  let bv = 0;
-  for (const [t, v] of Object.entries(it.kills ?? {}) as [FoeType, number][]) if (v > bv) { bv = v; best = t; }
-  return awakeningOf(bossFame > bv || !best ? 'boss' : best);
-}
-/** Cecha z zapisu: tylko znane wartości (siła i imię zawsze z tabeli), inaczej brak. */
+/** Cecha z zapisu: tylko znane statystyki (wartość zawsze z tabeli). Dawne cechy (Zguba, Pogromca) — brak. */
 export function normAwakening(aw: unknown): Awakening | null {
   if (!aw || typeof aw !== 'object') return null;
   const a = aw as Partial<Awakening>;
-  if (a.kind === 'boss') return awakeningOf('boss');
-  if (a.kind === 'type' && a.t && (AW_KEYS as string[]).includes(a.t)) return awakeningOf(a.t);
-  return null;
+  return a.s && (AW_STATS as string[]).includes(a.s) ? awakeningOf(a.s) : null;
 }
+/** Czy w zapisie jest cecha sprzed listopada 2026 (Zguba / Pogromca) — przy przeniesieniu gracz wybiera od nowa za darmo. */
+export const oldAwakening = (aw: unknown) => !!aw && typeof aw === 'object' && 'kind' in (aw as object);
 
 export const legStage = (fame: number) => (fame >= LEGEND[3].at ? 3 : fame >= LEGEND[2].at ? 2 : fame >= LEGEND[1].at ? 1 : 0);
 
@@ -307,7 +305,25 @@ export function baseName(it: Item): string {
   const adj = ORES[it.ore].adj[it.g === 'm' ? 0 : it.g === 'f' ? 1 : 2];
   return adj + ' ' + it.kind;
 }
-export const itemName = (it: Item) => (it.aw ? it.aw.name : it.r === R.BOSKI ? divineName(it) : baseName(it));
+/** Nazwa przedmiotu: Boski ma własne imię, reszta — nazwę z rudy i rodzaju (cecha przebudzenia nie zmienia nazwy). */
+/** Ile Sławy przejmie nowy przedmiot od założonego `old` (połowa; stary zostaje przetopiony). */
+export const fameFrom = (old: Item | null | undefined): number => (old && old.fame > 0 ? Math.floor(old.fame * B.LEGEND_TRANSFER) : 0);
+/** Cecha ★ po przejęciu legendy: ta, którą gracz wybrał w starym przedmiocie (albo domyślna dla miejsca). */
+export const inheritedAw = (it: Pick<Item, 'slot'>, old: Item | null | undefined): Awakening =>
+  old?.aw ? awakeningOf(old.aw.s) : awakeningFor(it);
+/**
+ * Przedmiot tak, jak będzie wyglądał zaraz po założeniu w miejsce `old`: z przejętą Sławą, progiem legendy i cechą ★.
+ * Porównanie (Moc +/−, auto-wytop) liczy właśnie to — inaczej słabszy „goły” przedmiot wypadałby gorzej, choć
+ * po założeniu od razu byłby Przebudzony.
+ */
+export function asEquipped(it: Item, old: Item | null | undefined): Item {
+  const t = old && old.id !== it.id ? fameFrom(old) : 0;
+  if (!t) return it;
+  const fame = it.fame + t;
+  const ls = Math.max(it.ls || 0, legStage(fame));
+  return { ...it, fame, ls, aw: ls >= 3 ? it.aw ?? inheritedAw(it, old) : it.aw };
+}
+export const itemName = (it: Item) => (it.r === R.BOSKI ? divineName(it) : baseName(it));
 
 export function smithTitle(fame: number) {
   let t: (typeof SMITH_TITLES)[number] = SMITH_TITLES[0];

@@ -8,7 +8,7 @@ import { equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScr
 import { canClaimLogin, claimChest, claimLogin, claimMission, claimable, ensureMissions } from './missions';
 import { tutTick } from './tutorial';
 import { autoHandle, autoTarget, autoTargets, canSmelt, equip, refine, sell, smelt, startUpgrade, tickForge, upgradeCost, upgradeTime, refineTo } from './forge';
-import { itemName, type AwKey } from './formulas';
+import { itemName, type AwStat } from './formulas';
 import { setAwakening } from './legend';
 import { devFinish, devForge, devLand, devMax, devResources } from './dev';
 import { allMods, techKey } from './mods';
@@ -375,7 +375,7 @@ export class Game {
   levelPreview(kind: 'pet' | 'mount', id: PetId | MountId) { return levelPreview(this.ctx, kind, id); }
   useSeal(slot: SlotId) { const ok = useSeal(this.ctx, slot); this.changed(); return ok; }
   /** Wybór albo zmiana cechy przebudzenia założonego przedmiotu (pierwszy wybór darmowy, potem złoto). */
-  setAwakening(slot: SlotId, key: AwKey) { const ok = setAwakening(this.ctx, slot, key); this.changed(); return ok; }
+  setAwakening(slot: SlotId, key: AwStat) { const ok = setAwakening(this.ctx, slot, key); this.changed(); return ok; }
   /** „Załóż najlepsze”: umiejętności, chowaniec albo wierzchowiec dające najwięcej Mocy. */
   equipBest(what: 'skills' | 'pet' | 'mount'): boolean {
     const ok = what === 'skills' ? equipBestSkills(this.ctx) : what === 'pet' ? selectBestPet(this.ctx) : selectBestMount(this.ctx);

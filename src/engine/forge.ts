@@ -1,7 +1,7 @@
 import { B, GOLD_SKIN_FORGE, ELEM, FORGE_UNLOCKS, ORES, QUAL, QUAL_UNIQ_IV, R, RANK_MAX, RAR, REFINE, SET_FORGE_LVL, SLOTS, SLOT_ORDER, SUBS, SUB_IDS, landDef, qMult, rAt, rGe, rRank, subMult } from '../data';
 import { discover } from './achievements';
 import { toast, type Ctx } from './context';
-import { JUMP_V, dropChance, itemLevelFor, itemName, jumpChances, maxJump, oreNominal, pityAllowed, sellPrice, smeltRarity, upCost, upTime } from './formulas';
+import { JUMP_V, awText, dropChance, inheritedAw, itemLevelFor, itemName, legStage, jumpChances, maxJump, oreNominal, pityAllowed, sellPrice, smeltRarity, upCost, upTime } from './formulas';
 import { checkLegend } from './legend';
 import { allMods } from './mods';
 import { track } from './missions';
@@ -126,8 +126,13 @@ export function equip(ctx: Ctx, it: Item, quiet: boolean): void {
         const key = k as keyof Item['kills'];
         it.kills[key] = (it.kills[key] ?? 0) + Math.floor((v ?? 0) * B.LEGEND_TRANSFER);
       }
+      // Od razu Przebudzony dzięki przejętej Sławie: zostaje cecha ★ wybrana w starym (bez ponownego wyboru).
+      const heir = !it.aw && old.aw && legStage(it.fame) >= 3;
+      if (heir) { it.aw = inheritedAw(it, old); it.awc = old.awc ?? 0; }
       // Komunikat tylko dla przedmiotu, który już przekroczył próg legendy — na początku gry to szum.
-      if (!quiet && t > 0 && (old.ls || 0) > 0) toast(ctx, `Przetopienie legendy: nowy przedmiot przejmuje ${t} Sławy Czynów`);
+      if (!quiet && t > 0 && (old.ls || 0) > 0) {
+        toast(ctx, heir ? `Nowy przedmiot przejmuje ${t} Sławy: od razu Przebudzony, ★ ${awText(it.aw!)}` : `Przetopienie legendy: nowy przedmiot przejmuje ${t} Sławy Czynów`, 'good');
+      }
     }
     s.gold += sellFor(s, old);
   }

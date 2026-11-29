@@ -1,37 +1,35 @@
-// Wybór cechy przebudzenia (okno przebudzenia i okno założonego przedmiotu): pięć cech z podpowiedzią,
-// z kim gracz walczy teraz i kogo spotka dalej w kampanii. Pierwszy wybór darmowy, potem zmiana za złoto.
+// Wybór cechy przebudzenia (okno przebudzenia i okno założonego przedmiotu): dodatkowa statystyka (★).
+// Pierwszy wybór darmowy, potem zmiana za złoto.
 import { useState } from 'preact/hooks';
-import { landDef } from '../data';
+import { STAT_CAPS, SUBS } from '../data';
 import type { Game } from '../engine/game';
-import { AW_KEYS, awKey, awText, awakeningOf, type AwKey } from '../engine/formulas';
+import { AW_STATS, AW_V, awakeningOf, type AwStat } from '../engine/formulas';
 import { awChangeCost } from '../engine/legend';
-import type { FoeType, SlotId } from '../engine/types';
+import { allMods } from '../engine/mods';
+import { computeStats, extraOf } from '../engine/stats';
+import type { SlotId } from '../engine/types';
 import { fmt } from './format';
 
-/** Rodzaje wrogów w najbliższych krainach za najdalszą zdobytą (dokąd gracz zmierza). */
-function aheadTypes(game: Game): FoeType[] {
-  const s = game.s;
-  const out = new Set<FoeType>();
-  for (let i = s.maxLand + 1; i <= s.maxLand + 3; i++) out.add(landDef(i).type);
-  return [...out];
-}
+const num = (v: number) => String(v).replace('.', ',');
 
 export function AwakenChoice({ game, slot, onDone }: { game: Game; slot: SlotId; onDone?: () => void }) {
   const s = game.s;
   const it = s.eq[slot];
-  const cur = it?.aw ? awKey(it.aw) : null;
-  const [pick, setPick] = useState<AwKey | null>(cur);
+  const cur = it?.aw?.s ?? null;
+  const [pick, setPick] = useState<AwStat | null>(cur);
   if (!it || !it.aw || !cur || !pick) return null;
   const first = (it.awc ?? 0) === 0;
   const later = awChangeCost(s, { ...it, awc: 1 });
   const cost = pick === cur ? 0 : awChangeCost(s, it);
-  const here = landDef(s.cur.land).type;
-  const ahead = aheadTypes(game);
   const lack = s.gold < cost;
-  const a = awakeningOf(pick);
+  // Limit: statystyka i tak nic by nie dodała (porównanie wyników, bo suma ułamków bywa 2,9999…).
+  // Celowo bez liczb Mocy i bez „najlepszego” wyboru: gracz sam decyduje.
+  const mods = allMods(s), extra = extraOf(s);
+  const base = computeStats({ ...s.eq, [slot]: { ...it, aw: null } }, mods, extra);
+  const capped = (k: AwStat) => computeStats({ ...s.eq, [slot]: { ...it, aw: awakeningOf(k) } }, mods, extra)[k] - base[k] < 1e-6;
   const label = pick === cur
-    ? (first ? `Zostawiam: ${a.name}` : 'To obecna cecha')
-    : first ? `Wybieram: ${a.name}` : lack ? `Za mało złota (${fmt(cost)})` : `Zmień na: ${a.name} · ${fmt(cost)} złota`;
+    ? (first ? `Zostawiam: ${SUBS[pick].n}` : 'To obecna cecha')
+    : first ? `Wybieram: ${SUBS[pick].n}` : lack ? `Za mało złota (${fmt(cost)})` : `Zmień na: ${SUBS[pick].n} · ${fmt(cost)} złota`;
   return (
     <div class="awc">
       <p class="sub awc-note">
@@ -40,20 +38,14 @@ export function AwakenChoice({ game, slot, onDone }: { game: Game; slot: SlotId;
           : <>Zmiana cechy kosztuje {fmt(later)} złota.</>}
       </p>
       <div class="awc-list" role="radiogroup" aria-label="Cecha przebudzenia">
-        {AW_KEYS.map(k => {
-          const o = awakeningOf(k);
-          return (
-            <button key={k} role="radio" aria-checked={pick === k} class={`awc-o${pick === k ? ' on' : ''}`} onClick={() => setPick(k)}>
-              <span class="awc-n"><b>{o.name}</b><small>{awText(o)}</small></span>
-              <span class="awc-tags">
-                {cur === k && <i class="cur">{first ? 'podpowiedź' : 'obecna'}</i>}
-                {k === here && <i class="here">tu walczysz</i>}
-                {k !== 'boss' && k !== here && ahead.includes(k) && <i>dalej w kampanii</i>}
-                {k === 'boss' && <i>bossowie są wszędzie</i>}
-              </span>
-            </button>
-          );
-        })}
+        {AW_STATS.map(k => (
+          <button key={k} role="radio" aria-checked={pick === k} class={`awc-o${pick === k ? ' on' : ''}`} onClick={() => setPick(k)}>
+            <span class="awc-n"><b><i class="awc-star" aria-hidden="true">★</i> {SUBS[k].n} +{num(AW_V[k])}{SUBS[k].u}</b>{capped(k) && <small>już masz limit {num(STAT_CAPS[k])}{SUBS[k].u}</small>}</span>
+            <span class="awc-tags">
+              {cur === k && <i class="cur">obecna</i>}
+            </span>
+          </button>
+        ))}
       </div>
       <button class="btn primary wide" disabled={(!first && pick === cur) || lack}
         onClick={() => { if (game.setAwakening(slot, pick) || pick === cur) onDone?.(); }}>{label}</button>
@@ -61,7 +53,7 @@ export function AwakenChoice({ game, slot, onDone }: { game: Game; slot: SlotId;
   );
 }
 
-/** Okno założonego przedmiotu: obecna cecha i „Zmień cechę” (rozwija wybór). */
+/** Okno założonego przedmiotu: zmiana cechy przebudzenia (sama cecha jest na karcie przedmiotu jako ★). */
 export function AwakenBox({ game, slot }: { game: Game; slot: SlotId }) {
   const [open, setOpen] = useState(false);
   const it = game.s.eq[slot];
@@ -70,8 +62,8 @@ export function AwakenBox({ game, slot }: { game: Game; slot: SlotId }) {
   return (
     <div class="awbox">
       <div class="row">
-        <span>Cecha: <b>{it.aw.name}</b> <small>({awText(it.aw)})</small></span>
-        {!open && <button class="btn small" onClick={() => setOpen(true)}>{first ? 'Wybierz cechę · za darmo' : 'Zmień cechę'}</button>}
+        <span><i class="awc-star" aria-hidden="true">★</i> Cecha przebudzenia{first ? <small> · wybór za darmo</small> : null}</span>
+        {!open && <button class={`btn small${first ? ' primary' : ''}`} onClick={() => setOpen(true)}>{first ? 'Wybierz' : 'Zmień'}</button>}
       </div>
       {open && <AwakenChoice game={game} slot={slot} onDone={() => setOpen(false)} />}
     </div>

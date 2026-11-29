@@ -1,8 +1,8 @@
 import { B, ELEM, PETS, SKILLS, SLOTS, STAT_CAPS, petAtkPct, skillValue, R } from '../data';
 import type { Ctx } from './context';
-import { mainVal } from './formulas';
+import { asEquipped, mainVal } from './formulas';
 import { allMods, techMods } from './mods';
-import type { FoeType, GameState, Item, Mods, SkillId, SlotId, Stats } from './types';
+import type { GameState, Item, Mods, SkillId, SlotId, Stats } from './types';
 
 /** Chowaniec i umiejętności — liczą się do Mocy, ale nie są częścią ekwipunku. */
 export interface Extra { pet?: { atk: number; int: number } | null; skills?: { id: SkillId; lvl: number }[]; heir?: Item | null; runes?: Partial<Record<SlotId, number>> }
@@ -41,8 +41,7 @@ export function skillFactor(skills: Extra['skills'], spd: number): [number, numb
 }
 
 export function computeStats(eq: GameState['eq'], mods: Mods, extra: Extra = {}): Stats {
-  let dmg = 10, hp = 100, crit = 5, critd = 50, spd = 0, ls = 0, dodge = 0, regen = 0.5, boss = 0, eldmg = 0, slow = 0, holy = 0, pog = 0;
-  const vs: Partial<Record<FoeType, number>> = {};
+  let dmg = 10, hp = 100, crit = 5, critd = 50, spd = 0, ls = 0, dodge = 0, regen = 0.5, boss = 0, eldmg = 0, slow = 0, holy = 0;
   const addSub = (id: string, v: number) => {
     switch (id) {
       case 'crit': crit += v; break;
@@ -64,10 +63,7 @@ export function computeStats(eq: GameState['eq'], mods: Mods, extra: Extra = {})
       const E = ELEM[it.el];
       if (E.eff === 'dmg') eldmg += E.v; else if (E.eff === 'slow') slow += E.v; else if (E.eff === 'ls') ls += E.v; else holy += E.v;
     }
-    if (it.aw) {
-      if (it.aw.kind === 'boss') pog += it.aw.v;
-      else if (it.aw.t) vs[it.aw.t] = (vs[it.aw.t] ?? 0) + it.aw.v;
-    }
+    if (it.aw?.s) addSub(it.aw.s, it.aw.v); // cecha przebudzenia: dodatkowa statystyka (★)
   }
   // Pamiątka Rodu (Dziedzictwo): część głównej statystyki i statystyk dodatkowych przedmiotu z poprzedniego pokolenia
   if (extra.heir) {
@@ -94,7 +90,7 @@ export function computeStats(eq: GameState['eq'], mods: Mods, extra: Extra = {})
   const [sd, sh] = skillFactor(extra.skills, spd);
   const dps = dmg * (1 + (crit / 100) * (critd / 100)) * (1 + spd / 100) * (1 + eldmg / 100) + (petInt ? petAtk * 1000 / petInt : 0);
   const power = Math.round(dps * 4 * sd + (hp * 0.4 / (1 - dodge / 100)) * sh);
-  return { dmg, hp, crit, critd, spd, ls, dodge, regen, boss, eldmg, slow, holy, pog, abyss: mods.abyssPct ?? 0, vs, aura, petAtk, petInt, power };
+  return { dmg, hp, crit, critd, spd, ls, dodge, regen, boss, eldmg, slow, holy, abyss: mods.abyssPct ?? 0, aura, petAtk, petInt, power };
 }
 
 /** Ekwipunek, którym walczy bohater: w Krypcie Bohaterów tylko przedmioty z legendą. */
@@ -120,7 +116,7 @@ export function invalidate(ctx: Ctx): void {
   ctx.b.heroHp = Math.max(1, Math.min(c.hp, ratio * c.hp));
 }
 
-/** Ile Mocy zyska (lub straci) bohater po założeniu przedmiotu. */
+/** Ile Mocy zyska (lub straci) bohater po założeniu przedmiotu (z legendą przejętą od starego). */
 export function powerDelta(ctx: Ctx, it: Item): number {
-  return computeStats({ ...ctx.s.eq, [it.slot]: it }, allMods(ctx.s), extraOf(ctx.s)).power - fullStats(ctx).power;
+  return computeStats({ ...ctx.s.eq, [it.slot]: asEquipped(it, ctx.s.eq[it.slot]) }, allMods(ctx.s), extraOf(ctx.s)).power - fullStats(ctx).power;
 }

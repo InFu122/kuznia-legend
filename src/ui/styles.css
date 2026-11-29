@@ -151,12 +151,13 @@ a.linkbtn{display:inline-block}
 .ico{width:46px; height:46px; border-radius:9px; display:grid; place-items:center; background:#140f0c; color:var(--rc); position:relative; isolation:isolate; overflow:hidden}
 .ico svg{width:22px; height:22px}
 .iname{font-weight:700; font-size:16px; line-height:1.15}
-.iname.aw{font-family:var(--f-display); font-size:21px; font-weight:500; color:var(--rc)}
 .irar{font-size:12px; color:var(--rc); font-weight:600}
 .imain{font-size:15px; font-weight:700; font-variant-numeric:tabular-nums}
 .isubs{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; font-size:13px; color:#e0d4c4; font-variant-numeric:tabular-nums}
 .iel{font-size:13px; color:var(--ember)}
-.itrait{font-size:13px; font-weight:700; background:rgba(231,190,98,.12); color:var(--straw); border-radius:6px; padding:4px 8px}
+.isubs li.isub-aw{color:var(--straw); font-weight:700}
+.isub-aw i, .awc-star{font-style:normal; color:#ffd46b; text-shadow:0 0 6px rgba(255,190,60,.55)}
+.isub-aw small{font-weight:500; color:var(--ash); font-size:.85em}
 .ileg{font-size:12px; color:var(--ash); display:flex; flex-direction:column; gap:4px}
 .ileg .bar i{background:var(--rc)}
 .isign{font-size:12px; color:var(--ash); border-top:1px dashed var(--rivet); padding-top:6px}
@@ -1762,6 +1763,10 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .lockline.rlock b{color:var(--straw)}
 .dec-rune{display:flex; align-items:center; gap:8px; margin:0; padding:8px 10px; border-radius:12px; font-size:13px; color:#bff6ff;
   background:color-mix(in srgb, #7ff0ff 9%, var(--plate-2)); box-shadow:inset 0 0 0 1px color-mix(in srgb, #7ff0ff 30%, transparent)}
+.dec-leg{display:flex; align-items:flex-start; gap:8px; margin:0; padding:8px 10px; border-radius:12px; font-size:13px; line-height:1.4;
+  color:var(--straw); background:rgba(231,190,98,.10); border:1px solid rgba(231,190,98,.35)}
+.dec-leg b{color:#ffe6a8}
+.dec-leg-ic{font-size:16px; line-height:1.2; color:#ffd46b; text-shadow:0 0 6px rgba(255,190,60,.55)}
 .runes > .row{flex-wrap:nowrap; align-items:flex-start; gap:8px} .runes .rhead{min-width:0}
 /* wiersz runy: gniazdo przy nazwie miejsca, nie w połowie wysokości */
 .runelist li{align-items:flex-start}
@@ -1870,6 +1875,7 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .ileg-steps li{display:flex; flex-direction:column; gap:1px; padding:5px 6px; border-radius:8px; background:rgba(255,255,255,.03); border:1px solid var(--rivet)}
 .ileg-steps li b{font-size:12px; color:var(--ash)}
 .ileg-steps li small{font-size:11px; line-height:1.25}
+.ileg-steps li small.ileg-b{font-weight:700}
 .ileg-steps li.done{border-color:color-mix(in srgb, var(--straw) 45%, var(--rivet))}
 .ileg-steps li.done b{color:var(--straw)}
 .ileg-steps li.next{border-style:dashed}

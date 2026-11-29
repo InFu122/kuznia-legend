@@ -1,14 +1,14 @@
 // Okno decyzji o nowym przedmiocie (wytop, zatrzymany auto-wytop, skrzynia bossa, Zbrojownia):
 // animacja dropu, nowy przedmiot obok założonego, różnice statystyk i przyciski Załóż / Sprzedaj.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { B, ELEM, ORES, QUAL, R, RAR, RAR_ORDER, SLOTS, SLOT_ORDER, SUBS, qOf, rAt, rGe, rRank, rTier } from '../data';
+import { B, ELEM, LEGEND, ORES, QUAL, R, RAR, RAR_ORDER, SLOTS, SLOT_ORDER, SUBS, qOf, rAt, rGe, rRank, rTier } from '../data';
 import { itemUrl, resUrl } from '../art/render';
 import { coinsToGold, flyToSlot, sparks } from './fx';
 import { buzz } from './haptics';
 import { runeLvl } from '../engine/runes';
 import { play } from './sound';
 import { sellFor } from '../engine/forge';
-import { dist, itemName, mainVal, maxJump, oreFloor, oreNominal } from '../engine/formulas';
+import { asEquipped, awText, dist, fameFrom, itemName, mainVal, maxJump, oreFloor, oreNominal } from '../engine/formulas';
 import type { Game } from '../engine/game';
 import { techMods } from '../engine/mods';
 import { toast } from '../engine/context';
@@ -144,6 +144,7 @@ function Stats({ cur, it }: { cur: Item | undefined; it: Item }) {
   const ids = [...new Set([...it.subs.map(x => x.id), ...(cur?.subs ?? []).map(x => x.id)])] as SubId[];
   for (const id of ids) rows.push({ k: id, n: SUBS[id].n, a: subOf(cur, id), b: subOf(it, id), f: v => '+' + f1(v) + SUBS[id].u });
   if (cur?.el || it.el) rows.push({ k: 'el', n: 'Żywioł', a: cur?.el ? 1 : 0, b: it.el ? 1 : 0, f: () => '', txt: [cur?.el ? ELEM[cur.el].el : '', it.el ? ELEM[it.el].el : ''] });
+  if (cur?.aw || it.aw) rows.push({ k: 'aw', n: '★ Cecha', a: cur?.aw ? 1 : 0, b: it.aw ? 1 : 0, f: () => '', txt: [cur?.aw ? awText(cur.aw) : '', it.aw ? awText(it.aw) : ''] });
   return (
     <div class="dstats">
       <QualRow cur={cur} it={it} />
@@ -298,6 +299,9 @@ export function DecisionView({ game, src, close }: { game: Game; src: 'pending' 
     );
   }
   const cur = s.eq[it.slot];
+  // Nowy przedmiot po założeniu: przejmie połowę Sławy starego, więc może od razu wejść na próg legendy.
+  const after = asEquipped(it, cur);
+  const legUp = (after.ls || 0) > (it.ls || 0);
   const d = Math.round(src === 'pending' ? game.pendingDelta() : game.foundDelta(0));
   const better = d >= 0;
   const empty = !cur;
@@ -368,7 +372,17 @@ export function DecisionView({ game, src, close }: { game: Game; src: 'pending' 
           <Ladder it={it} cur={cur} />
         </>
       )}
-      <Stats cur={cur} it={it} />
+      {legUp && (
+        <p class="dec-leg">
+          <span class="dec-leg-ic" aria-hidden="true">★</span>
+          <span>
+            Po założeniu przejmie <b>{fmt(fameFrom(cur))} Sławy</b>: od razu <b>{LEGEND[after.ls].n}</b>
+            {' '}(+{Math.round(LEGEND[after.ls].b * 100)}% {SLOTS[it.slot].stat === 'dmg' ? 'obrażeń' : 'zdrowia'}
+            {after.ls >= 3 && after.aw && !it.aw ? <>, ★ {awText(after.aw)}</> : ''}). Tak liczy też porównanie.
+          </span>
+        </p>
+      )}
+      <Stats cur={cur} it={after} />
       {runeLvl(s, it.slot) > 0 && (
         <p class="dec-rune"><Px src={resUrl('runa')} size={18} />Runa {SLOTS[it.slot].n} (+{runeLvl(s, it.slot) * B.RUNE_PCT}%) działa na każdy przedmiot w tym miejscu, więc i na ten, po wymianie nic nie tracisz.</p>
       )}
@@ -406,7 +420,7 @@ export function DecisionView({ game, src, close }: { game: Game; src: 'pending' 
         <button class="linkbtn" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Ukryj szczegóły' : 'Szczegóły, szanse wytopu i historia ›'}</button>
         {src === 'found' && <button class="linkbtn" onClick={close}>Zdecyduję później</button>}
       </div>
-      {more && cur && cur.fame > 0 && <p class="sub">Po zmianie połowa Sławy Czynów założonego przedmiotu ({fmt(cur.fame)}) przejdzie na nowy.</p>}
+      {more && cur && cur.fame > 0 && !legUp && <p class="sub">Po zmianie połowa Sławy Czynów założonego przedmiotu ({fmt(cur.fame)}) przejdzie na nowy.</p>}
       {more && src === 'pending' && !it.obieg && it.flvl > 0 && (
         <p class="sub dec-odds">
           Szanse tego wytopu ({ORES[it.ore].n}, kuźnia {it.flvl}): {dist(it.ore, it.flvl, techMods(s).jumpRel, it.jv ?? 1).map(([r, p], i) => <span key={r}>{i > 0 && ' · '}<span class={`rt${r}`}>{RAR[r].n} {pct(p)}</span></span>)}

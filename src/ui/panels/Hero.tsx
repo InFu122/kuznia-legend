@@ -1,11 +1,11 @@
 import { B, RAR, SLOTS, SLOT_ORDER, landDef, R, rGe, type FeatureId } from '../../data';
 import { itemName, mainVal, smithTitle } from '../../engine/formulas';
 import type { Game } from '../../engine/game';
-import type { FoeType, Item } from '../../engine/types';
+import type { Item } from '../../engine/types';
 import { useState } from 'preact/hooks';
 import { f1, fmt, pct } from '../format';
 import { LockIcon, SlotIcon } from '../icons';
-import { elemUrl, foeUrl, itemUrl, landBgUrl, resUrl, techUrl } from '../../art/render';
+import { elemUrl, itemUrl, landBgUrl, resUrl, techUrl } from '../../art/render';
 import { IconEyebrow, StatIcon } from '../Banner';
 import { Px } from '../Px';
 import { MountsView, PetsView, SkillsView } from './Companions';
@@ -56,10 +56,6 @@ export function HeroPanel({ game, onItem }: { game: Game; onItem: (it: Item) => 
   );
 }
 
-/** Rodzaje wrogów — ikonka to typowy wróg danego rodzaju. */
-const FOE_ICON: Record<FoeType, [string, string]> = {
-  Bestie: ['Leśny wilk', 'Bestii'], Nieumarli: ['Szkielet', 'Nieumarłych'], Demony: ['Chochlik', 'Demonów'], Smoki: ['Młody smok', 'Smoków'],
-};
 
 /**
  * Premie bojowe pod statystykami: zwinięte — rząd ikonek z wartościami; po dotknięciu — lista z opisami.
@@ -68,10 +64,7 @@ const FOE_ICON: Record<FoeType, [string, string]> = {
 function Bonuses({ c }: { c: Game['stats'] }) {
   const [open, setOpen] = useState(false);
   const rows: { ic: string; v: string; n: string; d?: string; px?: boolean }[] = [];
-  for (const [t, v] of Object.entries(c.vs) as [FoeType, number][]) {
-    if (v) rows.push({ ic: foeUrl(FOE_ICON[t][0], t), v: `+${f1(v)}%`, n: `Obrażenia wobec ${FOE_ICON[t][1]}`, d: 'cechy przebudzenia (Zguba …)', px: true });
-  }
-  if (c.boss + c.pog) rows.push({ ic: techUrl('w_pogromca'), v: `+${f1(c.boss + c.pog)}%`, n: 'Obrażenia wobec bossów', d: c.pog ? `w tym +${f1(c.pog)}% z cechy Pogromca` : undefined });
+  if (c.boss) rows.push({ ic: techUrl('w_pogromca'), v: `+${f1(c.boss)}%`, n: 'Obrażenia wobec bossów' });
   if (c.eldmg) rows.push({ ic: elemUrl('zar'), v: `+${f1(c.eldmg)}%`, n: 'Obrażenia z żywiołów', d: 'żywioły przedmiotów i badania' });
   if (c.holy) rows.push({ ic: elemUrl('jasn'), v: `+${f1(c.holy)}%`, n: 'Światło: wobec Nieumarłych i Demonów' });
   if (c.slow) rows.push({ ic: elemUrl('szron'), v: `−${f1(c.slow)}%`, n: 'Spowolnienie wrogów', d: 'wrogowie atakują wolniej' });

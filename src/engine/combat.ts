@@ -104,8 +104,8 @@ function tickFx(fx: Fx, ms: number): void {
 /** Premia procentowa do obrażeń wobec danego wroga (żywioły, typ, bossowie). */
 function bonusVs(ctx: Ctx, st: Stats, e: Enemy): number {
   const a = arena(ctx);
-  let bonus = (a.elem ? st.eldmg : 0) + (st.vs[e.type] ?? 0);
-  if (e.boss) bonus += st.boss + st.pog;
+  let bonus = a.elem ? st.eldmg : 0;
+  if (e.boss) bonus += st.boss;
   if (ctx.b.mode === 'camp' && isAbyss(ctx.s.cur.land)) bonus += st.abyss; // Zew Otchłani
   if (a.elem && (e.type === 'Nieumarli' || e.type === 'Demony')) bonus += st.holy;
   if (ctx.b.fx.dmgT > 0) bonus += ctx.b.fx.dmgV;

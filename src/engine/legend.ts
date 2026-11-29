@@ -1,11 +1,11 @@
 // Legenda przedmiotu: założone przedmioty zbierają Sławę Czynów (1 za wroga, 50 za bossa, Pieczęcie Legendy).
 // Progi: Zahartowany (1 000, +5% statystyki głównej), Sławny (5 000, +10%), Przebudzony (20 000, +15% i cecha).
-// Cechę przebudzenia wybiera gracz: Zguba jednego rodzaju wrogów (+25% obrażeń wobec nich) albo Pogromca (+15% wobec bossów).
-// Gra podpowiada (i ustawia na start) to, z czego przedmiot ma najwięcej Sławy. Pierwszy wybór jest darmowy (także dla
-// przedmiotów przebudzonych, zanim dało się wybierać), każda kolejna zmiana kosztuje złoto (B.AW_CHANGE_WAVES fal).
+// Cechę przebudzenia wybiera gracz: dodatkową statystykę (★) — krytyk, obrażenia krytyczne, szybkość ataku, kradzież
+// życia, unik albo regeneracja. Na start gra ustawia podpowiedź według miejsca w ekwipunku. Pierwszy wybór jest darmowy
+// (także po przeniesieniu dawnych cech), każda kolejna zmiana kosztuje złoto (B.AW_CHANGE_WAVES fal).
 import { B, LEGEND } from '../data';
 import { toast, type Ctx } from './context';
-import { AW_KEYS, awKey, awakeningFor, awakeningOf, baseName, goldWaveOf, legStage, type AwKey } from './formulas';
+import { AW_STATS, awText, awakeningFor, awakeningOf, baseName, goldWaveOf, legStage, type AwStat } from './formulas';
 import { invalidate } from './stats';
 import type { FoeType, GameState, Item, SlotId } from './types';
 
@@ -45,11 +45,11 @@ export function awChangeCost(s: Pick<GameState, 'bestG' | 'forge'>, it: Item): n
  * Wybór albo zmiana cechy przebudzonego przedmiotu założonego w `slot`. Wybranie tej samej cechy przy pierwszym
  * wyborze tylko go potwierdza (bez kosztu); później ta sama cecha nic nie zmienia.
  */
-export function setAwakening(ctx: Ctx, slot: SlotId, key: AwKey): boolean {
+export function setAwakening(ctx: Ctx, slot: SlotId, key: AwStat): boolean {
   const s = ctx.s;
   const it = s.eq[slot];
-  if (!it || !it.aw || !AW_KEYS.includes(key)) return false;
-  const same = awKey(it.aw) === key;
+  if (!it || !it.aw || !AW_STATS.includes(key)) return false;
+  const same = it.aw.s === key;
   const first = (it.awc ?? 0) === 0;
   if (same && !first) return false;
   const cost = same ? 0 : awChangeCost(s, it);
@@ -57,7 +57,7 @@ export function setAwakening(ctx: Ctx, slot: SlotId, key: AwKey): boolean {
   s.gold -= cost;
   it.aw = awakeningOf(key);
   it.awc = (it.awc ?? 0) + 1;
-  if (!same) toast(ctx, `${baseName(it)}, nowa cecha: ${it.aw.name}`, 'good');
+  if (!same) toast(ctx, `${baseName(it)}, nowa cecha: ★ ${awText(it.aw)}`, 'good');
   ctx.dirty = true;
   invalidate(ctx);
   return true;

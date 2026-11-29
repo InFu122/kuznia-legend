@@ -68,7 +68,8 @@ export interface DungRun {
 
 export interface Sub { id: SubId; v: number }
 
-export interface Awakening { kind: 'boss' | 'type'; t?: FoeType; v: number; name: string }
+/** Cecha przebudzenia: dodatkowa statystyka (★) — `s` jak w statystykach dodatkowych, `v` z tabeli AW_V. */
+export interface Awakening { s: 'crit' | 'critd' | 'spd' | 'ls' | 'dodge' | 'regen'; v: number }
 
 export interface Item {
   id: number;
@@ -225,9 +226,8 @@ export interface Battle {
 
 export interface Stats {
   dmg: number; hp: number; crit: number; critd: number; spd: number; ls: number; dodge: number; regen: number;
-  boss: number; eldmg: number; slow: number; holy: number; pog: number;
+  boss: number; eldmg: number; slow: number; holy: number;
   abyss: number;       // premia do obrażeń wobec wrogów Otchłani (Zew Otchłani)
-  vs: Partial<Record<FoeType, number>>;
   aura: number;        // Boska aura: ile założonych przedmiotów Boskich (każdy daje B.DIVINE_AURA % obrażeń i zdrowia)
   petAtk: number;      // obrażenia chowańca na trafienie (wartość)
   petInt: number;      // odstęp ataków chowańca (ms), 0 = brak

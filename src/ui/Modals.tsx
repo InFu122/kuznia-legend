@@ -156,7 +156,7 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
         <>
           <div class="eyebrow">Przebudzenie · {fmt(LEGEND[3].at)} Sławy Czynów</div>
           <div class="h">{baseName(m.item)}</div>
-          <p class="sub">Przedmiot się przebudził: +{Math.round(LEGEND[3].b * 100)}% do statystyki głównej i <b>cecha do wyboru</b>: przeciw komu ma być silniejszy. Cecha da mu też nowe imię.</p>
+          <p class="sub">Przedmiot się przebudził: +{Math.round(LEGEND[3].b * 100)}% do statystyki głównej i <b>dodatkowa statystyka do wyboru</b> (★).</p>
           {s.eq[m.item.slot]?.id === m.item.id
             ? <AwakenChoice game={game} slot={m.item.slot} onDone={close} />
             : <><ItemCard it={m.item} /><Close onClose={close} label="Dalej" /></>}
