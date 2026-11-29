@@ -3280,11 +3280,7 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .lday-today.soon{background:#3a2e25; color:var(--ash)}
 .lday.now{border-color:var(--straw); box-shadow:0 0 0 1px var(--straw) inset, 0 0 16px -4px var(--straw)}
 .lday.now .lday-n{color:var(--straw)}
-.lday.got{opacity:.5}
-.lday.got .lday-ic{filter:saturate(.4)}
-.lday-ok{position:absolute; top:50%; left:50%; transform:translate(-50%,-30%) rotate(-12deg); width:38px; height:38px; border-radius:50%;
-  display:grid; place-items:center; font-style:normal; font-size:22px; font-weight:900; color:#0d1a0f; background:rgba(91,212,110,.92);
-  box-shadow:0 0 0 3px rgba(13,26,15,.6)}
+.lday.got{opacity:.42; filter:grayscale(1)}
 .lday.big{grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:6px 12px; padding:10px 12px 12px;
   background:radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--r3) 22%, var(--plate-2)), var(--plate-2)); border-color:color-mix(in srgb, var(--r3) 55%, var(--rivet))}
 .lday.big .lday-n{flex-basis:100%; color:var(--r3)}

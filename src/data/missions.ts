@@ -32,7 +32,7 @@ export const WEEKLY_BOOKS = 5;
 /** Misja „Załóż nowe przedmioty” tylko do tego poziomu kuźni (później lepszy przedmiot trafia się rzadko). */
 export const EQUIP_MISSION_MAX_FORGE = 25;
 
-/** Kalendarz logowania: 7 dni, 7. dnia epicki Zwój (losowanie od rzadkości Epicki wzwyż). */
+/** Kalendarz logowania: 7 dni, 7. dnia epicka umiejętność (od razu losowanie od rzadkości Epicki wzwyż, to nie przedmiot). */
 export const LOGIN_DAYS = [
   { n: 'Sakiewka złota' },
   { n: 'Worek rudy' },
@@ -40,7 +40,7 @@ export const LOGIN_DAYS = [
   { n: 'Zwoje zaklęć' },
   { n: 'Rzadka ruda' },
   { n: 'Kamienie i jajo' },
-  { n: 'Epicki Zwój zaklęć' },
+  { n: 'Epicka umiejętność' },
 ] as const;
 
 /* ---------- samouczek ---------- */

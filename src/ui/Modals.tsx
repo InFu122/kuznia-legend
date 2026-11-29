@@ -4,6 +4,7 @@ import {
   MOUNTS_UNLOCK_LAND, PETS_UNLOCK_LAND, SKILLS, SKILL_MAX, STARS_MAX, TECH, TECH_UNLOCK_FORGE, FORGE_UNLOCKS, FEATURES, ORE_ORDER, rAt, rRank, type FeatureId, isRareOre, oreShares, setOfLand, landDef, LEGEND, ABYSS_FROM, actName, isAbyss, abyssCircle, QUAL, QUAL_UNIQ_IV } from '../data';
 import type { MountId, PetId, SkillId } from '../engine/types';
 import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo } from './panels/InfoSheets';
+import { Component } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
 import { toast } from '../engine/context';
@@ -57,6 +58,25 @@ import type { Tab } from './icons';
  * Ramka okna: przycisk „Wróć” u góry (zostaje widoczny przy przewijaniu), zamknięcie dotknięciem obok okna
  * i przyciskiem „wstecz” telefonu. Okna z decyzją (`locked`) nie zamykają się same — „wstecz” nic w nich nie robi.
  */
+/**
+ * Błąd w treści jednego okna nie może zablokować całej gry: zamiast pustego okna, po którym nic się nie da kliknąć,
+ * gracz widzi krótki komunikat i może okno zamknąć.
+ */
+class WindowGuard extends Component<{ onClose: () => void; children: ComponentChildren }, { err: boolean }> {
+  state = { err: false };
+  static getDerivedStateFromError() { return { err: true }; }
+  componentDidCatch(e: unknown) { console.error('[okno]', e); }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (
+      <>
+        <p class="sub">Coś poszło nie tak w tym oknie. Zamknij je i spróbuj ponownie.</p>
+        <button class="btn primary" onClick={this.props.onClose}>Zamknij</button>
+      </>
+    );
+  }
+}
+
 export function ModalShell({ locked, onClose, children, cls = '' }: { locked: boolean; onClose: () => void; children: ComponentChildren; cls?: string }) {
   const close = useRef(onClose);
   close.current = onClose;
@@ -71,7 +91,7 @@ export function ModalShell({ locked, onClose, children, cls = '' }: { locked: bo
             <button class="modal-back" onClick={onClose} aria-label="Wróć, zamknij okno"><span aria-hidden="true">‹</span> Wróć</button>
           </div>
         )}
-        {children}
+        <WindowGuard onClose={onClose}>{children}</WindowGuard>
       </div>
     </div>
   );

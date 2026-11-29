@@ -92,7 +92,7 @@ describe('misje', () => {
 });
 
 describe('kalendarz logowania', () => {
-  it('jedna nagroda dziennie, 7. dnia epicki Zwój', () => {
+  it('jedna nagroda dziennie, 7. dnia epicka umiejętność', () => {
     const { ctx, s, advance } = makeGame();
     s.bestG = 10; // umiejętności odblokowane
     for (let d = 0; d < 6; d++) {

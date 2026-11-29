@@ -41,7 +41,7 @@ export function openScroll(ctx: Ctx): DrawResult<SkillId> | null {
   return drawSkill(ctx, 0);
 }
 
-/** Losuje umiejętność od rzadkości `min` (epicki Zwój z kalendarza: min = 3). */
+/** Losuje umiejętność od rzadkości `min` (epicka umiejętność z kalendarza i Skrzyni tygodnia: min = 3). */
 export function drawSkill(ctx: Ctx, min: number): DrawResult<SkillId> {
   const s = ctx.s;
   const r = drawRarity(ctx, min);

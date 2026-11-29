@@ -93,7 +93,7 @@ export function claimMission(ctx: Ctx, scope: 'daily' | 'weekly', i: number): Re
   return r;
 }
 
-/** Skrzynia za komplet misji tygodniowych: Epicki Zwój zaklęć (jak 7. dzień kalendarza), rzadka ruda i Księgi. */
+/** Skrzynia za komplet misji tygodniowych: epicka umiejętność (losowanie jak 7. dnia kalendarza), rzadka ruda i Księgi. */
 export function weekChestReward(s: GameState): Reward {
   const L = landDef(s.maxLand);
   const r: Reward = { ores: { [L.rare]: 8 }, books: 5 };
@@ -112,7 +112,7 @@ export function claimWeekChest(ctx: Ctx): { reward: Reward; skill: { id: SkillId
   grant(ctx, reward);
   const skill = skillsUnlocked(s) ? drawSkill(ctx, 3) : null;
   ctx.emit({ t: 'sfx', k: 'rare', r: 3 });
-  if (skill) toast(ctx, `Epicki Zwój: ${SKILLS[skill.id].n}${skill.dupe ? ' (kopia)' : ''}`, 'good');
+  if (skill) toast(ctx, `Epicka umiejętność: ${SKILLS[skill.id].n}${skill.dupe ? ' (kopia)' : ''}`, 'good');
   ctx.dirty = true;
   return { reward, skill };
 }
@@ -165,7 +165,7 @@ export function claimLogin(ctx: Ctx): { idx: number; reward: Reward; skill: { id
   s.login = { last: todayStr(ctx.now()), idx: (idx + 1) % LOGIN_DAYS.length };
   s.stats.days = (s.stats.days || 0) + 1;
   ctx.emit({ t: 'sfx', k: idx === 6 ? 'rare' : 'claim', r: 3 });
-  if (skill) toast(ctx, `Epicki Zwój: ${SKILLS[skill.id].n}${skill.dupe ? ' (kopia)' : ''}`, 'good');
+  if (skill) toast(ctx, `Epicka umiejętność: ${SKILLS[skill.id].n}${skill.dupe ? ' (kopia)' : ''}`, 'good');
   ctx.dirty = true;
   return { idx, reward, skill };
 }

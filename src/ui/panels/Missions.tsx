@@ -6,7 +6,7 @@ import type { Mission, MissionKind, Reward } from '../../engine/types';
 import { fmt, tfmt } from '../format';
 import { RewardIcons, rewardChips } from '../RewardIcons';
 import { Px } from '../Px';
-import { resUrl, techUrl } from '../../art/render';
+import { resUrl, skillUrl, techUrl } from '../../art/render';
 import { achCount } from '../../engine/achievements';
 import { skillsUnlocked } from '../../engine/companions';
 import { AchievementsView } from './Achievements';
@@ -18,7 +18,7 @@ const TABS: [Tab, string][] = [['daily', 'Dzienne'], ['weekly', 'Tygodniowe'], [
 /** Ikona misji: od razu widać, czego dotyczy. */
 const MICON: Record<MissionKind, () => string> = {
   smelt: () => resUrl('kowadlo'), wave: () => resUrl('moc'), boss: () => techUrl('w_pogromca'), jump: () => resUrl('iskra'),
-  sell: () => resUrl('zloto'), equip: () => resUrl('tarcza'), dung: () => resUrl('klucz'), research: () => resUrl('ksiega'), scroll: () => resUrl('zwoj'),
+  sell: () => resUrl('zloto'), equip: () => skillUrl('tarcza'), dung: () => resUrl('klucz'), research: () => resUrl('ksiega'), scroll: () => resUrl('zwoj'),
 };
 
 /** Nagroda krótko: ikonka i liczba (pełny opis w podpowiedzi). */
@@ -56,7 +56,7 @@ function ChestCard({ title, list, ready, opened, reward, tier, epic, onOpen }: {
         <div class="mchest-h"><b>{title}</b><span>{opened ? 'odebrana' : `${got}/${list.length}`}</span></div>
         <div class="mchest-seg" aria-hidden="true">{list.map((m, i) => <i key={i} class={m.claimed ? 'on' : m.n >= m.goal ? 'half' : ''} />)}</div>
         <div class="mchest-rw">
-          {epic && <span class="rwi"><span class="rwc rt3"><Px src={resUrl('zwoj')} size={16} /><span><b>Epicki</b> Zwój zaklęć</span></span></span>}
+          {epic && <span class="rwi"><span class="rwc rt3"><Px src={resUrl('zwoj')} size={16} /><span><b>Epicka</b> umiejętność</span></span></span>}
           <RewardIcons r={reward} size={16} />
         </div>
       </div>
@@ -135,14 +135,14 @@ function LoginView({ game }: { game: Game }) {
           const chips = rewardChips(r);
           const epic = i === 6 && !chips.length;
           return (
-            <div key={i} class={`lday ${state}${i === 6 ? ' big' : ''}`}>
+            <div key={i} class={`lday ${state}${i === 6 ? ' big' : ''}`} aria-label={state === 'got' ? `Dzień ${i + 1}, odebrano` : undefined}>
               <span class="lday-n">Dzień {i + 1}</span>
               {state === 'now' && <span class="lday-today">Dziś</span>}
               {state === 'next' && <span class="lday-today soon">Jutro</span>}
               {epic ? (
                 <>
                   <span class="lday-ic"><Px src={resUrl('zwoj')} size={40} /></span>
-                  <span class="lday-t"><b>{d.n}</b><small>losowa umiejętność, epicka lub lepsza</small></span>
+                  <span class="lday-t"><b>{d.n}</b><small>od razu ją losujesz: Epicka albo lepsza</small></span>
                 </>
               ) : (
                 <>
@@ -150,7 +150,6 @@ function LoginView({ game }: { game: Game }) {
                   <span class="lday-t">{chips.map(c => <span key={c.key}><b>{c.n}</b> {c.nm}</span>)}</span>
                 </>
               )}
-              {state === 'got' && <i class="lday-ok" aria-label="odebrano">✓</i>}
             </div>
           );
         })}
