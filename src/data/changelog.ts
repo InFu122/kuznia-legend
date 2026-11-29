@@ -18,6 +18,14 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-11-29',
+    date: '29 listopada 2026',
+    change: [
+      'Czat klanu nie pokazuje już twoich własnych próśb o pomoc i o rudę.',
+      'Prośby, przy których nie da się już pomóc (spełnione, wygasłe albo takie, w których już pomogłeś), tracą przycisk „Pomóż”.',
+    ],
+  },
+  {
     id: '2026-11-27-b',
     date: '27 listopada 2026',
     add: [
