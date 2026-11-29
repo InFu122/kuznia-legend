@@ -16,6 +16,7 @@ import { CodexCard } from './Achievements';
 import { adsNative, privacyOptionsNeeded, showPrivacyOptions } from '../ads';
 import { GoogleLinkBox } from '../GoogleLink';
 import { pageUrl, publicUrl } from '../pages';
+import { useTabScroll } from '../tabScroll';
 import { googleAvailable } from '../../save/google';
 import { canOpenNotifySettings, enableNotify, notifyOn, notifyState, onComeBack, openNotifySettings, testNotify, type NotifyState } from '../native';
 
@@ -550,11 +551,12 @@ const readTab = (): CodexTab => {
  */
 export function CodexPanel({ game, save, onReset, onRanking, onFeedback }: { game: Game; save: SaveInfo; onReset: () => void; onRanking: () => void; onFeedback: () => void }) {
   const [tab, setTabState] = useState<CodexTab>(readTab);
-  const setTab = (t: CodexTab) => { setTabState(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* bez pamięci */ } };
+  const [segRef, toSeg] = useTabScroll();
+  const setTab = (t: CodexTab) => { setTabState(t); toSeg(); try { localStorage.setItem(TAB_KEY, t); } catch { /* bez pamięci */ } };
   const online = save.mode === 'server';
   return (
     <>
-      <div class="seg codex-seg" role="tablist" aria-label="Kodeks">
+      <div ref={segRef} class="seg codex-seg tab-anchor" role="tablist" aria-label="Kodeks">
         {CODEX_TABS.map(([k, n]) => (
           <button key={k} role="tab" data-ctab={k} aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>
         ))}

@@ -14,7 +14,8 @@ import { DuelReplay } from './DuelReplay';
 import { Avatar } from '../Avatar';
 import { showProfile } from '../profile';
 import { ArenaShopTab, LeagueBadge, LeagueTab, TokenIco } from './League';
-import { icUrl } from './ClanUi';
+import { icUrl } from './ClanUi';import { useTabScroll } from '../tabScroll';
+
 
 const errText = (e: unknown) => (e instanceof ServerError ? e.message : 'Brak połączenia z serwerem.');
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
@@ -196,6 +197,7 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
   const [st, setSt] = useState<ArenaState | null>(null);
   const [lg, setLg] = useState<LeagueState | null>(null);
   const [tab, setTab] = useState<ArenaTab>('walki');
+  const [segRef, toSeg] = useTabScroll();
   const [fight, setFight] = useState<ArenaFight | null>(null);
   const [prevStreak, setPrevStreak] = useState(0);
   const [err, setErr] = useState('');
@@ -264,9 +266,9 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
   const body = (
     <>
       <ArenaHero game={game} st={st} brief={brief} />
-      <div class="ctabs ar-tabs" role="tablist" aria-label="Arena">
+      <div ref={segRef} class="ctabs ar-tabs tab-anchor" role="tablist" aria-label="Arena">
         {TABS.map(([id, n, ic]) => (
-          <button key={id} role="tab" aria-selected={tab === id} class={tab === id ? 'on' : ''} onClick={() => { setTab(id); setNote(''); }}>
+          <button key={id} role="tab" aria-selected={tab === id} class={tab === id ? 'on' : ''} onClick={() => { setTab(id); setNote(''); toSeg(); }}>
             <Px src={icUrl(ic)} size={22} />
             <span>{n}</span>
           </button>

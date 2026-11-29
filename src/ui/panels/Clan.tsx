@@ -1,6 +1,6 @@
 // Zakładka Klan: wyszukiwanie i zakładanie klanu, a w klanie — ogłoszenie, członkowie z rolami,
 // prośby o przyjęcie, ustawienia Przywódcy i odejście z klanu oraz życie klanu (Wspólna Kuźnia, boss, pomoc, sklep).
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { B, landDef } from '../../data';
 import type { Game } from '../../engine/game';
 import { getChat } from '../../save/chat';
@@ -11,7 +11,8 @@ import { fmt } from '../format';
 import { ClanBossTab, ClanForgeTab, ClanHelpTab, ClanShopTab, errText, useAction, useClanLife, type ClanTab } from './ClanLife';
 import { ClanRaidTab, ClanWarTab } from './ClanWar';
 import { ClanCard, ClanHero, ClanTabs, ClanToday, ClanWeekCard, EmblemPicker, RoleIcon, icUrl, onClanTab, powerRank, takeClanTab, sortMembers, useEmb } from './ClanUi';
-import { Px } from '../Px';
+import { Px } from '../Px';import { useTabScroll } from '../tabScroll';
+
 
 const ROLE: Record<ClanRole, string> = { lider: 'Przywódca', zastepca: 'Zastępca', starszy: 'Starszy', czlonek: 'Członek', prosba: 'Prośba' };
 const MODE: Record<ClanMode, string> = { open: 'otwarty', request: 'na prośbę', closed: 'zamknięty' };
@@ -341,15 +342,12 @@ export function ClanPanel({ game, online, openChat }: { game: Game; online: bool
       })
       .catch(e => setErr(errText(e)));
   };
-  /** Pasek zakładek — po zmianie zakładki ekran zostaje na miejscu; gdy pasek był już nad ekranem, wraca do niego. */
-  const segRef = useRef<HTMLDivElement>(null);
+  /** Pasek zakładek — po zmianie zakładki jedzie na górę ekranu, jak w Przygodzie. */
+  const [segRef, toSeg] = useTabScroll();
   const pick = (t: ClanTab) => {
     setTab(t);
     if (Date.now() - clanLife.at > 20000) clanLife.sync(game).catch(() => {});
-    requestAnimationFrame(() => {
-      const el = segRef.current;
-      if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
-    });
+    toSeg();
   };
   useEffect(() => {
     if (!online) return;

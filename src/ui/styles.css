@@ -88,6 +88,8 @@ button:focus-visible, input:focus-visible{outline:2px solid var(--straw); outlin
 
 /* panele */
 .panel{display:flex; flex-direction:column; gap:12px}
+/* Zapas pod treścią: pasek zakładek zawsze może dojechać na górę ekranu, nawet przy krótkiej zakładce. */
+.panel:has(.tab-anchor, .adv-seg, .clan-seg-anchor)::after{content:''; flex:none; height:calc(100svh - 240px)}
 .card{background:var(--plate); border:1px solid var(--rivet); border-radius:14px; padding:14px}
 .h{font-family:var(--f-display); font-size:22px; line-height:1.1; margin:0 0 4px; font-weight:500}
 .sub{color:var(--ash); font-size:13px; margin:0}
@@ -2941,7 +2943,7 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 @media (max-width:360px){ .ar-stats{grid-template-columns:1fr 1fr} .ar-stats .ar-st:first-child{grid-column:1 / -1} .ar-rules{grid-template-columns:1fr 1fr} }
 /* Klan: pierwsze wczytanie Wojny i Smoka nie skraca strony (inaczej przeglądarka przewijała ją do góry). */
 .card.clan-wait{min-height:calc(100vh - 120px)}
-.clan-seg-anchor{scroll-margin-top:8px}
+.clan-seg-anchor, .tab-anchor{scroll-margin-top:8px}
 
 /* ---------- Przygoda: wydarzenie i przepustka jako czytelne wiersze na całą szerokość ---------- */
 .adv-banners.rows{grid-template-columns:1fr; gap:8px}
