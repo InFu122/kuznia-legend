@@ -105,14 +105,14 @@ function SideIcons({ game, onAd, onPass, onEvent, ads }: { game: Game; onAd?: (w
       {p && onPass && (
         <button class="sideic pass" onClick={onPass} aria-label={`Przepustka Kowala: poziom ${passLevel(p)}${un && un.free + un.prem ? ', nagrody do odebrania' : ''}`}>
           <Px src={resUrl('przepustka')} size={22} />
-          <b>{passLevel(p)}</b>
+          {passLevel(p) > 0 && <b>{passLevel(p)}</b>}
           {un && un.free + un.prem > 0 && <i class="dot" aria-hidden="true" />}
         </button>
       )}
       {onEvent && (
         <button class={`sideic event ev-${ev.kind}`} onClick={onEvent} aria-label={`${ev.def.n}: zdobyte nagrody ${evGot}${evTodo ? ', nagrody do odebrania' : ''}`}>
           <Px src={resUrl(eventIcon(ev.kind))} size={22} />
-          <b>{evGot}</b>
+          {evGot > 0 && <b>{evGot}</b>}
           {evTodo > 0 && <i class="dot" aria-hidden="true" />}
         </button>
       )}
@@ -179,7 +179,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent }: { game: Ga
   const waiting = bossWaiting(game.ctx);
   const st = game.stats;
   const hp = Math.max(0, b.heroHp);
-  const label = dung ? runLabel(dung) : e?.boss ? 'Boss' : waiting ? 'Farma' : `Fala ${s.cur.wave}/5`;
+  const label = dung ? runLabel(dung) : e?.boss ? 'Boss' : waiting ? 'Boss czeka' : `Fala ${s.cur.wave}/5`;
 
   const bg = dung ? dungeonBgUrl(dungScene(dung.id, game.ctx.now())) : landBgUrl(s.cur.land);
   // Po śmierci wroga przez chwilę nie ma nowego — wtedy ostatni pada i znika.

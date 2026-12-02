@@ -148,7 +148,7 @@ function Equipment({ game, onItem }: { game: Game; onItem: (it: Item) => void })
                 <span class="eqc-t">
                   <small>{SLOTS[slot].n}</small>
                   <b class={`rt${it.r}`}>{itemName(it)}</b>
-                  <span>{RAR[it.r].n} · poz. {it.lvl}</span>
+                  <span class="eqc-r"><span>{RAR[it.r].n}</span><span class="eqc-lv">poz. {it.lvl}</span></span>
                   <span class="eqc-st">{dmg ? '⚔' : '♥'} {fmt(mainVal(it))} {dmg ? 'obr.' : 'zdr.'}</span>
                 </span>
                 <span class="pips">{[1, 2, 3].map(i => <i key={i} class={(it.ls || 0) >= i ? 'on' : ''} />)}</span>

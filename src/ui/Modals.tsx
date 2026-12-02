@@ -753,10 +753,8 @@ function IntroView({ game, close }: { game: Game; close: () => void }) {
       <div class="h">Kuźnia Legend</div>
       <p class="sub">Z kuźni zostały zgliszcza. Stary mistrz wciska ci w dłonie swój młot i worek rudy: „Teraz ty jesteś kowalem. Bohater wyrusza o świcie, nie pozwól mu iść z gołymi rękami”.</p>
       <ul class="list">
-        <li>Bohater walczy sam. Ty przetapiasz rudy, które wypadają z wrogów, na ekwipunek.</li>
-        <li>Lepsza ruda to rzadsze przedmioty, a kuźnia daje szansę na przeskok o rzadkość wyżej. Z każdym poziomem kuźni wyniki są coraz lepsze.</li>
-        <li>Na początku masz tylko kuźnię i walkę, reszta odblokowuje się po kolei. Przy zablokowanych funkcjach zobaczysz kłódkę.</li>
-        <li>Założone przedmioty zbierają Sławę Czynów i w końcu budzą się z własnym imieniem.</li>
+        <li>Bohater walczy sam. Ty przetapiasz rudy, które wypadają z wrogów, na coraz lepszy ekwipunek.</li>
+        <li>Na początku masz kuźnię i walkę, reszta odblokowuje się po kolei.</li>
       </ul>
       <form class="field intro-name" onSubmit={go}>
         <label for="intro-nick">Jak się nazywasz, kowalu?</label>

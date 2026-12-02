@@ -2173,12 +2173,17 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 @media (prefers-reduced-motion: reduce){ .eqc, .eqc .eqc-ic, .eqc::after{animation:none !important} }
 .eqc-ic .rune-badge.on-slot{left:auto; right:-6px; top:auto; bottom:-6px}
 .eqc-t{display:flex; flex-direction:column; min-width:0; line-height:1.2}
-.eqc-t small{font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ash)}
+.eqc-t small{font-size:9.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ash); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .eqc-t b{font-size:12.5px; font-weight:700; line-height:1.15; margin:1px 0 2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .eqc-t span{font-size:11px; color:var(--ash); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .eqc-t .eqc-st{color:var(--frost); font-variant-numeric:tabular-nums}
+/* Rzadkość i poziom: w jednej linijce, a na wąskim ekranie poziom schodzi pod spód zamiast się ucinać. */
+.eqc-t .eqc-r{display:flex; flex-wrap:wrap; column-gap:6px; white-space:normal; overflow:visible}
+.eqc-t .eqc-r > span{white-space:nowrap}
+.eqc-t .eqc-lv{opacity:.75}
 .eqc.empty .eqc-t b{color:var(--ash)}
-.eqc .pips{position:absolute; right:8px; top:9px; display:flex; gap:3px}
+/* Kropki legendy pod ikoną przedmiotu (w rogu nachodziły na nazwę miejsca, np. NAPIERŚNIK). */
+.eqc .pips{position:absolute; left:8px; width:44px; bottom:7px; display:flex; justify-content:center; gap:3px}
 .eqc .pips i{width:5px; height:5px; border-radius:50%; background:#4a3c30}
 .eqc .pips i.on{background:var(--straw)}
 /* Kuźnia: ulepszenie, fakty o rudzie, auto-wytop, rafinacja */
@@ -2331,7 +2336,7 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .dr-foe{position:relative; display:grid; place-items:center; width:64px; height:64px}
 .dr-foe .dt-foe{position:static; width:60px; height:60px; z-index:auto}
 .dr-main{display:flex; flex-direction:column; gap:3px; min-width:0}
-.dr-name{font-family:var(--f-display); font-size:19px; line-height:1.05; text-shadow:0 1px 2px #000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dr-name{font-family:var(--f-display); font-size:19px; line-height:1.05; text-shadow:0 1px 2px #000; overflow-wrap:anywhere; text-wrap:balance}
 .dr-reward{display:inline-flex; align-items:center; gap:5px; align-self:flex-start; padding:2px 8px 2px 4px; border-radius:999px; background:rgba(14,10,7,.7); font-size:12px; font-weight:600}
 .dr-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11.5px; color:#e0d4c4; text-shadow:0 1px 2px #000}
 .dr-meta .dkeys .px, .dr-meta .dkeys img{width:15px; height:15px}

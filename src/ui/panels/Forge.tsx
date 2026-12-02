@@ -48,7 +48,7 @@ function OreFacts({ game }: { game: Game }) {
         <span><small>Przeskok</small><b>{mj === 0 ? 'brak' : mj === 1 ? 'do +1' : 'do +2'}</b></span>
         <span><small>Masz</small><b>{fmt(s.ores[o])}</b></span>
       </div>
-      {(ORES[o].d || growing) && (
+      {(ORES[o].d || growing) && f.lvl >= 2 && (
         <p class="sub ore-note">
           {ORES[o].d}{ORES[o].d && growing ? ' · ' : ''}
           {growing && <>na niskiej kuźni czasem o rzadkość niżej, od {ORES[o].v6[2]}. poziomu zawsze co najmniej <span class={`rt${goal}`}>{RAR[goal].n}</span></>}
@@ -232,7 +232,7 @@ export function ForgePanel({ game, onInfo, onFound, onMix, onDecide, onPick }: {
         </div>
         <OreFacts game={game} />
         <OddsBar d={dist(o, at, rel)} note={f.lvl < ORES[o].lvl ? `od ${ORES[o].lvl}. poziomu kuźni` : undefined} />
-        {pityOk && (
+        {pityOk && f.lvl >= 2 && (
           <div class="pity">
             <span>Gwarancja przeskoku</span>
             <div class="bar"><i style={{ width: Math.min(100, (s.pity / B.PITY_MAX) * 100) + '%' }} /></div>
@@ -261,7 +261,8 @@ export function ForgePanel({ game, onInfo, onFound, onMix, onDecide, onPick }: {
         {f.lvl < B.AUTO_FORGE_LVL && <div class="auto"><span>Auto-wytop odblokujesz na {B.AUTO_FORGE_LVL}. poziomie kuźni.</span></div>}
       </section>
 
-      <Refine game={game} />
+      {/* Rafinacja pojawia się poziom przed odblokowaniem: na samym początku to tylko kolejna zamknięta karta. */}
+      {f.lvl >= B.REFINE_FORGE_LVL - 1 && <Refine game={game} />}
     </>
   );
 }

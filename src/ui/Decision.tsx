@@ -364,7 +364,7 @@ export function DecisionView({ game, src, close }: { game: Game; src: 'pending' 
             <span class={`dc-arrow${better ? '' : ' back'}`} aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
             <DCard it={it} tag="Nowy" win={better} first={first} cls="new" iconRef={icon} />
           </div>
-          {it.jump < 0 && <div class="jump low">Kuźnia jeszcze nie opanowała tej rudy, tym razem o rzadkość niżej. Od {ORES[it.ore].v6[2]}. poziomu kuźni to się nie zdarza.</div>}
+          {it.jump < 0 && s.forge.lvl >= 2 && <div class="jump low">Kuźnia jeszcze nie opanowała tej rudy, tym razem o rzadkość niżej. Od {ORES[it.ore].v6[2]}. poziomu kuźni to się nie zdarza.</div>}
           <Ladder it={it} cur={cur} />
         </>
       )}
