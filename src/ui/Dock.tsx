@@ -71,7 +71,7 @@ export function ForgeDock({ game, onPick, onDecide, onAuto, onElem, onUniq }: { 
           <span class="dg-t"><b>Zmień rudę</b><small>brak: {ORES[o].n} · masz {ORES[other].n}</small></span>
         </button>
       ) : (
-        <button class={`btn primary btn-forge dock-go${mix ? ' mix' : ''}${uq ? ' uq' : ''}`} disabled={!ok} onClick={() => { const it = game.smeltManual(); if (it) sparks(sparkRef.current, it.r); }}>
+        <button class={`btn primary btn-forge dock-go${mix ? ' dg-mix' : ''}${uq ? ' uq' : ''}`} disabled={!ok} onClick={() => { const it = game.smeltManual(); if (it) sparks(sparkRef.current, it.r); }}>
           <Px src={oreUrl(o)} size={32} />
           <span class="dg-t">
             <b>Wytop</b><small>{sub}</small>

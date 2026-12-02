@@ -40,7 +40,8 @@ import { PowerSave } from './PowerSave';
 import { queueModal } from './modalQueue';
 import { forgeTodo, heroAny } from './todo';
 import { ArenaPanel } from './panels/Pvp';
-import { AdventureBanners } from './panels/Adventure';
+import { AdventureBanners } from './panels/Adventure';import { scrollToTop } from './tabScroll';
+
 
 /** Okna, których nie zamyka się obok ani „wstecz” — czekają na decyzję. */
 const LOCKED = new Set<ModalData['kind']>(['dungChoice', 'labChoice', 'decide', 'intro']);
@@ -171,7 +172,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     const f = TAB_FEATURE[t];
     goTab(t);
     if (f && !game.unlocked(f)) return;
-    requestAnimationFrame(() => advSegRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }));
+    scrollToTop(advSegRef.current);
   };
   // Dla przycisku „wstecz” (rejestrowanego raz przy starcie) — bieżąca zakładka i przełączanie.
   const tabRef = useRef(tab);

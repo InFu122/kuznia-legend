@@ -92,9 +92,7 @@ export function ItemCard({ it, delta, reveal, history, proof }: Props) {
         </ol>
         {history && (
           <small class="ileg-how">
-            Sława: 1 za każdego wroga, {B.FAME_BOSS} za bossa. Zbierają ją tylko założone przedmioty. Przy wymianie połowa
-            przechodzi na nowy. Progi podnoszą {S.stat === 'dmg' ? 'obrażenia' : 'zdrowie'} tego przedmiotu (nie całego bohatera)
-            i nie sumują się: Przebudzony ma razem +{Math.round(LEGEND[3].b * 100)}%, a do tego dodatkową statystykę do wyboru (★).
+            Sława rośnie za każdego wroga. Premie dotyczą tylko tego przedmiotu i się nie sumują. Po wymianie połowa Sławy przechodzi na nowy.
           </small>
         )}
         {history && (kills.length > 0 || it.bosses > 0) && <span>Czyny: {kills.join(' · ')}{it.bosses ? ' · bossowie: ' + it.bosses : ''}</span>}

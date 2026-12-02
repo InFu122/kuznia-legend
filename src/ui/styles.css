@@ -1782,9 +1782,9 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .app.el-tab{padding-bottom:calc(var(--bottom-h, 150px) + 44px)}
 .tabs-wrap.el-tab .chatpop{bottom:calc(100% + 40px)}
 .btn.dock-go{gap:10px}
-.btn.dock-go.mix{padding-block:4px}
-.dock-go.mix b{font-size:26px; line-height:1}
-.dock-go.mix small{font-size:11.5px; line-height:1.1}
+.btn.dock-go.dg-mix{padding-block:4px}
+.dock-go.dg-mix b{font-size:26px; line-height:1}
+.dock-go.dg-mix small{font-size:11.5px; line-height:1.1}
 @keyframes elGlow{0%,100%{box-shadow:0 -2px 10px -3px var(--ec)} 50%{box-shadow:0 -2px 16px -1px var(--ec)}}
 @media (prefers-reduced-motion: reduce){ .dock-el.on{animation:none} }
 
@@ -2086,9 +2086,9 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .btn.dock-go.uq{box-shadow:0 4px 0 #9a7428, inset 0 0 0 2px #fff4c8, 0 0 14px -2px #f6e7a6}
 .btn.dock-go{flex-wrap:nowrap}
 .dock-go .dg-t{flex:0 1 auto; max-width:calc(100% - 38px)}
-.btn.dock-go.mix{padding-inline:8px; gap:8px}
-.dock-go.mix > .px{width:28px; height:28px}
-.dock-go.mix .dg-add{font-size:11px}
+.btn.dock-go.dg-mix{padding-inline:8px; gap:8px}
+.dock-go.dg-mix > .px{width:28px; height:28px}
+.dock-go.dg-mix .dg-add{font-size:11px}
 .dock-go .dg-t > small{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .dock-go .dg-add{display:flex; align-items:center; gap:3px}
 .dock-go .dg-add .px{flex:none; filter:drop-shadow(0 1px 0 rgba(42,26,6,.6))}
