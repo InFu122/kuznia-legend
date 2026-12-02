@@ -4,13 +4,16 @@
 import { useRef } from 'preact/hooks';
 
 let cancelPending: (() => void) | null = null;
+let enabled = true;
+/** Ustawienie gracza (Kodeks → Ustawienia → Przewijanie do zakładek). */
+export const setTabAutoScroll = (on: boolean) => { enabled = on; if (!on) cancelPending?.(); };
 const USER_EVENTS = ['touchstart', 'pointerdown', 'wheel', 'keydown'] as const;
 const OPTS: AddEventListenerOptions = { passive: true, capture: true };
 
 /** Przewija element na górę ekranu (z uwzględnieniem scroll-margin-top); dotyk lub przewinięcie przez gracza przerywa. */
 export function scrollToTop(el: HTMLElement | null | undefined): void {
   cancelPending?.();
-  if (!el?.scrollIntoView) return;
+  if (!enabled || !el?.scrollIntoView) return;
   let alive = true;
   let timer = 0;
   const go = () => el.scrollIntoView({ block: 'start', behavior: 'smooth' });

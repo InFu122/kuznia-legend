@@ -40,7 +40,7 @@ import { PowerSave } from './PowerSave';
 import { queueModal } from './modalQueue';
 import { forgeTodo, heroAny } from './todo';
 import { ArenaPanel } from './panels/Pvp';
-import { AdventureBanners } from './panels/Adventure';import { scrollToTop } from './tabScroll';
+import { AdventureBanners } from './panels/Adventure';import { scrollToTop, setTabAutoScroll } from './tabScroll';
 
 
 /** Okna, których nie zamyka się obok ani „wstecz” — czekają na decyzję. */
@@ -69,6 +69,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   /** Otwarty profil gracza: `undefined` — zamknięty, `null` — własny. */
   const [profile, setProfile] = useState<string | null | undefined>(undefined);
   useEffect(() => onProfile(id => setProfile(id)), []);
+  setTabAutoScroll(game.s.opts.scroll !== false); // ustawienie gracza (Kodeks → Ustawienia → Ekran)
   const queue = useRef<ModalData[]>([]);
   const panelRef = useRef<HTMLElement>(null);
 

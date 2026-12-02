@@ -317,6 +317,7 @@ const OPT_SVG: Record<string, string> = {
   awake: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
   dim: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
   speed: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/>',
+  scroll: '<path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',
 };
 const OptIcon = ({ k }: { k: string }) => (
   <span class="opt-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${OPT_SVG[k]}</svg>` }} />
@@ -413,6 +414,10 @@ function SettingsGroups({ game }: { game: Game }) {
         {isNative() && <NotifyOpt game={game} />}
         <Opt ic="awake" n="Ekran nie gaśnie" d="dopóki gra jest włączona" on={s.opts.awake !== false} set={v => game.setAwake(v)} />
         {s.opts.awake !== false && <Opt ic="dim" n="Przyciemnianie" d="po minucie bez dotyku" on={s.opts.dim !== false} set={v => game.setDim(v)} />}
+      </section>
+      <section class="card opt-group">
+        <div class="eyebrow">Ekran</div>
+        <Opt ic="scroll" n="Przewijanie do zakładek" d="po wyborze zakładki ekran sam jedzie do jej paska" on={s.opts.scroll !== false} set={v => game.setScroll(v)} />
       </section>
       {game.speeds.length > 1 && (
         <section class="card opt-group">

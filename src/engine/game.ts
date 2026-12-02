@@ -408,6 +408,8 @@ export class Game {
   setAwake(on: boolean) { this.s.opts = { ...this.s.opts, awake: on }; this.ctx.dirty = true; this.changed(); }
   /** Tryb oszczędzania: przyciemnianie po minucie bez dotyku. */
   setDim(on: boolean) { this.s.opts = { ...this.s.opts, dim: on }; this.ctx.dirty = true; this.changed(); }
+  /** Automatyczne przewijanie do paska zakładek po wyborze zakładki (domyślnie włączone). */
+  setScroll(on: boolean) { this.s.opts = { ...this.s.opts, scroll: on }; this.ctx.dirty = true; this.changed(); }
   /** „Nie pokazuj ponownie” w oknie Co nowego: id wpisu albo '' (pokaż przy następnym włączeniu). */
   /** Prośba o połączenie z Google była już pokazana (raz na konto). */
   setNotifyAsked() { this.s.opts = { ...this.s.opts, nAsk: true }; this.ctx.dirty = true; this.changed(); }
