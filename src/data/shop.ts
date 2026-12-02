@@ -45,7 +45,7 @@ export const speedupGems = (ms: number, what: 'forge' | 'tech' = 'forge') =>
   (ms > 0 ? Math.max(1, Math.ceil(ms / 60000 / SPEEDUP_MIN_PER_GEM[what])) : 0);
 
 /** Darmowy prezent dnia w sklepie: złoto za 100 fal i 30 sztuk najlepszej rudy. */
-export const DAILY_GIFT = { goldWaves: 100, ore: 30 };
+export const DAILY_GIFT = { goldWaves: 500, ore: 30 };
 
 /* ---------- reklamy z nagrodą ---------- */
 

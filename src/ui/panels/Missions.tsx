@@ -147,7 +147,10 @@ function LoginView({ game }: { game: Game }) {
               ) : (
                 <>
                   <span class="lday-ic">{chips.map(c => <Px key={c.key} src={c.ic!} size={chips.length > 1 ? 26 : 32} />)}</span>
-                  <span class="lday-t">{chips.map(c => <span key={c.key}><b>{c.n}</b> {c.nm}</span>)}</span>
+                  <span class="lday-t">
+                    {chips.map(c => <span key={c.key}><b>{c.n}</b> {c.nm}</span>)}
+                    {r.uniq && <small>ruda unikalna, jakość IV–V</small>}
+                  </span>
                 </>
               )}
             </div>

@@ -83,7 +83,9 @@ function manageCompanions(g: Game): void {
   ms.daily.forEach((_, i) => g.claimMission('daily', i));
   ms.weekly.forEach((_, i) => g.claimMission('weekly', i));
   g.claimChest();
+  g.claimWeekChest();
   g.claimLogin();
+  g.claimGift();
   while (s.found.length) g.takeFound(0, g.foundDelta(0) > 0);
 }
 

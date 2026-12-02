@@ -27,6 +27,8 @@ export const MISSIONS: Record<MissionKind, MissionDef> = {
 };
 export const DAILY_COUNT = 5;
 export const WEEKLY_COUNT = 4;
+/** Nagroda za każdą misję dzienną: Księgi Wiedzy (grudzień 2026; dawniej złoto za 25 fal, niewidoczne na tle walki). */
+export const DAILY_BOOKS = 2;
 /** Nagroda tygodniowa za każdą misję: Księgi Wiedzy. */
 export const WEEKLY_BOOKS = 5;
 /** Misja „Załóż nowe przedmioty” tylko do tego poziomu kuźni (później lepszy przedmiot trafia się rzadko). */

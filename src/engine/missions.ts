@@ -1,12 +1,13 @@
 // Misje dzienne i tygodniowe oraz kalendarz logowania.
-import { DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, MISSIONS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
+import { DAILY_BOOKS, DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, MISSIONS, SETS, SET_FORGE_LVL, SET_IDS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
 import { drawSkill, petsUnlocked, skillsUnlocked } from './companions';
 import { toast, type Ctx } from './context';
 import { goldWaveOf, todayStr } from './formulas';
 import { grant } from './reward';
 import { shuffle } from './rng';
+import { bestOre } from './shop';
 import { techBlock } from './tech';
-import type { GameState, Mission, MissionKind, Reward, SkillId } from './types';
+import type { GameState, Mission, MissionKind, Reward, SetId, SkillId } from './types';
 
 /** Numer tygodnia (od poniedziałku) w czasie lokalnym. */
 export function weekStr(now: number): string {
@@ -69,15 +70,18 @@ export function track(ctx: Ctx, kind: MissionKind, n = 1): void {
   }
 }
 
-export const missionReward = (s: GameState, scope: 'daily' | 'weekly'): Reward =>
-  scope === 'daily' ? { gold: goldWaveOf(s) * 25 } : { books: WEEKLY_BOOKS };
+/**
+ * Nagrody (grudzień 2026): w misjach, skrzyniach i kalendarzu tylko to, co widać na tle zwykłej gry. Złota przybywa
+ * z każdą falą, więc „złoto za 25 fal” znikało; Księgi, Zwoje, najlepsza ruda, Kamienie, jaja i Pieczęcie cieszą.
+ */
+export const missionReward = (_s: GameState, scope: 'daily' | 'weekly'): Reward =>
+  scope === 'daily' ? { books: DAILY_BOOKS } : { books: WEEKLY_BOOKS };
 
 /** Skrzynia za komplet misji dziennych. */
 export function chestReward(s: GameState): Reward {
-  const L = landDef(s.maxLand);
-  const r: Reward = { ores: { [L.main]: 12, [L.rare]: 3 }, books: 2 };
+  const r: Reward = { ores: { [bestOre(s)]: 15 } };
   if (skillsUnlocked(s)) r.scrolls = 1;
-  if (petsUnlocked(s)) r.stones = 10;
+  if (petsUnlocked(s)) r.stones = 15;
   return r;
 }
 
@@ -96,7 +100,7 @@ export function claimMission(ctx: Ctx, scope: 'daily' | 'weekly', i: number): Re
 /** Skrzynia za komplet misji tygodniowych: epicka umiejętność (losowanie jak 7. dnia kalendarza), rzadka ruda i Księgi. */
 export function weekChestReward(s: GameState): Reward {
   const L = landDef(s.maxLand);
-  const r: Reward = { ores: { [L.rare]: 8 }, books: 5 };
+  const r: Reward = { ores: { [L.rare]: 8 }, books: 5, seals: 1 };
   if (!skillsUnlocked(s)) r.scrolls = 3;
   if (petsUnlocked(s)) r.stones = 20;
   return r;
@@ -141,16 +145,23 @@ export function claimable(ctx: Ctx): number {
 export const canClaimLogin = (ctx: Ctx) => ctx.s.login.last !== todayStr(ctx.now());
 
 /** Nagroda za dzień kalendarza (0–6). Dzień 7 losuje Zwój od rzadkości Epicki wzwyż. */
+/** Ruda unikalna na 5. dzień kalendarza: z najdalszego pokonanego bossa z zestawem (gdy rudy unikalne już się wytapia). */
+function loginUniq(s: GameState): SetId | null {
+  if (s.forge.lvl < SET_FORGE_LVL) return null;
+  const got = SET_IDS.filter(id => s.cleared[SETS[id].land]);
+  return got.length ? got.reduce((a, b) => (SETS[b].land > SETS[a].land ? b : a)) : null;
+}
+
 export function loginReward(s: GameState, idx: number): Reward {
   const L = landDef(s.maxLand);
   const g = goldWaveOf(s);
   switch (idx) {
-    case 0: return { gold: g * 60 };
-    case 1: return { ores: { [L.main]: 10 } };
+    case 0: return { gold: g * 500 };
+    case 1: return { ores: { [bestOre(s)]: 30 } };
     case 2: return { books: 3 };
     case 3: return { scrolls: 2 };
-    case 4: return { ores: { [L.rare]: 3 } };
-    case 5: return { stones: 20, eggs: { 0: 1 } };
+    case 4: { const u = loginUniq(s); return u ? { uniq: { [u]: 1 } } : { ores: { [L.rare]: 10 } }; }
+    case 5: return { stones: 20, eggs: { 2: 1 } };
     default: return skillsUnlocked(s) ? {} : { scrolls: 3 };
   }
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DAILY_COUNT, EQUIP_MISSION_MAX_FORGE, SKILLS, TECH_UNLOCK_FORGE, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT } from '../src/data';
+import { DAILY_BOOKS, DAILY_COUNT, EQUIP_MISSION_MAX_FORGE, SKILLS, TECH_UNLOCK_FORGE, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT } from '../src/data';
 import { smelt } from '../src/engine/forge';
 import { upTime } from '../src/engine/formulas';
+import { bestOre } from '../src/engine/shop';
 import { canClaimLogin, chestReady, claimChest, claimLogin, claimMission, claimWeekChest, ensureMissions, track, weekChestReady } from '../src/engine/missions';
 import { dungKeys } from '../src/engine/dungeon';
 import { gearHint } from '../src/engine/tutorial';
@@ -30,16 +31,16 @@ describe('misje', () => {
     expect(claimMission(ctx, 'daily', 0)).toBeNull();
     for (let i = 0; i < m.goal; i++) smelt(ctx, 1, null);
     expect(m.n).toBe(m.goal);
-    const gold = s.gold;
+    const books0 = s.books;
     expect(claimMission(ctx, 'daily', 0)).not.toBeNull();
-    expect(s.gold).toBeGreaterThan(gold);
+    expect(s.books).toBe(books0 + DAILY_BOOKS); // misja dzienna: Księgi Wiedzy
     expect(claimMission(ctx, 'daily', 0)).toBeNull(); // drugi raz nie
     for (const x of s.missions.daily) { x.n = x.goal; }
     s.missions.daily.forEach((_, i) => claimMission(ctx, 'daily', i));
     expect(chestReady(s)).toBe(true);
-    const books = s.books;
+    const best = bestOre(s), ore = s.ores[best];
     expect(claimChest(ctx)).not.toBeNull();
-    expect(s.books).toBe(books + 2);
+    expect(s.ores[best]).toBe(ore + 15); // skrzynia: najlepsza ruda, którą kuźnia wytapia
     expect(claimChest(ctx)).toBeNull();
   });
 
@@ -70,9 +71,10 @@ describe('misje', () => {
     expect(weekChestReady(s)).toBe(false);
     s.missions.weekly.forEach((m, i) => { m.n = m.goal; claimMission(ctx, 'weekly', i); });
     expect(weekChestReady(s)).toBe(true);
-    const books = s.books;
+    const books = s.books, seals = s.seals;
     expect(claimWeekChest(ctx)).not.toBeNull();
     expect(s.books).toBe(books + 5);
+    expect(s.seals).toBe(seals + 1); // Pieczęć Legendy w Skrzyni tygodnia
     expect(claimWeekChest(ctx)).toBeNull();
     advance(7 * 24 * 3600 * 1000);
     ensureMissions(ctx);
