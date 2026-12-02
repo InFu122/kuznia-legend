@@ -359,12 +359,12 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
         </div>
       </div>
       {modal && (
-        <ModalShell locked={LOCKED.has(modal.kind)} onClose={close} cls={modal.kind === 'menu' || modal.kind === 'auto' || modal.kind === 'music' ? 'sheet' : modal.kind === 'ores' ? 'sheet ores-sheet' : ''}>
+        <ModalShell name={modal.kind} locked={LOCKED.has(modal.kind)} onClose={close} cls={modal.kind === 'menu' || modal.kind === 'auto' || modal.kind === 'music' ? 'sheet' : modal.kind === 'ores' ? 'sheet ores-sheet' : ''}>
           <ModalView m={modal} game={game} close={close} goTab={t => goTab(t)} onFeature={id => setFeat(id)} />
         </ModalShell>
       )}
       {profile !== undefined && (
-        <ModalShell locked={false} onClose={() => setProfile(undefined)}>
+        <ModalShell name="profil" locked={false} onClose={() => setProfile(undefined)}>
           <ProfileView game={game} id={profile} close={() => setProfile(undefined)} />
         </ModalShell>
       )}

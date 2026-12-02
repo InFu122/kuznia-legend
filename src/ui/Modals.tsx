@@ -5,6 +5,7 @@ import {
 import type { MountId, PetId, SkillId } from '../engine/types';
 import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo } from './panels/InfoSheets';
 import { Component } from 'preact';
+import { reportCaught } from './report';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
 import { toast } from '../engine/context';
@@ -62,10 +63,10 @@ import type { Tab } from './icons';
  * Błąd w treści jednego okna nie może zablokować całej gry: zamiast pustego okna, po którym nic się nie da kliknąć,
  * gracz widzi krótki komunikat i może okno zamknąć.
  */
-class WindowGuard extends Component<{ onClose: () => void; children: ComponentChildren }, { err: boolean }> {
+class WindowGuard extends Component<{ onClose: () => void; where?: string; children: ComponentChildren }, { err: boolean }> {
   state = { err: false };
   static getDerivedStateFromError() { return { err: true }; }
-  componentDidCatch(e: unknown) { console.error('[okno]', e); }
+  componentDidCatch(e: unknown) { console.error('[okno]', e); reportCaught(this.props.where ?? '?', e); }
   render() {
     if (!this.state.err) return this.props.children;
     return (
@@ -77,7 +78,7 @@ class WindowGuard extends Component<{ onClose: () => void; children: ComponentCh
   }
 }
 
-export function ModalShell({ locked, onClose, children, cls = '' }: { locked: boolean; onClose: () => void; children: ComponentChildren; cls?: string }) {
+export function ModalShell({ locked, onClose, children, cls = '', name }: { locked: boolean; onClose: () => void; children: ComponentChildren; cls?: string; name?: string }) {
   const close = useRef(onClose);
   close.current = onClose;
   const lock = useRef(locked);
@@ -91,7 +92,7 @@ export function ModalShell({ locked, onClose, children, cls = '' }: { locked: bo
             <button class="modal-back" onClick={onClose} aria-label="Wróć, zamknij okno"><span aria-hidden="true">‹</span> Wróć</button>
           </div>
         )}
-        <WindowGuard onClose={onClose}>{children}</WindowGuard>
+        <WindowGuard onClose={onClose} where={name}>{children}</WindowGuard>
       </div>
     </div>
   );

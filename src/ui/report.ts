@@ -22,17 +22,30 @@ export function reportMeta(game: Game | null): Record<string, string | number> {
 
 const IGNORE = /ResizeObserver loop|AbortError|NetworkError|Failed to fetch|Load failed|play\(\) request|NotAllowedError/i;
 let sent = 0;
+let watched: Game | null = null;
+
+/** Wysyła błąd na serwer (najwyżej 5 na sesję, tylko z połączeniem). */
+function send(msg: string, stack?: string): void {
+  if (sent >= 5 || IGNORE.test(msg)) return;
+  const link = getLink();
+  if (!link?.online) return;
+  sent++;
+  const text = (msg + (stack ? '\n' + stack.split('\n').slice(0, 6).join('\n') : '')).slice(0, 600);
+  link.feedback('auto', text, reportMeta(watched)).catch(() => { /* bez sieci — trudno */ });
+}
+
+/**
+ * Błąd złapany w oknie gry (zabezpieczenie okien: gra działa dalej, gracz widzi „Coś poszło nie tak”).
+ * Taki błąd nie dociera do window.onerror, więc zgłaszamy go osobno, z nazwą okna.
+ */
+export function reportCaught(where: string, e: unknown): void {
+  const err = e instanceof Error ? e : null;
+  send(`[okno ${where}] ${err ? err.message : String(e)}`, err?.stack);
+}
 
 /** Błędy skryptu trafiają na serwer (najwyżej kilka na sesję), żeby było wiadomo, co psuje się testerom. */
 export function watchErrors(game: Game): void {
-  const send = (msg: string, stack?: string) => {
-    if (sent >= 5 || IGNORE.test(msg)) return;
-    const link = getLink();
-    if (!link?.online) return;
-    sent++;
-    const text = (msg + (stack ? '\n' + stack.split('\n').slice(0, 6).join('\n') : '')).slice(0, 600);
-    link.feedback('auto', text, reportMeta(game)).catch(() => { /* bez sieci — trudno */ });
-  };
+  watched = game;
   window.addEventListener('error', e => send(String(e.message || 'błąd'), e.error instanceof Error ? e.error.stack : `${e.filename}:${e.lineno}`));
   window.addEventListener('unhandledrejection', e => {
     const r = e.reason as unknown;
