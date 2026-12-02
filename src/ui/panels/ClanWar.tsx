@@ -336,7 +336,7 @@ export function ClanRaidTab({ game }: { game: Game }) {
         </div>
       )}
       {!r.done && (
-        <button class="btn primary big cb-go" disabled={a.busy || r.left <= 0} onClick={attack}>
+        <button class="btn primary big cb-go" disabled={a.busy || sk.active || r.left <= 0} onClick={attack}>
           <span class="cb-go-t">{r.left > 0 ? 'Atakuj smoka' : 'Ataki na dziś zużyte'}</span>
           <Pips n={r.left} max={RAID.ATTACKS} />
         </button>

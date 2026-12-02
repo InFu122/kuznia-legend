@@ -30,7 +30,7 @@ const GHOST_MS = 120000;
 /** Czytelny powód braku połączenia z serwerem (widać go w Kodeksie). */
 function why(e: unknown): string {
   if (e instanceof ServerError) {
-    if (e.status === 401) return 'serwer odrzucił klucz gry — klucz w grze różni się od NAKAMA_SERVER_KEY (przebuduj: docker compose up -d --build)';
+    if (e.status === 401) return 'serwer odrzucił klucz gry: klucz w grze różni się od NAKAMA_SERVER_KEY (przebuduj: docker compose up -d --build)';
     return `błąd serwera ${e.status}: ${e.message}`;
   }
   if (e instanceof DOMException && e.name === 'AbortError') return 'serwer nie odpowiedział w 10 sekund';
@@ -70,7 +70,7 @@ function boot(hotData?: { s?: string }) {
     if (!r.newName) return;
     // Nowy gracz jeszcze w oknie powitalnym (imię wybierze za chwilę) — bez komunikatu.
     if (wanted === DEFAULT_NAME) { if (game.s.stats.smelted > 0) toast(game.ctx, `Twój nick: ${r.name}. Zmienisz go w Kodeksie → Konto.`, 'good'); }
-    else toast(game.ctx, `Imię „${wanted}” jest już zajęte — grasz jako ${r.name}. Zmienisz je w Kodeksie → Konto.`, 'good');
+    else toast(game.ctx, `Imię „${wanted}” jest już zajęte, grasz jako ${r.name}. Zmienisz je w Kodeksie → Konto.`, 'good');
   };
 
   /** Czat i klan startują po pierwszym udanym połączeniu z serwerem. */
@@ -95,7 +95,7 @@ function boot(hotData?: { s?: string }) {
     for (const r of await recoverPurchases(l)) {
       game.applyShop(r);
       clanLife.rewards(game, r.rewards);
-      if (r.given) toast(game.ctx, `Zakup z Google Play dokończony — masz teraz ${gemsText(r.gems ?? 0)}.`, 'good');
+      if (r.given) toast(game.ctx, `Zakup z Google Play dokończony, masz teraz ${gemsText(r.gems ?? 0)}.`, 'good');
     }
   };
 

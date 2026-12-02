@@ -1,6 +1,6 @@
 // Życie klanu w zakładce Klan: Wspólna Kuźnia, boss klanowy, pomoc (ulepszenia i ruda) oraz sklep klanowy.
 // Stan przychodzi z serwera (clan_sync i akcje klanu); nagrody i pomoc klanu od razu trafiają do gry.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { CLAN, CLAN_LEVELS, CLAN_SHOP, CLAN_SHOP_IDS, CLAN_WEEK, ORES, ORE_ORDER, ORE_WANT, TECH, TECH_UNLOCK_FORGE, landDef, type ClanEff, type ClanShopId } from '../../data';
 import { techKey, techLvl } from '../../engine/mods';
 import { bossUrl, dungeonBgUrl, oreUrl, resUrl } from '../../art/render';
@@ -36,10 +36,13 @@ export function useClanLife(): ClanLife | null {
 export function useAction() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  // Blokada w ref, nie tylko w stanie: dwa szybkie stuknięcia przed odświeżeniem ekranu wysłałyby dwa żądania.
+  const lock = useRef(false);
   const run = async (fn: () => Promise<string | void>) => {
-    if (busy) return;
+    if (lock.current) return;
+    lock.current = true;
     setBusy(true); setMsg('');
-    try { const m = await fn(); if (m) setMsg(m); } catch (e) { setMsg(errText(e)); } finally { setBusy(false); }
+    try { const m = await fn(); if (m) setMsg(m); } catch (e) { setMsg(errText(e)); } finally { lock.current = false; setBusy(false); }
   };
   return { busy, msg, setMsg, run };
 }
@@ -195,7 +198,7 @@ export function ClanBossTab({ game }: { game: Game }) {
         <StrikeStage game={game} foe={foeOf(b)} run={sk.run} active={sk.active} busy={a.busy} downText="Boss pokonany!"
           label={(hp, max) => `${fmt(hp)} / ${fmt(max)} · ${Math.round((hp / Math.max(1, max)) * 100)}%`} />
       </section>
-      <button class="btn primary big cb-go" disabled={a.busy || left <= 0} onClick={attack}>
+      <button class="btn primary big cb-go" disabled={a.busy || sk.active || left <= 0} onClick={attack}>
         <span class="cb-go-t">{left > 0 ? 'Atakuj' : 'Ataki na dziś zużyte'}</span>
         <span class="cb-pips" aria-label={`zostało ${left} z ${CLAN.BOSS_ATTACKS}`}>{Array.from({ length: CLAN.BOSS_ATTACKS }, (_, i) => <i key={i} class={i < left ? 'on' : ''} />)}</span>
       </button>

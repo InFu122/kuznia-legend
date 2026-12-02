@@ -7,12 +7,24 @@
 import { GEM_PACKS, packByPlayId, playId } from '../data';
 import type { ServerLink, ShopResp } from '../save/server';
 import { isNative } from './pwa';
+import { reportCaught } from './report';
 
 type NP = typeof import('@capgo/native-purchases');
 
 /** Błąd zakupu z opisem dla gracza (pokazywany wprost w sklepie). */
 export class PlayError extends Error {}
 let mod: Promise<NP | null> | null = null;
+
+/**
+ * Wywołania wtyczki po kolei. Wtyczka przy każdym wywołaniu otwiera nowe połączenie z Google Play i zamyka poprzednie,
+ * więc dwa naraz (np. ceny i niedokończone zakupy przy otwarciu sklepu) przerywały pierwsze: cen nie było („Niedostępny”).
+ */
+let queue: Promise<unknown> = Promise.resolve();
+function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn, fn);
+  queue = run.catch(() => undefined);
+  return run;
+}
 
 /** Czy ta wersja gry ma płatności Google Play (aplikacja z wtyczką). */
 export const billingNative = () => isNative() && !!window.Capacitor?.isPluginAvailable?.('NativePurchases');
@@ -22,8 +34,8 @@ async function plugin(): Promise<NP | null> {
   mod ??= (async () => {
     const m = await import('@capgo/native-purchases');
     // Zakupy zamykamy sami — dopiero po potwierdzeniu przez serwer gry.
-    await m.NativePurchases.configure({ autoFinishTransactions: false });
-    const { isBillingSupported } = await m.NativePurchases.isBillingSupported();
+    await serial(() => m.NativePurchases.configure({ autoFinishTransactions: false }));
+    const { isBillingSupported } = await serial(() => m.NativePurchases.isBillingSupported());
     return isBillingSupported ? m : null;
   })().catch(e => {
     console.warn('Kuźnia Legend: Google Play —', e);
@@ -37,19 +49,26 @@ async function plugin(): Promise<NP | null> {
 export async function storePrices(): Promise<Record<string, string>> {
   const m = await plugin();
   if (!m) return {};
-  try {
-    const { products } = await m.NativePurchases.getProducts({ productIdentifiers: GEM_PACKS.map(playId), productType: m.PURCHASE_TYPE.INAPP });
-    return Object.fromEntries(products.filter(p => p.priceString).map(p => [packByPlayId(p.identifier)?.id ?? p.identifier, p.priceString]));
-  } catch (e) {
-    console.warn('Kuźnia Legend: ceny z Google Play —', e);
-    return {};
+  const ask = () => serial(() => m.NativePurchases.getProducts({ productIdentifiers: GEM_PACKS.map(playId), productType: m.PURCHASE_TYPE.INAPP }));
+  let last: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise(r => setTimeout(r, 1500 * attempt));
+    try {
+      const { products } = await ask();
+      return Object.fromEntries(products.filter(p => p.priceString).map(p => [packByPlayId(p.identifier)?.id ?? p.identifier, p.priceString]));
+    } catch (e) {
+      last = e;
+    }
   }
+  console.warn('Kuźnia Legend: ceny z Google Play —', last);
+  reportCaught('ceny Google Play', last);
+  return {};
 }
 
 /** Serwer wydaje pakiet; gdy potwierdzi (`done`), zakup jest zużywany w Google Play. */
 async function deliver(m: NP, link: ServerLink, id: string, token: string): Promise<ShopResp> {
   const r = await link.iapGoogle(id, token);
-  if (r.done) await m.NativePurchases.consumePurchase({ purchaseToken: token }).catch(e => console.warn('Kuźnia Legend: zużycie zakupu —', e));
+  if (r.done) await serial(() => m.NativePurchases.consumePurchase({ purchaseToken: token })).catch(e => console.warn('Kuźnia Legend: zużycie zakupu —', e));
   return r;
 }
 
@@ -64,9 +83,9 @@ export async function buyPack(link: ServerLink, id: string): Promise<BuyResult> 
   const pid = playId(pack);
   let t: Awaited<ReturnType<NP['NativePurchases']['purchaseProduct']>>;
   try {
-    t = await m.NativePurchases.purchaseProduct({
+    t = await serial(() => m.NativePurchases.purchaseProduct({
       productIdentifier: pid, productType: m.PURCHASE_TYPE.INAPP, isConsumable: false, autoAcknowledgePurchases: false,
-    });
+    }));
   } catch (e) {
     const code = String((e as { code?: unknown }).code ?? '');
     const msg = String((e as Error).message ?? e);
@@ -94,7 +113,7 @@ export async function recoverPurchases(link: ServerLink): Promise<ShopResp[]> {
   if (!m || !link.online) return [];
   let list: { productIdentifier: string; purchaseToken?: string; purchaseState?: string }[] = [];
   try {
-    list = (await m.NativePurchases.getUnfinishedTransactions()).transactions;
+    list = (await serial(() => m.NativePurchases.getUnfinishedTransactions())).transactions;
   } catch (e) {
     console.warn('Kuźnia Legend: niedokończone zakupy —', e);
     return [];
