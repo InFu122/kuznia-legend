@@ -18,6 +18,13 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-02',
+    date: '2 grudnia 2026',
+    fix: [
+      'Na dole zakładek nie ma już dużej pustej przestrzeni.',
+    ],
+  },
+  {
     id: '2026-11-29-c',
     date: '29 listopada 2026',
     add: [
