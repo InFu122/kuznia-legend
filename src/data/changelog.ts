@@ -18,6 +18,26 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-02-b',
+    date: '2 grudnia 2026',
+    add: [
+      'Ustawienia (Kodeks): możesz wyłączyć przewijanie do wybranej zakładki.',
+    ],
+    change: [
+      'Nowe nagrody: misja dzienna daje 2 Księgi Wiedzy, Skrzynia za komplet najlepszą rudę, Zwój i Kamienie, a Skrzynia tygodnia także Pieczęć Legendy.',
+      'Kalendarz logowania: więcej złota, najlepsza ruda, ruda unikalna z najdalszego ukończonego kompletu i Rzadkie jajo.',
+      'Prezent dnia daje dużo więcej złota.',
+      'Krótszy opis Sławy i krótsze powitanie w grze.',
+      'Pole walki: „Boss czeka” zamiast „Farma”, ikony Przepustki i Wydarzenia bez plakietki 0.',
+      'Karty ekwipunku: kropki legendy pod ikoną, rzadkość i poziom bez ucinania.',
+    ],
+    fix: [
+      'Przewijanie do zakładki zatrzymuje się, gdy dotkniesz ekranu.',
+      'Przycisk Wytop z domieszką ma pełną wysokość.',
+      'Długie nazwy lochów mieszczą się w dwóch linijkach.',
+    ],
+  },
+  {
     id: '2026-12-02',
     date: '2 grudnia 2026',
     fix: [
