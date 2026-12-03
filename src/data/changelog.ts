@@ -18,6 +18,14 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-03',
+    date: '3 grudnia 2026',
+    fix: [
+      'Sklep: ceny pakietów Klejnotów znowu wczytują się z Google Play.',
+      'Boss klanowy i smok: kolejny atak można wykonać dopiero po zakończeniu walki.',
+    ],
+  },
+  {
     id: '2026-12-02-b',
     date: '2 grudnia 2026',
     add: [
