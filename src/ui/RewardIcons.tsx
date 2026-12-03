@@ -6,15 +6,16 @@ import type { ElemKey, Reward, SetId } from '../engine/types';
 import { Avatar } from './Avatar';
 import { Px } from './Px';
 import { pl } from './texts';
+import { kUnit, units } from '../engine/num';
+import { dec, locale } from '../i18n/core';
 
 /** Krótka liczba na ikonkę: 950, 12 tys., 1,2 mln. */
 export function short(n: number): string {
   const v = Math.round(n);
-  const d = (x: number) => (x >= 100 ? Math.round(x).toString() : (Math.round(x * 10) / 10).toString().replace('.', ','));
-  if (v >= 1e9) return d(v / 1e9) + ' mld';
-  if (v >= 1e6) return d(v / 1e6) + ' mln';
-  if (v >= 1e4) return d(v / 1e3) + ' tys.';
-  return v.toLocaleString('pl-PL');
+  const d = (x: number) => dec(x >= 100 ? Math.round(x).toString() : (Math.round(x * 10) / 10).toString());
+  for (const [u, nm] of units()) if (u <= 1e9 && v >= u) return d(v / u) + nm;
+  if (v >= 1e4) return d(v / 1e3) + kUnit();
+  return v.toLocaleString(locale());
 }
 
 /** Pozycja nagrody: ikona, liczba, słowo po liczbie (`w`), nazwa na kafelek (`nm`) i pełny opis (`t`). */

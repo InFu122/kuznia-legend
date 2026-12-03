@@ -50,6 +50,21 @@
       </div>
     </div>
     <div id="root"></div>
+    <script>
+      // Ekran ładowania po angielsku, zanim wczyta się gra (ta sama zasada co src/i18n/lang.ts).
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get('lang');
+          var l = q || localStorage.getItem('kl-lang') || ((navigator.languages && navigator.languages[0]) || navigator.language || 'pl');
+          if (String(l).toLowerCase().indexOf('pl') === 0) return;
+          document.documentElement.lang = 'en';
+          document.title = 'Legend Forge';
+          document.querySelector('#boot .b-sub').textContent = 'blacksmith idle RPG';
+          document.querySelector('#boot .b-title').innerHTML = 'Legend<br />Forge';
+          document.getElementById('boot-txt').textContent = 'Stoking the furnace…';
+        } catch (e) { /* zostaje po polsku */ }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

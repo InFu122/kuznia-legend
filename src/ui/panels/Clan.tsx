@@ -12,6 +12,7 @@ import { ClanBossTab, ClanForgeTab, ClanHelpTab, ClanShopTab, errText, useAction
 import { ClanRaidTab, ClanWarTab } from './ClanWar';
 import { ClanCard, ClanHero, ClanTabs, ClanToday, ClanWeekCard, EmblemPicker, RoleIcon, icUrl, onClanTab, powerRank, takeClanTab, sortMembers, useEmb } from './ClanUi';
 import { Px } from '../Px';import { useTabScroll } from '../tabScroll';
+import { locale } from '../../i18n/core';
 
 
 const ROLE: Record<ClanRole, string> = { lider: 'Przywódca', zastepca: 'Zastępca', starszy: 'Starszy', czlonek: 'Członek', prosba: 'Prośba' };
@@ -239,7 +240,7 @@ function MyClan({ game, info, reload, openChat, onTab }: { game: Game; info: Cla
             <div class="btnrow"><button class="btn primary small" onClick={saveAnn}>Opublikuj</button><button class="btn small" onClick={() => setAnnEdit(false)}>Anuluj</button></div>
           </div>
         ) : c.ann ? (
-          <p class="c-ann-t">{c.ann}<small>— {c.annBy}{c.annT ? `, ${new Date(c.annT).toLocaleDateString('pl-PL')}` : ''}</small></p>
+          <p class="c-ann-t">{c.ann}<small>— {c.annBy}{c.annT ? `, ${new Date(c.annT).toLocaleDateString(locale())}` : ''}</small></p>
         ) : <p class="sub">Brak ogłoszenia. Piszą je Przywódca i Zastępcy; trafia też na czat klanu.</p>}
       </section>
       {info.requests && info.requests.length > 0 && (

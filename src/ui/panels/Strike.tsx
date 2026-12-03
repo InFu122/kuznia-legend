@@ -13,6 +13,7 @@ import { buzzRank } from '../haptics';
 import { RewardIcons, RewardTiles } from '../RewardIcons';
 import { play } from '../sound';
 import { ChestIcon } from './ClanUi';
+import { dec } from '../../i18n/core';
 
 /** Przeciwnik na scenie (przed atakiem). */
 export interface StrikeFoe { name: string; img: string; size: number; hp: number; max: number }
@@ -206,7 +207,7 @@ export function StrikeResult({ run, what }: { run: StrikeRun; what: string }) {
       <div class="sk-res-top">
         {q && <span class={`sk-q q${q.t}`}>{q.n}</span>}
         <b class="num">−{fmt(run.dmg)}</b>
-        <small>{share >= 0.1 ? share.toFixed(share < 10 ? 1 : 0).replace('.', ',') : '<0,1'}% życia {what}{run.bonus > 0 ? ` · w tym +${Math.round(run.bonus * 100)}% za słabość` : ''}</small>
+        <small>{share >= 0.1 ? dec(share.toFixed(share < 10 ? 1 : 0)) : dec('<0.1')}% życia {what}{run.bonus > 0 ? ` · w tym +${Math.round(run.bonus * 100)}% za słabość` : ''}</small>
       </div>
       {(run.record || up) && (
         <div class="sk-badges">

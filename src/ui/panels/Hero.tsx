@@ -112,7 +112,7 @@ function Equipment({ game, onItem }: { game: Game; onItem: (it: Item) => void })
             style={{ '--bg': `url(${landBgUrl(s.cur.land)})` } as Record<string, string>}><HeroSprite eq={s.eq} skin={s.look.skin} /></div>
           <div>
             <div class="eyebrow">Bohater</div>
-            <div class="h">{s.name}</div>
+            <div class="h" translate={false}>{s.name}</div>
             <p class="sub">{smithTitle(s.smith.fame).n} · najdalej: {landDef(s.maxLand).n}</p>
             <button class="btn small" style={{ marginTop: '6px' }} onClick={() => showProfile(null)}>Podgląd bohatera</button>
           </div>

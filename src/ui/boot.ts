@@ -1,4 +1,5 @@
 // Ekran ładowania (znaczniki w index.html): pasek postępu i podpis kolejnych kroków startu gry.
+import { tr } from '../i18n/core';
 const START = performance.now();
 /** Najkrócej tyle widać ekran ładowania — żeby nie mignął. */
 const MIN_MS = 900;
@@ -14,7 +15,7 @@ export function bootStep(p: number, text?: string): void {
     fill.style.width = Math.max(cur, Math.min(100, p)) + '%';
   }
   const t = document.getElementById('boot-txt');
-  if (t && text) t.textContent = text;
+  if (t && text) t.textContent = tr(text);
 }
 
 /** Koniec startu: pasek do pełna, ekran gaśnie i znika. Można wołać wiele razy. */

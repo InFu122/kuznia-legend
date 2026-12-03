@@ -1,5 +1,6 @@
 // Misje dzienne i tygodniowe, kalendarz logowania, samouczek.
 import type { MissionKind } from '../engine/types';
+import { locale } from '../i18n/core';
 
 export interface MissionDef {
   kind: MissionKind;
@@ -72,4 +73,4 @@ export const TUTORIAL: TutStep[] = [
 
 /** Tekst misji z celem. */
 export const missionText = (kind: MissionKind, goal: number) =>
-  goal === 1 ? MISSIONS[kind].n.replace(': {n}', '') : MISSIONS[kind].n.replace('{n}', goal.toLocaleString('pl-PL'));
+  goal === 1 ? MISSIONS[kind].n.replace(': {n}', '') : MISSIONS[kind].n.replace('{n}', goal.toLocaleString(locale()));

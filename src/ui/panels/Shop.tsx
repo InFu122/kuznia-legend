@@ -25,12 +25,13 @@ import { adsNative, showRewarded } from '../ads';
 import { billingNative, buyPack, recoverPurchases, storePrices } from '../billing';
 import { OddsTable, type OddsWhat } from '../Odds';
 import { pageUrl } from '../pages';
+import { dec } from '../../i18n/core';
 
 export type ShopTab = 'sklep' | 'przepustka' | 'klejnoty';
 const TABS: [ShopTab, string][] = [['sklep', 'Sklep'], ['przepustka', 'Przepustka'], ['klejnoty', 'Klejnoty']];
 
 const GemIco = ({ size = 16 }: { size?: number }) => <Px src={resUrl('klejnot')} size={size} />;
-const dec = (v: number) => String(v).replace('.', ',');
+const decN = (v: number) => dec(String(v));
 const ITEM_ICON: Record<GemItemId, string> = { zloto: 'zloto', kamienie: 'kamien', siodlo: 'siodlo', jajo: 'jajo2', klucze: 'klucz' };
 
 /** Odpowiedź serwera sklepu: stan do gry, nagrody z kolejki, odnowienie kluczy. */
@@ -419,7 +420,7 @@ function PassTabView({ game, goGems }: { game: Game; goGems: () => void }) {
       <div class="ps-how">
         <span class="eyebrow">Punkty przepustki</span>
         <ul>
-          <li>Wytop <b>{dec(PASS.XP_SMELT)}</b></li><li>Wróg <b>{dec(PASS.XP_KILL)}</b></li><li>Boss krainy <b>{PASS.XP_BOSS}</b></li>
+          <li>Wytop <b>{decN(PASS.XP_SMELT)}</b></li><li>Wróg <b>{decN(PASS.XP_KILL)}</b></li><li>Boss krainy <b>{PASS.XP_BOSS}</b></li>
           <li>Klucz w lochu <b>{PASS.XP_KEY}</b></li><li>Piętro Wieży <b>{PASS.XP_TOWER}</b></li>
         </ul>
         <small>Najwyżej {fmt(PASS.DAY_CAP)} pkt dziennie (liczy się też nieobecność). Nieodebrane nagrody po końcu sezonu trafią do ciebie same.</small>

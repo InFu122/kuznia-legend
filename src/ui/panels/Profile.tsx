@@ -66,7 +66,7 @@ export function ProfileView({ game, id, close }: { game: Game; id: string | null
           <Avatar skin={p.sk} frame={p.fr} size={46} />
           <div class="pf-name">
             <div class="eyebrow">{p.me ? 'Twój bohater' : 'Profil gracza'}</div>
-            <div class="h">{p.name}</div>
+            <div class="h" translate={false}>{p.name}</div>
             <div class="sub">{p.title}{p.clan ? <> · [{p.clan.tag}] {p.clan.n}</> : null}</div>
           </div>
         </div>

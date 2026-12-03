@@ -13,12 +13,13 @@ import { fmt } from './format';
 import { Px } from './Px';
 import { play } from './sound';
 import { Note, errText } from './panels/ClanLife';
+import { dec } from '../i18n/core';
 
 type Sub = Item['subs'][number];
 type Phase = { k: 'list' } | { k: 'ask'; i: number } | { k: 'spin'; i: number; item: Item | null } | { k: 'pick'; i: number; item: Item };
 
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const num = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
+const num = (v: number) => dec(String(Math.round(v * 10) / 10));
 
 /** Zakres statystyki dla rzadkości przedmiotu. */
 function range(it: Item, id: SubId): [number, number] {

@@ -33,6 +33,7 @@ import { techLvl } from './mods';
 import { invalidate } from './stats';
 import { track } from './missions';
 import type { GameState, TechId } from './types';
+import { dec } from '../i18n/core';
 
 export { allMods, techLvl, techMods } from './mods';
 
@@ -99,7 +100,7 @@ export function tickResearch(ctx: Ctx, ms: number, quiet = false): boolean {
 export const techValue = (id: TechId, lvl: number) => {
   const v = Math.round(lvl * TECH[id].per * 10) / 10;
   if (TECH[id].eff === 'offlineMin') { const h = Math.floor(v / 60), m = Math.round(v % 60); return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; }
-  return String(v).replace('.', ',');
+  return dec(String(v));
 };
 export function techText(id: TechId, lvl: number): string {
   return TECH[id].d.replace('{v}', techValue(id, lvl));

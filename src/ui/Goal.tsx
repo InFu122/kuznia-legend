@@ -91,7 +91,7 @@ export function ChatPop({ game, onOpen }: { game: Game; onOpen: (ch: 'global' | 
       <TabIcon tab="czat" />
       <span class="cp-t">
         {m.ch === 'clan' && <b class="cl-ch">[Klan]</b>}
-        {m.k === 'ann' ? <i>{m.t}</i> : <><b class="cl-n">{m.n}:</b> {msgText(m)}</>}
+        {m.k === 'ann' ? <i>{m.t}</i> : <><b class="cl-n" translate={false}>{m.n}:</b> {msgText(m)}</>}
       </span>
       {unread > 1 && <i class="badge">{unread > 99 ? '99+' : unread}</i>}
     </button>

@@ -15,6 +15,7 @@ import { Avatar } from '../Avatar';
 import { showProfile } from '../profile';
 import { ArenaShopTab, LeagueBadge, LeagueTab, TokenIco } from './League';
 import { icUrl } from './ClanUi';import { useTabScroll } from '../tabScroll';
+import { locale } from '../../i18n/core';
 
 
 const errText = (e: unknown) => (e instanceof ServerError ? e.message : 'Brak połączenia z serwerem.');
@@ -128,7 +129,7 @@ function ago(t: number, now: number): string {
   const m = Math.max(0, Math.round((now - t) / 60000));
   if (m < 60) return `${Math.max(1, m)} min temu`;
   if (m < 24 * 60) return `${Math.round(m / 60)} h temu`;
-  return new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+  return new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 }
 const Pips = ({ n, max }: { n: number; max: number }) => (
   <span class="hpips" aria-hidden="true">{Array.from({ length: max }, (_, i) => <i key={i} class={i < n ? 'on' : ''} />)}</span>

@@ -11,8 +11,9 @@ import type { SlotId } from '../engine/types';
 import { fmt } from './format';
 import { Px } from './Px';
 import { resUrl } from '../art/render';
+import { dec } from '../i18n/core';
 
-const num = (v: number) => String(v).replace('.', ',');
+const num = (v: number) => dec(String(v));
 
 export function AwakenChoice({ game, slot, onDone }: { game: Game; slot: SlotId; onDone?: () => void }) {
   const s = game.s;

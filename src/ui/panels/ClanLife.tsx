@@ -18,6 +18,7 @@ import { Px } from '../Px';
 import { coins } from '../texts';
 import { Res, RewardIcons } from '../RewardIcons';
 import { StrikeResult, StrikeStage, bumpRecord, overtaken, useStrike, type StrikeFoe } from './Strike';
+import { locale } from '../../i18n/core';
 
 /** Nagrody z ataku, które pokazuje karta wyniku ataku (bez dymków). */
 export const STRIKE_QUIET = (why: string) => /^(Atak na|Łup z ataku|Cios ostateczny)/.test(why);
@@ -132,7 +133,7 @@ export function ClanForgeTab({ game }: { game: Game }) {
               <li key={i}>
                 <i aria-hidden="true" />
                 <span>{x.m}{(x.n ?? 1) > 1 && <span class="times">×{x.n}</span>}</span>
-                <time>{new Date(x.t).toLocaleString('pl-PL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
+                <time>{new Date(x.t).toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
               </li>
             ))}
           </ul>
@@ -156,13 +157,13 @@ export function DmgPodium({ top, rank, fighters, mine }: { top: { n: string; d: 
           <div key={k} class={`cb-pod p${k === 1 ? 1 : k === 0 ? 2 : 3}${x.me ? ' me' : ''}`}>
             <span class="cb-medal">{k === 1 ? 1 : k === 0 ? 2 : 3}</span>
             <span class="mbr-av">{x.n.slice(0, 1)}</span>
-            <b>{x.n}</b>
+            <b translate={false}>{x.n}</b>
             <small class="num">{fmt(x.d)}</small>
             <i class="cb-step" />
           </div>
         ))}
       </div>
-      {top.length > 3 && <ol class="ctop" start={4}>{top.slice(3).map((x, i) => <li key={i} class={x.me ? 'me' : ''}><span>{i + 4}. {x.n}</span><b class="num">{fmt(x.d)}</b></li>)}</ol>}
+      {top.length > 3 && <ol class="ctop" start={4}>{top.slice(3).map((x, i) => <li key={i} class={x.me ? 'me' : ''}><span translate={false}>{i + 4}. {x.n}</span><b class="num">{fmt(x.d)}</b></li>)}</ol>}
     </section>
   );
 }

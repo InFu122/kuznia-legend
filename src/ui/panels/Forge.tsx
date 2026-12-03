@@ -9,6 +9,7 @@ import { ClanHelpLine } from './ClanLife';
 import { Costs, Px } from '../Px';
 import { dungeonBgUrl, elemUrl, itemUrl, oreUrl, resUrl, setOreUrl } from '../../art/render';
 import { fmt, pct, tfmt } from '../format';
+import { dec as decS } from '../../i18n/core';
 
 export const Dist = ({ d }: { d: [number, number][] }) => (
   <>{d.map(([r, p], i) => <span key={r}>{i > 0 && ' · '}<span class={`rt${r}`}>{RAR[r].n}&nbsp;{pct(p)}</span></span>)}</>
@@ -124,7 +125,7 @@ function UpgradeGains({ o, from, to, rel }: { o: number; from: number; to: numbe
   const show = (a: number, b: number) => {
     const dec = (a !== b && Math.round(a * 10) === Math.round(b * 10)) || Math.min(a, b) < 0.1 ? 2 : 1;
     const r = (v: number) => Math.round(v * 10 ** dec) / 10 ** dec;
-    const f = (v: number) => v.toFixed(dec).replace('.', ',');
+    const f = (v: number) => decS(v.toFixed(dec));
     const d = r(r(b) - r(a));
     return { ta: f(r(a)) + '%', tb: f(r(b)) + '%', d, td: d === 0 ? '±0' : (d > 0 ? '+' : '−') + f(Math.abs(d)) };
   };

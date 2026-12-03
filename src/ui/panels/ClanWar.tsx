@@ -13,6 +13,7 @@ import { DmgPodium, Note, STRIKE_QUIET, errText, useAction } from './ClanLife';
 import { StrikeResult, StrikeStage, bumpRecord, overtaken, useStrike, type StrikeFoe } from './Strike';
 import { ChestIcon, ClanEmblem, icUrl } from './ClanUi';
 import { DuelReplay } from './Pvp';
+import { locale } from '../../i18n/core';
 
 const RES_N = { win: 'Zwycięstwo!', draw: 'Remis', loss: 'Porażka' } as const;
 /** Ikona dnia wojny. */
@@ -22,7 +23,7 @@ const EL_COL: Record<ElemKey, string> = { zar: '#ff7a45', szron: '#7fd6ff', burz
 const Pips = ({ n, max }: { n: number; max: number }) => (
   <span class="cb-pips" aria-label={`zostało ${n} z ${max}`}>{Array.from({ length: max }, (_, i) => <i key={i} class={i < n ? 'on' : ''} />)}</span>
 );
-const hhmm = (t: number) => new Date(t).toLocaleString('pl-PL', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const hhmm = (t: number) => new Date(t).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Stan z serwera wczytywany przy otwarciu zakładki i co minutę. */
 function useServerState<T>(load: () => Promise<T> | undefined, take: (r: T) => void) {

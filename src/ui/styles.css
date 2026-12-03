@@ -3342,3 +3342,10 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .fl-tl li.sel .fl-card{border-color:var(--straw); box-shadow:0 0 16px -6px var(--straw); background:linear-gradient(90deg, color-mix(in srgb, var(--straw) 10%, var(--plate-2)), var(--plate-2))}
 .fl-tl li.sel .fl-t small::after{content:' · następny'; color:var(--straw); font-weight:700}
 .fl-tl li:not(.done):not(.sel) .fl-t b{color:#d9cfc4}
+/* Po angielsku: dopisek przy wybranym kamieniu milowym */
+html[lang="en"] .fl-tl li.sel .fl-t small::after{content:' · next'}
+/* Wybór języka: trzy przyciski, pierwszy szerszy */
+.seg.lang-seg{grid-template-columns:1.6fr 1fr 1fr}
+/* Po angielsku dłuższe nazwy zakładek (np. Achievements) — mniejszy odstęp liter, bez ucinania */
+html[lang="en"] .seg button{letter-spacing:-.01em; padding-left:2px; padding-right:2px}
+html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}

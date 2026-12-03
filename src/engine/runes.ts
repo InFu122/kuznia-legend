@@ -14,6 +14,7 @@ import { allMods } from './mods';
 import { rnd, type Rng } from './rng';
 import { computeStats, extraOf, invalidate } from './stats';
 import type { GameState, Item, SlotId } from './types';
+import { dec } from '../i18n/core';
 
 export interface Cost { ore: number; n: number; gold: number }
 
@@ -172,5 +173,5 @@ export function acceptReforge(ctx: Ctx, cand: Item): boolean {
 }
 
 /** Nazwa statystyki z wartością, np. „Szansa na krytyk +2,4%”. */
-export const subText = (x: Item['subs'][number]) => `${SUBS[x.id].n} +${String(x.v).replace('.', ',')}${SUBS[x.id].u}`;
+export const subText = (x: Item['subs'][number]) => `${SUBS[x.id].n} +${dec(String(x.v))}${SUBS[x.id].u}`;
 export const rarOf = (it: Item) => RAR[it.r].n;

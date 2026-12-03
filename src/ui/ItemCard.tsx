@@ -98,7 +98,7 @@ export function ItemCard({ it, delta, reveal, history, proof }: Props) {
         {history && (kills.length > 0 || it.bosses > 0) && <span>Czyny: {kills.join(' · ')}{it.bosses ? ' · bossowie: ' + it.bosses : ''}</span>}
       </div>
       <div class="isign">
-        Kowal: <b>{it.smith}</b>{it.npc ? ' (kowal-widmo)' : ''} · {ORES[it.ore].n} · {it.land}
+        Kowal: <b translate={false}>{it.smith}</b>{it.npc ? ' (kowal-widmo)' : ''} · {ORES[it.ore].n} · {it.land}
         {history && it.owners.length > 1 && <><br />Właściciele: {it.owners.join(' → ')}</>}
       </div>
       {proof === false && <div class="inote">Serwer nie zna pochodzenia tego przedmiotu (wykuty przed aktualizacją albo bez połączenia), nie liczy się do rankingu Mocy i na arenie.</div>}

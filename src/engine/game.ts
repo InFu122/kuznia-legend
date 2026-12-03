@@ -28,6 +28,7 @@ import {
 import { claimEvent, dungName, eventUnclaimed, tickEvent } from './events';
 import { setFrame, setSkin } from './cosmetics';
 import type { DungId, ElemKey, EventTrack, GameEvent, GameState, Item, ModalData, MountId, PetId, Reward, SetId, SkillId, SlotId, TechId } from './types';
+import { locale } from '../i18n/core';
 
 /** Stan sklepu od serwera (odpowiedzi RPC sklepu i zapisu). */
 export interface ShopSync {
@@ -379,7 +380,7 @@ export class Game {
   /** „Załóż najlepsze”: umiejętności, chowaniec albo wierzchowiec dające najwięcej Mocy. */
   equipBest(what: 'skills' | 'pet' | 'mount'): boolean {
     const ok = what === 'skills' ? equipBestSkills(this.ctx) : what === 'pet' ? selectBestPet(this.ctx) : selectBestMount(this.ctx);
-    toast(this.ctx, ok ? 'Założono najlepsze. Moc: ' + Math.round(this.stats.power).toLocaleString('pl-PL') : 'Masz już założone najlepsze.', ok ? 'good' : undefined);
+    toast(this.ctx, ok ? 'Założono najlepsze. Moc: ' + Math.round(this.stats.power).toLocaleString(locale()) : 'Masz już założone najlepsze.', ok ? 'good' : undefined);
     this.changed();
     return ok;
   }

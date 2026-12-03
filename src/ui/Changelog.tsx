@@ -1,7 +1,8 @@
 // „Co nowego”: po aktualizacji najnowszy wpis dziennika zmian (src/data/changelog.ts) z polem „Nie pokazuj ponownie” —
 // niezaznaczone: okno wróci przy następnym włączeniu gry. Z Kodeksu: wszystkie wpisy, bez pola.
 import { useEffect, useState } from 'preact/hooks';
-import { CHANGELOG, LATEST_LOG, type LogEntry } from '../data';
+import { logList, type LogEntry } from '../data';
+import { getLang } from '../i18n/core';
 import type { Game } from '../engine/game';
 import { APP_VERSION } from './pwa';
 import { nativeVersion } from './storeupdate';
@@ -30,10 +31,11 @@ function Entry({ e, first }: { e: LogEntry; first: boolean }) {
 export function ChangelogView({ game, all = false, close }: { game: Game; all?: boolean; close: () => void }) {
   const [ver, setVer] = useState(APP_VERSION);
   useEffect(() => { void nativeVersion().then(v => { if (v) setVer(v.name); }); }, []);
-  const latest = CHANGELOG[0];
+  const log = logList(getLang());
+  const latest = log[0];
   if (!latest) return <p class="sub">Brak wpisów.</p>;
-  const hide = game.s.opts.logSeen === LATEST_LOG;
-  const list = all ? CHANGELOG : [latest];
+  const hide = game.s.opts.logSeen === latest.id;
+  const list = all ? log : [latest];
   return (
     <>
       <div class="eyebrow">Co nowego · wersja {ver}</div>
@@ -44,7 +46,7 @@ export function ChangelogView({ game, all = false, close }: { game: Game; all?: 
       {!all && (
         <label class="log-hide">
           {/* Zapis od razu przy zaznaczeniu — działa też, gdy gracz zamknie okno tłem albo „wstecz”. */}
-          <input type="checkbox" checked={hide} onChange={e => game.setLogSeen(e.currentTarget.checked ? LATEST_LOG : '')} />
+          <input type="checkbox" checked={hide} onChange={e => game.setLogSeen(e.currentTarget.checked ? latest.id : '')} />
           <span>Nie pokazuj ponownie</span>
         </label>
       )}

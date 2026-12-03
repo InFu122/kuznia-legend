@@ -8,6 +8,7 @@ import { RewardIcons } from '../RewardIcons';
 import type { Game } from '../../engine/game';
 import { f1, fmt } from '../format';
 import { Px } from '../Px';
+import { dec } from '../../i18n/core';
 
 export function AchievementsView({ game }: { game: Game }) {
   const s = game.s;
@@ -69,7 +70,7 @@ export function CodexCard({ game }: { game: Game }) {
     <section class="card">
       <div class="row"><div class="eyebrow">Kolekcja Kowala</div><span class="num">{n}/{CODEX_TOTAL}</span></div>
       <div class="h">+{f1(n * CODEX_PCT)}% obrażeń i zdrowia</div>
-      <p class="sub">Każdy nowy model przedmiotu (rodzaj × ruda) daje na zawsze +{String(CODEX_PCT).replace('.', ',')}% obrażeń i zdrowia.</p>
+      <p class="sub">Każdy nowy model przedmiotu (rodzaj × ruda) daje na zawsze +{dec(String(CODEX_PCT))}% obrażeń i zdrowia.</p>
       <ul class="codexores tiles">
         {ORE_ORDER.flatMap((i, idx) => {
           const o = ORES[i];

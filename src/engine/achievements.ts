@@ -4,6 +4,7 @@ import { toast, type Ctx } from './context';
 import { goldWaveOf } from './formulas';
 import { grant } from './reward';
 import type { GameState, Item, Reward } from './types';
+import { locale } from '../i18n/core';
 
 /* ---------- Kolekcja Kowala ---------- */
 
@@ -76,7 +77,7 @@ export const achFameTotal = (s: GameState) => ACH_IDS.reduce((sum, id) => {
 export function achGoalText(id: AchId, t: number): string {
   const A = ACHIEVEMENTS[id];
   const n = A.tiers[Math.min(t, A.tiers.length - 1)];
-  return A.d.replace('{n}', id === 'rzadkosc' ? RAR[n].n : n.toLocaleString('pl-PL'));
+  return A.d.replace('{n}', id === 'rzadkosc' ? RAR[n].n : n.toLocaleString(locale()));
 }
 
 /** Nagroda za próg `t`: Księgi, Kamienie i złoto, wyżej także Zwoje i jaja (do tego Sława kowala — `achFame`). */

@@ -128,12 +128,12 @@ function ClanBoards() {
               {data.records.map(r => (
                 <tr key={r.rank} class={r.me ? 'sel' : ''}>
                   <td class="num">{r.rank}</td>
-                  <td class="oname">{name(r)}<small>{kind === 'sezon' ? `wygrane wojny: ${r.sub}` : `członkowie: ${r.m}`}</small></td>
+                  <td class="oname" translate={false}>{name(r)}<small>{kind === 'sezon' ? `wygrane wojny: ${r.sub}` : `członkowie: ${r.m}`}</small></td>
                   <td class="num">{fmt(r.score)}</td>
                 </tr>
               ))}
               {data.mine && !data.records.some(r => r.me) && (
-                <tr class="sel"><td class="num">{data.mine.rank}</td><td class="oname">{name(data.mine)}</td><td class="num">{fmt(data.mine.score)}</td></tr>
+                <tr class="sel"><td class="num">{data.mine.rank}</td><td class="oname" translate={false}>{name(data.mine)}</td><td class="num">{fmt(data.mine.score)}</td></tr>
               )}
             </tbody>
           </table>

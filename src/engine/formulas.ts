@@ -3,6 +3,7 @@ import {
   JUMP_TABLE, LANDS, LEGEND, ORES, ORE_LVL_V4, ORE_ORDER, RANK_MAX, RARITY_AT_BOSS, RAR, R, SLOTS, SMITH_TITLES, SUBS, UPGRADE_MIN, oreRank, qMult, rAt,
 } from '../data';
 import type { Awakening, GameState, Item, SlotId } from './types';
+import { dec } from '../i18n/core';
 
 /** Globalny indeks trudności: kraina × 10 + etap (kampania 0–159, dalej kręgi Otchłani). */
 export const gOf = (land: number, stage: number) => land * 10 + (stage - 1);
@@ -271,7 +272,7 @@ const AW_SLOT: Record<SlotId, AwStat> = {
 };
 export const awakeningOf = (s: AwStat): Awakening => ({ s, v: AW_V[s] });
 /** „Szansa na krytyk +2%” — co daje cecha. */
-export const awText = (a: Awakening) => `${SUBS[a.s].n} +${String(a.v).replace('.', ',')}${SUBS[a.s].u}`;
+export const awText = (a: Awakening) => `${SUBS[a.s].n} +${dec(String(a.v))}${SUBS[a.s].u}`;
 /** Cecha na start: według miejsca w ekwipunku (gracz zmienia ją pierwszy raz za darmo). */
 export function awakeningFor(it: Pick<Item, 'slot'>): Awakening {
   return awakeningOf(AW_SLOT[it.slot] ?? 'crit');
@@ -292,8 +293,8 @@ export function mainVal(it: Item): number {
 }
 
 /** Boskie przedmioty mają własne imię — zawsze to samo dla danego przedmiotu (z numeru wytopu, rodzaju i kowala). */
-const DIV_A = ['Gniew', 'Łza', 'Serce', 'Pieśń', 'Oddech', 'Tchnienie', 'Szept', 'Blask', 'Furia', 'Duma', 'Wola', 'Gromowładztwo', 'Przysięga', 'Iskra', 'Korona', 'Sąd'];
-const DIV_B = ['Peruna', 'Świtu', 'Gwiazd', 'Burzy', 'Smoka', 'Bogów', 'Wieczności', 'Jutrzenki', 'Swarożyca', 'Tytanów', 'Niebios', 'Welesa', 'Słońca', 'Otchłani', 'Świętowita', 'Zorzy'];
+export const DIV_A = ['Gniew', 'Łza', 'Serce', 'Pieśń', 'Oddech', 'Tchnienie', 'Szept', 'Blask', 'Furia', 'Duma', 'Wola', 'Gromowładztwo', 'Przysięga', 'Iskra', 'Korona', 'Sąd'];
+export const DIV_B = ['Peruna', 'Świtu', 'Gwiazd', 'Burzy', 'Smoka', 'Bogów', 'Wieczności', 'Jutrzenki', 'Swarożyca', 'Tytanów', 'Niebios', 'Welesa', 'Słońca', 'Otchłani', 'Świętowita', 'Zorzy'];
 export function divineName(it: Item): string {
   const key = `${it.sx ?? it.id}|${it.kind}|${it.smith}|${it.slot}`;
   let h = 0x811c9dc5;

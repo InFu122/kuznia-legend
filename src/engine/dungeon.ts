@@ -15,6 +15,7 @@ import { track } from './missions';
 
 export { grant };
 import type { DungId, ElemKey, FoeType, GameState, KryptaRuleId, LabDoorOpt, Reward } from './types';
+import { locale } from '../i18n/core';
 
 const { SKARBIEC_MS, OLTARZE_FLOORS } = B;
 
@@ -194,7 +195,7 @@ export function dungFloor(ctx: Ctx): void {
       d.kills++;
       const g = Math.round(vaultUnit(s) * (3 + d.kills * 0.5) * gold);
       add(d.loot, 'gold', g);
-      ctx.emit({ t: 'float', side: 'foe', text: `+${g.toLocaleString('pl-PL')} zł.`, cls: 'loot', force: true });
+      ctx.emit({ t: 'float', side: 'foe', text: `+${g.toLocaleString(locale())} zł.`, cls: 'loot', force: true });
       s.dungeons.skarbiec.best = Math.max(s.dungeons.skarbiec.best, d.kills);
       b.pause = 120;
       return;

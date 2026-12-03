@@ -243,7 +243,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent }: { game: Ga
       </div>
       <div class="bars">
         <div class="bar-side">
-          <div class="fname">{s.name}</div>
+          <div class="fname" translate={false}>{s.name}</div>
           <div class="hp"><i style={{ width: (hp / b.heroMax) * 100 + '%' }} /></div>
           <div class="hpnum">{fmt(hp)} / {fmt(st.hp)}{b.fx.shield > 0 ? ` · tarcza ${fmt(b.fx.shield)}` : ''}</div>
         </div>

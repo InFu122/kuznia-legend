@@ -8,6 +8,8 @@ import { tfmt } from '../format';
 import { fmt } from '../format';
 import { Px } from '../Px';
 import type { ClanTab } from './ClanLife';
+import { locale } from '../../i18n/core';
+import { kUnit } from '../../engine/num';
 
 /** Ikona z zasobów albo z umiejętności (tarcza, okrzyk, oddech, burza… są ikonami umiejętności). */
 const SKILL_IC = new Set(['deszcz', 'tarcza', 'okrzyk', 'eliksir', 'kula', 'nova', 'krwawe', 'burza', 'oddech']);
@@ -51,7 +53,7 @@ export function ClanHero({ c, d, members, langName }: {
         <ClanEmblem id={c.id} tag={c.tag} emb={c.emb} size={64} />
         <div class="ch-main">
           <span class="eyebrow">[{c.tag}] · {langName}</span>
-          <div class="ch-name">{c.name}</div>
+          <div class="ch-name" translate={false}>{c.name}</div>
           <div class="ch-chips">
             <span class="ch-lvl">Poziom {lvl}</span>
             <span class="ch-chip">{c.members}/{c.max} kowali</span>
@@ -147,7 +149,7 @@ export function ClanCard({ c, mode, lang, weak, label, disabled, onJoin }: {
     <li class={`cf${weak ? ' weak' : ''}`}>
       <ClanEmblem id={c.id} tag={c.tag} emb={c.emb} size={46} />
       <div class="cf-main">
-        <b class="cf-name">{c.name} <span class="ctag">[{c.tag}]</span></b>
+        <b class="cf-name" translate={false}>{c.name} <span class="ctag">[{c.tag}]</span></b>
         <div class="cf-mem"><div class="bar"><i style={{ width: (c.members / c.max) * 100 + '%' }} /></div><small class="num">{c.members}/{c.max}</small></div>
         <div class="cf-chips">
           <span class={`cf-chip m-${c.mode}`}>{mode}</span>
@@ -222,7 +224,7 @@ export function ClanWeekCard({ w, now, busy, msg, onClaim }: { w: ClanWeek; now:
           return (
             <span key={i} class={`cw-chest ${st}`} style={{ left: ((i + 1) / n) * 100 + '%' }}>
               <span class="cw-cbox"><ChestIcon tier={i} state={st} size={i === n - 1 ? 36 : 30} />{st === 'got' && <i class="ct-ok">✓</i>}</span>
-              <small class="num">{g >= 1000 ? (g / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' tys.' : g}</small>
+              <small class="num">{g >= 1000 ? (g / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 }) + kUnit() : g}</small>
             </span>
           );
         })}

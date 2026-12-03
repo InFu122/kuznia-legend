@@ -11,8 +11,9 @@ import { f1 } from '../format';
 import { clanLife } from '../../save/clanlife';
 import type { ClanLife } from '../../save/server';
 import { useClanLife, type ClanTab } from './ClanLife';
+import { locale } from '../../i18n/core';
 
-const hhmm = (t: number) => new Date(t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+const hhmm = (t: number) => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 const STATE: Record<string, string> = { on: 'połączono', connecting: 'łączenie…', off: 'brak połączenia' };
 
 /**
@@ -59,7 +60,7 @@ function Message({ m, open, canHelp, onMenu, onMute, onReport, onHelp }: { m: Ch
     return (
       <li class={`cm drop r${it.r}`}>
         {it.r === R.BOSKI && <div class="cm-div">✦ Boski przedmiot ✦</div>}
-        <div class="cm-h"><b class="cn">{m.n}</b><time>{hhmm(m.time)}</time></div>
+        <div class="cm-h"><b class="cn" translate={false}>{m.n}</b><time>{hhmm(m.time)}</time></div>
         <div class="cm-t">
           {it.kind && <Px src={itemUrl(it.kind, it.ore, it.r)} size={24} />}
           wykuł(a) <b class="rar">{it.name}</b> · {RAR[it.r].n} · poz. {it.lvl}{it.r === R.BOSKI ? ` · ${ORES[it.ore]?.n ?? ''}` : ''}
@@ -71,10 +72,10 @@ function Message({ m, open, canHelp, onMenu, onMute, onReport, onHelp }: { m: Ch
   return (
     <li class={`cm${m.mine ? ' mine' : ''}`}>
       <div class="cm-h">
-        <b class="cn">{m.n}</b><time>{hhmm(m.time)}</time>
+        <b class="cn" translate={false}>{m.n}</b><time>{hhmm(m.time)}</time>
         {!m.mine && m.uid && <button class="cm-more" aria-label={`Opcje: ${m.n}`} aria-expanded={open} onClick={onMenu}>⋯</button>}
       </div>
-      <div class="cm-t">{m.t}</div>
+      <div class="cm-t" translate={false}>{m.t}</div>
       {open && (
         <div class="btnrow cm-menu">
           <button class="btn small" onClick={() => showProfile(m.uid)}>Profil</button>

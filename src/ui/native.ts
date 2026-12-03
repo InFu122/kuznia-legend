@@ -11,6 +11,7 @@ import { EXIT_WINDOW_MS } from './back';
 import { toast } from '../engine/context';
 import { flushSave } from '../save/server';
 import { registerPlugin } from '@capacitor/core';
+import { tr } from '../i18n/core';
 
 type LNMod = typeof import('@capacitor/local-notifications');
 type LN = LNMod['LocalNotifications'];
@@ -79,7 +80,7 @@ export async function testNotify(): Promise<NotifyState> {
   const x = await plugin();
   if (!x || st !== 'granted') return st;
   // Od razu, bez alarmu (i bez „dokładnego alarmu”, o który wtyczka inaczej pyta ekranem ustawień telefonu).
-  await x.p.schedule({ notifications: [{ id: 9, title: 'Kuźnia Legend', body: 'Powiadomienia działają. Dam znać, gdy kuźnia, badanie albo łupy będą gotowe, a rano o prezencie dnia.', isExactNotification: false }] });
+  await x.p.schedule({ notifications: [{ id: 9, title: tr('Kuźnia Legend'), body: tr('Powiadomienia działają. Dam znać, gdy kuźnia, badanie albo łupy będą gotowe, a rano o prezencie dnia.'), isExactNotification: false }] });
   return st;
 }
 
@@ -131,7 +132,7 @@ async function schedule(game: Game): Promise<void> {
   await x.p.schedule({
     // Bez „dokładnych alarmów”: wtyczka (8.3+) przy domyślnym isExactNotification otwierała przy każdym planowaniu
     // ekran „Alarmy i przypomnienia” — a tego uprawnienia gra celowo nie ma (manifest). Przypomnienie może przyjść parę minut później.
-    notifications: upcoming(game).map(n => ({ id: n.id, title: n.title, body: n.body, schedule: { at: new Date(now + n.at), allowWhileIdle: true }, isExactNotification: false })),
+    notifications: upcoming(game).map(n => ({ id: n.id, title: tr(n.title), body: tr(n.body), schedule: { at: new Date(now + n.at), allowWhileIdle: true }, isExactNotification: false })),
   });
 }
 

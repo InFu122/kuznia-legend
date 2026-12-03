@@ -1,7 +1,7 @@
 // Dziennik zmian („Co nowego”): po aktualizacji gra pokazuje najnowszy wpis, dopóki gracz nie zaznaczy
 // „Nie pokazuj ponownie” (wtedy zapisuje opts.logSeen = id wpisu). Wszystkie wpisy są też w Kodeksie.
 //
-// PRZED KAŻDYM WYDANIEM (AAB do Google Play): dopisz NOWY wpis NA POCZĄTKU listy, z nowym `id`.
+// PRZED KAŻDYM WYDANIEM (AAB do Google Play): dopisz NOWY wpis NA POCZĄTKU listy, z nowym `id`, także po angielsku (`en`).
 // Bez nowego wpisu gracze po aktualizacji nie zobaczą okna (ostatni wpis już widzieli).
 // Piszemy dla gracza: krótko, konkretnie, bez nazw technicznych.
 
@@ -14,6 +14,8 @@ export interface LogEntry {
   change?: string[];
   fix?: string[];
   remove?: string[];
+  /** Ten sam wpis po angielsku. Gracz po angielsku widzi tylko wpisy, które go mają (od wersji z językiem angielskim). */
+  en?: { date: string; add?: string[]; change?: string[]; fix?: string[]; remove?: string[] };
 }
 
 export const CHANGELOG: LogEntry[] = [
@@ -285,3 +287,9 @@ export const CHANGELOG: LogEntry[] = [
 
 /** Najnowszy wpis (pusty napis, gdy dziennik jest pusty). */
 export const LATEST_LOG = CHANGELOG[0]?.id ?? '';
+
+/** Wpisy w języku gry: po polsku wszystkie, w innym języku tylko przetłumaczone. */
+export function logList(lang: string): LogEntry[] {
+  if (lang === 'pl') return CHANGELOG;
+  return CHANGELOG.filter(e => e.en).map(e => ({ id: e.id, ...e.en! }));
+}

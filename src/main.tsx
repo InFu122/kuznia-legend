@@ -16,6 +16,7 @@ import { recoverPurchases } from './ui/billing';
 import { gemsText } from './ui/texts';
 import { bootDone, bootStep } from './ui/boot';
 import { watchErrors } from './ui/report';
+import { initLang } from './i18n/lang';
 import './ui/fonts.css';
 import './ui/styles.css';
 
@@ -287,5 +288,7 @@ function boot(hotData?: { s?: string }) {
 }
 
 const hot = window.claude?.hot;
-if (hot?.ready) hot.ready(boot);
-else boot(hot?.data);
+void initLang().finally(() => {
+  if (hot?.ready) hot.ready(boot);
+  else boot(hot?.data);
+});

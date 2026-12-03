@@ -2,46 +2,41 @@ import { ELEM, EVENT, FRAMES, KRYPTA_FLOORS, SKINS, KRYPTA_RULES, LAB_ROOMS, ORE
 import { dungName, eventOf, evText } from '../engine/events';
 import type { DungRun, ElemKey, Reward, SetId } from '../engine/types';
 import { fmt } from './format';
+import { plural } from '../i18n/core';
 
 /** Polska odmiana rzeczownika po liczbie: 1 → `one`, 2–4 (bez 12–14) → `few`, reszta → `many`. */
 export function pl(n: number, one: string, few: string, many: string): string {
-  const a = Math.abs(Math.round(n)), m10 = a % 10, m100 = a % 100;
-  return a === 1 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+  return plural(n, one, few, many);
 }
 
 /** Polska odmiana: 1 Księga, 2–4 Księgi, 5+ Ksiąg. */
 export function booksShort(n: number): string {
-  const m10 = n % 10, m100 = n % 100;
-  const w = n === 1 ? 'Księga' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'Księgi' : 'Ksiąg';
+  const w = plural(n, 'Księga', 'Księgi', 'Ksiąg');
   return `${fmt(n)} ${w}`;
 }
 export const books = (n: number) => `${booksShort(n)} Wiedzy`;
 
 /** 1 Moneta klanowa, 2–4 Monety klanowe, 5+ Monet klanowych. */
 export function coins(n: number): string {
-  const m10 = n % 10, m100 = n % 100;
-  const w = n === 1 ? 'Moneta klanowa' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'Monety klanowe' : 'Monet klanowych';
+  const w = plural(n, 'Moneta klanowa', 'Monety klanowe', 'Monet klanowych');
   return `${fmt(n)} ${w}`;
 }
 
 /** 1 Gwiazda Mistrza, 2–4 Gwiazdy, 5+ Gwiazd. */
 export function starsText(n: number): string {
-  const m10 = n % 10, m100 = n % 100;
-  const w = n === 1 ? 'Gwiazda' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'Gwiazdy' : 'Gwiazd';
+  const w = plural(n, 'Gwiazda', 'Gwiazdy', 'Gwiazd');
   return `${fmt(n)} ${w} Mistrza`;
 }
 
 /** 1 Klejnot, 2–4 Klejnoty, 5+ Klejnotów. */
 /** „Żetony Areny” w odpowiedniej formie. */
 export function tokensText(n: number): string {
-  const m10 = n % 10, m100 = n % 100;
-  const w = n === 1 ? 'Żeton' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'Żetony' : 'Żetonów';
+  const w = plural(n, 'Żeton', 'Żetony', 'Żetonów');
   return `${fmt(n)} ${w} Areny`;
 }
 
 export function gemsText(n: number): string {
-  const m10 = n % 10, m100 = n % 100;
-  const w = n === 1 ? 'Klejnot' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'Klejnoty' : 'Klejnotów';
+  const w = plural(n, 'Klejnot', 'Klejnoty', 'Klejnotów');
   return `${fmt(n)} ${w}`;
 }
 

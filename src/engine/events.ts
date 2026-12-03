@@ -6,6 +6,7 @@ import { toast, type Ctx } from './context';
 import { grant } from './reward';
 import { addReward, passBaseOf, passItemsReward, utcDay } from './shop';
 import type { DungId, EventTrack, GameState, PassBase, Reward } from './types';
+import { locale } from '../i18n/core';
 
 const DAY_MS = 86400000;
 const LEN = EVENT.DAYS * DAY_MS;
@@ -120,4 +121,4 @@ export function evWord(n: number, def: EventDef): string {
   return n === 1 ? def.cur1 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? def.cur : def.curGen;
 }
 /** Liczba z nazwą punktów wydarzenia („1 Iskra”, „24 Iskry”, „5 Iskier”). */
-export const evText = (n: number, def: EventDef) => `${n.toLocaleString('pl-PL')} ${evWord(n, def)}`;
+export const evText = (n: number, def: EventDef) => `${n.toLocaleString(locale())} ${evWord(n, def)}`;

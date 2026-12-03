@@ -19,6 +19,8 @@ import { pageUrl, publicUrl } from '../pages';
 import { useTabScroll } from '../tabScroll';
 import { googleAvailable } from '../../save/google';
 import { canOpenNotifySettings, enableNotify, notifyOn, notifyState, onComeBack, openNotifySettings, testNotify, type NotifyState } from '../native';
+import { locale, tr, type Lang } from '../../i18n/core';
+import { chooseLang, langChosen } from '../../i18n/lang';
 
 /** Adres gry do zaproszeń: z ustawień builda (aplikacja) albo adres tej strony. */
 /** Aplikacja i test: wersja gry, instalacja na telefonie, zaproszenie znajomych i zgłaszanie uwag. */
@@ -54,9 +56,9 @@ function AppCard({ game, onFeedback }: { game: Game; onFeedback: () => void }) {
       : 'Nie udało się sprawdzić (gra nie jest zainstalowana ze Sklepu Play albo brak internetu).');
   };
   const invite = async () => {
-    const text = `Zagraj ze mną w Kuźnię Legend, wykuwamy legendarny ekwipunek! Mój nick: ${game.s.name}.`;
+    const text = tr(`Zagraj ze mną w Kuźnię Legend, wykuwamy legendarny ekwipunek! Mój nick: ${game.s.name}.`);
     try {
-      if (navigator.share) { await navigator.share({ title: 'Kuźnia Legend', text, url }); return; }
+      if (navigator.share) { await navigator.share({ title: tr('Kuźnia Legend'), text, url }); return; }
       await navigator.clipboard.writeText(`${text} ${url}`);
       setMsg('Skopiowano zaproszenie, wklej je znajomym.');
     } catch { /* anulowane */ }
@@ -108,7 +110,7 @@ function DevTools({ game }: { game: Game }) {
     setNote('Wszystko na maksimum.');
     const l = game.net ? getLink() : null;
     if (l?.dev) {
-      try { const r = await l.devGems(100000); game.s.gems = r.gems; game.dev('finish'); setNote(`Wszystko na maksimum · Klejnoty: ${r.gems.toLocaleString('pl-PL')}.`); }
+      try { const r = await l.devGems(100000); game.s.gems = r.gems; game.dev('finish'); setNote(`Wszystko na maksimum · Klejnoty: ${r.gems.toLocaleString(locale())}.`); }
       catch { setNote('Wszystko na maksimum (Klejnotów serwer nie dopisał).'); }
     }
   };
@@ -162,12 +164,13 @@ function DeleteAccount({ save, online }: { save: SaveInfo; online: boolean }) {
   const [word, setWord] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
-  const ok = ['USUŃ', 'USUN'].includes(word.trim().toUpperCase());
+  // Po angielsku gracz wpisuje DELETE; serwer zawsze dostaje polskie słowo.
+  const ok = ['USUŃ', 'USUN', 'DELETE'].includes(word.trim().toUpperCase());
   const go = async () => {
     if (!save.deleteAccount || !ok) return;
     setBusy(true); setMsg('');
     try {
-      await save.deleteAccount(word.trim().toUpperCase());
+      await save.deleteAccount('USUŃ');
       setMsg('Konto usunięte. Gra za chwilę uruchomi się od nowa.');
     } catch (e) {
       setMsg(errText(e));
@@ -394,6 +397,23 @@ function NotifyOpt({ game }: { game: Game }) {
   );
 }
 
+/** Język gry: według telefonu albo wybrany. Zmiana przeładowuje grę. */
+function LangOpt() {
+  const cur = langChosen();
+  const opts: [Lang | null, string][] = [[null, 'Według telefonu'], ['pl', 'Polski'], ['en', 'English']];
+  return (
+    <section class="card opt-group">
+      <div class="eyebrow">Język gry</div>
+      <div class="seg lang-seg" role="radiogroup" aria-label="Język gry">
+        {opts.map(([l, n]) => (
+          <button key={n} role="radio" aria-checked={cur === l} class={cur === l ? 'on' : ''} translate={l === null ? undefined : false}
+            onClick={() => { if (cur !== l) chooseLang(l); }}>{n}</button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Ustawienia w trzech grupach: dźwięk, telefon, gra (tempo testowe). */
 function SettingsGroups({ game }: { game: Game }) {
   const s = game.s;
@@ -415,6 +435,7 @@ function SettingsGroups({ game }: { game: Game }) {
         <Opt ic="awake" n="Ekran nie gaśnie" d="dopóki gra jest włączona" on={s.opts.awake !== false} set={v => game.setAwake(v)} />
         {s.opts.awake !== false && <Opt ic="dim" n="Przyciemnianie" d="po minucie bez dotyku" on={s.opts.dim !== false} set={v => game.setDim(v)} />}
       </section>
+      <LangOpt />
       <section class="card opt-group">
         <div class="eyebrow">Ekran</div>
         <Opt ic="scroll" n="Przewijanie do zakładek" d="po wyborze zakładki ekran sam jedzie do jej paska" on={s.opts.scroll !== false} set={v => game.setScroll(v)} />
@@ -451,7 +472,7 @@ function SmithCard({ game, save, onRanking }: { game: Game; save: SaveInfo; onRa
         <button class="avbtn" onClick={() => game.openModal({ kind: 'look' })} aria-label="Wygląd: stroje i ramki"><Avatar skin={s.look.skin} frame={s.look.frame} size={52} /></button>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div class="eyebrow">Piętno Kowala</div>
-          <div class="h">{t.n} {s.name}</div>
+          <div class="h">{t.n} <span translate={false}>{s.name}</span></div>
           <div class="fame">
             <div class="bar"><i style={{ width: pct * 100 + '%' }} /></div>
             <small>Sława <b class="num">{fmt(s.smith.fame)}</b>{next ? <> · do tytułu {next.n}: {fmt(next.at - s.smith.fame)}</> : ' · najwyższy tytuł'}</small>
