@@ -3272,6 +3272,7 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .mis-rw{display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px; background:#140f0c; font-size:12px; white-space:nowrap;
   box-shadow:inset 0 0 0 1px var(--rivet)}
 .mis-rw b{font-weight:800}
+.mis-rws{display:inline-flex; flex-direction:column; align-items:stretch; gap:3px}
 .mis-go{display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:6px 10px}
 .mis-go .mis-rw{background:rgba(0,0,0,.18); box-shadow:none; padding:1px 6px; font-size:11px}
 .mis.done{border-color:color-mix(in srgb, var(--straw) 65%, var(--rivet)); box-shadow:0 0 14px -6px var(--straw)}
@@ -3323,6 +3324,12 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .lday.big .lday-t{text-align:left}
 .lday.big .lday-t b{font-size:15px; color:#e7d2ff}
 .lday.big.now{box-shadow:0 0 0 1px var(--r3) inset, 0 0 22px -4px var(--r3); border-color:var(--r3)}
+/* Złoto dnia: na dole każdego dnia, z każdym dniem więcej */
+.lday-g{margin-top:auto; align-self:stretch; display:flex; align-items:center; justify-content:center; gap:4px; padding:4px 4px 0;
+  border-top:1px dashed var(--rivet); font-size:12px; color:var(--gold, #f3c35a)}
+.lday-g b{font-variant-numeric:tabular-nums; color:#ffd879}
+.lday.big .lday-g{flex-basis:100%; margin-top:2px; font-size:13px}
+.lday.now .lday-g b{text-shadow:0 0 8px rgba(255,200,80,.5)}
 
 /* Kamienie milowe kuźni: oś czasu (zrobione złote, następny świeci, dalsze przygaszone) */
 .fl-tl{list-style:none; margin:0; padding:0; position:relative; display:flex; flex-direction:column; gap:8px}
@@ -3349,3 +3356,29 @@ html[lang="en"] .fl-tl li.sel .fl-t small::after{content:' · next'}
 /* Po angielsku dłuższe nazwy zakładek (np. Achievements) — mniejszy odstęp liter, bez ucinania */
 html[lang="en"] .seg button{letter-spacing:-.01em; padding-left:2px; padding-right:2px}
 html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
+
+/* Wynik zakupu Klejnotów: udany (blask, deszcz klejnotów, licznik), w toku, nieudany */
+.buy-ok .dec-drop.buy-drop{height:180px; --rc:#ff6fae}
+.buy-ok .dec-burst{background:repeating-conic-gradient(from 0deg, #ff7fb8 0 6deg, transparent 6deg 18deg, #ffe08a 18deg 24deg, transparent 24deg 36deg) !important}
+.buy-glow{position:absolute; width:150px; height:150px; border-radius:50%; background:radial-gradient(circle, rgba(255,140,200,.75), rgba(255,140,200,0) 70%);
+  animation:buyGlow 1.6s ease-in-out infinite alternate}
+.buy-gem{position:relative; z-index:2; animation:buyPop .7s cubic-bezier(.2,1.6,.4,1) both, buyFloat 2.4s ease-in-out .7s infinite; filter:drop-shadow(0 0 14px rgba(255,120,190,.8))}
+.buy-gem-fall{position:absolute; top:-24px; left:calc(6% + var(--i) * 6.5%); z-index:1; opacity:0;
+  animation:buyFall 1.5s ease-in calc(var(--i) * 70ms + 200ms) both; transform-origin:center}
+.buy-gem-fall:nth-child(odd){animation-duration:1.8s}
+.buy-total{display:flex; align-items:center; justify-content:center; gap:6px; margin-top:4px; font-size:30px; font-weight:900; color:#ff9ccc;
+  text-shadow:0 0 14px rgba(255,110,180,.55); font-variant-numeric:tabular-nums; animation:buyPop .6s cubic-bezier(.2,1.6,.4,1) .35s both}
+.buy-thanks{text-align:center; margin:10px 0}
+.buy-res{display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; padding:6px 0}
+.buy-res .buy-ic{display:grid; place-items:center; width:64px; height:64px; border-radius:50%; font-size:30px; font-weight:900;
+  background:var(--plate-2); border:2px solid var(--rivet)}
+.buy-res.fail .buy-ic{color:#ff8a7a; border-color:#a8473b; background:#3a1d19; animation:buyShake .45s ease-out .1s both}
+.buy-res.pending .buy-ic{border-color:var(--straw)}
+.buy-res .btn{align-self:stretch; margin-top:6px}
+.buy-money{font-size:12.5px; color:var(--ash)}
+@keyframes buyPop{0%{transform:scale(.2); opacity:0} 100%{transform:scale(1); opacity:1}}
+@keyframes buyFloat{0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)}}
+@keyframes buyGlow{0%{transform:scale(.85); opacity:.7} 100%{transform:scale(1.15); opacity:1}}
+@keyframes buyFall{0%{opacity:0; transform:translateY(0) rotate(0)} 15%{opacity:1} 100%{opacity:0; transform:translateY(220px) rotate(220deg)}}
+@keyframes buyShake{0%,100%{transform:none} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion: reduce){ .buy-gem, .buy-glow, .buy-gem-fall, .buy-total, .buy-res .buy-ic{animation:none !important} .buy-gem-fall{display:none} }

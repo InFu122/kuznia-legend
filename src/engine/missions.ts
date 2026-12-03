@@ -1,5 +1,5 @@
 // Misje dzienne i tygodniowe oraz kalendarz logowania.
-import { DAILY_BOOKS, DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, MISSIONS, SETS, SET_FORGE_LVL, SET_IDS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
+import { DAILY_BOOKS, DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, LOGIN_GOLD_WAVES, MISSION_GOLD_WAVES, MISSIONS, SETS, SET_FORGE_LVL, SET_IDS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
 import { drawSkill, petsUnlocked, skillsUnlocked } from './companions';
 import { toast, type Ctx } from './context';
 import { goldWaveOf, todayStr } from './formulas';
@@ -74,8 +74,8 @@ export function track(ctx: Ctx, kind: MissionKind, n = 1): void {
  * Nagrody (grudzień 2026): w misjach, skrzyniach i kalendarzu tylko to, co widać na tle zwykłej gry. Złota przybywa
  * z każdą falą, więc „złoto za 25 fal” znikało; Księgi, Zwoje, najlepsza ruda, Kamienie, jaja i Pieczęcie cieszą.
  */
-export const missionReward = (_s: GameState, scope: 'daily' | 'weekly'): Reward =>
-  scope === 'daily' ? { books: DAILY_BOOKS } : { books: WEEKLY_BOOKS };
+export const missionReward = (s: GameState, scope: 'daily' | 'weekly'): Reward =>
+  ({ books: scope === 'daily' ? DAILY_BOOKS : WEEKLY_BOOKS, gold: goldWaveOf(s) * MISSION_GOLD_WAVES[scope] });
 
 /** Skrzynia za komplet misji dziennych. */
 export function chestReward(s: GameState): Reward {
@@ -152,11 +152,19 @@ function loginUniq(s: GameState): SetId | null {
   return got.length ? got.reduce((a, b) => (SETS[b].land > SETS[a].land ? b : a)) : null;
 }
 
+/** Złoto dnia kalendarza: codziennie, z każdym dniem więcej. */
+export const loginGold = (s: GameState, idx: number): number => goldWaveOf(s) * LOGIN_GOLD_WAVES[idx % LOGIN_GOLD_WAVES.length];
+
+/** Nagroda dnia kalendarza: złoto dnia i rzecz dnia. */
 export function loginReward(s: GameState, idx: number): Reward {
+  return { ...loginItem(s, idx), gold: loginGold(s, idx) };
+}
+
+/** Rzecz dnia kalendarza (bez złota). */
+export function loginItem(s: GameState, idx: number): Reward {
   const L = landDef(s.maxLand);
-  const g = goldWaveOf(s);
   switch (idx) {
-    case 0: return { gold: g * 500 };
+    case 0: return { books: 2 };
     case 1: return { ores: { [bestOre(s)]: 30 } };
     case 2: return { books: 3 };
     case 3: return { scrolls: 2 };

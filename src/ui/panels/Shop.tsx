@@ -22,7 +22,7 @@ import { Avatar } from '../Avatar';
 import { LockIcon } from '../icons';
 import { ClaimReveal, RewardCard, Track, TrackHead, rewardTier, seasonScene, type CardState } from './Track';
 import { adsNative, showRewarded } from '../ads';
-import { billingNative, buyPack, recoverPurchases, storePrices } from '../billing';
+import { PlayError, billingNative, buyPack, recoverPurchases, storePrices } from '../billing';
 import { OddsTable, type OddsWhat } from '../Odds';
 import { legalUrl } from '../pages';
 import { dec } from '../../i18n/core';
@@ -452,15 +452,35 @@ function GemsTabView({ game }: { game: Game }) {
     if (lk?.online) void recoverPurchases(lk).then(rs => rs.forEach(r => applyResp(game, r)));
   }, []);
   const bought = s.shop.once ?? [];
+  /** Wynik zakupu jako okno: udany (z animacją), w toku albo nieudany (z powodem). */
+  const result = (res: 'ok' | 'pending' | 'fail', pack: string, msg?: string, paid?: boolean) =>
+    game.ctx.emit({ t: 'modal', m: { kind: 'purchase', res, pack, msg, paid } });
+  /** Wersja testowa (bez Google Play): pakiet za darmo, to samo okno wyniku. */
+  const buyTest = (id: string) => a.run(async () => {
+    if (!game.net) { if (!game.buyPack(id)) return 'Nie udało się.'; result('ok', id); return ''; }
+    const l = getLink();
+    if (!l?.online) return 'Sklep działa po połączeniu z serwerem.';
+    try { applyResp(game, await l.iapTest(id)); } catch (e) { result('fail', id, errText(e), false); return ''; }
+    result('ok', id);
+    return '';
+  });
   const buyPlay = (id: string) => a.run(async () => {
     const lk = getLink();
     if (!lk?.online) return 'Zakupy działają po połączeniu z serwerem gry.';
-    const p = GEM_PACKS.find(x => x.id === id)!;
-    const r = await buyPack(lk, id);
+    let r: Awaited<ReturnType<typeof buyPack>>;
+    try {
+      r = await buyPack(lk, id);
+    } catch (e) {
+      // Błąd Google Play przed płatnością: pieniądze nie zeszły. Inny (np. serwer przy wydawaniu): zakup dokończy się sam.
+      result('fail', id, errText(e), !(e instanceof PlayError));
+      return '';
+    }
     if (r.k === 'cancel') return '';
-    if (r.k === 'pending') return 'Płatność czeka na potwierdzenie w Google Play. Klejnoty dostaniesz, gdy płatność dojdzie, gra sprawdzi to sama.';
+    if (r.k === 'pending') { result('pending', id); return ''; }
     applyResp(game, r.r);
-    return r.r.given ? `${p.n}: +${gemsText(p.gems + p.bonus)}. Dziękujemy za wsparcie Kuźni!` : 'Ten zakup był już wydany wcześniej.';
+    if (!r.r.given) return 'Ten zakup był już wydany wcześniej.';
+    result('ok', id);
+    return '';
   });
   return (
     <>
@@ -493,7 +513,7 @@ function GemsTabView({ game }: { game: Game }) {
                 <div class="tech-cost">{packReward(p.id) ? <RewardIcons r={packReward(p.id)!} size={14} /> : <Res r={{ gems: p.gems + p.bonus }} />}</div>
               </div>
               <button class="btn small primary" disabled={a.busy || done || (!free && !play) || noPrice}
-                onClick={() => (play ? void buyPlay(p.id) : void a.act(() => game.buyPack(p.id), lk => lk.iapTest(p.id), `${p.n}: +${gemsText(p.gems + p.bonus)}.`))}>
+                onClick={() => void (play ? buyPlay(p.id) : buyTest(p.id))}>
                 {done ? 'Kupiony' : free ? 'Test · za darmo' : !play ? 'W aplikacji' : price ?? (prices ? 'Niedostępny' : '…')}
               </button>
             </li>

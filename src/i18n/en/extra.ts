@@ -115,4 +115,13 @@ export const extra: Dict = {
   '{0} nieumarli': '{0} undead',
   '{0} demony': '{0} demons',
   '{0} smoki': '{0} dragons',
+  // wynik zakupu
+  'Zakup udany': 'Purchase complete',
+  'Dziękujemy za wsparcie Kuźni! Klejnoty są już na twoim koncie.': 'Thank you for supporting the Forge! The Gems are already in your account.',
+  'Płatność w toku': 'Payment pending',
+  '{0}: Google Play jeszcze potwierdza płatność. Klejnoty dostaniesz, gdy płatność dojdzie, gra sprawdzi to sama.': "{0}: Google Play is still confirming the payment. You'll get the Gems once it goes through; the game checks on its own.",
+  'Pakiet': 'Pack',
+  'Zakup się nie udał': 'Purchase failed',
+  'Jeśli płatność przeszła, Klejnoty dojdą same: gra dokończy zakup przy następnym połączeniu z serwerem.': 'If the payment went through, the Gems will arrive on their own: the game finishes the purchase the next time it connects to the server.',
+  'Nie pobrano żadnych pieniędzy.': 'You have not been charged.',
 };

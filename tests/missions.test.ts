@@ -3,7 +3,7 @@ import { DAILY_BOOKS, DAILY_COUNT, EQUIP_MISSION_MAX_FORGE, SKILLS, TECH_UNLOCK_
 import { smelt } from '../src/engine/forge';
 import { upTime } from '../src/engine/formulas';
 import { bestOre } from '../src/engine/shop';
-import { canClaimLogin, chestReady, claimChest, claimLogin, claimMission, claimWeekChest, ensureMissions, track, weekChestReady } from '../src/engine/missions';
+import { canClaimLogin, chestReady, claimChest, claimLogin, claimMission, claimWeekChest, ensureMissions, loginReward, missionReward, track, weekChestReady } from '../src/engine/missions';
 import { dungKeys } from '../src/engine/dungeon';
 import { gearHint } from '../src/engine/tutorial';
 import { makeGame, simulate } from './helpers';
@@ -107,6 +107,17 @@ describe('kalendarz logowania', () => {
     expect(r.idx).toBe(6);
     expect(SKILLS[r.skill!.id].r).toBeGreaterThanOrEqual(3);
     expect(s.login.idx).toBe(0); // kalendarz zaczyna się od nowa
+  });
+
+  it('złoto codziennie, z każdym dniem więcej; misje dają Księgi i złoto', () => {
+    const { s } = makeGame();
+    s.bestG = 10;
+    const gold = Array.from({ length: 7 }, (_, i) => loginReward(s, i).gold ?? 0);
+    for (let i = 1; i < 7; i++) expect(gold[i]).toBeGreaterThan(gold[i - 1]);
+    expect(gold[0]).toBeGreaterThan(0);
+    expect(missionReward(s, 'daily')).toMatchObject({ books: DAILY_BOOKS });
+    expect(missionReward(s, 'daily').gold).toBeGreaterThan(0);
+    expect(missionReward(s, 'weekly').gold).toBeGreaterThan(missionReward(s, 'daily').gold!);
   });
 });
 

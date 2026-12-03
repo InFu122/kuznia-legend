@@ -36,8 +36,13 @@ export const WEEKLY_BOOKS = 5;
 export const EQUIP_MISSION_MAX_FORGE = 25;
 
 /** Kalendarz logowania: 7 dni, 7. dnia epicka umiejętność (od razu losowanie od rzadkości Epicki wzwyż, to nie przedmiot). */
+/** Złoto w kalendarzu: codziennie, z każdym dniem więcej (w falach złota z najdalszego etapu). */
+export const LOGIN_GOLD_WAVES = [500, 600, 700, 800, 1000, 1200, 1500] as const;
+/** Złoto za misję obok Ksiąg (w falach złota z najdalszego etapu). */
+export const MISSION_GOLD_WAVES = { daily: 100, weekly: 400 } as const;
+
 export const LOGIN_DAYS = [
-  { n: 'Sakiewka złota' },
+  { n: 'Księgi Wiedzy' },
   { n: 'Worek rudy' },
   { n: 'Księgi Wiedzy' },
   { n: 'Zwoje zaklęć' },

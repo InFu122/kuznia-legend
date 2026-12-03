@@ -1,10 +1,10 @@
 import { useState } from 'preact/hooks';
 import { LOGIN_DAYS, missionText } from '../../data';
 import type { Game } from '../../engine/game';
-import { canClaimLogin, chestReady, chestReward, loginReward, missionReward, weekChestReady, weekChestReward } from '../../engine/missions';
+import { canClaimLogin, chestReady, chestReward, loginGold, loginItem, missionReward, weekChestReady, weekChestReward } from '../../engine/missions';
 import type { Mission, MissionKind, Reward } from '../../engine/types';
 import { fmt, tfmt } from '../format';
-import { RewardIcons, rewardChips } from '../RewardIcons';
+import { RewardIcons, rewardChips, short } from '../RewardIcons';
 import { Px } from '../Px';
 import { resUrl, skillUrl, techUrl } from '../../art/render';
 import { achCount } from '../../engine/achievements';
@@ -22,10 +22,11 @@ const MICON: Record<MissionKind, () => string> = {
 };
 
 /** Nagroda krótko: ikonka i liczba (pełny opis w podpowiedzi). */
+/** Nagroda misji: Księgi (główna) i złoto pod spodem. */
 function RewardPill({ r }: { r: Reward }) {
-  const c = rewardChips(r)[0];
-  if (!c) return null;
-  return <span class="mis-rw" title={c.t}><Px src={c.ic!} size={16} /><b>{c.n}</b></span>;
+  const cs = rewardChips(r).sort((a, b) => Number(a.key === 'gold') - Number(b.key === 'gold'));
+  if (!cs.length) return null;
+  return <span class="mis-rws">{cs.map(c => <span key={c.key} class="mis-rw" title={c.t}><Px src={c.ic!} size={16} /><b>{c.n}</b></span>)}</span>;
 }
 
 function MissionRow({ m, reward, onClaim }: { m: Mission; reward: Reward; onClaim: () => void }) {
@@ -131,8 +132,9 @@ function LoginView({ game }: { game: Game }) {
       <div class="lcal">
         {LOGIN_DAYS.map((d, i) => {
           const state = i < today ? 'got' : i === today ? (can ? 'now' : 'next') : 'soon';
-          const r = loginReward(s, i);
+          const r = loginItem(s, i);
           const chips = rewardChips(r);
+          const gold = loginGold(s, i);
           const epic = i === 6 && !chips.length;
           return (
             <div key={i} class={`lday ${state}${i === 6 ? ' big' : ''}`} aria-label={state === 'got' ? `Dzień ${i + 1}, odebrano` : undefined}>
@@ -153,6 +155,7 @@ function LoginView({ game }: { game: Game }) {
                   </span>
                 </>
               )}
+              <span class="lday-g" title={`${fmt(gold)} złota`}><Px src={resUrl('zloto')} size={16} /><b>{short(gold)}</b></span>
             </div>
           );
         })}

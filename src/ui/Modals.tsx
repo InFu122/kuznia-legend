@@ -1,11 +1,12 @@
 import type { ComponentChildren, JSX } from 'preact';
 import {
-  B, DIVINE_ORE, ELEM, ELEM_KEYS, EVENT, SET_IDS, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, MOUNTS, ORES, PETS, RAR, SEAL_FAME, SETS, SET_FORGE_LVL,
+  B, DIVINE_ORE, GEM_PACKS, ELEM, ELEM_KEYS, EVENT, SET_IDS, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, MOUNTS, ORES, PETS, RAR, SEAL_FAME, SETS, SET_FORGE_LVL,
   MOUNTS_UNLOCK_LAND, PETS_UNLOCK_LAND, SKILLS, SKILL_MAX, STARS_MAX, TECH, TECH_UNLOCK_FORGE, FORGE_UNLOCKS, FEATURES, ORE_ORDER, rAt, rRank, type FeatureId, isRareOre, oreShares, setOfLand, landDef, LEGEND, ABYSS_FROM, actName, isAbyss, abyssCircle, QUAL, QUAL_UNIQ_IV } from '../data';
 import type { MountId, PetId, SkillId } from '../engine/types';
 import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo } from './panels/InfoSheets';
 import { Component } from 'preact';
 import { reportCaught } from './report';
+import { packReward } from '../engine/shop';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
 import { toast } from '../engine/context';
@@ -334,6 +335,8 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
       return <ChatView game={game} initial={m.ch} close={close} goClan={t => { close(); if (t) openClanTab(t); goTab?.('klan'); }} />;
     case 'draw':
       return <DrawView game={game} m={m} close={close} />;
+    case 'purchase':
+      return <PurchaseView game={game} m={m} close={close} />;
     case 'menu':
       return <MenuView game={game} close={close} goTab={goTab} />;
     case 'ores':
@@ -546,6 +549,78 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
       {m.what === 'pet' && <p class="sub draw-eff">{PETS[m.id as PetId].d.replace('{v}', String(PETS[m.id as PetId].tv))}</p>}
       {m.what === 'mount' && <p class="sub draw-eff">Bazowo: +{MOUNTS[m.id as MountId].dmg}% obrażeń, +{MOUNTS[m.id as MountId].hp}% zdrowia</p>}
       <Close onClose={close} label="Dalej" />
+    </div>
+  );
+}
+
+/** Liczba rosnąca od zera do `to` (dla nagród, które mają cieszyć). */
+function CountUp({ to, ms = 1100 }: { to: number; ms?: number }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      setV(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return <>{fmt(v)}</>;
+}
+
+/**
+ * Wynik zakupu Klejnotów. Udany: wybuch blasku, deszcz klejnotów, liczba Klejnotów rośnie, kafelki zawartości pakietu.
+ * W toku: płatność czeka w Google Play. Nieudany: powód i informacja, czy pieniądze zostały pobrane.
+ */
+function PurchaseView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind: 'purchase' }>; close: () => void }) {
+  const pack = GEM_PACKS.find(x => x.id === m.pack);
+  const reward = packReward(m.pack) ?? {};
+  useEffect(() => {
+    if (m.res === 'ok') { play('jump', 6); void buzz(6, game.s.opts.vibe !== false); }
+    else if (m.res === 'fail') play('block');
+  }, []);
+  if (m.res === 'ok') {
+    const total = (pack?.gems ?? 0) + (pack?.bonus ?? 0);
+    return (
+      <div class="dec draw revealed r6 buy-ok">
+        <div class="eyebrow">Zakup udany</div>
+        <div class="dec-drop buy-drop" aria-hidden="true">
+          <span class="dec-burst" />
+          <span class="buy-glow" />
+          {Array.from({ length: 14 }, (_, i) => <i key={i} class="buy-gem-fall" style={{ '--i': i } as Record<string, number>}><Px src={resUrl('klejnot')} size={18} /></i>)}
+          <Px src={resUrl('klejnot')} size={96} cls="dec-ico buy-gem" />
+        </div>
+        <div class="dec-title">
+          <div class="dec-name">{pack?.n ?? 'Klejnoty'}</div>
+          <div class="buy-total"><Px src={resUrl('klejnot')} size={24} /><b>+<CountUp to={total} /></b></div>
+        </div>
+        {pack?.id === 'starter' && <RewardTiles r={{ ...reward, gems: 0 }} />}
+        <p class="sub buy-thanks">Dziękujemy za wsparcie Kuźni! Klejnoty są już na twoim koncie.</p>
+        <Close onClose={close} label="Super!" />
+      </div>
+    );
+  }
+  if (m.res === 'pending') {
+    return (
+      <div class="buy-res pending">
+        <div class="buy-ic" aria-hidden="true">⏳</div>
+        <div class="h">Płatność w toku</div>
+        <p class="sub">{pack?.n ?? 'Pakiet'}: Google Play jeszcze potwierdza płatność. Klejnoty dostaniesz, gdy płatność dojdzie, gra sprawdzi to sama.</p>
+        <Close onClose={close} label="Rozumiem" />
+      </div>
+    );
+  }
+  return (
+    <div class="buy-res fail">
+      <div class="buy-ic" aria-hidden="true">✕</div>
+      <div class="h">Zakup się nie udał</div>
+      <p class="sub">{m.msg || 'Zakup nie doszedł do skutku.'}</p>
+      <p class="sub buy-money">{m.paid
+        ? 'Jeśli płatność przeszła, Klejnoty dojdą same: gra dokończy zakup przy następnym połączeniu z serwerem.'
+        : 'Nie pobrano żadnych pieniędzy.'}</p>
+      <Close onClose={close} label="Zamknij" />
     </div>
   );
 }

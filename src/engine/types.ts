@@ -296,6 +296,8 @@ export type ModalData =
   | { kind: 'compUp'; what: 'pet' | 'mount'; id: string }
   | { kind: 'changelog'; all?: boolean }
   | { kind: 'google' }
+  /** Wynik zakupu Klejnotów: udany (animacja), płatność w toku albo nieudany (z powodem; `paid` — pieniądze mogły zostać pobrane). */
+  | { kind: 'purchase'; res: 'ok' | 'pending' | 'fail'; pack: string; msg?: string; paid?: boolean }
 
 export type GameEvent =
   | { t: 'toast'; msg: string; kind?: 'good' | 'bad' }
