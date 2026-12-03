@@ -1,12 +1,13 @@
 import type { ComponentChildren, JSX } from 'preact';
 import {
-  B, DIVINE_ORE, GEM_PACKS, ELEM, ELEM_KEYS, EVENT, SET_IDS, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, MOUNTS, ORES, PETS, RAR, SEAL_FAME, SETS, SET_FORGE_LVL,
-  MOUNTS_UNLOCK_LAND, PETS_UNLOCK_LAND, SKILLS, SKILL_MAX, STARS_MAX, TECH, TECH_UNLOCK_FORGE, FORGE_UNLOCKS, FEATURES, ORE_ORDER, rAt, rRank, type FeatureId, isRareOre, oreShares, setOfLand, landDef, LEGEND, ABYSS_FROM, actName, isAbyss, abyssCircle, QUAL, QUAL_UNIQ_IV } from '../data';
+  B, DIVINE_ORE, GEM_PACKS, OFFERS, ELEM, ELEM_KEYS, EVENT, SET_IDS, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, MOUNTS, ORES, PETS, RAR, SEAL_FAME, SETS, SET_FORGE_LVL,
+  MOUNTS_UNLOCK_LAND, PETS_UNLOCK_LAND, SKILLS, SKILL_MAX, STARS_MAX, TECH, TECH_UNLOCK_FORGE, FORGE_UNLOCKS, FEATURES, ORE_ORDER, rAt, rRank, type FeatureId, type OfferId, isRareOre, oreShares, setOfLand, landDef, LEGEND, ABYSS_FROM, actName, isAbyss, abyssCircle, QUAL, QUAL_UNIQ_IV } from '../data';
 import type { MountId, PetId, SkillId } from '../engine/types';
 import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo } from './panels/InfoSheets';
 import { Component } from 'preact';
 import { reportCaught } from './report';
 import { packReward } from '../engine/shop';
+import { OfferView, offerIcon } from './Offer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
 import { toast } from '../engine/context';
@@ -337,6 +338,8 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
       return <DrawView game={game} m={m} close={close} />;
     case 'purchase':
       return <PurchaseView game={game} m={m} close={close} />;
+    case 'offer':
+      return <OfferView game={game} id={m.id} close={close} />;
     case 'menu':
       return <MenuView game={game} close={close} goTab={goTab} />;
     case 'ores':
@@ -576,11 +579,33 @@ function CountUp({ to, ms = 1100 }: { to: number; ms?: number }) {
  */
 function PurchaseView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind: 'purchase' }>; close: () => void }) {
   const pack = GEM_PACKS.find(x => x.id === m.pack);
+  const offer = m.offer ? OFFERS[m.pack as OfferId] : undefined;
   const reward = packReward(m.pack) ?? {};
   useEffect(() => {
     if (m.res === 'ok') { play('jump', 6); void buzz(6, game.s.opts.vibe !== false); }
     else if (m.res === 'fail') play('block');
   }, []);
+  if (m.res === 'ok' && offer) {
+    const r = m.r ?? {};
+    return (
+      <div class="dec draw revealed r6 buy-ok">
+        <div class="eyebrow">Oferta kupiona</div>
+        <div class="dec-drop buy-drop" aria-hidden="true">
+          <span class="dec-burst" />
+          <span class="buy-glow" />
+          {Array.from({ length: 14 }, (_, i) => <i key={i} class="buy-gem-fall" style={{ '--i': i } as Record<string, number>}><Px src={resUrl('klejnot')} size={18} /></i>)}
+          <Px src={offerIcon(offer.ic)} size={96} cls="dec-ico buy-gem" />
+        </div>
+        <div class="dec-title">
+          <div class="dec-name">{offer.n}</div>
+          {!!r.gems && <div class="buy-total"><Px src={resUrl('klejnot')} size={24} /><b>+<CountUp to={r.gems} /></b></div>}
+        </div>
+        <RewardTiles r={{ ...r, gems: 0 }} />
+        <p class="sub buy-thanks">Dziękujemy za wsparcie Kuźni! Wszystko jest już na twoim koncie.</p>
+        <Close onClose={close} label="Super!" />
+      </div>
+    );
+  }
   if (m.res === 'ok') {
     const total = (pack?.gems ?? 0) + (pack?.bonus ?? 0);
     return (
@@ -607,7 +632,9 @@ function PurchaseView({ game, m, close }: { game: Game; m: Extract<ModalData, { 
       <div class="buy-res pending">
         <div class="buy-ic" aria-hidden="true">⏳</div>
         <div class="h">Płatność w toku</div>
-        <p class="sub">{pack?.n ?? 'Pakiet'}: Google Play jeszcze potwierdza płatność. Klejnoty dostaniesz, gdy płatność dojdzie, gra sprawdzi to sama.</p>
+        <p class="sub">{offer
+          ? `${offer.n}: Google Play jeszcze potwierdza płatność. Zawartość oferty dostaniesz, gdy płatność dojdzie, gra sprawdzi to sama.`
+          : `${pack?.n ?? 'Pakiet'}: Google Play jeszcze potwierdza płatność. Klejnoty dostaniesz, gdy płatność dojdzie, gra sprawdzi to sama.`}</p>
         <Close onClose={close} label="Rozumiem" />
       </div>
     );
@@ -617,9 +644,11 @@ function PurchaseView({ game, m, close }: { game: Game; m: Extract<ModalData, { 
       <div class="buy-ic" aria-hidden="true">✕</div>
       <div class="h">Zakup się nie udał</div>
       <p class="sub">{m.msg || 'Zakup nie doszedł do skutku.'}</p>
-      <p class="sub buy-money">{m.paid
-        ? 'Jeśli płatność przeszła, Klejnoty dojdą same: gra dokończy zakup przy następnym połączeniu z serwerem.'
-        : 'Nie pobrano żadnych pieniędzy.'}</p>
+      <p class="sub buy-money">{!m.paid
+        ? 'Nie pobrano żadnych pieniędzy.'
+        : offer
+          ? 'Jeśli płatność przeszła, zawartość oferty dojdzie sama: gra dokończy zakup przy następnym połączeniu z serwerem.'
+          : 'Jeśli płatność przeszła, Klejnoty dojdą same: gra dokończy zakup przy następnym połączeniu z serwerem.'}</p>
       <Close onClose={close} label="Zamknij" />
     </div>
   );

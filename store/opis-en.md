@@ -89,3 +89,8 @@ Identyfikatory i ceny się nie zmieniają.
 | `gems_1200` | Casket of Gems | 1000 + 200 bonus Gems |
 | `gems_2600` | Chest of Gems | 2000 + 600 bonus Gems |
 | `gems_7000` | Vault of Gems | 5000 + 2000 bonus Gems |
+| `oferta_399` | New Ore Chest | Special offer for a new ore in the forge: 200 of the new ore, 200 Gems and gold |
+| `oferta_799` | Keeper's Pack | Special offer: 3 Epic Eggs, 100 Stones, 300 Gems and gold |
+| `oferta_999` | Rider's Pack | Special offer: 6 Saddles, 200 Stones, 400 Gems and gold |
+| `oferta_1799` | Legend Pack | Special offer: 4 Legend Seals, 3 unique ores, 600 Gems and gold |
+| `oferta_1999` | Abyss Pack | Special offer: 5 Divine Ore, 6 Legend Seals, 800 Gems and gold |

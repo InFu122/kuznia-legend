@@ -79,10 +79,18 @@ export interface LeagueState {
 }
 
 /** Odpowiedź RPC sklepu: stan sklepu, nagrody do odebrania i wynik akcji. */
+/**
+ * Co kupuje gracz: pakiet Klejnotów (`id`) albo ofertę specjalną — produkt Google Play i wskazana oferta
+ * (bez `offer` serwer sam wybiera ofertę tego produktu, np. przy zakupie dokańczanym po przerwie).
+ */
+export type IapItem = { id: string } | { product: string; offer?: string };
+
 export interface ShopResp extends ShopSync {
   rewards: ServerReward[]; serverTime: number; keys?: boolean; cost?: number;
   /** Zakup Google Play: `given` — wydane teraz pakiety, `done` — zakup można zamknąć (zużyć), `pending` — płatność w toku. */
   given?: number; done?: boolean; pending?: boolean;
+  /** Oferta specjalna: która dostała zakup i co z niej wydano (Klejnoty w portfelu, reszta w `rewards`). */
+  offer?: string; got?: Reward;
 }
 
 export interface WarSide { n: string; tag: string; power: number; total: number; days: number[]; ghost?: boolean }
@@ -322,9 +330,9 @@ export class ServerLink {
   /** `key` — poziom trwającego ulepszenia kuźni albo trwające badanie (serwer sprawdza, że zna ten sam stan). */
   speedup(what: 'forge' | 'tech', key?: number | string): Promise<ShopResp> { return this.rpc('speedup', { what, key }); }
   adUp(what: 'forge' | 'tech', key?: number | string): Promise<ShopResp> { return this.rpc('ad_up', { what, key }); }
-  iapTest(id: string): Promise<ShopResp> { return this.rpc('iap_test', { id }); }
-  /** Zakup w Google Play: serwer sprawdza token zakupu u Google i wydaje pakiet (raz na zakup). */
-  iapGoogle(id: string, token: string): Promise<ShopResp> { return this.rpc('iap_google', { id, token }); }
+  iapTest(item: IapItem): Promise<ShopResp> { return this.rpc('iap_test', item); }
+  /** Zakup w Google Play: serwer sprawdza token zakupu u Google i wydaje pakiet albo ofertę (raz na zakup). */
+  iapGoogle(item: IapItem, token: string): Promise<ShopResp> { return this.rpc('iap_google', { ...item, token }); }
 
   /**
    * Usuwa konto na serwerze (zapis, Klejnoty, klan, nick, wiadomości czatu). Gra zapomina identyfikator urządzenia,

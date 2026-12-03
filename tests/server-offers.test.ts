@@ -1,0 +1,116 @@
+/// <reference path="../server/types/nakama-runtime.d.ts" />
+// Oferty specjalne na serwerze: zakup testowy i zakup w Google Play (atrapa Nakamy i odpowiedzi Google), oferta raz na konto.
+import { describe, expect, it } from 'vitest';
+import { buildSync } from 'esbuild';
+import vm from 'node:vm';
+import { newState } from '../src/engine/state';
+import type { GameState } from '../src/engine/types';
+
+const code = buildSync({
+  entryPoints: ['server/src/main.ts'], bundle: true, format: 'esm', platform: 'neutral', target: 'es2017', write: false, logLevel: 'silent',
+}).outputFiles[0].text;
+const ctxVm = vm.createContext({});
+vm.runInContext('"use strict";\n' + code, ctxVm);
+const g = ctxVm as unknown as Record<string, (...a: unknown[]) => string>;
+const log = { warn: () => {}, info: () => {}, error: () => {}, debug: () => {} };
+const HOUR = 3600000;
+
+function makeNk() {
+  const store = new Map<string, { value: unknown; version: string }>();
+  const wallet: Record<string, number> = {};
+  let ver = 0;
+  const key = (c: string, k: string, u: string) => `${c}|${k}|${u}`;
+  const nk = {
+    storageRead: (reqs: { collection: string; key: string; userId: string }[]) => reqs.flatMap(r => {
+      const o = store.get(key(r.collection, r.key, r.userId));
+      return o ? [{ ...r, value: JSON.parse(JSON.stringify(o.value)), version: o.version }] : [];
+    }),
+    storageWrite: (ws: { collection: string; key: string; userId: string; value: unknown; version?: string }[]) => ws.map(w => {
+      const id = key(w.collection, w.key, w.userId);
+      const cur = store.get(id);
+      if (w.version === '*' && cur) throw new Error('exists');
+      if (w.version && w.version !== '*' && (!cur || cur.version !== w.version)) throw new Error('version');
+      const v = String(++ver);
+      store.set(id, { value: JSON.parse(JSON.stringify(w.value)), version: v });
+      return { version: v };
+    }),
+    uuidv4: () => 'u' + (++ver),
+    sha256Hash: (s: string) => 'h' + s.padEnd(40, '0'),
+    accountGetId: () => ({ wallet: { ...wallet }, user: { username: 'x' } }),
+    walletUpdate: (_u: string, ch: Record<string, number>) => {
+      for (const [k, v] of Object.entries(ch)) wallet[k] = (wallet[k] ?? 0) + v;
+      return { updated: { ...wallet } };
+    },
+    // Atrapa konta usługi i odpowiedzi Google: zapłacony zakup tego produktu.
+    fileRead: () => JSON.stringify({ client_email: 'test@example.com', private_key: 'TEST PRIVATE KEY' }),
+    purchaseValidateGoogle: (userId: string, receipt: string) => {
+      const r = JSON.parse(receipt) as { productId: string; purchaseToken: string };
+      return { validatedPurchases: [{ userId, productId: r.productId, transactionId: 'GPA.' + r.purchaseToken, refundTime: 0, providerResponse: JSON.stringify({ purchaseState: 0 }) }] };
+    },
+  };
+  return { nk: nk as unknown as nkruntime.Nakama, store, wallet };
+}
+
+/** Gracz z kuźnią na poziomie `forge`; oferty: id → ile godzin temu się zaczęła. */
+function player(store: Map<string, { value: unknown; version: string }>, forge: number, offers: Record<string, number>) {
+  const now = Date.now();
+  const s: GameState = newState(now);
+  s.forge.lvl = forge;
+  s.offers = Object.fromEntries(Object.entries(offers).map(([id, h]) => [id, { t: now - h * HOUR }]));
+  store.set('save|state|p1', { value: { state: s, savedAt: now, power: 1000 }, version: 'v1' });
+}
+const pending = (store: Map<string, { value: unknown; version: string }>) =>
+  ((store.get('clan|rewards|p1')?.value as { list?: { why: string; r: Record<string, unknown> }[] })?.list ?? []);
+
+describe('oferty specjalne na serwerze', () => {
+  const test = { userId: 'p1', username: 'p1', env: { TEST_SPEED: '10' } };
+  const live = { userId: 'p1', username: 'p1', env: {} };
+
+  it('zakup testowy: zawartość z zapisu, oferta raz na konto', () => {
+    const { nk, store, wallet } = makeNk();
+    player(store, 12, { r_mithril: 1 });
+    const r = JSON.parse(g.rpcIapTest(test, log, nk, JSON.stringify({ product: 'oferta_399', offer: 'r_mithril' })));
+    expect(r.offer).toBe('r_mithril');
+    expect(r.got.gems).toBe(200);
+    expect(r.got.ores).toEqual({ 3: 200 });
+    expect(r.got.gold).toBeGreaterThan(0);
+    expect(wallet.gems).toBe(200);
+    expect(r.shop.once).toContain('r_mithril');
+    expect(pending(store).map(x => x.r.ores)).toEqual([{ 3: 200 }]);
+    expect(() => g.rpcIapTest(test, log, nk, JSON.stringify({ product: 'oferta_399', offer: 'r_mithril' }))).toThrow(/już kupiona/);
+  });
+
+  it('zakup testowy: oferta wygasła, nierozpoczęta albo z innej ceny — odmowa; bez trybu testowego — odmowa', () => {
+    const { nk, store } = makeNk();
+    player(store, 12, { r_srebro: 80, r_mithril: 1 });
+    expect(() => g.rpcIapTest(test, log, nk, JSON.stringify({ product: 'oferta_399', offer: 'r_srebro' }))).toThrow(/wygasła/);
+    expect(() => g.rpcIapTest(test, log, nk, JSON.stringify({ product: 'oferta_399', offer: 'r_adamantyt' }))).toThrow(/zapisu tego etapu/);
+    expect(() => g.rpcIapTest(test, log, nk, JSON.stringify({ product: 'oferta_1999', offer: 'r_mithril' }))).toThrow(/Nie ma takiej oferty/);
+    expect(() => g.rpcIapTest(live, log, nk, JSON.stringify({ product: 'oferta_399', offer: 'r_mithril' }))).toThrow(/trybie testowym/);
+  });
+
+  it('Google Play: oferta wydana raz na zakup, ponowna płatność za kupioną ofertę daje same Klejnoty', () => {
+    const { nk, store, wallet } = makeNk();
+    player(store, 12, { r_mithril: 1 });
+    const buy = (token: string, offer?: string) => JSON.parse(g.rpcIapGoogle(live, log, nk, JSON.stringify({ product: 'oferta_399', offer, token })));
+    const a = buy('t1', 'r_mithril');
+    expect(a).toMatchObject({ given: 1, done: true, offer: 'r_mithril' });
+    expect(wallet.gems).toBe(200);
+    expect(buy('t1', 'r_mithril')).toMatchObject({ given: 0, done: true }); // ten sam zakup drugi raz
+    expect(wallet.gems).toBe(200);
+    const b = buy('t2', 'r_mithril');
+    expect(b).toMatchObject({ given: 1, offer: 'r_mithril', got: { gems: 200 } });
+    expect(wallet.gems).toBe(400);
+    expect(pending(store)).toHaveLength(1); // rudy i złoto tylko z pierwszego zakupu
+  });
+
+  it('Google Play: zapis bez etapu oferty — zakup czeka i przechodzi po zapisie; bez wskazania serwer wybiera ofertę', () => {
+    const { nk, store } = makeNk();
+    player(store, 11, { r_srebro: 30 });
+    const buy = (token: string, offer?: string) => JSON.parse(g.rpcIapGoogle(live, log, nk, JSON.stringify({ product: 'oferta_399', offer, token })));
+    expect(() => buy('t1', 'r_mithril')).toThrow(/zapisu tego etapu/);
+    player(store, 12, { r_srebro: 30, r_mithril: 0 });
+    expect(buy('t1', 'r_mithril')).toMatchObject({ given: 1, offer: 'r_mithril' });
+    expect(buy('t3')).toMatchObject({ given: 1, offer: 'r_srebro' }); // zakup dokańczany bez wskazania
+  });
+});

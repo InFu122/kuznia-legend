@@ -105,3 +105,18 @@ z VAT-em, a Google przelicza je z ceny domyślnej po swoim kursie i zaokrągla, 
 zamiast 4,99 zł. Ceny w innych krajach mogą zostać przeliczone przez Google.
 
 Ceny w grze pokazują się z Google Play (w walucie gracza), więc możesz je zmienić w Play Console bez nowej wersji gry. Zawartość pakietów zmienia się w `src/data/shop.ts` (gra i serwer).
+
+### Oferty specjalne
+
+Pięć produktów dla ofert specjalnych (okno z odliczaniem przy nowej rudzie w kuźni i przy nowym akcie). Zakłada się je tak
+samo jak pakiety Klejnotów (produkt jednorazowy do wielokrotnego zakupu, opcja zakupu `kup`, cena dla Polski ręcznie).
+Jeden produkt obsługuje kilka ofert w tej samej cenie: `oferta_399` to wszystkie 8 skrzyń nowej rudy. To, że każdą ofertę
+można kupić tylko raz, pilnuje serwer gry. Zawartość ofert zmienia się w `src/data/offers.ts`.
+
+| Identyfikator | Nazwa | Opis | Cena (PLN) |
+|---|---|---|---|
+| `oferta_399` | Skrzynia nowej rudy | Oferta specjalna przy nowej rudzie w kuźni: 200 nowej rudy, 200 Klejnotów i złoto | 3,99 |
+| `oferta_799` | Pakiet Opiekuna | Oferta specjalna: 3 Epickie jaja, 100 Kamieni, 300 Klejnotów i złoto | 7,99 |
+| `oferta_999` | Pakiet Jeźdźca | Oferta specjalna: 6 Siodeł, 200 Kamieni, 400 Klejnotów i złoto | 9,99 |
+| `oferta_1799` | Pakiet Legendy | Oferta specjalna: 4 Pieczęcie Legendy, 3 rudy unikalne, 600 Klejnotów i złoto | 17,99 |
+| `oferta_1999` | Pakiet Otchłani | Oferta specjalna: 5 Boskiej Rudy, 6 Pieczęci Legendy, 800 Klejnotów i złoto | 19,99 |

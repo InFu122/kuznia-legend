@@ -15,3 +15,4 @@ export * from './events';
 export * from './cosmetics';
 export * from './unlocks';
 export * from './changelog';
+export * from './offers';

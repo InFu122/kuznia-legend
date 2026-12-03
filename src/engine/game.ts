@@ -1,4 +1,4 @@
-import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type SkinId } from '../data';
+import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type SkinId, type OfferId } from '../data';
 import { DEFAULT_NAME, NAME_MAX, tidyName } from './nick';
 import { applyClanHelp, applyClanHelpTech, buyClanShop, takeServerRewards, type ServerReward } from './clan';
 import { challengeBoss, goLand } from './combat';
@@ -29,6 +29,7 @@ import { claimEvent, dungName, eventUnclaimed, tickEvent } from './events';
 import { setFrame, setSkin } from './cosmetics';
 import type { DungId, ElemKey, EventTrack, GameEvent, GameState, Item, ModalData, MountId, PetId, Reward, SetId, SkillId, SlotId, TechId } from './types';
 import { locale } from '../i18n/core';
+import { activeOffers, buyOfferLocal, checkOffers } from './offers';
 
 /** Stan sklepu od serwera (odpowiedzi RPC sklepu i zapisu). */
 export interface ShopSync {
@@ -124,7 +125,12 @@ export class Game {
     const now = ctx.now();
     // Nowe funkcje (kłódki): sprawdzane kilka razy na sekundę, ogłoszenie oknem.
     this.unlT -= realMs;
-    if (this.unlT <= 0) { this.unlT = 400; if (checkUnlocks(ctx).length) this.changed(); }
+    if (this.unlT <= 0) {
+      this.unlT = 400;
+      if (checkUnlocks(ctx).length) this.changed();
+      // Oferty specjalne: od odblokowania sklepu.
+      if (this.unlocked('sklep') && checkOffers(ctx).length) this.changed();
+    }
     this.eventT -= realMs;
     if (this.eventT <= 0) {
       this.eventT = 5000;
@@ -186,6 +192,8 @@ export class Game {
   claimGift(): Reward | null { return this.done(claimGiftLocal(this.ctx)); }
   adReward(kind: BuffId | 'gems'): boolean { if (kind !== 'gems') this.adOffer = null; return this.done(adRewardLocal(this.ctx, kind)); }
   buyPack(id: string): boolean { return this.done(buyPackLocal(this.ctx, id)); }
+  /** Oferta specjalna bez serwera: zawartość od razu (albo null). */
+  buyOffer(id: OfferId): Reward | null { return this.done(buyOfferLocal(this.ctx, id)); }
   buyPass(): boolean { return this.done(buyPassLocal(this.ctx)); }
   claimPass(): Reward | null { return this.done(claimPassLocal(this.ctx)); }
   /** Przyspieszenie reklamą bez serwera. */
@@ -258,6 +266,11 @@ export class Game {
   }
 
   /** Czy funkcja jest odblokowana (i dostępna w tej grze — część tylko z serwerem). */
+  /** Oferty specjalne do kupienia teraz (od najbliższego końca). */
+  liveOffers(): OfferId[] { return activeOffers(this.s, this.ctx.now()); }
+  /** Aktywna oferta na ten produkt Google Play (dla zakupu dokańczanego po przerwie). */
+  offerOf = (product: string): OfferId | undefined => this.liveOffers().find(id => OFFERS[id].play === product);
+
   unlocked(id: FeatureId): boolean { return isUnlocked(this.s, id) && (this.ctx.net || !FEATURES[id].net); }
   /** Gracz otworzył nowe funkcje — znika znaczek „nowe”. */
   seenFeatures(ids: FeatureId[]): void { if (seenFeature(this.s, ids)) { this.ctx.dirty = true; this.changed(); } }

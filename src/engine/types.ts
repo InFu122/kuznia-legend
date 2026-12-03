@@ -5,6 +5,7 @@ import type { AdKind, BuffId, GemItemId } from '../data/shop';
 import type { AchId } from '../data/achievements';
 import type { FrameId, SkinId } from '../data/cosmetics';
 import type { FeatureId } from '../data/unlocks';
+import type { OfferId } from '../data/offers';
 
 export type SlotId = 'bron' | 'helm' | 'zbroja' | 'rekawice' | 'buty' | 'pas' | 'pierscien' | 'amulet';
 export type ElemKey = 'zar' | 'szron' | 'burz' | 'jad' | 'cien' | 'jasn';
@@ -153,6 +154,8 @@ export interface GameState {
   found: Item[];                                       // znaleziska ze Zbrojowni czekające na decyzję
   missions: { day: string; daily: Mission[]; chest: boolean; week: string; weekly: Mission[]; wchest?: boolean }; // wchest: skrzynia tygodniowa odebrana
   login: { last: string; idx: number };                // kalendarz logowania: ostatni odbiór, następny dzień 0–6
+  /** Oferty specjalne: początek (ms); `skip` — kamień milowy osiągnięty przed wprowadzeniem ofert. Kupione: `shop.once`. */
+  offers?: Partial<Record<OfferId, { t: number; skip?: boolean }>>;
   tut: number;                                         // krok samouczka (TUTORIAL.length = ukończony)
   unl: string[];                                       // odblokowane funkcje, które gra już ogłosiła (FeatureId)
   unlNew: string[];                                    // nowe funkcje ze znaczkiem „nowe” do pierwszego otwarcia
@@ -296,8 +299,13 @@ export type ModalData =
   | { kind: 'compUp'; what: 'pet' | 'mount'; id: string }
   | { kind: 'changelog'; all?: boolean }
   | { kind: 'google' }
-  /** Wynik zakupu Klejnotów: udany (animacja), płatność w toku albo nieudany (z powodem; `paid` — pieniądze mogły zostać pobrane). */
-  | { kind: 'purchase'; res: 'ok' | 'pending' | 'fail'; pack: string; msg?: string; paid?: boolean }
+  /** `top` — otwarta przez gracza (na wierzch, nad sklepem); bez — pojawia się po kamieniu milowym, w kolejce. */
+  | { kind: 'offer'; id: OfferId; top?: boolean }
+  /**
+   * Wynik zakupu: udany (animacja), płatność w toku albo nieudany (z powodem; `paid` — pieniądze mogły zostać pobrane).
+   * `pack` — pakiet Klejnotów albo oferta specjalna (`offer`); `r` — co dostał gracz z oferty.
+   */
+  | { kind: 'purchase'; res: 'ok' | 'pending' | 'fail'; pack: string; offer?: boolean; r?: Reward; msg?: string; paid?: boolean }
 
 export type GameEvent =
   | { t: 'toast'; msg: string; kind?: 'good' | 'bad' }

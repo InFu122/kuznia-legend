@@ -4,10 +4,12 @@
 // Towary, prezent dnia i nagrody przepustki idą przez kolejkę nagród (clan/rewards), jak nagrody klanu;
 // Klejnoty z nagród trafiają wprost do portfela.
 //
-// Magazyn gracza (tylko serwer): shop/daily — dzienne limity (UTC), shop/iap — jednorazowe pakiety i wydane zakupy Google Play,
+// Magazyn gracza (tylko serwer): shop/daily — dzienne limity (UTC), shop/iap — jednorazowe pakiety, kupione oferty specjalne
+// i wydane zakupy Google Play,
 // shop/buffs — wzmocnienia z reklam, shop/boost — przyspieszenia ulepszeń kuźni (kontrola tempa kuźni je odejmuje),
 // pass/state — Przepustka Kowala (punkty liczy save_put z różnicy liczników, jak punkty wojny klanów).
-import { AD, AD_BUFFS, GEM_PACKS, GEM_SHOP, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId } from '../../src/data';
+import { AD, AD_BUFFS, GEM_PACKS, GEM_SHOP, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
+import { offerBlock, offerDupReward, offerForProduct, offerReward } from '../../src/engine/offers';
 import { upgradeTime } from '../../src/engine/forge';
 import { techKey } from '../../src/engine/mods';
 import {
@@ -26,7 +28,10 @@ type Buffs = Partial<Record<BuffId, number>>;
 type Boost = Record<string, number>;
 /** Ostatnie ulepszenie kuźni (poziom) i badanie (id:poziom) przyspieszone reklamą — raz na każde. */
 interface AdUp { forge?: number; tech?: string }
-/** `once` — kupione pakiety jednorazowe, `tx` — skróty tokenów zakupów Google Play, za które pakiet już wydano (ostatnie 300). */
+/**
+ * `once` — kupione pakiety jednorazowe i oferty specjalne, `tx` — skróty tokenów zakupów Google Play, za które pakiet
+ * albo ofertę już wydano (ostatnie 300).
+ */
 interface Iap { once: string[]; tx?: string[] }
 const TX_KEEP = 300;
 
@@ -331,6 +336,48 @@ function grantPack(nk: nkruntime.Nakama, userId: string, id: string, how: string
   giveReward(nk, userId, `${p.n}${how}`, r);
 }
 
+/** Oferta z żądania: produkt Google Play i (opcjonalnie) oferta wskazana przez grę. null — żądanie dotyczy pakietu. */
+function offerReq(req: Record<string, unknown>): { product: string; want?: OfferId } | null {
+  const product = typeof req.product === 'string' ? req.product : '';
+  if (!product) return null;
+  if (!OFFER_PRODUCTS.includes(product)) throw err('Nie ma takiej oferty.', NOT_FOUND);
+  const want = typeof req.offer === 'string' && req.offer ? req.offer : undefined;
+  if (want !== undefined && (!(want in OFFERS) || OFFERS[want as OfferId].play !== product)) throw err('Nie ma takiej oferty.', NOT_FOUND);
+  return { product, want: want as OfferId | undefined };
+}
+
+/**
+ * Wydaje ofertę specjalną za zakup produktu (zawartość liczona z zapisu na serwerze). Oferta raz na konto (lista `once`,
+ * jak pakiety jednorazowe); zapłacona drugi raz — same Klejnoty z oferty. Zakup testowy (`test`) — oferta musi być
+ * aktywna w zapisie gry. Gdy zapis nie ma jeszcze etapu gry tej oferty, zakup czeka (gra ponowi go po zapisie).
+ */
+function grantOffer(nk: nkruntime.Nakama, userId: string, product: string, want: OfferId | undefined, how: string, test: boolean): { id: OfferId; got: Reward } {
+  const s = saveOf(nk, userId);
+  s.shop = { ...s.shop, once: readIap(nk, userId).once }; // kupione oferty według serwera
+  const pick = offerForProduct(s, product, want);
+  if (!pick) throw err('Serwer nie ma jeszcze zapisu tego etapu gry, zakup dokończy się sam za chwilę.', PRECONDITION);
+  if (test) {
+    const block = offerBlock(s, pick.id, Date.now(), 10 * 60000);
+    if (block) throw err(block, PRECONDITION);
+  }
+  let fresh = false;
+  updateObject<Iap>(nk, 'shop', 'iap', userId, cur => {
+    const once = (cur && cur.once) || [];
+    fresh = !once.includes(pick.id);
+    return fresh ? { ...(cur || {}), once: once.concat(pick.id) } : null;
+  }, perm);
+  const d = OFFERS[pick.id];
+  if (!fresh) {
+    if (test) throw err('Ta oferta jest już kupiona.', PRECONDITION);
+    const got = offerDupReward(pick.id);
+    giveReward(nk, userId, `Oferta specjalna: ${d.n}${how}, ponowny zakup: same Klejnoty`, got);
+    return { id: pick.id, got };
+  }
+  const got = offerReward(s, pick.id);
+  giveReward(nk, userId, `Oferta specjalna: ${d.n}${how}`, got);
+  return { id: pick.id, got };
+}
+
 /** Zapisuje zakup jako wydany. false — ten zakup już wydano (np. gra wysłała go drugi raz po zerwanym połączeniu). */
 function claimTx(nk: nkruntime.Nakama, userId: string, tx: string, on: boolean): boolean {
   let changed = false;
@@ -347,7 +394,13 @@ function claimTx(nk: nkruntime.Nakama, userId: string, tx: string, on: boolean):
 export function rpcIapTest(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   const userId = userOf(ctx);
   if (testSpeed(ctx) <= 1) throw err('Płatności testowe działają tylko w trybie testowym serwera.', UNAUTH);
-  grantPack(nk, userId, String(parse(payload).id || ''), ' (zakup testowy)');
+  const req = parse(payload);
+  const o = offerReq(req);
+  if (o) {
+    const g = grantOffer(nk, userId, o.product, o.want, ' (zakup testowy)', true);
+    return JSON.stringify(view(nk, userId, Date.now(), { given: 1, offer: g.id, got: g.got }));
+  }
+  grantPack(nk, userId, String(req.id || ''), ' (zakup testowy)');
   return JSON.stringify(view(nk, userId, Date.now()));
 }
 
@@ -359,11 +412,12 @@ export function rpcIapTest(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk
 export function rpcIapGoogle(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   const userId = userOf(ctx);
   const req = parse(payload);
-  const id = String(req.id || '');
+  const o = offerReq(req);
+  const id = o ? `oferta ${o.want ?? o.product}` : String(req.id || ''); // w dzienniku serwera
   const token = typeof req.token === 'string' ? req.token : '';
-  const pack = GEM_PACKS.find(p => p.id === id);
-  if (!pack) throw err('Nie ma takiego pakietu.', NOT_FOUND);
-  const pid = playId(pack); // identyfikator produktu w Google Play (może być inny niż w grze)
+  const pack = o ? undefined : GEM_PACKS.find(p => p.id === id);
+  if (!o && !pack) throw err('Nie ma takiego pakietu.', NOT_FOUND);
+  const pid = o ? o.product : pack ? playId(pack) : ''; // identyfikator produktu w Google Play (może być inny niż w grze)
   if (!token || token.length > 2000) throw err('Brak potwierdzenia zakupu.', INVALID);
   const cred = playCredentials(nk);
   if (!cred) {
@@ -387,16 +441,18 @@ export function rpcIapGoogle(ctx: nkruntime.Context, logger: nkruntime.Logger, n
   if (v === 'pending') return JSON.stringify(view(nk, userId, Date.now(), { given: 0, pending: true }));
   if (v === 'void') return JSON.stringify(view(nk, userId, Date.now(), { given: 0, done: true })); // anulowany albo zwrócony
   let given = 0;
+  let g: { id: OfferId; got: Reward } | null = null;
   const tx = nk.sha256Hash((p as nkruntime.ValidatedPurchase).transactionId || token).slice(0, 32);
   if (claimTx(nk, userId, tx, true)) {
     try {
-      grantPack(nk, userId, id, '', true);
+      if (o) g = grantOffer(nk, userId, o.product, o.want, '', false);
+      else grantPack(nk, userId, id, '', true);
       given = 1;
     } catch (e) {
       claimTx(nk, userId, tx, false);
       throw e;
     }
   }
-  logger.info('Zakup Google gracza %s: %s — %s.', userId, id, given ? 'pakiet wydany' : 'już wydany wcześniej');
-  return JSON.stringify(view(nk, userId, Date.now(), { given, done: true }));
+  logger.info('Zakup Google gracza %s: %s — %s.', userId, g ? `oferta ${g.id}` : id, given ? 'wydany' : 'już wydany wcześniej');
+  return JSON.stringify(view(nk, userId, Date.now(), { given, done: true, offer: g?.id, got: g?.got }));
 }

@@ -8,8 +8,13 @@ import type { ModalData } from '../engine/types';
  * zamknąć pierwszy raport (np. wolne połączenie z serwerem), tej samej nieobecności nie pokazujemy drugi raz.
  */
 export function queueModal(q: ModalData[], m: ModalData): void {
+  // Ta sama oferta raz w kolejce (np. przy starcie gry i zaraz potem z kamienia milowego); otwarta ze sklepu idzie na wierzch.
+  if (m.kind === 'offer') {
+    const i = q.findIndex(x => x.kind === 'offer' && x.id === m.id);
+    if (i >= 0) { if (!m.top) return; q.splice(i, 1); }
+  }
   // Wynik zakupu od razu na wierzchu, nad otwartym sklepem; po zamknięciu gracz wraca do sklepu.
-  if (m.kind === 'purchase') { q.unshift(m); return; }
+  if (m.kind === 'purchase' || (m.kind === 'offer' && m.top)) { q.unshift(m); return; }
   if (m.kind === 'offline') {
     const i = q.findIndex(x => x.kind === 'offline');
     if (i >= 0) { q[i] = m; return; }

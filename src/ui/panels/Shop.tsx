@@ -26,6 +26,7 @@ import { PlayError, billingNative, buyPack, recoverPurchases, storePrices } from
 import { OddsTable, type OddsWhat } from '../Odds';
 import { legalUrl } from '../pages';
 import { dec } from '../../i18n/core';
+import { OfferCards } from '../Offer';
 
 export type ShopTab = 'sklep' | 'przepustka' | 'klejnoty';
 const TABS: [ShopTab, string][] = [['sklep', 'Sklep'], ['przepustka', 'Przepustka'], ['klejnoty', 'Klejnoty']];
@@ -231,6 +232,7 @@ export function ShopView({ game, initial, close }: { game: Game; initial?: ShopT
           </button>
         ))}
       </div>
+      {tab !== 'przepustka' && <OfferCards game={game} onOpen={id => game.ctx.emit({ t: 'modal', m: { kind: 'offer', id, top: true } })} />}
       {tab === 'sklep' && <ShopTabView game={game} goGems={() => setTab('klejnoty')} />}
       {tab === 'przepustka' && <PassTabView game={game} goGems={() => setTab('klejnoty')} />}
       {tab === 'klejnoty' && <GemsTabView game={game} />}
@@ -449,7 +451,7 @@ function GemsTabView({ game }: { game: Game }) {
     void storePrices().then(setPrices);
     // Zapłacone, a niewydane zakupy (np. przerwane połączenie) — dokończ przy wejściu do sklepu.
     const lk = getLink();
-    if (lk?.online) void recoverPurchases(lk).then(rs => rs.forEach(r => applyResp(game, r)));
+    if (lk?.online) void recoverPurchases(lk, game.offerOf).then(rs => rs.forEach(r => applyResp(game, r)));
   }, []);
   const bought = s.shop.once ?? [];
   /** Wynik zakupu jako okno: udany (z animacją), w toku albo nieudany (z powodem). */
@@ -460,7 +462,7 @@ function GemsTabView({ game }: { game: Game }) {
     if (!game.net) { if (!game.buyPack(id)) return 'Nie udało się.'; result('ok', id); return ''; }
     const l = getLink();
     if (!l?.online) return 'Sklep działa po połączeniu z serwerem.';
-    try { applyResp(game, await l.iapTest(id)); } catch (e) { result('fail', id, errText(e), false); return ''; }
+    try { applyResp(game, await l.iapTest({ id })); } catch (e) { result('fail', id, errText(e), false); return ''; }
     result('ok', id);
     return '';
   });
@@ -469,7 +471,7 @@ function GemsTabView({ game }: { game: Game }) {
     if (!lk?.online) return 'Zakupy działają po połączeniu z serwerem gry.';
     let r: Awaited<ReturnType<typeof buyPack>>;
     try {
-      r = await buyPack(lk, id);
+      r = await buyPack(lk, id, game.offerOf);
     } catch (e) {
       // Błąd Google Play przed płatnością: pieniądze nie zeszły. Inny (np. serwer przy wydawaniu): zakup dokończy się sam.
       result('fail', id, errText(e), !(e instanceof PlayError));

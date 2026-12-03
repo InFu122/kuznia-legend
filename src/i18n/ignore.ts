@@ -7,5 +7,5 @@ export const IGNORE = new Set<string>([
   'Android API {0}', 'Google: {0} {1}', '{0}&nbsp;{1}', 'chat_{0}_{1}', 'global:{0}', 'sekrety/dev.txt', 'PRIVATE KEY',
   'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 'DELETE', 'chip-pop {0}', '[okno {0}] {1}', 'translate({0}px, {1}px) scale({2})',
   'translate(calc(-50% + {0}px), calc(-50% - 52px)) scale(1.3)', 'translate(calc(-50% + {0}px), calc(-50% - 26px)) scale(1)',
-  'translate(calc(-50% + {0}px), calc(-50% + {1}px)) scale(0.5)', 'wyślij to samo z "confirm":true',
+  'translate(calc(-50% + {0}px), calc(-50% + {1}px)) scale(0.5)', 'wyślij to samo z "confirm":true', 'oferta {0}',
 ]);

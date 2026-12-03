@@ -19,6 +19,16 @@ describe('kontrola zapisu na serwerze', () => {
     expect(validateSave(played().s)).toEqual([]);
   });
 
+  it('oferty specjalne: tylko znane oferty z czasem początku', () => {
+    const s = newState(0);
+    s.offers = { akt2: { t: 5 }, r_srebro: { t: 0, skip: true } };
+    expect(validateSave(s)).toEqual([]);
+    s.offers = { nieznana: { t: 5 } } as unknown as typeof s.offers;
+    expect(validateSave(s)).toContain('oferty specjalne');
+    s.offers = { akt2: { t: Number.NaN } };
+    expect(validateSave(s)).toContain('oferty specjalne');
+  });
+
   it('odrzuca niemożliwe wartości', () => {
     const { s } = played();
     s.forge.lvl = 201;

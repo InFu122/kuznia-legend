@@ -95,10 +95,11 @@ function boot(hotData?: { s?: string }) {
   /** Zakupy w Google Play zapłacone, ale niewydane (np. zamknięta aplikacja) — dokańczane raz po połączeniu. */
   let recovered = false;
   const finishPurchases = async (l: ServerLink) => {
-    for (const r of await recoverPurchases(l)) {
+    for (const r of await recoverPurchases(l, game.offerOf)) {
       game.applyShop(r);
       clanLife.rewards(game, r.rewards);
-      if (r.given) toast(game.ctx, `Zakup z Google Play dokończony, masz teraz ${gemsText(r.gems ?? 0)}.`, 'good');
+      if (r.given && r.offer) game.ctx.emit({ t: 'modal', m: { kind: 'purchase', res: 'ok', pack: r.offer, offer: true, r: r.got } });
+      else if (r.given) toast(game.ctx, `Zakup z Google Play dokończony, masz teraz ${gemsText(r.gems ?? 0)}.`, 'good');
     }
   };
 

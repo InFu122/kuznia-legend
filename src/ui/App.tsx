@@ -101,6 +101,9 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     if (game.s.stats.smelted > 0 && latestLog && game.s.opts.logSeen !== latestLog) { queue.current.push({ kind: 'changelog' }); force(x => x + 1); }
     // Kalendarz logowania wita gracza, który już grał (nowy gracz ma najpierw wstęp i samouczek).
     if (game.s.stats.smelted > 0 && game.unlocked('zadania') && game.canClaimLogin()) { queue.current.push({ kind: 'missions', tab: 'login' }); force(x => x + 1); }
+    // Aktywna oferta specjalna (niekupiona) wita gracza przy każdym włączeniu gry: ta, która najszybciej znika.
+    const offer = game.liveOffers()[0];
+    if (game.s.stats.smelted > 0 && offer) { queueModal(queue.current, { kind: 'offer', id: offer }); force(x => x + 1); }
     // Na telefonie przeglądarka pozwala na dźwięk dopiero po puszczeniu palca (pointerup/touchend/click),
     // a nie przy samym dotknięciu — dlatego nasłuchujemy kilku zdarzeń i ponawiamy start muzyki.
     const unlock = () => { unlockAudio(); initMusic(); kickMusic(); };
@@ -296,7 +299,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
           <div class="hud-chip moc" title="Moc bohatera"><Px src={resUrl('moc')} size={20} /><b>{fmtShort(game.stats.power)}</b></div>
         </header>
         <GoalStrip game={game} step={step} onShow={showStep} onMissions={t => headBtn('zadania', () => open({ kind: 'missions', tab: t }))()} />
-        <Arena game={game} onTab={t => goTab(t, true)} onInfo={land => open({ kind: 'landinfo', land })} onAd={what => open({ kind: 'adOffer', what })} onPass={() => open({ kind: 'shop', tab: 'przepustka' })} onEvent={() => open({ kind: 'event' })} />
+        <Arena game={game} onTab={t => goTab(t, true)} onInfo={land => open({ kind: 'landinfo', land })} onAd={what => open({ kind: 'adOffer', what })} onPass={() => open({ kind: 'shop', tab: 'przepustka' })} onEvent={() => open({ kind: 'event' })} onOffer={id => open({ kind: 'offer', id, top: true })} />
         <main class="panel" ref={panelRef}>
           {nav === 'przygoda' && <AdventureBanners game={game} onEvent={() => open({ kind: 'event' })} onPass={() => open({ kind: 'shop', tab: 'przepustka' })} />}
           {nav === 'przygoda' && (

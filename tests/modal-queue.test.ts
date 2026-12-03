@@ -21,6 +21,15 @@ describe('kolejka okien', () => {
     queueModal(q, { kind: 'offline', report: rep(5) }); // nowa przerwa (telefon w kieszeni) — okno jest
     expect(q.map(m => m.kind)).toEqual(['missions', 'offline']);
   });
+  it('ta sama oferta trafia do kolejki raz, a otwarta ze sklepu idzie na wierzch', () => {
+    const q: ModalData[] = [{ kind: 'changelog' }];
+    queueModal(q, { kind: 'offer', id: 'akt2' });
+    queueModal(q, { kind: 'offer', id: 'akt2' });
+    queueModal(q, { kind: 'offer', id: 'r_mithril' });
+    expect(q.map(m => (m.kind === 'offer' ? m.id : m.kind))).toEqual(['changelog', 'akt2', 'r_mithril']);
+    queueModal(q, { kind: 'offer', id: 'r_mithril', top: true });
+    expect(q.map(m => (m.kind === 'offer' ? m.id : m.kind))).toEqual(['r_mithril', 'changelog', 'akt2']);
+  });
   it('inne okna dokłada na koniec', () => {
     const q: ModalData[] = [{ kind: 'changelog' }];
     queueModal(q, { kind: 'decide' });

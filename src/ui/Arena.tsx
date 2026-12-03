@@ -15,6 +15,8 @@ import type { Tab } from './icons';
 import { runHint, runLabel, runMeta, runTitle } from './texts';
 import { flyOre } from './drops';
 import { play } from './sound';
+import { OfferIcon } from './Offer';
+import type { OfferId } from '../data';
 
 interface Float { id: number; text: string; cls: string; x: number; y: number }
 interface Loot { id: number; drops: LootDrop[]; boss: boolean }
@@ -58,10 +60,11 @@ export function FoeSprite({ e, now = 0 }: { e: Enemy; now?: number }) {
 }
 
 /**
- * Ikonki po prawej stronie pola walki: ×2 ruda i ×2 złoto za reklamę (godzina; gdy trwa — zostały minuty)
+ * Ikonki po prawej stronie pola walki: ×2 ruda i ×2 złoto za reklamę (godzina; gdy trwa — zostały minuty); po lewej Przepustka,
+ * Wydarzenie i oferta specjalna (z odliczaniem)
  * i Przepustka Kowala (poziom, czerwona kropka, gdy są nagrody do odebrania).
  */
-function SideIcons({ game, onAd, onPass, onEvent, ads }: { game: Game; onAd?: (what: BuffId | 'gems') => void; onPass?: () => void; onEvent?: () => void; ads: boolean }) {
+function SideIcons({ game, onAd, onPass, onEvent, onOffer, ads }: { game: Game; onAd?: (what: BuffId | 'gems') => void; onPass?: () => void; onEvent?: () => void; onOffer?: (id: OfferId) => void; ads: boolean }) {
   const s = game.s;
   const now = game.ctx.now();
   const sh = game.shopNow;
@@ -116,12 +119,13 @@ function SideIcons({ game, onAd, onPass, onEvent, ads }: { game: Game; onAd?: (w
           {evTodo > 0 && <i class="dot" aria-hidden="true" />}
         </button>
       )}
+      {ads && onOffer && (() => { const o = game.liveOffers(); return o.length ? <OfferIcon game={game} id={o[0]} more={o.length - 1} onOpen={onOffer} /> : null; })()}
     </div>
     </>
   );
 }
 
-export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent }: { game: Game; onTab: (t: Tab) => void; onInfo: (land: number) => void; onAd?: (what: BuffId | 'gems') => void; onPass?: () => void; onEvent?: () => void }) {
+export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: { game: Game; onTab: (t: Tab) => void; onInfo: (land: number) => void; onAd?: (what: BuffId | 'gems') => void; onPass?: () => void; onEvent?: () => void; onOffer?: (id: OfferId) => void }) {
   const [, setFrame] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
   const [loots, setLoots] = useState<Loot[]>([]);
@@ -229,7 +233,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent }: { game: Ga
             <div class="enter"><FoeSprite e={shown} now={dead ? 0 : tnow + 230} /></div>
           </div>
         )}
-        {side && <SideIcons game={game} onAd={onAd} onPass={onPass} onEvent={onEvent} ads={!dung} />}
+        {side && <SideIcons game={game} onAd={onAd} onPass={onPass} onEvent={onEvent} onOffer={onOffer} ads={!dung} />}
         <div class="floats">
           {floats.map(f => <span key={f.id} class={`fl ${f.cls}`} style={{ left: f.x + '%', top: f.y + '%' }}>{f.text}</span>)}
         </div>

@@ -1071,7 +1071,7 @@ a.linkbtn{display:inline-block}
 .sideic.event{border-color:rgba(176,162,255,.7); background:radial-gradient(circle at 50% 40%, rgba(140,124,240,.35), rgba(20,14,10,.78) 72%)}
 .sideic.event b{background:#c9bdff; color:#140f2a}
 /* Przepustka i wydarzenie po lewej (nad bohaterem), reklamy po prawej — żadna kolumna nie zasłania nazw ani HP. */
-.side-icons.left{right:auto; left:4px; flex-direction:row}
+.side-icons.left{right:auto; left:4px; flex-direction:row; gap:5px}
 .sideic.offer{animation:adBob 1.6s ease-in-out infinite; box-shadow:0 0 16px rgba(242,193,78,.6)}
 @media (prefers-reduced-motion:reduce){ .sideic.offer{animation:none} }
 
@@ -3382,3 +3382,90 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 @keyframes buyFall{0%{opacity:0; transform:translateY(0) rotate(0)} 15%{opacity:1} 100%{opacity:0; transform:translateY(220px) rotate(220deg)}}
 @keyframes buyShake{0%,100%{transform:none} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)}}
 @media (prefers-reduced-motion: reduce){ .buy-gem, .buy-glow, .buy-gem-fall, .buy-total, .buy-res .buy-ic{animation:none !important} .buy-gem-fall{display:none} }
+
+/* ---------- Oferty specjalne ---------- */
+/* Ikona przy polu walki: obracające się promienie, podskok, odliczanie pod spodem */
+.sideic.offer-sp{width:38px; height:38px; overflow:visible; border:2px solid var(--oc); border-radius:12px;
+  background:radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--oc) 45%, transparent), rgba(20,14,10,.85) 72%);
+  box-shadow:0 0 14px color-mix(in srgb, var(--oc) 70%, transparent), inset 0 0 8px color-mix(in srgb, var(--oc) 40%, transparent);
+  animation:ospHop 3.2s ease-in-out infinite}
+.sideic.offer-sp img{position:relative; z-index:1}
+.osp-rays{position:absolute; inset:-14px; z-index:0; border-radius:50%; pointer-events:none; opacity:.75;
+  background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--oc) 70%, transparent) 0 10deg, transparent 10deg 30deg);
+  -webkit-mask:radial-gradient(circle, #000 30%, transparent 70%); mask:radial-gradient(circle, #000 30%, transparent 70%);
+  animation:rspin 6s linear infinite}
+.osp-tag{position:absolute; left:-6px; top:-6px; z-index:2; display:grid; place-items:center; width:17px; height:17px; border-radius:50%;
+  font-style:normal; font-size:10px; font-weight:900; color:#fff; background:linear-gradient(#ff5a4a, #c8261c); border:1.5px solid #1b1408;
+  box-shadow:0 0 6px rgba(255,80,60,.8); animation:ospPing 1.6s ease-in-out infinite}
+.sideic.offer-sp .osp-time{position:absolute; left:50%; right:auto; bottom:-15px; transform:translateX(-50%); z-index:2; white-space:nowrap;
+  min-width:0; padding:0 5px; font-size:10px; line-height:14px; border-radius:7px; color:#1b1408; background:var(--oc); box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.sideic.offer-sp.urgent .osp-time{background:#ff5a4a; color:#fff; animation:ospUrgent 1s ease-in-out infinite}
+@keyframes ospHop{0%,78%,100%{transform:none} 84%{transform:translateY(-5px) rotate(-6deg)} 90%{transform:translateY(-2px) rotate(5deg)} 95%{transform:translateY(-1px)}}
+@keyframes ospPing{0%,100%{transform:scale(1)} 50%{transform:scale(1.18)}}
+@keyframes ospUrgent{0%,100%{box-shadow:0 0 0 0 rgba(255,90,74,.7)} 50%{box-shadow:0 0 0 4px rgba(255,90,74,0)}}
+
+/* Okno oferty */
+.offer{position:relative; display:flex; flex-direction:column; align-items:stretch; gap:8px; text-align:center;
+  background:radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--oc) 28%, transparent), transparent 70%); margin:-4px -4px 0; padding:4px}
+.of-top{display:flex; align-items:center; justify-content:flex-start}
+.of-ribbon{position:relative; overflow:hidden; white-space:nowrap; padding:4px 18px 4px 10px; font-size:11px; font-weight:900; letter-spacing:.08em; text-transform:uppercase;
+  color:#fff; background:linear-gradient(100deg, #e0362a, #ff7a3c); clip-path:polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%);
+  box-shadow:0 2px 10px rgba(224,54,42,.5)}
+.of-ribbon::after{content:''; position:absolute; inset:0; background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+  transform:translateX(-120%); animation:ofShine 2.8s ease-in-out infinite}
+.of-timer{position:absolute; z-index:3; left:50%; bottom:10px; transform:translateX(-50%); display:inline-flex; align-items:center; gap:5px;
+  padding:4px 12px; border-radius:999px; font-size:12.5px; white-space:nowrap; color:var(--ash); background:rgba(12,8,6,.85); border:1px solid var(--rivet);
+  box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.of-timer b{color:#fff; font-variant-numeric:tabular-nums}
+.of-timer.urgent{border-color:#ff5a4a; color:#ffb3a8}
+.of-timer.urgent b{color:#ff7a68}
+.of-hero{position:relative; display:grid; place-items:center; height:200px; border-radius:16px; overflow:hidden;
+  background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--oc) 30%, #1a120d), #0e0a08 75%); border:1px solid color-mix(in srgb, var(--oc) 45%, var(--rivet))}
+.of-rays{position:absolute; inset:-60%; background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--oc) 55%, transparent) 0 7deg, transparent 7deg 20deg, rgba(255,240,200,.25) 20deg 24deg, transparent 24deg 36deg);
+  animation:rspin 14s linear infinite; opacity:.8}
+.of-glow{position:absolute; width:170px; height:170px; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--oc) 85%, transparent), transparent 70%);
+  animation:buyGlow 1.8s ease-in-out infinite alternate}
+.of-ic{position:relative; z-index:2; filter:drop-shadow(0 0 16px var(--oc)) drop-shadow(0 6px 6px rgba(0,0,0,.6)); animation:buyPop .7s cubic-bezier(.2,1.6,.4,1) both, buyFloat 2.6s ease-in-out .7s infinite}
+.of-spark{position:absolute; z-index:1; width:6px; height:6px; border-radius:50%; background:#fff; box-shadow:0 0 8px 2px var(--oc);
+  left:calc(8% + var(--i) * 9%); top:calc(15% + (var(--i) * 37 % 70) * 1%); opacity:0; animation:ofTwinkle 2.2s ease-in-out calc(var(--i) * 230ms) infinite}
+.of-why{margin-top:2px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--oc)}
+.of-name{font-family:var(--f-display); font-size:28px; line-height:1.05; color:var(--straw); text-shadow:0 0 18px color-mix(in srgb, var(--oc) 60%, transparent)}
+.of-gems{display:flex; align-items:center; justify-content:center; gap:8px; margin:2px auto; padding:6px 16px; border-radius:14px;
+  background:linear-gradient(180deg, rgba(255,90,150,.22), rgba(255,90,150,.06)); border:1px solid rgba(255,120,170,.55); animation:buyPop .6s cubic-bezier(.2,1.6,.4,1) .25s both}
+.of-gems b{font-size:34px; font-weight:900; color:#ff9ccc; text-shadow:0 0 14px rgba(255,110,180,.6); font-variant-numeric:tabular-nums}
+.of-gems span{font-size:14px; font-weight:700; color:#ffc2dc}
+.of-items{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:6px}
+.of-items li{flex:0 0 calc((100% - 12px) / 3); display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; border-radius:12px; background:var(--plate-2); border:1px solid var(--rivet);
+  animation:buyPop .5s cubic-bezier(.2,1.6,.4,1) both}
+.of-items li:nth-child(2){animation-delay:.08s} .of-items li:nth-child(3){animation-delay:.16s} .of-items li:nth-child(4){animation-delay:.24s}
+.of-items li b{font-size:16px; color:#fff; font-variant-numeric:tabular-nums}
+.of-items li small{font-size:11px; line-height:1.15; color:var(--ash)}
+.of-tags{display:flex; justify-content:center; gap:6px}
+.of-tags span{padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; color:var(--oc); border:1px solid color-mix(in srgb, var(--oc) 60%, transparent); background:color-mix(in srgb, var(--oc) 12%, transparent)}
+.btn.of-buy{position:relative; overflow:hidden; min-height:56px; font-size:19px; font-weight:800; color:#1b1408; border:0;
+  background:linear-gradient(180deg, #ffe08a, #f2b13a 60%, #d98a1c); box-shadow:0 6px 0 #8a5410, 0 0 22px rgba(255,190,70,.55); animation:ofPulse 1.8s ease-in-out infinite}
+.btn.of-buy b{font-size:22px}
+.btn.of-buy:disabled{animation:none; filter:grayscale(.6); opacity:.7}
+.of-shine{position:absolute; inset:0; background:linear-gradient(100deg, transparent 35%, rgba(255,255,255,.7) 50%, transparent 65%); transform:translateX(-120%); animation:ofShine 2.4s ease-in-out .6s infinite}
+.of-legal{font-size:10.5px; line-height:1.35; color:var(--ash); opacity:.85}
+.of-close{align-self:center; font-size:13px}
+@keyframes ofShine{0%,55%{transform:translateX(-120%)} 100%{transform:translateX(120%)}}
+@keyframes ofPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.025)}}
+@keyframes ofTwinkle{0%,100%{opacity:0; transform:scale(.4)} 40%{opacity:1; transform:scale(1)} 70%{opacity:0; transform:scale(.6) translateY(-10px)}}
+
+/* Karta oferty w sklepie */
+.of-cards{display:flex; flex-direction:column; gap:8px; margin:8px 0}
+.of-card{position:relative; display:grid; grid-template-columns:54px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px 12px; text-align:left; cursor:pointer;
+  border-radius:14px; border:2px solid var(--oc); color:inherit;
+  background:linear-gradient(100deg, color-mix(in srgb, var(--oc) 26%, #1a120d), #15100c 70%); box-shadow:0 0 16px color-mix(in srgb, var(--oc) 45%, transparent)}
+.ofc-ic{position:relative; display:grid; place-items:center; width:54px; height:54px}
+.ofc-ic img{position:relative; z-index:1; filter:drop-shadow(0 0 8px var(--oc))}
+.ofc-main{display:flex; flex-direction:column; gap:1px; min-width:0}
+.ofc-main small{font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--oc)}
+.ofc-main b{font-family:var(--f-display); font-size:19px; font-weight:500; color:var(--straw)}
+.ofc-time{font-size:12px; color:#ff9a8a; font-variant-numeric:tabular-nums}
+.ofc-go{padding:8px 12px; border-radius:10px; font-weight:800; font-size:13px; color:#1b1408; background:linear-gradient(#ffe08a, #f2b13a)}
+@media (prefers-reduced-motion: reduce){ .sideic.offer-sp, .osp-rays, .osp-tag, .of-rays, .of-glow, .of-ic, .of-spark, .btn.of-buy, .of-shine, .of-ribbon::after, .of-gems, .of-items li{animation:none !important} .of-spark{display:none} }
+.osp-more{position:absolute; right:-6px; top:-10px; z-index:2; min-width:15px; height:15px; padding:0 3px; border-radius:8px; font-style:normal; font-size:9.5px;
+  font-weight:900; line-height:15px; color:#1b1408; background:#fff; border:1.5px solid #1b1408}
+.of-hero .of-ic{margin-bottom:22px}

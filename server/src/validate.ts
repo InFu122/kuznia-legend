@@ -1,7 +1,7 @@
 // Kontrola zapisu wysłanego przez klienta. Odrzuca wartości, których uczciwa gra nie może wytworzyć.
 // Pochodzenie przedmiotów (ziarno wytopu, podpis serwera na przedmiotach Zbrojowni) i tempo rozwoju kuźni sprawdza save.ts.
 import {
-  ABYSS_FROM, ACHIEVEMENTS, B, CLAN, COMPANION_MAX, EVENT, EVENT_MILESTONES, FRAMES, FRAME_IDS, SKINS, SKIN_IDS, MOUNTS, ORES, PETS, RANK_MAX, RAR, SKILLS, SKILL_MAX, SLOTS, STARS_MAX, SUBS, TECH, FEATURE_IDS, rRank,
+  ABYSS_FROM, ACHIEVEMENTS, B, CLAN, COMPANION_MAX, EVENT, EVENT_MILESTONES, FRAMES, FRAME_IDS, SKINS, SKIN_IDS, MOUNTS, OFFERS, ORES, PETS, RANK_MAX, RAR, SKILLS, SKILL_MAX, SLOTS, STARS_MAX, SUBS, TECH, FEATURE_IDS, rRank,
 } from '../../src/data';
 import { eventOf, eventPtsMax, eventReached } from '../../src/engine/events';
 import { maxJump, oreRamps } from '../../src/engine/formulas';
@@ -76,6 +76,9 @@ export function validateSave(s: GameState): string[] {
   for (const [sl, l] of Object.entries(s.runes || {})) if (!SLOTS[sl as keyof typeof SLOTS] || !fin(l) || l < 0 || l > B.RUNE_MAX || Math.floor(l) !== l) bad(`runa ${sl}`);
   if (!s.clanHelp || !fin(s.clanHelp.n) || s.clanHelp.n < 0 || s.clanHelp.n > CLAN.HELP_MAX) bad('pomoc klanu');
   if (s.clanHelpT && (!fin(s.clanHelpT.n) || s.clanHelpT.n < 0 || s.clanHelpT.n > CLAN.HELP_MAX)) bad('pomoc klanu w badaniu');
+  // oferty specjalne: znane oferty z czasem początku (kupione trzyma serwer)
+  if (s.offers !== undefined && (!s.offers || typeof s.offers !== 'object'
+    || Object.entries(s.offers).some(([id, o]) => !(id in OFFERS) || !o || !nonNeg(o.t)))) bad('oferty specjalne');
   const l = s.look;
   if (!l || !Array.isArray(l.skins) || !Array.isArray(l.frames) || l.skins.length > SKIN_IDS.length || l.frames.length > FRAME_IDS.length
     || !l.skins.every(x => x in SKINS) || !l.frames.every(x => x in FRAMES) || !l.skins.includes(l.skin) || !l.frames.includes(l.frame)) bad('wygląd');

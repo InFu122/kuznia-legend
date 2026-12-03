@@ -37,7 +37,7 @@ export function newState(now: number): GameState {
     scrolls: 0, skills: { lv: {}, cards: {}, eq: Array(SKILL_SLOTS).fill(null) },
     eggs: [0, 0, 0, 0, 0], hatch: null, pets: {}, petSel: null,
     saddles: 0, mounts: {}, mountSel: null, stones: 0, seals: 0, found: [],
-    missions: { day: '', daily: [], chest: false, week: '', weekly: [] }, login: { last: '', idx: 0 }, tut: 0, unl: [], unlNew: [],
+    missions: { day: '', daily: [], chest: false, week: '', weekly: [] }, login: { last: '', idx: 0 }, offers: {}, tut: 0, unl: [], unlNew: [],
     // Nowy gracz nie ogląda „Co nowego” (nie ma z czym porównać) — dopiero po następnej aktualizacji.
     opts: { sound: true, vol: 0.6, music: true, mvol: 0.5, notify: true, logSeen: LATEST_LOG },
     stats: { smelted: 0, jumps: 0, kills: 0, bosses: 0, keys: 0, bestR: -1, leg: 0, missions: 0, days: 0 },
