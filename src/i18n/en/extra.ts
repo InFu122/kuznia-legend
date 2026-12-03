@@ -153,6 +153,10 @@ export const extra: Dict = {
   'Oferta specjalna: {0}{1}, ponowny zakup: same Klejnoty': 'Special offer: {0}{1}, repeat purchase: Gems only',
   'Oferta specjalna: {0}{1}': 'Special offer: {0}{1}',
   'oferty specjalne': 'special offers',
+  // języki klanów (lista w Clan.tsx)
+  'angielski': 'English',
+  'niemiecki': 'German',
+  'czeski': 'Czech',
   'Nowa ruda w kuźni!': 'New ore in the forge!',
   'Skrzynia Srebra': 'Silver Chest',
   'Skrzynia Mithrilu': 'Mithril Chest',

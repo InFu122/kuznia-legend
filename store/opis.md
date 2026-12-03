@@ -68,7 +68,10 @@ Postęp zapisuje się na serwerze gry — kodem przeniesienia przeniesiesz kowal
 | `zrzut-1…8-*.png` | Zrzuty ekranu telefonu (w tej kolejności) | 2–8 zrzutów, 1080×1920, PNG bez przezroczystości |
 
 Zrzuty i grafikę zrobiono z prawdziwej gry (ekrany i pixel art z silnika; tła, bohaterów i bossów w pełnym
-rozmiarze eksportuje `tools/store/art.html` — `npx vite`, potem otwórz `/tools/store/art.html`). Hasła na
+rozmiarze eksportuje `tools/store/art.html` — `npx vite`, potem otwórz `/tools/store/art.html`). Wersje angielskie
+są w `store/en/`. Skrypty do zrobienia zrzutów od nowa (po polsku i po angielsku) są w `tools/store/zrzuty/`:
+`mkshow.ts` (stan gry), `art.py` (tła z gry), `cap.py` (ekrany gry z atrapą serwera, wersja `dist-net`),
+`compose.py` (zrzuty z hasłami) i `feature.py` (grafika 1024×500). Hasła na
 zrzutach trzymają się wytycznych Google: zajmują mniej niż 20% obrazka, bez ramek telefonu, bez słów typu
 „najlepsza”, „nr 1”, „nowość”, „za darmo” i bez wezwań w stylu „Pobierz teraz”. Jeśli dodasz nowe funkcje, zrób
 nowe zrzuty — karta sklepu nie może pokazywać rzeczy, których w grze nie ma.
@@ -78,13 +81,13 @@ nowe zrzuty — karta sklepu nie może pokazywać rzeczy, których w grze nie ma
 | Plik | Tekst alternatywny |
 |---|---|
 | `grafika-1024x500.png` | Złoty bohater i Czerwony Smok po obu stronach napisu Kuźnia Legend |
-| `zrzut-1-wytop.png` | Wykuty Mityczny amulet: przeskok rzadkości, jakość IV i +911 tys. Mocy |
-| `zrzut-2-boss.png` | Bohater w zbroi ze Smoczej Stali walczy z Ognistym Tytanem w Wulkanicznych Pustkowiach |
-| `zrzut-3-bohater.png` | Karta bohatera: Moc 6,13 mln, statystyki i ekwipunek ze Smoczej Stali |
+| `zrzut-1-wytop.png` | Wykuty Mityczny amulet ze Smoczej Stali: przeskok rzadkości, jakość IV i +2,76 mln Mocy |
+| `zrzut-2-boss.png` | Bohater w zbroi ze Smoczej Stali walczy z Czerwonym Smokiem w Smoczych Turniach |
+| `zrzut-3-bohater.png` | Karta bohatera: Moc 25,14 mln i statystyki: obrażenia, zdrowie, krytyk i inne |
 | `zrzut-4-krainy.png` | Krainy aktu IV: Wulkaniczne Pustkowia, Smocze Turnie, Burzowe Wyspy i Gwiezdny Krater |
 | `zrzut-5-lochy.png` | Lochy: Skarbiec Złota, Nawiedzone Katakumby, Głęboka Sztolnia, Wieża Wyzwań i inne |
 | `zrzut-6-klan.png` | Ekran klanu z herbem, zadaniami na dziś i Skrzynią tygodnia |
-| `zrzut-7-smok.png` | Smocze Leże: klan walczy z Lodowym Smokiem słabym na ogień |
+| `zrzut-7-smok.png` | Smocze Leże: klan walczy ze Smokiem błyskawic słabym na ogień |
 | `zrzut-8-chowance.png` | Inkubator z wykluwającym się Legendarnym jajem i chowaniec Salamandra |
 
 ## Produkty w aplikacji (Zarabianie → Produkty → Produkty w aplikacji)

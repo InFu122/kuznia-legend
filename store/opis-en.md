@@ -2,8 +2,11 @@
 
 Play Console → **Rozwój sprzedaży → Główna karta sklepu → Zarządzaj tłumaczeniami → Dodaj tłumaczenia → angielski (Stany
 Zjednoczone) – en-US** (warto dodać też angielski (Wielka Brytania) – en-GB z tymi samymi tekstami). Domyślnym językiem
-zostaje polski. Do każdego tłumaczenia wklej teksty poniżej. Graficzna karta: na razie mogą zostać polskie zrzuty, angielskie
-zrobimy na koniec razem z resztą grafik (Google pozwala dać osobne zrzuty dla każdego języka).
+zostaje polski. Do każdego tłumaczenia wklej teksty poniżej.
+
+**Grafiki po angielsku** są w folderze `store/en/`. W karcie sklepu przełącz „Wybierz język do edycji” na en-US
+(potem en-GB) i w części z grafikami wgraj: **Grafika**: `store/en/grafika-1024x500.png`, **Zrzuty ekranu telefonu**:
+`store/en/zrzut-1…8-*.png` w tej kolejności. Ikona zostaje ta sama. Bez angielskich grafik Google pokazuje polskie.
 
 Polityka prywatności i strona usuwania konta mają w Play Console jeden adres dla całej aplikacji. Zostają polskie
 (`/polityka-prywatnosci.html`, `/usun-konto.html`): na górze każdej jest odnośnik „English version”. Angielskie strony:
@@ -60,21 +63,21 @@ The game is free to play. You can watch an ad for a reward (only when you choose
 Your progress is saved on the game server: link your Google account or use a transfer code to move your smith to another phone.
 ```
 
-## Teksty alternatywne grafik (do 140 znaków)
+## Teksty alternatywne grafik (do 140 znaków, przy angielskich grafikach)
 
 | Plik | Tekst alternatywny |
 |---|---|
 | `grafika-1024x500.png` | A golden hero and a Red Dragon on either side of the Legend Forge logo |
-| `zrzut-1-wytop.png` | A forged Mythic amulet: rarity jump, quality IV and +911K Power |
-| `zrzut-2-boss.png` | The hero in Dragonsteel armor fights the Fire Titan in the Volcanic Wastes |
-| `zrzut-3-bohater.png` | Hero card: 6.13M Power, stats and Dragonsteel gear |
+| `zrzut-1-wytop.png` | A forged Mythic Dragonsteel amulet: rarity jump, quality IV and +2.76M Power |
+| `zrzut-2-boss.png` | The hero in Dragonsteel armor fights the Red Dragon in the Dragon Crags |
+| `zrzut-3-bohater.png` | Hero card: 25.14M Power and stats: damage, health, crit and more |
 | `zrzut-4-krainy.png` | Act IV realms: Volcanic Wastes, Dragon Crags, Storm Isles and Star Crater |
 | `zrzut-5-lochy.png` | Dungeons: Gold Vault, Haunted Catacombs, Deep Shaft, Tower of Trials and more |
 | `zrzut-6-klan.png` | Clan screen with a crest, today's tasks and the Weekly Chest |
-| `zrzut-7-smok.png` | Dragon's Lair: the clan fights an Ice Dragon weak to fire |
+| `zrzut-7-smok.png` | Dragon's Lair: the clan fights a Lightning Dragon weak to fire |
 | `zrzut-8-chowance.png` | An incubator hatching a Legendary egg and a Salamander pet |
 
-(Teksty odpowiadają obecnym, polskim zrzutom. Przy angielskich zrzutach sprawdzimy je jeszcze raz.)
+(Teksty dotyczą angielskich zrzutów z `store/en/`.)
 
 ## Produkty w aplikacji po angielsku
 
