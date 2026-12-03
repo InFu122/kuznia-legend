@@ -20,6 +20,31 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-03-b',
+    date: '3 grudnia 2026',
+    add: [
+      'Oferty specjalne: przy nowej rudzie w kuźni i nowym akcie pojawia się tania oferta na kilka dni. Ikona z odliczaniem jest przy polu walki i w sklepie.',
+      'Gra po angielsku (Legend Forge). Język dobiera się według telefonu, zmienisz go w Kodeksie, w Ustawieniach.',
+      'Okno po zakupie Klejnotów: potwierdzenie udanego zakupu albo powód, gdy się nie udał.',
+    ],
+    change: [
+      'Kalendarz logowania: codziennie złoto, z każdym dniem więcej.',
+      'Misje dzienne i tygodniowe dają też złoto.',
+    ],
+    en: {
+      date: 'December 3, 2026',
+      add: [
+        'Special offers: when you unlock a new ore in the forge or a new act, a cheap offer appears for a few days. Its icon with a countdown is next to the battlefield and in the shop.',
+        'The game is now in English (Legend Forge). The language follows your phone; you can change it in the Codex, under Settings.',
+        'Gem purchase window: a confirmation when the purchase succeeds, or the reason when it fails.',
+      ],
+      change: [
+        'Login calendar: gold every day, more each day.',
+        'Daily and weekly missions also give gold.',
+      ],
+    },
+  },
+  {
     id: '2026-12-03',
     date: '3 grudnia 2026',
     fix: [
