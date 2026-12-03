@@ -104,7 +104,7 @@ function RevengeCard({ log, left, busy, go }: { log: ArenaState['log']; left: nu
       <span class="ar-rv-ic"><Px src={icUrl('tarcza')} size={28} /></span>
       <div class="cmain">
         <span class="eyebrow">Rewanż · jeszcze {tfmt((l.until ?? now) - now)}</span>
-        <b>{l.who}</b>
+        <b translate={false}>{l.who}</b>
         <small>Twoja obrona przegrała {ago(l.t, now)}. Za wygraną +{Math.round(ARENA_REVENGE.GOLD * 100)}% złota i +{zet(ARENA_REVENGE.TK)}.</small>
       </div>
       <button class="btn primary ao-go" disabled={busy || left < 1} onClick={() => go(l.rv!)}>Rewanż</button>
@@ -334,7 +334,7 @@ function Fights({ game, st, busy, attack, revenge, refresh, toShop, adBtn }: {
                 <Avatar skin={o.ghost ? game.s.look.skin : o.sk} frame={o.ghost ? 'prosta' : o.fr} size={44} />
               </button>
               <div class="ao-main">
-                <div class="ao-name"><span class="ao-nm">{o.name}</span>{o.ghost && <span class="tag">Duch</span>}</div>
+                <div class="ao-name"><span class="ao-nm" translate={false}>{o.name}</span>{o.ghost && <span class="tag">Duch</span>}</div>
                 <div class="ao-pow"><span class={`ao-dif ${dif.cls}`}>{dif.n}</span><span class="ao-p">Moc <b class="num">{fmt(o.power)}</b> <small class="ao-pct" title="w porównaniu z twoją Mocą na arenie">({pctDiff(o.power, st.power)})</small></span></div>
                 <div class="ao-stake"><span class="ao-lbl">Ocena: </span>wygrana <b class="good">+{win}</b> · porażka <b class="bad">−{Math.abs(lose)}</b></div>
               </div>
@@ -368,7 +368,7 @@ function Defense({ log, left, busy, revenge }: { log: ArenaState['log']; left: n
           {log.map((l, i) => (
             <li key={i} class={l.won ? 'ok' : 'bad'}>
               <span class="al-ic" aria-hidden="true">{l.won ? '✓' : '✗'}</span>
-              <span class="al-main"><b>{l.who}</b><small>{ago(l.t, now)}</small></span>
+              <span class="al-main"><b translate={false}>{l.who}</b><small>{ago(l.t, now)}</small></span>
               <span class="al-res"><b>{l.won ? 'Obroniono' : 'Przegrana'}</b><small class="num">ocena {signed(l.d)}</small></span>
               {l.rv && (l.until ?? 0) > now && <button class="btn primary small al-rv" disabled={busy || left < 1} onClick={() => revenge(l.rv!)}>Rewanż</button>}
             </li>

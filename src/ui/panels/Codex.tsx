@@ -15,7 +15,7 @@ import { checkStoreUpdate, nativeVersion, onStoreUpdate, storeUpdateReady, updat
 import { CodexCard } from './Achievements';
 import { adsNative, privacyOptionsNeeded, showPrivacyOptions } from '../ads';
 import { GoogleLinkBox } from '../GoogleLink';
-import { pageUrl, publicUrl } from '../pages';
+import { legalUrl, publicUrl } from '../pages';
 import { useTabScroll } from '../tabScroll';
 import { googleAvailable } from '../../save/google';
 import { canOpenNotifySettings, enableNotify, notifyOn, notifyState, onComeBack, openNotifySettings, testNotify, type NotifyState } from '../native';
@@ -145,12 +145,12 @@ function DevTools({ game }: { game: Game }) {
 function PrivacyLinks() {
   const [ads, setAds] = useState(false);
   useEffect(() => { if (adsNative()) void privacyOptionsNeeded().then(setAds); }, []);
-  const url = pageUrl('polityka-prywatnosci.html');
+  const url = legalUrl('privacy');
   if (!url && !ads) return null;
   return (
     <div class="pf-links" style={{ marginTop: '8px' }}>
       {url && <a class="linkbtn" href={url} target="_blank" rel="noopener">Polityka prywatności</a>}
-      {url && <a class="linkbtn" href={pageUrl('regulamin.html')} target="_blank" rel="noopener">Regulamin</a>}
+      {url && <a class="linkbtn" href={legalUrl('terms')} target="_blank" rel="noopener">Regulamin</a>}
       {ads && <button class="linkbtn" onClick={() => void showPrivacyOptions().catch(() => {})}>Prywatność reklam</button>}
     </div>
   );

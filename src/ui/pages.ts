@@ -1,5 +1,6 @@
 // Strony WWW obok gry na serwerze (polityka prywatności, regulamin, usuwanie konta — szablony w deploy/strony).
 import { isNative } from './pwa';
+import { isPl } from '../i18n/core';
 
 /** Publiczny adres gry albo pusto, gdy gra go nie zna (lokalnie, w pliku; aplikacja dostaje go z VITE_PUBLIC_URL). */
 export const publicUrl = () => {
@@ -14,3 +15,7 @@ export const pageUrl = (file: string) => {
   const base = publicUrl();
   return base ? new URL(file, base.endsWith('/') ? base : base + '/').href : '';
 };
+
+/** Strony prawne w języku gry: regulamin, polityka prywatności, usuwanie konta. */
+const LEGAL = { terms: ['regulamin.html', 'terms.html'], privacy: ['polityka-prywatnosci.html', 'privacy-policy.html'], delete: ['usun-konto.html', 'delete-account.html'] } as const;
+export const legalUrl = (k: keyof typeof LEGAL) => pageUrl(LEGAL[k][isPl() ? 0 : 1]);

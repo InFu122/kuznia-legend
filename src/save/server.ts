@@ -5,6 +5,7 @@ import type { ServerReward } from '../engine/clan';
 import type { ShopSync } from '../engine/game';
 import type { ElemKey, GameState, Item, MountId, PetId, Reward, SkillId, SlotId } from '../engine/types';
 import type { DuelEv, FighterStats } from '../engine/duel';
+import { collectNames } from '../i18n/core';
 
 const DEVICE_KEY = 'kuznia-legend-device';
 const TIMEOUT_MS = 10000;
@@ -253,6 +254,7 @@ export class ServerLink {
     if (typeof data.dev === 'boolean') this.dev = data.dev;
     if (typeof data.uid === 'string') this.uid = data.uid;
     if (typeof data.google === 'boolean') this.google = data.google;
+    collectNames(data);
     return data;
   }
 

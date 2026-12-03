@@ -250,7 +250,7 @@ function MyClan({ game, info, reload, openChat, onTab }: { game: Game; info: Cla
             {info.requests.map(m => (
               <li key={m.id} class="mbr req">
                 <span class="mbr-av r-prosba">{m.name.slice(0, 1)}{m.online && <i class="mbr-on" />}</span>
-                <div class="mbr-main"><button class="linkbtn pname" onClick={() => showProfile(m.id)}>{m.name}</button><small>Moc {fmt(m.power)}</small></div>
+                <div class="mbr-main"><button class="linkbtn pname" translate={false} onClick={() => showProfile(m.id)}>{m.name}</button><small>Moc {fmt(m.power)}</small></div>
                 {me !== 'czlonek' && (
                   <div class="mbr-yn">
                     <button class="btn small primary" disabled={busy} onClick={() => act('accept', m)} aria-label={`Przyjmij ${m.name}`}>✓ Przyjmij</button>

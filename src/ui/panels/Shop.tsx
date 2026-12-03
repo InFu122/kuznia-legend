@@ -24,7 +24,7 @@ import { ClaimReveal, RewardCard, Track, TrackHead, rewardTier, seasonScene, typ
 import { adsNative, showRewarded } from '../ads';
 import { billingNative, buyPack, recoverPurchases, storePrices } from '../billing';
 import { OddsTable, type OddsWhat } from '../Odds';
-import { pageUrl } from '../pages';
+import { legalUrl } from '../pages';
 import { dec } from '../../i18n/core';
 
 export type ShopTab = 'sklep' | 'przepustka' | 'klejnoty';
@@ -476,7 +476,7 @@ function GemsTabView({ game }: { game: Game }) {
         <p class="sub buy-note">
           Klejnoty i Pakiet Nowicjusza dostajesz od razu po zakupie. Kupując, zgadzasz się na natychmiastowe dostarczenie
           i przyjmujesz do wiadomości, że tracisz wtedy prawo odstąpienia od umowy.
-          {pageUrl('regulamin.html') && <> <a class="linkbtn" href={pageUrl('regulamin.html')} target="_blank" rel="noopener">Regulamin</a></>}
+          {legalUrl('terms') && <> <a class="linkbtn" href={legalUrl('terms')} target="_blank" rel="noopener">Regulamin</a></>}
         </p>
       )}
       <ul class="clist shoplist">

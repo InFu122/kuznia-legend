@@ -94,7 +94,7 @@ export const extra: Dict = {
   // pojedyncze słowa w warunkach
   'sprzedany': 'sold',
   'pewne': 'guaranteed',
-  'ulepszenie': 'upgrade',
+  'ulepszenie': 'an upgrade',
   'badanie': 'research',
   'wynik': 'result',
   'chowaniec': 'pet',

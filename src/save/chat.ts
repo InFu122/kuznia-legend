@@ -3,6 +3,7 @@
 import { R } from '../data';
 import type { SubId, ElemKey, SetId, SlotId } from '../engine/types';
 import type { ServerLink } from './server';
+import { addNames } from '../i18n/core';
 
 export type ChatCh = 'global' | 'clan';
 export const GLOBAL_ROOM = 'global-pl';
@@ -172,6 +173,7 @@ export class ChatLink {
     let c: { k?: ChatMsg['k']; t?: string; n?: string; it?: DropCard; by?: string } = {};
     try { c = JSON.parse(m.content); } catch { return null; }
     if (!c.t) return null;
+    addNames([c.n]);
     return {
       id: m.message_id, ch, uid: m.sender_id || '', n: c.n || '', t: c.t, k: c.k || 'msg', it: c.it,
       time: Date.parse(m.create_time) || Date.now(), mine: !!this.me && (m.sender_id === this.me || (c.k === 'ask' && c.by === this.me)),

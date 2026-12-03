@@ -8,6 +8,7 @@ import { showProfile } from '../profile';
 import { fmt, tfmt } from '../format';
 import { Px } from '../Px';
 import { Res, Tokens } from '../RewardIcons';
+import { ord } from '../../i18n/core';
 
 export const TokenIco = ({ size = 16 }: { size?: number }) => <Px src={resUrl('zeton')} size={size} />;
 const GemIco = ({ size = 16 }: { size?: number }) => <Px src={resUrl('klejnot')} size={size} />;
@@ -46,7 +47,7 @@ export function LeagueTab({ lg, now }: { lg: LeagueState; now: number }) {
       <section class="ar-lghead" style={{ '--lg': L.col } as Record<string, string>}>
         <LeagueBadge tier={lg.tier} big />
         <div class="cmain">
-          <div class="ar-lgpos">{lg.rank ? <><b class="num">{lg.rank}.</b> miejsce <small>z {LEAGUE.GROUP}</small></> : 'Jeszcze bez miejsca'}</div>
+          <div class="ar-lgpos">{lg.rank ? <><b class="num">{ord(lg.rank)}</b> miejsce <small>z {LEAGUE.GROUP}</small></> : 'Jeszcze bez miejsca'}</div>
           <small>Tydzień kończy się za <b>{tfmt(Math.max(0, lg.ends - now))}</b></small>
         </div>
       </section>
@@ -84,7 +85,7 @@ export function LeagueTab({ lg, now }: { lg: LeagueState; now: number }) {
             return [head, mid, down, (
               <li key={i} class={`${z}${r.me ? ' me' : ''}`}>
                 <span class="pos num">{i + 1}</span>
-                <span class="nm">{r.id && !r.me ? <button class="linkbtn" onClick={() => showProfile(r.id!)}>{r.n}</button> : r.me ? 'Ty' : r.n}{r.ghost && <small class="muted"> duch</small>}</span>
+                <span class="nm">{r.id && !r.me ? <button class="linkbtn" translate={false} onClick={() => showProfile(r.id!)}>{r.n}</button> : r.me ? 'Ty' : r.n}{r.ghost && <small class="muted"> duch</small>}</span>
                 <span class="num">{fmt(r.pts)}</span>
               </li>
             )];

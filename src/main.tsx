@@ -17,6 +17,7 @@ import { gemsText } from './ui/texts';
 import { bootDone, bootStep } from './ui/boot';
 import { watchErrors } from './ui/report';
 import { initLang } from './i18n/lang';
+import { addNames } from './i18n/core';
 import './ui/fonts.css';
 import './ui/styles.css';
 
@@ -51,6 +52,7 @@ function boot(hotData?: { s?: string }) {
   const link = cfg ? new ServerLink(cfg) : null;
   setLink(link);
   const game = new Game(state, { now: () => Date.now() + (link?.offset ?? 0), net: !!link });
+  addNames([state.name]);
   const save: SaveInfo = { mode: link ? 'connecting' : 'local' };
   let cloud: Awaited<ReturnType<typeof connectArtifactCloud>> = null;
 

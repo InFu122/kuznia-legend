@@ -19,7 +19,8 @@ const versionFile = (): Plugin => ({
 });
 
 /**
- * Strony dla Google Play obok gry (polityka prywatności, usuwanie konta — szablony w deploy/strony) i app-ads.txt
+ * Strony dla Google Play obok gry (polityka prywatności, regulamin, usuwanie konta, po polsku i po angielsku; szablony
+ * w deploy/strony) i app-ads.txt
  * dla AdMob. Dane z .env albo zmiennych builda: OWNER_NAME (administrator danych), OWNER_ADDRESS (adres w regulaminie),
  * CONTACT_EMAIL, ADMOB_PUBLISHER_ID.
  */
@@ -32,9 +33,15 @@ const legalPages = (env: Record<string, string>): Plugin => ({
     const kontakt = mail ? `<a href="mailto:${esc(mail)}">${esc(mail)}</a>` : 'adres e-mail twórcy podany w karcie gry w Sklepie Google Play';
     const admin = esc((env.OWNER_NAME || '').trim() || 'twórca gry Kuźnia Legend');
     const adres = esc((env.OWNER_ADDRESS || '').trim()) || 'adres podany w karcie gry w Sklepie Google Play';
+    // Wersje angielskie (terms.html, privacy-policy.html, delete-account.html): te same dane, angielskie zastępstwa.
+    const kontaktEn = mail ? kontakt : "the developer's e-mail address shown on the game's Google Play listing";
+    const adminEn = esc((env.OWNER_NAME || '').trim() || 'the developer of Legend Forge');
+    const adresEn = esc((env.OWNER_ADDRESS || '').trim()) || "the address shown on the game's Google Play listing";
+    const fill = (html: string, pairs: [string, string][]) => pairs.reduce((h, [k, v]) => h.split(k).join(v), html);
     for (const f of readdirSync('deploy/strony')) {
       if (!f.endsWith('.html')) continue;
-      const html = readFileSync(`deploy/strony/${f}`, 'utf8').split('{{KONTAKT}}').join(kontakt).split('{{ADMIN}}').join(admin).split('{{ADRES}}').join(adres);
+      const html = fill(readFileSync(`deploy/strony/${f}`, 'utf8'), [['{{KONTAKT_EN}}', kontaktEn], ['{{ADMIN_EN}}', adminEn], ['{{ADRES_EN}}', adresEn],
+        ['{{KONTAKT}}', kontakt], ['{{ADMIN}}', admin], ['{{ADRES}}', adres]]);
       writeFileSync(`${opts.dir}/${f}`, html);
     }
     const pub = (env.ADMOB_PUBLISHER_ID || '').trim();

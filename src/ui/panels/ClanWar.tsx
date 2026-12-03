@@ -191,7 +191,7 @@ export function ClanWarTab({ game }: { game: Game }) {
                 <li key={d.id} class={`hrow${d.beaten ? ' done' : ''}`}>
                   <span class="mbr-av r-prosba">{d.n.slice(0, 1)}</span>
                   <div class="cmain">
-                    <b class="hname">{d.n}{d.ghost && <span class="tag">Cień</span>}{d.beaten > 0 && <span class="tag">pokonany{d.beaten > 1 ? ` ×${d.beaten}` : ''}</span>}</b>
+                    <b class="hname" translate={false}>{d.n}{d.ghost && <span class="tag">Cień</span>}{d.beaten > 0 && <span class="tag">pokonany{d.beaten > 1 ? ` ×${d.beaten}` : ''}</span>}</b>
                     <small><span class={`wr-pw${r > 1.15 ? ' hard' : r < 0.85 ? ' easy' : ''}`}>Moc {fmt(d.power)}</span> · wygrana ≈ <b>{win} pkt</b></small>
                   </div>
                   <button class="btn primary small" disabled={a.busy || w.me.atkLeft < 1} onClick={() => attack(d.id)}>Atakuj</button>
@@ -211,7 +211,7 @@ export function ClanWarTab({ game }: { game: Game }) {
               <li key={i} class={`${m.me ? 'me' : ''}${i < 3 ? ' top' : ''}`}>
                 <span class="wr-rk">{i + 1}</span>
                 <div class="cmain">
-                  <span class="wr-mn">{m.n}{m.me ? ' (ty)' : ''}{w.day === 5 && <small> · ataki {m.atk}/{WAR.ATTACKS}</small>}</span>
+                  <span class="wr-mn"><span translate={false}>{m.n}</span>{m.me ? ' (ty)' : ''}{w.day === 5 && <small> · ataki {m.atk}/{WAR.ATTACKS}</small>}</span>
                   <div class="wr-mb"><i style={{ width: (m.pts / best) * 100 + '%' }} /></div>
                 </div>
                 <b class="num">{fmt(m.pts)}</b>
