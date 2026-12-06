@@ -9,7 +9,7 @@ import { verifySmelt } from '../../src/engine/verify';
 import { updateArenaHero } from './arena';
 import { announceDivine } from './chat';
 import {
-  INVALID, PRECONDITION, SAVE_COLLECTION, SAVE_KEY, err, parse, readSave, seedOf, signItem, signSecret, smeltSecret, testSpeed, userOf, isDev,
+  INVALID, PRECONDITION, SAVE_COLLECTION, SAVE_KEY, err, parse, readSave, seedOf, sigOk, signSecret, smeltSecret, testSpeed, userOf, isDev,
   type SaveMeta, type SaveValue,
 } from './common';
 import { clanOf } from './clan';
@@ -32,7 +32,7 @@ const PACE_SLACK_MS = 10 * 60000;
  * Klucze, którymi serwer sprawdza przedmioty jednego gracza. `jvFrom` / `jv3From` / … / `jv7From` — od którego numeru
  * wytopu obowiązują zasady przeskoku w wersji 2 / 3 / 4 / 5 / 6 / 7 (wcześniejsze wytopy mogą mieć poprzednią wersję).
  */
-export interface Proof { nk: nkruntime.Nakama; secret: string; sign: string; maxRel: number; forge: number; jvFrom: number; jv3From: number; jv4From: number; jv5From: number; jv6From: number; jv7From: number }
+export interface Proof { nk: nkruntime.Nakama; uid: string; secret: string; sign: string; maxRel: number; forge: number; jvFrom: number; jv3From: number; jv4From: number; jv5From: number; jv6From: number; jv7From: number }
 
 /**
  * Pierwszy numer wytopu, który musi spełniać zasady przeskoku w wersji 2. Wytopy wydane przed aktualizacją
@@ -42,7 +42,7 @@ export const jvFromFor = (sx: number) => sx + SEEDS_AHEAD * 4;
 
 export function proofFor(nk: nkruntime.Nakama, userId: string, s: GameState, meta?: SaveMeta): Proof {
   return {
-    nk, secret: smeltSecret(nk, userId), sign: signSecret(nk), maxRel: techMods(s).jumpRel, forge: s.forge.lvl,
+    nk, uid: userId, secret: smeltSecret(nk, userId), sign: signSecret(nk), maxRel: techMods(s).jumpRel, forge: s.forge.lvl,
     jvFrom: meta?.jv2 ?? jvFromFor(s.sx || 0), jv3From: meta?.jv3 ?? jvFromFor(s.sx || 0), jv4From: meta?.jv4 ?? jvFromFor(s.sx || 0),
     jv5From: meta?.jv5 ?? jvFromFor(s.sx || 0), jv6From: meta?.jv6 ?? jvFromFor(s.sx || 0), jv7From: meta?.jv7 ?? jvFromFor(s.sx || 0),
   };
@@ -76,7 +76,7 @@ export function verifiedEq(p: Proof, s: GameState, pity: number[]): { eq: GameSt
       }
       seen.add(it.sx);
     } else if (typeof it.sig === 'string') {
-      ok = it.sig === signItem(p.nk, p.sign, it);
+      ok = sigOk(p.nk, p.sign, p.uid, it);
     }
     if (ok) eq[slot] = it; else bad.push(slot);
   }

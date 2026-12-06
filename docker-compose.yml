@@ -53,7 +53,7 @@ services:
         --console.username "${NAKAMA_CONSOLE_USER:-admin}"
         --console.password "${NAKAMA_CONSOLE_PASSWORD:?Ustaw NAKAMA_CONSOLE_PASSWORD}"
         --console.signing_key "${NAKAMA_CONSOLE_KEY:?Ustaw NAKAMA_CONSOLE_KEY}"
-        --runtime.env "TEST_SPEED=${TEST_SPEED:-100}"
+        --runtime.env "TEST_SPEED=${TEST_SPEED:-1}"
     volumes:
       # Klucz konta usługi Google do sprawdzania zakupów w Google Play: plik sekrety/google-play.json obok tego
       # pliku (docs/GOOGLE_PLAY.md). Katalogu nie ma w repozytorium; bez pliku płatności czekają.

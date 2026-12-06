@@ -78,6 +78,11 @@ export function seedOf(nk: nkruntime.Nakama, secret: string, n: number): number 
 }
 
 export const signItem = (nk: nkruntime.Nakama, key: string, it: Item) => nk.sha256Hash(key + '|' + itemCore(it)).slice(0, 24);
+/** Podpis przedmiotu przypisany do konta: przedmioty od serwera (Zbrojownia, przekuwanie) nie liczą się na innym koncie. */
+export const signItemFor = (nk: nkruntime.Nakama, key: string, uid: string, it: Item) => signItem(nk, key + '|' + uid, it);
+/** Czy podpis przedmiotu jest prawdziwy: przypisany do tego konta albo dawny (sprzed przypisywania do konta). */
+export const sigOk = (nk: nkruntime.Nakama, key: string, uid: string, it: Item) =>
+  typeof it.sig === 'string' && (it.sig === signItemFor(nk, key, uid, it) || it.sig === signItem(nk, key, it));
 
 /** Losowość serwera (nieprzewidywalna dla gracza). */
 export function serverRng(nk: nkruntime.Nakama): Rng {

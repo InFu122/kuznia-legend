@@ -3,7 +3,7 @@
 import { SLOTS } from '../../src/data';
 import { reforgeBlock, rerollSub } from '../../src/engine/runes';
 import type { Item } from '../../src/engine/types';
-import { INVALID, PRECONDITION, err, parse, readSave, serverDay, serverRng, signItem, signSecret, updateObject, userOf } from './common';
+import { INVALID, PRECONDITION, err, parse, readSave, serverDay, serverRng, sigOk, signItemFor, signSecret, updateObject, userOf } from './common';
 
 const REFORGE_DAY = 100;
 import { proofFor, smeltOk } from './save';
@@ -22,7 +22,7 @@ export function rpcReforge(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk
   const key = signSecret(nk);
   let ok = false;
   if (typeof it.sx === 'number') ok = smeltOk(proofFor(nk, userId, s, save.value.meta), it, s.sx);
-  else if (typeof it.sig === 'string') ok = it.sig === signItem(nk, key, it);
+  else if (typeof it.sig === 'string') ok = sigOk(nk, key, userId, it);
   if (!ok) throw err('Tego przedmiotu serwer nie uznaje (wykuty bez połączenia, zmieniony albo jeszcze niezapisany), spróbuj po zapisie gry.', PRECONDITION);
   // Najwyżej REFORGE_DAY przekuć dziennie (koszt płaci gra, więc serwer ogranicza liczbę losowań).
   let over = false;
@@ -35,6 +35,6 @@ export function rpcReforge(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk
   if (over) throw err('Na dziś koniec przekuwania, wróć jutro.', PRECONDITION);
   const out = rerollSub(serverRng(nk), it, i) as Item;
   delete out.sx;
-  out.sig = signItem(nk, key, out);
+  out.sig = signItemFor(nk, key, userId, out); // przekuty przedmiot liczy się tylko na tym koncie
   return JSON.stringify({ item: out });
 }
