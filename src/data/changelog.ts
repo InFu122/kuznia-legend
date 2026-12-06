@@ -20,6 +20,25 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-06-b',
+    date: '6 grudnia 2026',
+    change: [
+      'Reklamy za nagrody działają już na stałe. Graczy z Unii Europejskiej przy pierwszej reklamie Google zapyta o zgodę na wykorzystanie danych. Decyzję zmienisz w Kodeksie, w części Konto (Prywatność reklam).',
+    ],
+    fix: [
+      'Poprawki bezpieczeństwa: serwer lepiej chroni ekwipunek i rankingi przed oszustwami.',
+    ],
+    en: {
+      date: 'December 6, 2026',
+      change: [
+        'Reward ads are now live. Players in the European Union will be asked by Google for consent to use their data before the first ad. You can change your choice in the Codex, under Account (Ad privacy).',
+      ],
+      fix: [
+        'Security fixes: the server better protects gear and rankings against cheating.',
+      ],
+    },
+  },
+  {
     id: '2026-12-06',
     date: '6 grudnia 2026',
     add: [
