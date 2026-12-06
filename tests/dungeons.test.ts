@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { B, DUNGEONS, DUNG_ORDER } from '../src/data';
 import { equip, smelt } from '../src/engine/forge';
 import type { DungId } from '../src/engine/types';
-import { dungUnlockText } from '../src/engine/dungeon';
+import { dungUnlockText, lezaStage } from '../src/engine/dungeon';
 import { makeGame, simulate } from './helpers';
 
 /** Bohater z bardzo mocnym ekwipunkiem (do testów nagród, nie balansu). */
@@ -60,6 +60,37 @@ describe('lochy', () => {
     const loot = g.b.dung!.loot.ores![tier]!;
     g.dungExit();
     expect(s.ores[tier]).toBe(before + loot);
+  });
+
+  it('Sztolnia: każde piętro daje więcej rudy (3 + numer piętra)', () => {
+    const { g, s } = strongGame();
+    const tier = g.dungTier();
+    g.startDung('sztolnia');
+    simulate(g, 60000);
+    expect(g.b.dung?.floor).toBe(B.DUNGEON_CHECKPOINT);
+    expect(g.b.dung!.loot.ores![tier]).toBe(4 + 5 + 6 + 7 + 8);
+    g.dungExit();
+    expect(s.ores[tier]).toBeGreaterThanOrEqual(30);
+  });
+
+  it('wejście do lochu i walka z bossem zaczynają umiejętności od zera', () => {
+    const { g } = strongGame();
+    g.b.fx.cd = g.b.fx.cd.map(() => 20000);
+    g.b.fx.dmgT = 3000; g.b.fx.dmgV = 25;
+    g.startDung('sztolnia');
+    expect(g.b.fx.cd.every(c => c === 1500)).toBe(true);
+    expect(g.b.fx.dmgT).toBe(0);
+  });
+
+  it('Leża: dawni bossowie najwyżej 3 etapy ponad swoją krainę, ostatni jak dotąd', () => {
+    const { s } = strongGame();
+    s.bestG = 80;
+    expect(lezaStage(s, 1)).toBe(22); // Wilkołak Alfa: 1. kraina
+    expect(lezaStage(s, 7)).toBe(79); // ostatni pokonany: koniec jego krainy
+    s.bestG = 84;
+    expect(lezaStage(s, 7)).toBe(82); // front minus 2, ale najwyżej 3 etapy ponad jego krainę
+    s.bestG = 40;
+    expect(lezaStage(s, 3)).toBe(39); // nie łatwiej niż koniec jego krainy
   });
 
   it('Wieża Wyzwań nie ma limitu kluczy i zapamiętuje najwyższe piętro', () => {

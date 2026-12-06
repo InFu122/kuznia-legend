@@ -2,9 +2,9 @@
 // a na końcu krótka lista tych, które dopiero się odblokują. Szczegóły lochu — w oknie „i” (DungInfoView).
 // Wydarzenie i sezon są nad zakładkami Przygody (Adventure.tsx), Arena — w osobnej zakładce (Pvp.tsx).
 import { DUNGEONS, DUNGEON_FOES, DUNG_ORDER, ELEM, EVENT, KRYPTA_RULES, ORES, SEAL_FAME, SETS, setOfLand, landDef } from '../../data';
-import { dungeonBgUrl, elemUrl, foeUrl, frameAt, itemUrl, oreUrl, resUrl, setOreUrl } from '../../art/render';
+import { dungeonBgUrl, elemUrl, foeUrl, frameAt, itemUrl, landBgUrl, oreUrl, resUrl, setOreUrl } from '../../art/render';
 import { LockIcon } from '../icons';
-import { dungUnlockText, elementOfDay, kryptaRule, lezaBosses } from '../../engine/dungeon';
+import { dungUnlockText, elementOfDay, kryptaRule, lezaBosses, lezaPower } from '../../engine/dungeon';
 import { dungName, dungScene, eventFloorPts, eventIcon, eventOf } from '../../engine/events';
 import type { Game } from '../../engine/game';
 import type { DungId } from '../../engine/types';
@@ -50,7 +50,11 @@ export function rewardList(game: Game, id: DungId): [string, string][] {
     case 'skarbiec': return [[resUrl('zloto'), 'Złoto: każdy kolejny goblin daje więcej']];
     case 'sztolnia': return [[oreUrl(game.dungTier()), `${ORES[game.dungTier()].n}: ruda o poziom lepsza niż w twojej krainie`]];
     case 'wieza': return [[resUrl('ksiega'), 'Księgi Wiedzy co 5 pięter'], [resUrl('zloto'), 'Złoto z każdego piętra']];
-    case 'leza': return lezaBosses(game.ctx).map(land => { const set = setOfLand(land)!; return [setOreUrl(set), `${SETS[set].ore} · ${landDef(land).boss}`] as [string, string]; });
+    case 'leza': {
+      const last = lezaBosses(game.ctx).slice(-1)[0];
+      const set = last !== undefined ? setOfLand(last) : null;
+      return [[set ? setOreUrl(set) : resUrl('pieczec'), 'Ruda unikalna wybranego bossa: 2–3 sztuki'], [resUrl('ksiega'), 'Księga Wiedzy'], [resUrl('jajo3'), 'Czasem jajo chowańca albo Siodło']];
+    }
     case 'oltarze': { const el = elementOfDay(now); return [[elemUrl(el), `${ELEM[el].n}: żywioł dnia (${ELEM[el].el})`]]; }
     case 'kopalnia': return [[resUrl('kamien'), 'Kamienie z każdej fali'], [resUrl('siodlo'), 'Siodło za 10. falę (od aktu III)']];
     case 'labirynt': return [[oreUrl(Math.min(6, game.dungTier())), 'Rzadkie rudy'], [resUrl('ksiega'), 'Księgi Wiedzy'], [resUrl('zwoj'), 'Zwoje zaklęć']];
@@ -198,17 +202,8 @@ export function DungInfoView({ game, id, close }: { game: Game; id: DungId; clos
         : blocked ? <div class="lockline">{blocked}</div>
           : id === 'leza' ? (
             <>
-              <div class="eyebrow">Wybierz bossa</div>
-              <div class="mix">
-                {lezaBosses(game.ctx).map(land => {
-                  const set = setOfLand(land)!;
-                  return (
-                    <button key={land} class="chip" onClick={() => enter(land)}>
-                      <Px src={setOreUrl(set)} size={16} />{landDef(land).boss} → <span style={{ color: SETS[set].col }}>{SETS[set].ore}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <div class="eyebrow">Wybierz bossa · zużywa 1 klucz</div>
+              <LezaPicker game={game} onPick={enter} />
             </>
           ) : (
             <button class="btn primary di-go" onClick={() => enter()}>
@@ -218,5 +213,38 @@ export function DungInfoView({ game, id, close }: { game: Game; id: DungId; clos
           )}
       <button class="btn" onClick={close}>Zamknij</button>
     </>
+  );
+}
+
+/**
+ * Wybór bossa w Leżach: karta na bossa (od ostatnio pokonanego) z jego rudą unikalną, ile jej masz,
+ * zalecaną Mocą (kolor jak na liście krain) i przyciskiem walki. Zestaw wybrany w kuźni jest oznaczony.
+ */
+function LezaPicker({ game, onPick }: { game: Game; onPick: (land: number) => void }) {
+  const s = game.s;
+  const pw = game.stats.power;
+  return (
+    <div class="lz-list">
+      {lezaBosses(game.ctx).slice().reverse().map(land => {
+        const L = landDef(land);
+        const set = setOfLand(land)!;
+        const st = SETS[set];
+        const rec = lezaPower(s, land);
+        const cls = pw >= rec ? 'pw-ok' : pw >= rec * 0.7 ? 'pw-mid' : 'pw-low';
+        const mine = s.uniqSel === set;
+        return (
+          <div key={land} class={`lz-card${mine ? ' mine' : ''}`} style={{ '--c': st.col, '--bg': `url(${landBgUrl(land)})` } as Record<string, string>}>
+            <Px src={foeUrl(L.boss, L.type)} size={56} cls="lz-boss" />
+            <div class="lz-info">
+              <div class="lz-name">{L.boss}{mine && <span class="lz-tag">Twój zestaw</span>}</div>
+              <div class="lz-land">{L.n}</div>
+              <div class="lz-ore"><Px src={setOreUrl(set)} size={16} /><b style={{ color: st.col }}>{st.ore}</b></div>
+              <div class="lz-pw">masz {fmt(s.uniq[set] ?? 0)} · Moc bossa <span class={cls}>{fmt(rec)}</span></div>
+            </div>
+            <button class="btn small primary" onClick={() => onPick(land)}>Walcz</button>
+          </div>
+        );
+      })}
+    </div>
   );
 }

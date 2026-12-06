@@ -10,6 +10,7 @@ import { pick, ri, rnd } from './rng';
 import { invalidate, stats } from './stats';
 import { grant } from './reward';
 import { track } from './missions';
+import { newFx } from './state';
 import type { Enemy, Fx, LootDrop, Reward, Stats } from './types';
 
 /** Liczby nad walczącymi: krótko (np. „115 mld”), żeby duże obrażenia nie wychodziły poza pole walki. */
@@ -44,6 +45,7 @@ export const bossWaiting = (ctx: Ctx) =>
 export function challengeBoss(ctx: Ctx): boolean {
   if (!bossWaiting(ctx) || ctx.b.enemy?.boss) return false;
   ctx.b.heroHp = ctx.b.heroMax;
+  ctx.b.fx = newFx(); // umiejętności od zera, jak w lochach
   spawnBoss(ctx);
   ctx.b.pause = 0;
   toast(ctx, landDef(ctx.s.cur.land).boss + ' wychodzi do walki!');

@@ -127,10 +127,9 @@ export const sellPrice = (it: Item) => {
   const f = Math.min(B.FORGE_MAX, Math.floor(it.lvl / 2));
   return Math.max(1, Math.round((upCost(Math.min(B.FORGE_MAX, f + 1)) / (2 * goldWavesSmooth(Math.max(1, f)))) * (1 + (RAR[it.r]?.o ?? 0) * 0.5)));
 };
-export const recPower = (land: number) => {
-  const g = land * 10 + 5;
-  return Math.round((Dstar(g) * 4 * 1.08 + Hstar(g) * 0.4) * early(g));
-};
+/** Zalecana Moc na etapie `g` (0–159). */
+export const recPowerAt = (g: number) => Math.round((Dstar(g) * 4 * 1.08 + Hstar(g) * 0.4) * early(g));
+export const recPower = (land: number) => recPowerAt(land * 10 + 5);
 
 /**
  * Wersja zasad przeskoku zapisana w przedmiocie (`jv`), żeby serwer sprawdzał każdy wytop według zasad,

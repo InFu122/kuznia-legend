@@ -1,9 +1,10 @@
 // Lochy. Każdy loch to osobny tryb walki w arenie; nagrody zbierają się w `loot` i trafiają do gracza na końcu.
 import { B, DIVINE_ORE, DUNGEONS, DUNGEON_FOES, DUNG_UNLOCK, EVENT, ELEM, ELEM_KEYS, FAKE_PLAYERS, KOPALNIA_WAVES, KRYPTA_FLOORS, KRYPTA_ORDER, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, LANDS, ZBROJOWNIA_CHESTS, setOfLand, type LabDoor, landDef, R, rAt, rRank } from '../data';
+import { newFx } from './state';
 import { mountsUnlocked, petsUnlocked, skillsUnlocked } from './companions';
 import { addEventPts, eventFloorPts, eventOf, evText } from './events';
 import type { Ctx } from './context';
-import { Dstar, Hstar, early, goldWaveOf, legStage, todayStr } from './formulas';
+import { Dstar, Hstar, early, goldWaveOf, legStage, recPowerAt, todayStr } from './formulas';
 import { addFound, rollSubs, upgradeCost } from './forge';
 import { addFame } from './legend';
 import { allMods } from './mods';
@@ -57,6 +58,13 @@ export const dungTier = (ctx: Ctx) => Math.min(6, landDef(ctx.s.maxLand).main + 
 export const elementOfDay = (now: number): ElemKey => ELEM_KEYS[new Date(now).getDay() % ELEM_KEYS.length];
 /** Pokonane krainy, których bossowie dają rudy unikalne. */
 export const lezaBosses = (ctx: Ctx) => LANDS.map((_, i) => i).filter(i => ctx.s.cleared[i] && setOfLand(i));
+/**
+ * Siła bossa w Leżu (etap kampanii): silniejsza wersja bossa, najwyżej 3 etapy ponad jego krainę,
+ * więc dawni bossowie są łatwiejsi od ostatnio pokonanego.
+ */
+export const lezaStage = (s: GameState, land: number) => Math.min(159, land * 10 + 12, Math.max(land * 10 + 9, s.bestG - 2));
+/** Zalecana Moc na bossa w Leżu (jak „Moc” bossa na liście krain). */
+export const lezaPower = (s: GameState, land: number) => recPowerAt(lezaStage(s, land));
 /** Zasada tygodnia w Krypcie Bohaterów (zmienia się w poniedziałek). */
 export function kryptaRule(now: number): KryptaRuleId {
   const week = Math.floor((now / 86400000 + 3) / 7); // 1970-01-01 to czwartek, więc +3 dni daje tygodnie od poniedziałku
@@ -83,6 +91,7 @@ export function startDungeon(ctx: Ctx, id: DungId, land = -1): boolean {
   b.enemy = null;
   if (id === 'krypta') invalidate(ctx); // walczą tylko przedmioty z legendą
   b.heroHp = b.heroMax;
+  b.fx = newFx(); // umiejętności od zera: każde wejście zaczyna się tak samo
   b.pause = 300;
   if (id === 'labirynt') offerDoors(ctx);
   ctx.dirty = true;
@@ -94,12 +103,13 @@ function dungDifficulty(ctx: Ctx): [number, number] {
   const { s, b } = ctx;
   const d = b.dung!;
   switch (d.id) {
-    case 'sztolnia': return [Math.max(0, Math.min(159, s.bestG - 4 + d.floor * 1.5)), 1];
+    case 'sztolnia': return [Math.max(0, Math.min(159, s.bestG - 12 + d.floor)), 1]; // 12. piętro = front kampanii
     case 'wieza': return [Math.min(159, d.floor - 1), Math.pow(1.06, Math.max(0, d.floor - 160))];
-    case 'leza': return [Math.min(159, Math.max(d.bossLand * 10 + 9, s.bestG - 2)), 1];
-    case 'kopalnia': return [Math.max(0, Math.min(159, s.bestG - 3 + d.floor)), 1];
+    case 'leza': return [lezaStage(s, d.bossLand), 1];
+    case 'kopalnia': return [Math.max(0, Math.min(159, s.bestG - 12 + d.floor)), 1];
     case 'labirynt': return [s.bestG, 1 + 0.05 * d.floor];
     case 'zbrojownia': return [s.bestG, 1 + 0.2 * (d.floor - 1)];
+    case 'oltarze': return [Math.max(0, Math.min(159, s.bestG - 12 + 2 * d.floor)), 1]; // strażnicy od 10 etapów pod frontem do 2 pod
     case 'sezon': return [Math.max(0, Math.min(159, s.bestG - 6 + d.floor)), 1 + EVENT.STRENGTH_STEP * (d.floor - 1)];
     default: return [s.bestG, 1];
   }
@@ -117,7 +127,7 @@ export function spawnDung(ctx: Ctx): void {
     b.enemy = { name, count: 1, type, max: hp, hp, atk, boss, int: boss ? 1300 : 1200 };
   };
   switch (d.id) {
-    case 'sztolnia': foe(pick(ctx.rng, DUNGEON_FOES), 'Bestie', wHp * 1.3, wAtk * 1.1); break;
+    case 'sztolnia': foe(pick(ctx.rng, DUNGEON_FOES), 'Bestie', wHp, wAtk * 0.9); break;
     case 'skarbiec': foe('Goblin z workiem', 'Bestie', wHp * 0.6, wAtk * 0.5); break;
     case 'wieza': foe(`Strażnik ${d.floor}. piętra`, 'Demony', 5 * Dstar(g) * e, Hstar(g) * 0.12 * e); break;
     case 'leza': {
@@ -125,7 +135,7 @@ export function spawnDung(ctx: Ctx): void {
       foe(L.boss, L.type, B.BOSS_HP_MULT * Dstar(g) * e, Hstar(g) * B.BOSS_ATK_MULT * e, true);
       break;
     }
-    case 'oltarze': foe(`Strażnik: ${ELEM[d.el ?? 'zar'].el}`, 'Demony', wHp * 1.6, wAtk * 1.2); break;
+    case 'oltarze': foe(`Strażnik: ${ELEM[d.el ?? 'zar'].el}`, 'Demony', wHp, wAtk * 0.9); break;
     case 'kopalnia': foe('Kryształowy golem', 'Bestie', wHp * 1.2, wAtk); break;
     case 'labirynt':
       if (d.floor >= LAB_ROOMS) foe('Minotaur', 'Bestie', B.BOSS_HP_MULT * 0.9 * Dstar(g) * e, Hstar(g) * B.BOSS_ATK_MULT * e, true);
@@ -179,11 +189,11 @@ export function dungFloor(ctx: Ctx): void {
   const gold = 1 + allMods(s).goldPct / 100;
   switch (d.id) {
     case 'sztolnia': {
-      const n = 1 + (d.floor % 3 === 0 ? 1 : 0);
+      const n = 3 + d.floor; // im głębiej, tym bogatsze złoże
       addOre(d.loot, d.tier, n);
       addFame(ctx, 3, 'Bestie', false);
       s.dungeons.sztolnia.best = Math.max(s.dungeons.sztolnia.best, d.floor);
-      b.heroHp = Math.min(b.heroMax, b.heroHp + 0.25 * b.heroMax);
+      b.heroHp = Math.min(b.heroMax, b.heroHp + 0.35 * b.heroMax);
       ctx.emit({ t: 'float', side: 'foe', text: `Łup: ${d.loot.ores?.[d.tier]}`, cls: 'loot', force: true });
       if (d.floor % B.DUNGEON_CHECKPOINT === 0) {
         b.pause = Number.POSITIVE_INFINITY;
@@ -228,10 +238,10 @@ export function dungFloor(ctx: Ctx): void {
     }
     case 'oltarze': {
       const el = d.el ?? 'zar';
-      d.loot.els = { [el]: (d.loot.els?.[el] ?? 0) + 1 + Math.floor(s.maxLand / 4) };
+      d.loot.els = { [el]: (d.loot.els?.[el] ?? 0) + 6 + Math.floor(s.maxLand / 2) };
       addFame(ctx, 3, 'Demony', false);
       s.dungeons.oltarze.best = Math.max(s.dungeons.oltarze.best, d.floor);
-      b.heroHp = Math.min(b.heroMax, b.heroHp + 0.3 * b.heroMax);
+      b.heroHp = Math.min(b.heroMax, b.heroHp + 0.4 * b.heroMax);
       if (d.floor >= OLTARZE_FLOORS) { dungEnd(ctx, false); return; }
       d.floor++;
       b.pause = 300;

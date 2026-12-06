@@ -153,6 +153,12 @@ export const extra: Dict = {
   'Oferta specjalna: {0}{1}, ponowny zakup: same Klejnoty': 'Special offer: {0}{1}, repeat purchase: Gems only',
   'Oferta specjalna: {0}{1}': 'Special offer: {0}{1}',
   'oferty specjalne': 'special offers',
+  // Leża Bossów: wybór bossa
+  'Wybierz bossa · zużywa 1 klucz': 'Choose a boss · uses 1 key',
+  'Twój zestaw': 'Your set',
+  'masz {0} · Moc bossa': 'you have {0} · Boss Power',
+  'Ruda unikalna wybranego bossa: 2–3 sztuki': "The chosen boss's unique ore: 2–3 pieces",
+  'Czasem jajo chowańca albo Siodło': 'Sometimes a pet egg or a Saddle',
   // języki klanów (lista w Clan.tsx)
   'angielski': 'English',
   'niemiecki': 'German',

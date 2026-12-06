@@ -113,8 +113,8 @@ export const data1: Dict = {
   'Głęboka Sztolnia': 'Deep Shaft',
   'Lepsza ruda': 'Better ore',
   'Ruda o poziom lepsza niż w twojej krainie': 'Ore one level better than in your realm',
-  'Schodzisz piętro po piętrze. Co 5 pięter wybierasz: wyjść z łupem albo ryzykować; porażka zabiera połowę worka.':
-    'Descend floor by floor. Every 5 floors you choose: leave with the loot or keep going; a defeat costs half the sack.',
+  'Schodzisz piętro po piętrze, a każde kolejne daje więcej rudy. Co 5 pięter wybierasz: wyjść z łupem albo ryzykować; porażka zabiera połowę worka.':
+    'You descend floor by floor, and each one deeper gives more ore. Every 5 floors you choose: leave with the loot or take the risk; a defeat costs half the sack.',
   'Księgi Wiedzy co 5 pięter, złoto z każdego piętra': 'Tomes of Knowledge every 5 floors, gold from every floor',
   'Nieskończone piętra coraz silniejszych strażników. Postęp zostaje, zaczynasz od pierwszego niepokonanego piętra.':
     'Endless floors of ever stronger guardians. Progress is kept: you start at the first floor you have not beaten.',
