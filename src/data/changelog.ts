@@ -20,27 +20,39 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
-    id: '2026-12-03-b',
-    date: '3 grudnia 2026',
+    id: '2026-12-06',
+    date: '6 grudnia 2026',
     add: [
       'Oferty specjalne: przy nowej rudzie w kuźni i nowym akcie pojawia się tania oferta na kilka dni. Ikona z odliczaniem jest przy polu walki i w sklepie.',
       'Gra po angielsku (Legend Forge). Język dobiera się według telefonu, zmienisz go w Kodeksie, w Ustawieniach.',
+      'Leża Bossów: nowy wybór bossa z rudą unikalną, jej zapasem i Mocą bossa. Dawni bossowie są łatwiejsi.',
+      'Ołtarze Żywiołów: w niedzielę sam wybierasz żywioł, a w oknie lochu widać żywioły całego tygodnia.',
       'Okno po zakupie Klejnotów: potwierdzenie udanego zakupu albo powód, gdy się nie udał.',
     ],
     change: [
-      'Kalendarz logowania: codziennie złoto, z każdym dniem więcej.',
-      'Misje dzienne i tygodniowe dają też złoto.',
+      'Lochy: Głęboka Sztolnia, Ołtarze, Kopalnia, Labirynt i Zbrojownia są łatwiejsze i dają dużo więcej łupu. Sztolnia co 5 pięter pokazuje, ile rudy dadzą kolejne piętra.',
+      'Umiejętności zaczynają od zera przy wejściu do lochu i przy walce z bossem.',
+      'Kalendarz logowania: codziennie złoto, z każdym dniem więcej. Misje dzienne i tygodniowe dają też złoto.',
+    ],
+    fix: [
+      'Okno wytopu: Moc nowego przedmiotu nie nachodzi już na nazwę założonego.',
     ],
     en: {
-      date: 'December 3, 2026',
+      date: 'December 6, 2026',
       add: [
         'Special offers: when you unlock a new ore in the forge or a new act, a cheap offer appears for a few days. Its icon with a countdown is next to the battlefield and in the shop.',
         'The game is now in English (Legend Forge). The language follows your phone; you can change it in the Codex, under Settings.',
+        "Bosses' Lairs: a new boss picker with each boss's unique ore, how much you have and the boss's Power. Earlier bosses are easier.",
+        'Elemental Altars: on Sunday you choose the element yourself, and the dungeon window shows the elements of the whole week.',
         'Gem purchase window: a confirmation when the purchase succeeds, or the reason when it fails.',
       ],
       change: [
-        'Login calendar: gold every day, more each day.',
-        'Daily and weekly missions also give gold.',
+        'Dungeons: the Deep Shaft, Altars, Mine, Labyrinth and Armory are easier and give much more loot. Every 5 floors the Deep Shaft shows how much ore the next floors will give.',
+        'Skills start from zero when you enter a dungeon and when you fight a boss.',
+        'Login calendar: gold every day, more each day. Daily and weekly missions also give gold.',
+      ],
+      fix: [
+        "Smelting window: the new item's Power no longer overlaps the name of the equipped one.",
       ],
     },
   },
