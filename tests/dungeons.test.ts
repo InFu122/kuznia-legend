@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { B, DUNGEONS, DUNG_ORDER } from '../src/data';
 import { equip, smelt } from '../src/engine/forge';
 import type { DungId } from '../src/engine/types';
-import { dungUnlockText, lezaStage } from '../src/engine/dungeon';
+import { dungUnlockText, elemChoiceDay, elementOfDay, lezaStage, sztolniaOre } from '../src/engine/dungeon';
 import { makeGame, simulate } from './helpers';
 
 /** Bohater z bardzo mocnym ekwipunkiem (do testów nagród, nie balansu). */
@@ -91,6 +91,31 @@ describe('lochy', () => {
     expect(lezaStage(s, 7)).toBe(82); // front minus 2, ale najwyżej 3 etapy ponad jego krainę
     s.bestG = 40;
     expect(lezaStage(s, 3)).toBe(39); // nie łatwiej niż koniec jego krainy
+  });
+
+  it('Ołtarze: w niedzielę żywioł do wyboru, w inne dni żywioł dnia', () => {
+    const { g, s, ctx, advance } = strongGame();
+    const toDay = (wd: number) => { // południe najbliższego dnia tygodnia `wd` (0 — niedziela)
+      const d = new Date(ctx.now());
+      const add = ((wd - d.getDay() + 7) % 7) || 7;
+      const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + add, 12).getTime();
+      advance(t - ctx.now());
+    };
+    toDay(0);
+    expect(elemChoiceDay(ctx.now())).toBe(true);
+    s.dungeons.oltarze.keys = 2;
+    expect(g.startDung('oltarze', -1, 'cien')).toBe(true);
+    expect(g.b.dung?.el).toBe('cien');
+    g.dungExit();
+    toDay(1);
+    expect(elemChoiceDay(ctx.now())).toBe(false);
+    s.dungeons.oltarze.keys = 2;
+    g.startDung('oltarze', -1, 'cien');
+    expect(g.b.dung?.el).toBe(elementOfDay(ctx.now()));
+  });
+
+  it('Sztolnia: ruda z piętra rośnie z głębokością', () => {
+    expect([1, 5, 10].map(sztolniaOre)).toEqual([4, 8, 13]);
   });
 
   it('Wieża Wyzwań nie ma limitu kluczy i zapamiętuje najwyższe piętro', () => {

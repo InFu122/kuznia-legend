@@ -18,7 +18,7 @@ export const DUNGEONS: Record<DungId, DungeonInfo> = {
   zbrojownia: { n: 'Zapomniana Zbrojownia', short: 'Przedmioty z historią', reward: 'Przedmioty dawnych kowali', how: 'Trzy skrzynie strzeżone przez duchy dawnych właścicieli. Każdy pokonany duch oddaje przedmiot z jego historią.', keys: 1 },
   krypta: { n: 'Krypta Bohaterów', short: 'Pieczęcie Legendy', reward: 'Pieczęcie Legendy (+20 000 Sławy Czynów)', how: 'Walczysz tylko przedmiotami z legendą, reszta zostaje przed wejściem. 5 strażników, a zasady zmieniają się co tydzień.', keys: 1 },
   sezon: { n: 'Loch sezonowy', short: 'Punkty wydarzenia', reward: 'Punkty wydarzenia, na końcu skrzynia', how: '10 pięter wrogów wydarzenia, coraz silniejszych; na ostatnim czeka boss. Każde piętro daje punkty wydarzenia, także gdy przegrasz dalej. Loch zmienia się z każdym wydarzeniem.', keys: 2 },
-  oltarze: { n: 'Ołtarze Żywiołów', short: 'Domieszki', reward: 'Domieszki żywiołu dnia', how: '5 strażników żywiołu. Każdego dnia tygodnia inny żywioł; porażka zabiera połowę nagrody.', keys: 2 },
+  oltarze: { n: 'Ołtarze Żywiołów', short: 'Domieszki', reward: 'Domieszki żywiołu dnia', how: '5 strażników żywiołu. Każdego dnia tygodnia inny żywioł, a w niedzielę wybierasz sam; porażka zabiera połowę nagrody.', keys: 2 },
 };
 export const DUNG_ORDER: DungId[] = ['skarbiec', 'sezon', 'sztolnia', 'wieza', 'oltarze', 'leza', 'kopalnia', 'labirynt', 'zbrojownia', 'krypta'];
 /**

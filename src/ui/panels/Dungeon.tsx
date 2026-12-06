@@ -1,13 +1,14 @@
 // Zakładka Lochy: pasek kluczy, dostępne lochy jako szerokie karty (jak Krainy) z nagrodą, kluczami i rekordem,
 // a na końcu krótka lista tych, które dopiero się odblokują. Szczegóły lochu — w oknie „i” (DungInfoView).
 // Wydarzenie i sezon są nad zakładkami Przygody (Adventure.tsx), Arena — w osobnej zakładce (Pvp.tsx).
-import { DUNGEONS, DUNGEON_FOES, DUNG_ORDER, ELEM, EVENT, KRYPTA_RULES, ORES, SEAL_FAME, SETS, setOfLand, landDef } from '../../data';
+import { DUNGEONS, DUNGEON_FOES, DUNG_ORDER, ELEM, ELEM_KEYS, EVENT, KRYPTA_RULES, ORES, SEAL_FAME, SETS, setOfLand, landDef } from '../../data';
 import { dungeonBgUrl, elemUrl, foeUrl, frameAt, itemUrl, landBgUrl, oreUrl, resUrl, setOreUrl } from '../../art/render';
 import { LockIcon } from '../icons';
-import { dungUnlockText, elementOfDay, kryptaRule, lezaBosses, lezaPower } from '../../engine/dungeon';
+import { dungUnlockText, elemChoiceDay, elementOfDay, kryptaRule, lezaBosses, lezaPower } from '../../engine/dungeon';
 import { dungName, dungScene, eventFloorPts, eventIcon, eventOf } from '../../engine/events';
 import type { Game } from '../../engine/game';
-import type { DungId } from '../../engine/types';
+import type { DungId, ElemKey } from '../../engine/types';
+import { locale } from '../../i18n/core';
 import { fmt, tfmt } from '../format';
 import { Px } from '../Px';
 
@@ -34,7 +35,7 @@ function reward(game: Game, id: DungId): [string, string] {
     case 'sztolnia': return [ORES[game.dungTier()].n, oreUrl(game.dungTier())];
     case 'wieza': return ['Księgi Wiedzy', resUrl('ksiega')];
     case 'leza': { const l = lezaBosses(game.ctx); const set = l.length ? setOfLand(l[l.length - 1]) : null; return ['Rudy unikalne', set ? setOreUrl(set) : resUrl('pieczec')]; }
-    case 'oltarze': { const el = elementOfDay(now); return [ELEM[el].n, elemUrl(el)]; }
+    case 'oltarze': { const el = elementOfDay(now); return elemChoiceDay(now) ? ['Żywioł do wyboru', elemUrl(el)] : [ELEM[el].n, elemUrl(el)]; }
     case 'kopalnia': return ['Kamienie', resUrl('kamien')];
     case 'labirynt': return ['Rudy i Księgi', resUrl('zwoj')];
     case 'zbrojownia': return ['Przedmioty', itemUrl('Miecz', 3, 3)];
@@ -55,7 +56,10 @@ export function rewardList(game: Game, id: DungId): [string, string][] {
       const set = last !== undefined ? setOfLand(last) : null;
       return [[set ? setOreUrl(set) : resUrl('pieczec'), 'Ruda unikalna wybranego bossa: 2–3 sztuki'], [resUrl('ksiega'), 'Księga Wiedzy'], [resUrl('jajo3'), 'Czasem jajo chowańca albo Siodło']];
     }
-    case 'oltarze': { const el = elementOfDay(now); return [[elemUrl(el), `${ELEM[el].n}: żywioł dnia (${ELEM[el].el})`]]; }
+    case 'oltarze': {
+      const el = elementOfDay(now);
+      return elemChoiceDay(now) ? [[elemUrl(el), 'Domieszka żywiołu, który dziś wybierzesz']] : [[elemUrl(el), `${ELEM[el].n}: żywioł dnia (${ELEM[el].el})`]];
+    }
     case 'kopalnia': return [[resUrl('kamien'), 'Kamienie z każdej fali'], [resUrl('siodlo'), 'Siodło za 10. falę (od aktu III)']];
     case 'labirynt': return [[oreUrl(Math.min(6, game.dungTier())), 'Rzadkie rudy'], [resUrl('ksiega'), 'Księgi Wiedzy'], [resUrl('zwoj'), 'Zwoje zaklęć']];
     case 'zbrojownia': return [[itemUrl('Miecz', 3, 3), 'Przedmioty z historią dawnych kowali (do decyzji)']];
@@ -93,7 +97,7 @@ function guardian(game: Game, id: DungId): [string, string] {
     case 'sztolnia': return [DUNGEON_FOES[1], 'Bestie'];
     case 'wieza': return ['Strażnik piętra', 'Demony'];
     case 'leza': { const L = landDef(Math.max(0, Math.min(s.maxLand, 15) - 1)); return [L.boss, L.type]; }
-    case 'oltarze': return [`Strażnik: ${ELEM[elementOfDay(game.ctx.now())].el}`, 'Demony'];
+    case 'oltarze': return [elemChoiceDay(game.ctx.now()) ? 'Strażnik żywiołów' : `Strażnik: ${ELEM[elementOfDay(game.ctx.now())].el}`, 'Demony'];
     case 'kopalnia': return ['Kryształowy golem', 'Bestie'];
     case 'labirynt': return ['Minotaur', 'Bestie'];
     case 'zbrojownia': return ['Duch dawnego kowala', 'Nieumarli'];
@@ -179,7 +183,8 @@ export function DungInfoView({ game, id, close }: { game: Game; id: DungId; clos
   const unlimited = !Number.isFinite(keys);
   const run = game.b.mode === 'dung' ? game.b.dung : null;
   const blocked = run ? (run.id === id ? 'Trwa: walka u góry' : 'Trwa inny loch') : !unlimited && keys < 1 ? 'Klucze wrócą o północy' : '';
-  const enter = (land?: number) => { if (game.startDung(id, land)) { close(); window.scrollTo?.({ top: 0, behavior: 'smooth' }); } };
+  const enter = (land?: number, el?: ElemKey) => { if (game.startDung(id, land, el)) { close(); window.scrollTo?.({ top: 0, behavior: 'smooth' }); } };
+  const choose = id === 'oltarze' && elemChoiceDay(game.ctx.now());
   return (
     <>
       <div class="li-head di-head" style={{ '--bg': `url(${dungeonBgUrl(dungScene(id, game.ctx.now()))})` } as Record<string, string>}>
@@ -194,6 +199,7 @@ export function DungInfoView({ game, id, close }: { game: Game; id: DungId; clos
       <ul class="droplist">
         {rewardList(game, id).map(([ic, t]) => <li key={t}><Px src={ic} size={24} /><span>{t}</span></li>)}
       </ul>
+      {id === 'oltarze' && <ElemWeek now={game.ctx.now()} />}
       <div class="di-stats">
         <div class="stat"><small>Klucze</small><b>{unlocked ? <Keys game={game} id={id} /> : `${D.keys || '∞'} dziennie`}</b></div>
         <div class="stat"><small>{id === 'leza' ? 'Zwycięstwa' : 'Rekord'}</small><b>{best(game, id)}</b></div>
@@ -204,6 +210,11 @@ export function DungInfoView({ game, id, close }: { game: Game; id: DungId; clos
             <>
               <div class="eyebrow">Wybierz bossa · zużywa 1 klucz</div>
               <LezaPicker game={game} onPick={enter} />
+            </>
+          ) : choose ? (
+            <>
+              <div class="eyebrow">Niedziela: wybierz żywioł · zużywa 1 klucz</div>
+              <ElemPicker game={game} onPick={el => enter(-1, el)} />
             </>
           ) : (
             <button class="btn primary di-go" onClick={() => enter()}>
@@ -245,6 +256,45 @@ function LezaPicker({ game, onPick }: { game: Game; onPick: (land: number) => vo
           </div>
         );
       })}
+    </div>
+  );
+}
+
+const EL_COL: Record<ElemKey, string> = { zar: '#ff8a3a', szron: '#7fd6ff', burz: '#ffe066', jad: '#7ed957', cien: '#b38cff', jasn: '#fff0a0' };
+
+/** Tydzień w Ołtarzach: żywioł każdego dnia (od poniedziałku), w niedzielę wybór; dzisiejszy dzień podświetlony. */
+function ElemWeek({ now }: { now: number }) {
+  const today = new Date(now);
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+  const fmtDay = new Intl.DateTimeFormat(locale(), { weekday: 'short' });
+  return (
+    <div class="ew">
+      {Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i, 12);
+        const t = d.getTime();
+        const el = elementOfDay(t);
+        const pick = elemChoiceDay(t);
+        return (
+          <span key={i} class={`ew-d${d.getDay() === today.getDay() ? ' today' : ''}${pick ? ' pick' : ''}`} style={{ '--ec': pick ? '#f2c94c' : EL_COL[el] } as Record<string, string>}>
+            <small translate={false}>{fmtDay.format(d).replace('.', '')}</small>
+            {pick ? <b class="ew-any">?</b> : <Px src={elemUrl(el)} size={20} />}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Niedziela w Ołtarzach: wybór żywiołu (domieszka, efekt i ile jej masz). */
+function ElemPicker({ game, onPick }: { game: Game; onPick: (el: ElemKey) => void }) {
+  return (
+    <div class="ep-grid">
+      {ELEM_KEYS.map(el => (
+        <button key={el} class="ep" style={{ '--ec': EL_COL[el] } as Record<string, string>} onClick={() => onPick(el)}>
+          <Px src={elemUrl(el)} size={28} />
+          <span class="ep-t"><b>{ELEM[el].el}</b><small>{ELEM[el].n} · masz {fmt(game.s.els[el] ?? 0)}</small></span>
+        </button>
+      ))}
     </div>
   );
 }

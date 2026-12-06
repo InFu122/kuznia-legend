@@ -159,6 +159,15 @@ export const extra: Dict = {
   'masz {0} · Moc bossa': 'you have {0} · Boss Power',
   'Ruda unikalna wybranego bossa: 2–3 sztuki': "The chosen boss's unique ore: 2–3 pieces",
   'Czasem jajo chowańca albo Siodło': 'Sometimes a pet egg or a Saddle',
+  // Sztolnia: okno wyboru
+  'Następne piętro': 'Next floor',
+  'Do {0}. piętra': 'Down to floor {0}',
+  // Ołtarze Żywiołów: niedzielny wybór
+  'Żywioł do wyboru': 'Element of your choice',
+  'Domieszka żywiołu, który dziś wybierzesz': 'Admixture of the element you choose today',
+  'Strażnik żywiołów': 'Guardian of the Elements',
+  'Niedziela: wybierz żywioł · zużywa 1 klucz': 'Sunday: choose an element · uses 1 key',
+  '{0} · masz {1}': '{0} · you have {1}',
   // języki klanów (lista w Clan.tsx)
   'angielski': 'English',
   'niemiecki': 'German',

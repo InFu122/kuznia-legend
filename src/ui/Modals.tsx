@@ -7,6 +7,7 @@ import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo } from './panels/InfoShe
 import { Component } from 'preact';
 import { reportCaught } from './report';
 import { packReward } from '../engine/shop';
+import { sztolniaOre } from '../engine/dungeon';
 import { OfferView, offerIcon } from './Offer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
@@ -185,18 +186,29 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
             : <><ItemCard it={m.item} /><Close onClose={close} label="Dalej" /></>}
         </>
       );
-    case 'dungChoice':
+    case 'dungChoice': {
+      // Co daje zejście niżej: następne piętro i cała piątka do kolejnego wyboru, plus zdrowie bohatera.
+      const tier = game.b.dung?.tier ?? game.dungTier();
+      const next = sztolniaOre(m.floor + 1);
+      const five = Array.from({ length: B.DUNGEON_CHECKPOINT }, (_, i) => sztolniaOre(m.floor + 1 + i)).reduce((a, b) => a + b, 0);
+      const hp = Math.round((100 * game.b.heroHp) / Math.max(1, game.b.heroMax));
       return (
         <>
           <div class="eyebrow">Głęboka Sztolnia · piętro {m.floor}</div>
           <div class="h">Wyjść czy kopać dalej?</div>
           <p class="sub">W worku: <RewardIcons r={m.loot} size={16} />. Jeśli zginiesz niżej, stracisz połowę łupu.</p>
+          <div class="di-stats dc-stats">
+            <div class="stat"><small>Następne piętro</small><b><Px src={oreUrl(tier)} size={16} />+{fmt(next)}</b></div>
+            <div class="stat"><small>Do {m.floor + B.DUNGEON_CHECKPOINT}. piętra</small><b><Px src={oreUrl(tier)} size={16} />+{fmt(five)}</b></div>
+            <div class="stat"><small>Zdrowie</small><b class={hp < 40 ? 'dc-low' : ''}>{hp}%</b></div>
+          </div>
           <div class="result-actions">
             <button class="btn" onClick={() => { close(); game.dungExit(); }}>Wyjdź z łupem</button>
             <button class="btn primary" onClick={() => { close(); game.dungGo(); }}>Schodź dalej</button>
           </div>
         </>
       );
+    }
     case 'dungEnd': {
       const halves = m.id === 'sztolnia' || m.id === 'oltarze';
       const head = m.id === 'skarbiec' ? 'Łup zebrany' : m.id === 'wieza' ? (m.lost ? 'Strażnik cię zatrzymał' : 'Zejście z wieży') : m.lost ? 'Bohater padł' : 'Zwycięstwo';

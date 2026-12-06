@@ -56,6 +56,10 @@ export function dungKeys(ctx: Ctx, id: DungId): number {
 export const dungTier = (ctx: Ctx) => Math.min(6, landDef(ctx.s.maxLand).main + 1);
 /** Żywioł dnia na Ołtarzach. */
 export const elementOfDay = (now: number): ElemKey => ELEM_KEYS[new Date(now).getDay() % ELEM_KEYS.length];
+/** Ruda z piętra Głębokiej Sztolni: im głębiej, tym bogatsze złoże. */
+export const sztolniaOre = (floor: number) => 3 + floor;
+/** Niedziela: w Ołtarzach gracz sam wybiera żywioł (w inne dni jest żywioł dnia). */
+export const elemChoiceDay = (now: number) => new Date(now).getDay() === 0;
 /** Pokonane krainy, których bossowie dają rudy unikalne. */
 export const lezaBosses = (ctx: Ctx) => LANDS.map((_, i) => i).filter(i => ctx.s.cleared[i] && setOfLand(i));
 /**
@@ -76,7 +80,8 @@ function ghostName(ctx: Ctx): string {
   return (ctx.net && ctx.s.obIn[0]?.smith) || pick(ctx.rng, FAKE_PLAYERS);
 }
 
-export function startDungeon(ctx: Ctx, id: DungId, land = -1): boolean {
+/** Wejście do lochu. `land` — boss w Leżach, `el` — żywioł wybrany w Ołtarzach (tylko w niedzielę). */
+export function startDungeon(ctx: Ctx, id: DungId, land = -1, el?: ElemKey): boolean {
   const { s, b } = ctx;
   if (b.mode === 'dung' || !dungUnlocked(ctx, id) || dungKeys(ctx, id) < 1) return false;
   if (id === 'leza' && !lezaBosses(ctx).includes(land)) return false;
@@ -84,7 +89,7 @@ export function startDungeon(ctx: Ctx, id: DungId, land = -1): boolean {
   b.mode = 'dung';
   b.dung = {
     id, floor: id === 'wieza' ? s.dungeons.wieza.best + 1 : 1, loot: {}, tier: dungTier(ctx),
-    timeLeft: id === 'skarbiec' ? SKARBIEC_MS : 0, kills: 0, el: id === 'oltarze' ? elementOfDay(ctx.now()) : null, bossLand: land,
+    timeLeft: id === 'skarbiec' ? SKARBIEC_MS : 0, kills: 0, el: id === 'oltarze' ? (el && elemChoiceDay(ctx.now()) && ELEM_KEYS.includes(el) ? el : elementOfDay(ctx.now())) : null, bossLand: land,
     bless: { dmg: 0, hp: 0, ls: 0 }, doors: null, elite: false, items: [], rule: id === 'krypta' ? kryptaRule(ctx.now()) : null,
     ghost: id === 'zbrojownia' ? ghostName(ctx) : undefined, evp: 0,
   };
@@ -107,8 +112,9 @@ function dungDifficulty(ctx: Ctx): [number, number] {
     case 'wieza': return [Math.min(159, d.floor - 1), Math.pow(1.06, Math.max(0, d.floor - 160))];
     case 'leza': return [lezaStage(s, d.bossLand), 1];
     case 'kopalnia': return [Math.max(0, Math.min(159, s.bestG - 12 + d.floor)), 1];
-    case 'labirynt': return [s.bestG, 1 + 0.05 * d.floor];
-    case 'zbrojownia': return [s.bestG, 1 + 0.2 * (d.floor - 1)];
+    // komnaty od 9 etapów pod frontem do frontu (10.), Minotaur 2 etapy pod frontem
+    case 'labirynt': return [Math.max(0, Math.min(159, d.floor >= LAB_ROOMS ? s.bestG - 2 : s.bestG - 10 + d.floor)), 1];
+    case 'zbrojownia': return [Math.max(0, Math.min(159, s.bestG - 8 + 3 * (d.floor - 1))), 1]; // duchy: 8, 5 i 2 etapy pod frontem
     case 'oltarze': return [Math.max(0, Math.min(159, s.bestG - 12 + 2 * d.floor)), 1]; // strażnicy od 10 etapów pod frontem do 2 pod
     case 'sezon': return [Math.max(0, Math.min(159, s.bestG - 6 + d.floor)), 1 + EVENT.STRENGTH_STEP * (d.floor - 1)];
     default: return [s.bestG, 1];
@@ -138,11 +144,11 @@ export function spawnDung(ctx: Ctx): void {
     case 'oltarze': foe(`Strażnik: ${ELEM[d.el ?? 'zar'].el}`, 'Demony', wHp, wAtk * 0.9); break;
     case 'kopalnia': foe('Kryształowy golem', 'Bestie', wHp * 1.2, wAtk); break;
     case 'labirynt':
-      if (d.floor >= LAB_ROOMS) foe('Minotaur', 'Bestie', B.BOSS_HP_MULT * 0.9 * Dstar(g) * e, Hstar(g) * B.BOSS_ATK_MULT * e, true);
-      else if (d.elite) foe('Elitarny strażnik', 'Bestie', wHp * 2.4, wAtk * 1.4);
-      else foe('Strażnik Labiryntu', 'Bestie', wHp * 1.2, wAtk);
+      if (d.floor >= LAB_ROOMS) foe('Minotaur', 'Bestie', B.BOSS_HP_MULT * 0.8 * Dstar(g) * e, Hstar(g) * B.BOSS_ATK_MULT * e, true);
+      else if (d.elite) foe('Elitarny strażnik', 'Bestie', wHp * 1.8, wAtk * 1.1);
+      else foe('Strażnik Labiryntu', 'Bestie', wHp, wAtk * 0.9);
       break;
-    case 'zbrojownia': foe(`Duch: ${d.ghost ?? pick(ctx.rng, FAKE_PLAYERS)}`, 'Nieumarli', wHp * 2, wAtk * 1.3); break;
+    case 'zbrojownia': foe(`Duch: ${d.ghost ?? pick(ctx.rng, FAKE_PLAYERS)}`, 'Nieumarli', wHp * 1.5, wAtk * 1.1); break;
     case 'sezon': {
       const ev = eventOf(ctx.now()).def;
       if (d.floor >= EVENT.FLOORS) foe(ev.boss, ev.type, B.BOSS_HP_MULT * 0.8 * Dstar(g) * e, Hstar(g) * B.BOSS_ATK_MULT * e, true);
@@ -189,7 +195,7 @@ export function dungFloor(ctx: Ctx): void {
   const gold = 1 + allMods(s).goldPct / 100;
   switch (d.id) {
     case 'sztolnia': {
-      const n = 3 + d.floor; // im głębiej, tym bogatsze złoże
+      const n = sztolniaOre(d.floor);
       addOre(d.loot, d.tier, n);
       addFame(ctx, 3, 'Bestie', false);
       s.dungeons.sztolnia.best = Math.max(s.dungeons.sztolnia.best, d.floor);
@@ -267,14 +273,15 @@ export function dungFloor(ctx: Ctx): void {
       if (d.floor >= LAB_ROOMS) { // Minotaur
         add(d.loot, 'books', 3);
         add(d.loot, 'scrolls', 1);
-        addOre(d.loot, rare, 3);
+        addOre(d.loot, rare, 15);
         if (petsUnlocked(s) && ctx.rng.next() < Math.min(1, 0.4 * (1 + allMods(s).eggPct / 100))) addEgg(d.loot, dungEggRarity(s.maxLand));
         addFame(ctx, 0, 'Bestie', true);
         s.dungeons.labirynt.best = LAB_ROOMS;
         dungEnd(ctx, false);
         return;
       }
-      if (d.elite) { addOre(d.loot, rare, 2); add(d.loot, 'books', 1); } else addOre(d.loot, rare, 1);
+      // im dalej, tym więcej rzadkiej rudy (elita: podwójnie i Księga)
+      if (d.elite) { addOre(d.loot, rare, 2 * (3 + d.floor)); add(d.loot, 'books', 1); } else addOre(d.loot, rare, 3 + d.floor);
       d.elite = false;
       b.heroHp = Math.min(b.heroMax, b.heroHp + 0.2 * b.heroMax);
       s.dungeons.labirynt.best = Math.max(s.dungeons.labirynt.best, d.floor);
@@ -388,7 +395,7 @@ export function labChoose(ctx: Ctx, i: number): boolean {
       return true;
     case 'skarb':
       add(d.loot, 'gold', Math.round(goldWaveOf(s) * 8 * (1 + allMods(s).goldPct / 100)));
-      addOre(d.loot, landDef(s.maxLand).rare, 1);
+      addOre(d.loot, landDef(s.maxLand).rare, 3 + d.floor);
       break;
     case 'zrodlo':
       b.heroHp = b.heroMax;

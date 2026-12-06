@@ -3485,3 +3485,25 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .lz-ore{display:flex; align-items:center; gap:5px; font-size:13px}
 .lz-pw{font-size:11px; color:var(--ash)}
 .lz-card .btn{flex:none}
+
+/* Ołtarze: tydzień żywiołów i niedzielny wybór */
+.ew{display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; margin:2px 0 10px}
+.ew-d{display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 0 6px; border-radius:10px; background:var(--plate-2);
+  border:1px solid color-mix(in srgb, var(--ec) 25%, transparent)}
+.ew-d small{font-size:10px; color:var(--ash); text-transform:capitalize}
+.ew-d.today{border-color:var(--ec); box-shadow:0 0 10px color-mix(in srgb, var(--ec) 40%, transparent); background:color-mix(in srgb, var(--ec) 12%, var(--plate-2))}
+.ew-d.today small{color:var(--frost); font-weight:700}
+.ew-any{width:20px; height:20px; display:grid; place-items:center; border-radius:6px; font:700 13px/1 var(--f-display); color:#1a120c;
+  background:conic-gradient(#ff8a3a, #ffe066, #7ed957, #7fd6ff, #b38cff, #ff8a3a)}
+.ep-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0 10px}
+.ep{display:flex; align-items:center; gap:8px; padding:8px; border-radius:12px; text-align:left; cursor:pointer; color:inherit;
+  background:color-mix(in srgb, var(--ec) 10%, var(--plate-2)); border:1px solid color-mix(in srgb, var(--ec) 45%, transparent)}
+.ep:active{transform:scale(.98)}
+.ep-t{display:flex; flex-direction:column; min-width:0}
+.ep-t b{font-size:14px; color:var(--ec)}
+.ep-t small{font-size:11px; color:var(--ash)}
+
+/* Sztolnia: okno wyboru co 5 pięter */
+.dc-stats{grid-template-columns:repeat(3, 1fr)}
+.dc-stats .stat b{display:inline-flex; align-items:center; gap:5px}
+.dc-stats .dc-low{color:var(--blood, #ff6b6b)}

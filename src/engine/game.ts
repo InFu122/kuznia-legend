@@ -449,7 +449,7 @@ export class Game {
   labChoose(i: number) { const ok = labChoose(this.ctx, i); this.changed(); return ok; }
 
   /** Wejście do lochu; `land` wybiera bossa w Leżach Bossów. */
-  startDung(id: DungId, land = -1): boolean { const ok = startDungeon(this.ctx, id, land); this.changed(); return ok; }
+  startDung(id: DungId, land = -1, el?: ElemKey): boolean { const ok = startDungeon(this.ctx, id, land, el); this.changed(); return ok; }
   dungGo(): void { dungContinue(this.ctx); this.changed(); }
   dungExit(): void { dungEnd(this.ctx, false); this.changed(); }
   dungKeys(id: DungId): number { return dungKeys(this.ctx, id); }

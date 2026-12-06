@@ -148,8 +148,8 @@ export const data1: Dict = {
   'Ołtarze Żywiołów': 'Elemental Altars',
   'Domieszki': 'Infusions',
   'Domieszki żywiołu dnia': "Infusions of the day's element",
-  '5 strażników żywiołu. Każdego dnia tygodnia inny żywioł; porażka zabiera połowę nagrody.':
-    '5 elemental guardians. A different element every day of the week; a defeat costs half the reward.',
+  '5 strażników żywiołu. Każdego dnia tygodnia inny żywioł, a w niedzielę wybierasz sam; porażka zabiera połowę nagrody.':
+    '5 elemental guardians. A different element every day of the week, and on Sunday you choose; a defeat costs half the reward.',
   'Walka': 'Battle',
   'zwykły strażnik, rzadka ruda': 'regular guardian, rare ore',
   'Elita': 'Elite',
