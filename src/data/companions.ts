@@ -69,17 +69,20 @@ export const HATCH_MS = [30, 60, 120, 240, 480].map(m => m * 60000);
 
 /* ---------- wierzchowce ---------- */
 
-export interface MountDef { n: string; r: number; dmg: number; hp: number }
+/** Cecha wierzchowca (grudzień 2026): mała premia obok obrażeń i zdrowia, rośnie z poziomem i gwiazdkami jak premie. */
+export type MountTrait = 'spd' | 'dodge' | 'crit' | 'ls' | 'eldmg' | 'regen' | 'critd' | 'bossPct';
+
+export interface MountDef { n: string; r: number; dmg: number; hp: number; trait: MountTrait; tv: number; d: string }
 
 export const MOUNTS: Record<MountId, MountDef> = {
-  kon: { n: 'Koń Bojowy', r: 0, dmg: 3, hp: 3 },
-  dzik: { n: 'Dzik Pancerny', r: 0, dmg: 2, hp: 5 },
-  wilk: { n: 'Wilk Stepowy', r: 1, dmg: 5, hp: 2 },
-  niedzwiedz: { n: 'Niedźwiedź Wojenny', r: 2, dmg: 5, hp: 7 },
-  jaszczur: { n: 'Jaszczur Pustyni', r: 2, dmg: 7, hp: 4 },
-  jednorozec: { n: 'Jednorożec', r: 3, dmg: 7, hp: 9 },
-  gryf: { n: 'Gryf', r: 3, dmg: 9, hp: 7 },
-  smok: { n: 'Smok Cienia', r: 4, dmg: 12, hp: 12 },
+  kon: { n: 'Koń Bojowy', r: 0, dmg: 3, hp: 3, trait: 'spd', tv: 1, d: '+{v}% szybkości ataku' },
+  dzik: { n: 'Dzik Pancerny', r: 0, dmg: 2, hp: 5, trait: 'dodge', tv: 1, d: '+{v}% uniku' },
+  wilk: { n: 'Wilk Stepowy', r: 1, dmg: 5, hp: 2, trait: 'crit', tv: 1, d: '+{v}% szansy na krytyk' },
+  niedzwiedz: { n: 'Niedźwiedź Wojenny', r: 2, dmg: 5, hp: 7, trait: 'ls', tv: 0.8, d: '+{v}% kradzieży życia' },
+  jaszczur: { n: 'Jaszczur Pustyni', r: 2, dmg: 7, hp: 4, trait: 'eldmg', tv: 3, d: '+{v}% obrażeń z żywiołów' },
+  jednorozec: { n: 'Jednorożec', r: 3, dmg: 7, hp: 9, trait: 'regen', tv: 0.3, d: '+{v}% regeneracji zdrowia na sekundę' },
+  gryf: { n: 'Gryf', r: 3, dmg: 9, hp: 7, trait: 'critd', tv: 3, d: '+{v}% obrażeń krytycznych' },
+  smok: { n: 'Smok Cienia', r: 4, dmg: 12, hp: 12, trait: 'bossPct', tv: 4, d: '+{v}% obrażeń wobec bossów' },
 };
 export const MOUNT_IDS = Object.keys(MOUNTS) as MountId[];
 
@@ -102,6 +105,9 @@ export const companionMult = (lvl: number, stars: number) => (1 + 0.05 * (lvl - 
 export const SKILLS_UNLOCK_G = 4;   // 5. etap pierwszej krainy
 export const PETS_UNLOCK_LAND = 4;  // akt II
 export const MOUNTS_UNLOCK_LAND = 8; // akt III
+
+/** Wartość cechy wierzchowca na danym poziomie i z gwiazdkami. */
+export const mountTraitValue = (id: MountId, lvl: number, stars: number) => Math.round(MOUNTS[id].tv * companionMult(lvl, stars) * 10) / 10;
 
 /** Wartość umiejętności na danym poziomie. */
 export const skillValue = (id: SkillId, lvl: number) => Math.round(SKILLS[id].v * (1 + SKILL_GROWTH * (lvl - 1)) * 10) / 10;

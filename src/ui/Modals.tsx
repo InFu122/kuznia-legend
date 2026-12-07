@@ -34,7 +34,7 @@ import { hasProof } from '../engine/verify';
 import { f1, fmt, pct, pctS, tfmt } from './format';
 import { booksShort, pl } from './texts';
 import { OddsBar } from './panels/Forge';
-import { CompUpgrade, petTraitText } from './panels/Companions';
+import { CompUpgrade, mountTraitText, petTraitText } from './panels/Companions';
 import { MissionsView } from './panels/Missions';
 import { AdOfferView, ShopView, TechSlotView } from './panels/Shop';
 import { Reforge } from './Reforge';
@@ -566,7 +566,7 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
         );
       })()}
       {m.what === 'pet' && <p class="sub draw-eff">{petTraitText(m.id as PetId, 1, 0)}</p>}
-      {m.what === 'mount' && <p class="sub draw-eff">Bazowo: +{MOUNTS[m.id as MountId].dmg}% obrażeń, +{MOUNTS[m.id as MountId].hp}% zdrowia</p>}
+      {m.what === 'mount' && <p class="sub draw-eff">Bazowo: +{MOUNTS[m.id as MountId].dmg}% obrażeń, +{MOUNTS[m.id as MountId].hp}% zdrowia · {mountTraitText(m.id as MountId, 1, 0)}</p>}
       <Close onClose={close} label="Dalej" />
     </div>
   );

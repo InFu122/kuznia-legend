@@ -255,6 +255,7 @@ export interface Mods {
   eggPct: number; hatchTime: number; compPct: number; compCost: number;
   runeCost: number; abyssPct: number; keys: number; bossLoot: number; eggUp: number;
   revive: number; dbl: number;   // cechy chowańców: Odrodzenie (% zdrowia) i podwójny cios (% szansy)
+  dodge: number; critd: number;  // cechy wierzchowców (unik, obrażenia krytyczne)
 }
 
 /** Co wypadło z pokonanej fali — pokazywane na chwilę nad wrogiem. */

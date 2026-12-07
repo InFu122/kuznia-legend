@@ -13,8 +13,12 @@ import type { Game } from '../../engine/game';
 import { runeCost, runeLvl } from '../../engine/runes';
 import { f1, fmt, pct, tfmt } from '../format';
 
+import { tr } from '../../i18n/core';
 import { Px } from '../Px';
-import { CompPortrait, petTraitText } from './Companions';
+import { CompPortrait, mountTraitText, petTraitText } from './Companions';
+
+/** Nazwa rzadkości małą literą, już w języku gracza (słownik zna tylko formę z wielkiej litery). */
+const rarLow = (r: number) => tr(RAR[r].n).toLowerCase();
 
 type Tip = [string, string, ComponentChildren];
 
@@ -87,7 +91,7 @@ const StarsTip = () => (
   <>
     Kopia tego samego daje gwiazdkę: +{Math.round(STAR_BONUS * 100)}% siły, do {STARS_MAX} gwiazdek (widać je przy każdym: złote to zdobyte, szare to brakujące).
     Kopia ponad komplet zamienia się w Kamienie, tym więcej, im rzadszy:{' '}
-    {DUPE_STONES.map((n, r) => <span key={r}>{r > 0 && ', '}<span class={`rt${r}`}>{RAR[r].n.toLowerCase()}</span> {n}</span>)}.
+    {DUPE_STONES.map((n, r) => <span key={r}>{r > 0 && ', '}<span class={`rt${r}`}>{rarLow(r)}</span> {n}</span>)}.
   </>
 );
 
@@ -142,13 +146,13 @@ export function SkillsInfo({ close }: { close: () => void }) {
       eyebrow="Bohater · umiejętności" title="Jak działają umiejętności" close={close}
       steps={[
         [resUrl('zwoj'), '1. Zwój zaklęć', 'z bossów, lochów, zadań, kalendarza, klanu i ligi areny'],
-        [skillUrl('kula'), '2. Losowanie', `rzadkość: ${DRAW_ODDS.map((p, r) => `${RAR[r].n.toLowerCase()} ${p}%`).join(', ')}`],
+        [skillUrl('kula'), '2. Losowanie', `rzadkość: ${DRAW_ODDS.map((p, r) => `${rarLow(r)} ${p}%`).join(', ')}`],
         [resUrl('moc'), `3. ${SKILL_SLOTS} miejsca`, 'założone umiejętności bohater rzuca sam, gdy są gotowe'],
       ]}
       tips={[
         [resUrl('trofeum'), 'Poziomy', <>Kopia tej samej umiejętności przybliża następny poziom: na poziom 2 potrzeba 1 kopii, na 3 dwóch i tak dalej, do {SKILL_MAX}. poziomu. Każdy poziom to +{Math.round(SKILL_GROWTH * 100)}% wartości z 1. poziomu.</>],
         [resUrl('ksiega'), 'Kopie po maksimum', <>Kopia umiejętności z kompletem poziomów zamienia się w Księgi Wiedzy, tym więcej, im rzadsza:{' '}
-          {SKILL_DUPE_BOOKS.map((n, r) => <span key={r}>{r > 0 && ', '}<span class={`rt${r}`}>{RAR[r].n.toLowerCase()}</span> {n}</span>)}.</>],
+          {SKILL_DUPE_BOOKS.map((n, r) => <span key={r}>{r > 0 && ', '}<span class={`rt${r}`}>{rarLow(r)}</span> {n}</span>)}.</>],
         [resUrl('czas'), 'Kiedy rzuca', <>Umiejętność rusza, gdy minie jej odnowienie i jest w kogo. {SKILLS.eliksir.n} czeka, aż zdrowie spadnie poniżej 60%.</>],
         [resUrl('puchar'), 'Na arenie', <>Działają tak samo, tylko zamrożenie ({SKILLS.nova.n}) trwa o połowę krócej.</>],
       ]}
@@ -174,12 +178,13 @@ export function MountsInfo({ close }: { close: () => void }) {
       eyebrow="Bohater · wierzchowce" title="Jak działają wierzchowce" close={close}
       steps={[
         [resUrl('siodlo'), '1. Siodło', 'z bossów od aktu III, Leży Bossów, Kopalni Kryształów, sklepu, klanu i ligi areny'],
-        [resUrl('klejnot'), '2. Losowanie', `rzadkość: ${DRAW_ODDS.map((p, r) => `${RAR[r].n.toLowerCase()} ${p}%`).join(', ')}`],
-        [resUrl('moc'), '3. Dosiadasz', 'stała premia do obrażeń i zdrowia bohatera'],
+        [resUrl('klejnot'), '2. Losowanie', `rzadkość: ${DRAW_ODDS.map((p, r) => `${rarLow(r)} ${p}%`).join(', ')}`],
+        [resUrl('moc'), '3. Dosiadasz', 'stała premia do obrażeń i zdrowia bohatera oraz cecha wierzchowca'],
       ]}
       tips={[
         [resUrl('kamien'), 'Poziomy', <>Kamienie podnoszą poziom (do {COMPANION_MAX}): +5% premii wierzchowca za poziom.</>],
         [resUrl('trofeum'), 'Gwiazdki i kopie', <StarsTip />],
+        [resUrl('iskra'), 'Cecha', <>Każdy wierzchowiec ma też swoją cechę, np. szybkość ataku, unik albo obrażenia wobec bossów. Rośnie z poziomem i gwiazdkami tak jak premie, a {TECH.t_wiez.n} w Nauce wzmacnia ją razem z resztą.</>],
         [resUrl('lapa'), 'Razem z chowańcem', <>Wierzchowiec i chowaniec działają jednocześnie, to dwie osobne premie.</>],
         [resUrl('pieczec'), 'Na zawsze', <>Wierzchowce zostają z tobą na całą grę, warto inwestować w ulubionego.</>],
       ]}
@@ -189,7 +194,7 @@ export function MountsInfo({ close }: { close: () => void }) {
         {MOUNT_IDS.map(id => (
           <li key={id}>
             <CompPortrait id={id} r={MOUNTS[id].r} size={32} />
-            <div><b class={`rt${MOUNTS[id].r}`}>{MOUNTS[id].n}</b><small>bazowo +{MOUNTS[id].dmg}% obrażeń, +{MOUNTS[id].hp}% zdrowia</small></div>
+            <div><b class={`rt${MOUNTS[id].r}`}>{MOUNTS[id].n}</b><small>bazowo +{MOUNTS[id].dmg}% obrażeń, +{MOUNTS[id].hp}% zdrowia · {mountTraitText(id, 1, 0)}</small></div>
           </li>
         ))}
       </ul>

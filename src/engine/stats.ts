@@ -76,6 +76,7 @@ export function computeStats(eq: GameState['eq'], mods: Mods, extra: Extra = {})
   crit += mods.crit;
   boss += mods.bossPct;
   spd += mods.spd; ls += mods.ls; regen += mods.regen; eldmg += mods.eldmg;
+  dodge += mods.dodge ?? 0; critd += mods.critd ?? 0;
   // Boska aura: każdy założony Boski przedmiot wzmacnia całego bohatera
   const aura = Object.values(eq).filter(it => it && it.r === R.BOSKI).length;
   dmgPct += aura * B.DIVINE_AURA; hpPct += aura * B.DIVINE_AURA;

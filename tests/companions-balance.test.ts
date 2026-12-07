@@ -1,7 +1,7 @@
 // Grudzień 2026: poprawki rzadkości — Oddech Smoka, Feniks (Odrodzenie), Wilkor (podwójny cios), Gryfiątko,
 // kopie umiejętności z kompletem poziomów zamieniane na Księgi.
 import { describe, expect, it } from 'vitest';
-import { PETS, SKILLS, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX } from '../src/data';
+import { MOUNTS, MOUNT_IDS, PETS, SKILLS, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX } from '../src/data';
 import { drawSkill } from '../src/engine/companions';
 import { duel, type Fighter } from '../src/engine/duel';
 import { allMods } from '../src/engine/mods';
@@ -61,5 +61,21 @@ describe('poprawki rzadkości', () => {
     }
     expect(wRev).toBeGreaterThan(30);
     expect(wDbl).toBeGreaterThan(30);
+  });
+});
+
+describe('cechy wierzchowców', () => {
+  it('każdy wierzchowiec ma cechę, która rośnie z poziomem i gwiazdkami i trafia do statystyk', () => {
+    const { ctx, s } = makeGame(5);
+    for (const id of MOUNT_IDS) expect(MOUNTS[id].tv).toBeGreaterThan(0);
+    s.mounts.dzik = { lvl: 1, stars: 0 }; s.mountSel = 'dzik';
+    const d0 = fullStats(ctx).dodge;
+    s.mounts.dzik = { lvl: 40, stars: 5 };
+    expect(allMods(s).dodge).toBeCloseTo(5.2, 1);
+    expect(fullStats(ctx).dodge).toBeCloseTo(d0 + 5.2 - 1, 1);
+    s.mounts.gryf = { lvl: 1, stars: 0 }; s.mountSel = 'gryf';
+    expect(allMods(s).critd).toBe(3);
+    s.mounts.smok = { lvl: 40, stars: 5 }; s.mountSel = 'smok';
+    expect(allMods(s).bossPct).toBeCloseTo(20.7, 1); // 4 × 2,95 × 1,75
   });
 });

@@ -4,7 +4,7 @@ import { InfoBtn } from './Forge';
 import { Px } from '../Px';
 import {
   COMPANION_MAX, DRAW_ODDS, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS, RAR,
-  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, capTrait, companionMult, petAtkPct, petTrait2Value, petTraitValue,
+  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, capTrait, companionMult, mountTraitValue, petAtkPct, petTrait2Value, petTraitValue,
 } from '../../data';
 import { mountsUnlocked, petsUnlocked, skillNeed, skillsUnlocked, upgradeCost } from '../../engine/companions';
 import type { Game } from '../../engine/game';
@@ -159,6 +159,9 @@ export function petTraitText(id: PetId, lvl: number, stars: number, k = 1): stri
   if (P.d2) t += ' · ' + P.d2.replace('{v}', f1(petTrait2Value(id, lvl, stars) * k));
   return t;
 }
+
+/** Opis cechy wierzchowca z wartością na danym poziomie i z gwiazdkami (`k` — mnożnik Więzi). */
+export const mountTraitText = (id: MountId, lvl: number, stars: number, k = 1) => MOUNTS[id].d.replace('{v}', f1(mountTraitValue(id, lvl, stars) * k));
 
 /* ---------- chowańce ---------- */
 
@@ -319,6 +322,7 @@ export function MountsView({ game }: { game: Game }) {
             <div class="eyebrow">Dosiadasz</div>
             <div class="h"><span class={`rt${MOUNTS[sel].r}`}>{MOUNTS[sel].n}</span> <Stars n={s.mounts[sel]!.stars} /></div>
             <div class="sub">Poziom {s.mounts[sel]!.lvl} · <b>+{f1(mb.dmg)}%</b> obrażeń · <b>+{f1(mb.hp)}%</b> zdrowia</div>
+            <div class="sub">Cecha: {MOUNTS[sel].d.replace('{v}', f1(mb.v))}</div>
           </div>
         </section>
       )}
@@ -345,7 +349,7 @@ function MountRow({ game, id }: { game: Game; id: MountId }) {
       <CompPortrait id={id} r={M.r} />
       <div class="cmain">
         <div class="cname"><span class={`rt${M.r}`}>{M.n}</span> <span class="muted">· poz. {c.lvl}</span> <Stars n={c.stars} /></div>
-        <div class="sub">+{f1(M.dmg * k)}% obrażeń · +{f1(M.hp * k)}% zdrowia</div>
+        <div class="sub">+{f1(M.dmg * k)}% obrażeń · +{f1(M.hp * k)}% zdrowia · {mountTraitText(id, c.lvl, c.stars)}</div>
         {c.lvl < COMPANION_MAX && <div class="tech-cost"><Px src={resUrl('kamien')} size={14} /> {fmt(cost)} Kamieni na poziom {c.lvl + 1}</div>}
       </div>
       <div class="cbtns">
@@ -386,6 +390,8 @@ export function CompUpgrade({ game, what, id, close }: { game: Game; what: 'pet'
     const k0 = companionMult(L, c.stars), k1 = companionMult(N, c.stars);
     rows.push(['Obrażenia', `+${f1(M.dmg * k0)}%`, `+${f1(M.dmg * k1)}%`]);
     rows.push(['Zdrowie', `+${f1(M.hp * k0)}%`, `+${f1(M.hp * k1)}%`]);
+    rows.push(['Cecha', `+${f1(mountTraitValue(id as MountId, L, c.stars))}%`, `+${f1(mountTraitValue(id as MountId, N, c.stars))}%`]);
+    trait = mountTraitText(id as MountId, N, c.stars);
   }
   const active = pet ? s.petSel === id : s.mountSel === id;
   const pw = max ? null : game.levelPreview(what, id as PetId | MountId);

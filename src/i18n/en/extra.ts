@@ -262,4 +262,12 @@ export const extra: Dict = {
   'Odrodzenie!': 'Rebirth!',
   '{0}% szansy na podwójny cios': '{0}% chance of a double strike',
   'Odrodzenie: raz na przeciwnika bohater wstaje z {0}% zdrowia (najwyżej 50%)': 'Rebirth: once per enemy the hero gets back up with {0}% health (at most 50%)',
+  // Cechy wierzchowców (grudzień 2026)
+  'Bazowo: +{0}% obrażeń, +{1}% zdrowia · {2}': 'Base: +{0}% damage, +{1}% health · {2}',
+  '+{0}% obrażeń · +{1}% zdrowia · {2}': '+{0}% damage · +{1}% health · {2}',
+  'stała premia do obrażeń i zdrowia bohatera oraz cecha wierzchowca': "a permanent bonus to the hero's damage and health plus the mount's trait",
+  'Każdy wierzchowiec ma też swoją cechę, np. szybkość ataku, unik albo obrażenia wobec bossów. Rośnie z poziomem i gwiazdkami tak jak premie, a {0} w Nauce wzmacnia ją razem z resztą.': 'Every mount also has its own trait, such as attack speed, dodge or damage against bosses. It grows with level and stars just like the bonuses, and {0} in Research strengthens it along with the rest.',
+  'bazowo +{0}% obrażeń, +{1}% zdrowia · {2}': 'base +{0}% damage, +{1}% health · {2}',
+  '+{0}% uniku': '+{0}% dodge',
+  '+{0}% obrażeń krytycznych': '+{0}% critical damage',
 };
