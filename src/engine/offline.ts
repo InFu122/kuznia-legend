@@ -54,8 +54,8 @@ export function applyOffline(ctx: Ctx, ms: number): OfflineReport | null {
   // Kuźnia, badanie i jajo: cały czas nieobecności (limit dotyczy tylko łupów z walki).
   const before = s.forge.lvl;
   tickForge(ctx, ms, true);
-  const tech = s.tech.cur?.id ?? null;
-  const researched = tickResearch(ctx, ms, true) ? tech : null;
+  const done = tickResearch(ctx, ms, true);
+  const researched = done[done.length - 1] ?? null;
   const hatched = tickHatch(ctx, ms, true);
   const chest: OfflineReport['chest'] = [];
   let chestCount = 0;

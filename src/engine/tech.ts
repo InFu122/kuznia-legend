@@ -1,5 +1,5 @@
 // Akademia Kowalska: badania za Księgi Wiedzy i złoto. Jeden slot badań naraz; czas biegnie też offline.
-import { B, TECH, TECH_TIME_MIN, TECH_UNLOCK_FORGE } from '../data';
+import { B, TECH, TECH_IDS, TECH_QUEUE, TECH_TIME_MIN, TECH_UNLOCK_FORGE, type TechBranch } from '../data';
 import { toast, type Ctx } from './context';
 import { upCost } from './formulas';
 
@@ -37,10 +37,9 @@ import { dec } from '../i18n/core';
 
 export { allMods, techLvl, techMods } from './mods';
 
-/** Koszt kolejnego poziomu badania (poziom `l` liczony od 0). */
-export function techCost(id: TechId, l: number) {
+/** Koszt poziomu `l` (od 0) w dawnych jednostkach: `start` — pierwszy poziom stopnia, `forge` — jego poziom kuźni. */
+function baseCost(id: TechId, l: number, tier: number, forge: number, start: number) {
   const T = TECH[id];
-  const { tier, forge, start } = techTier(id, l);
   // Późne poziomy: „poziom kuźni” badania rośnie o 1,2 na poziom od progu stopnia (albo od wymaganego poziomu kuźni).
   const fe = forge + Math.floor((l - start) * 1.2);
   if (tier > 0 || T.req >= TECH_CAP) {
@@ -54,51 +53,123 @@ export function techCost(id: TechId, l: number) {
   };
 }
 
-export type TechBlock = 'max' | 'forge' | 'tier' | 'busy' | 'books' | 'gold' | null;
+/** Mistrzostwo: 20 Ksiąg więcej z każdym poziomem, ¼ ceny ulepszenia kuźni (od 30. poziomu, +2 na poziom), od 1 h do 12 h. */
+function masteryCost(id: TechId, l: number) {
+  return {
+    books: TECH[id].b0 * (l + 1),
+    gold: Math.round(0.25 * upCost(Math.min(B.FORGE_MAX, 30 + 2 * l))),
+    ms: Math.round(Math.min(12, 1 + 0.25 * l) * 3600000),
+  };
+}
 
+/**
+ * Koszt kolejnego poziomu badania (poziom `l` liczony od 0). Badanie podzielone (`split`): poziom l to dawny poziom
+ * ⌊l / split⌋, a jego Księgi, złoto i czas dzielą się przez `split` — razem tyle samo co dawniej.
+ */
+export function techCost(id: TechId, l: number) {
+  const T = TECH[id];
+  if (T.mastery) return masteryCost(id, l);
+  const { tier, forge, start } = techTier(id, l);
+  const k = T.split ?? 1;
+  if (k === 1) return baseCost(id, l, tier, forge, start);
+  const c = baseCost(id, Math.floor(l / k), tier, forge, start / k);
+  return { books: Math.ceil(c.books / k), gold: Math.round(c.gold / k), ms: Math.max(5 * 60000, Math.round(c.ms / k)) };
+}
+
+/** Badania I stopnia gałęzi (bez późnych i bez Mistrzostwa) — ich komplet otwiera Mistrzostwo. */
+export const branchBase = (br: TechBranch) => TECH_IDS.filter(id => TECH[id].branch === br && !TECH[id].mastery && TECH[id].req < TECH_CAP);
+/** Mistrzostwo gałęzi. */
+export const masteryOf = (br: TechBranch) => TECH_IDS.find(id => TECH[id].branch === br && TECH[id].mastery) as TechId;
+/** Postęp I stopnia gałęzi: [zbadane poziomy, wszystkie]. */
+export function branchBaseDone(s: GameState, br: TechBranch): [number, number] {
+  const ids = branchBase(br);
+  return [ids.reduce((a, id) => a + Math.min(techLvl(s, id), TECH[id].max), 0), ids.reduce((a, id) => a + TECH[id].max, 0)];
+}
+/** Ukończenie gałęzi w procentach (wszystkie stopnia i późne badania, bez Mistrzostwa). */
+export function branchPct(s: GameState, br: TechBranch): number {
+  const ids = TECH_IDS.filter(id => TECH[id].branch === br && !TECH[id].mastery);
+  const all = ids.reduce((a, id) => a + techMaxAll(id), 0);
+  return Math.floor((ids.reduce((a, id) => a + Math.min(techLvl(s, id), techMaxAll(id)), 0) / all) * 100);
+}
+
+/** Ile poziomów badania już czeka: trwające badanie i kolejka. */
+export const techPending = (s: GameState, id: TechId) => (s.tech.cur?.id === id ? 1 : 0) + (s.tech.q ?? []).filter(e => e.id === id).length;
+/** Poziom (od 0), który zbada się jako następny po trwającym badaniu i kolejce. */
+export const techNext = (s: GameState, id: TechId) => techLvl(s, id) + techPending(s, id);
+
+export type TechBlock = 'max' | 'forge' | 'branch' | 'tier' | 'busy' | 'books' | 'gold' | null;
+
+/** Co blokuje zbadanie (albo dodanie do kolejki) kolejnego poziomu. Gdy trwa badanie, nowe trafia do kolejki. */
 export function techBlock(s: GameState, id: TechId): TechBlock {
   const T = TECH[id];
-  const l = techLvl(s, id);
+  const l = techNext(s, id);
   if (l >= techMaxAll(id)) return 'max';
   if (s.forge.lvl < Math.max(T.req, TECH_UNLOCK_FORGE)) return 'forge';
+  if (T.mastery) { const [d, a] = branchBaseDone(s, T.branch); if (d < a) return 'branch'; }
   if (l >= techMax(id, s.forge.lvl)) return 'tier';
-  if (s.tech.cur) return 'busy';
+  if (s.tech.cur && (s.tech.q ?? []).length >= TECH_QUEUE) return 'busy';
   const c = techCost(id, l);
   if (s.books < c.books) return 'books';
   if (s.gold < c.gold) return 'gold';
   return null;
 }
 
+/** Bada kolejny poziom albo — gdy trwa inne badanie — dodaje go do kolejki. Księgi i złoto płaci się od razu. */
 export function startResearch(ctx: Ctx, id: TechId): boolean {
   const s = ctx.s;
   if (techBlock(s, id)) return false;
-  const c = techCost(id, techLvl(s, id));
+  const c = techCost(id, techNext(s, id));
   s.books -= c.books;
   s.gold -= c.gold;
-  s.tech.cur = { id, left: c.ms, total: c.ms };
+  if (s.tech.cur) s.tech.q = [...(s.tech.q ?? []), { id, books: c.books, gold: c.gold, ms: c.ms }];
+  else s.tech.cur = { id, left: c.ms, total: c.ms };
   track(ctx, 'research');
   ctx.dirty = true;
   return true;
 }
 
-/** Odlicza badanie o `ms` czasu gry. */
-export function tickResearch(ctx: Ctx, ms: number, quiet = false): boolean {
-  const cur = ctx.s.tech.cur;
-  if (!cur) return false;
-  cur.left -= ms;
-  if (cur.left > 0) return false;
-  const lvl = techLvl(ctx.s, cur.id) + 1;
-  ctx.s.tech.lv[cur.id] = lvl;
-  ctx.s.tech.cur = null;
+/**
+ * Usuwa badanie z kolejki (miejsce `i`) razem z dalszymi poziomami tego samego badania (były wycenione za nim).
+ * Księgi i złoto wracają.
+ */
+export function cancelQueued(ctx: Ctx, i: number): boolean {
+  const q = ctx.s.tech.q ?? [];
+  const e = q[i];
+  if (!e) return false;
+  const drop = q.filter((x, j) => j >= i && x.id === e.id);
+  for (const x of drop) { ctx.s.books += x.books; ctx.s.gold += x.gold; }
+  ctx.s.tech.q = q.filter((x, j) => !(j >= i && x.id === e.id));
+  ctx.dirty = true;
+  return true;
+}
+
+/** Odlicza badania o `ms` czasu gry: po skończonym badaniu reszta czasu przechodzi na kolejne z kolejki. Zwraca ukończone. */
+export function tickResearch(ctx: Ctx, ms: number, quiet = false): TechId[] {
+  const done: TechId[] = [];
+  let left = ms;
+  for (let guard = 0; ctx.s.tech.cur && guard <= TECH_QUEUE + 1; guard++) {
+    const cur = ctx.s.tech.cur;
+    cur.left -= left;
+    if (cur.left > 0) break;
+    left = -cur.left;
+    const lvl = Math.min(techMaxAll(cur.id), techLvl(ctx.s, cur.id) + 1);
+    ctx.s.tech.lv[cur.id] = lvl;
+    done.push(cur.id);
+    const [next, ...rest] = ctx.s.tech.q ?? [];
+    ctx.s.tech.cur = next ? { id: next.id, left: next.ms, total: next.ms } : null;
+    ctx.s.tech.q = rest;
+    if (!quiet) toast(ctx, `Zbadano: ${TECH[cur.id].n} (poziom ${lvl})`, 'good');
+  }
+  if (!done.length) return done;
   ctx.dirty = true;
   invalidate(ctx);
-  if (!quiet) { toast(ctx, `Zbadano: ${TECH[cur.id].n} (poziom ${lvl})`, 'good'); ctx.emit({ t: 'sfx', k: 'levelup' }); }
-  return true;
+  if (!quiet) ctx.emit({ t: 'sfx', k: 'levelup' });
+  return done;
 }
 
 /** Łączna wartość efektu na danym poziomie, z przecinkiem dziesiętnym. */
 export const techValue = (id: TechId, lvl: number) => {
-  const v = Math.round(lvl * TECH[id].per * 10) / 10;
+  const v = Math.round(lvl * TECH[id].per * 100) / 100;
   if (TECH[id].eff === 'offlineMin') { const h = Math.floor(v / 60), m = Math.round(v % 60); return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; }
   return dec(String(v));
 };

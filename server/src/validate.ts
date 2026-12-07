@@ -1,11 +1,11 @@
 // Kontrola zapisu wysłanego przez klienta. Odrzuca wartości, których uczciwa gra nie może wytworzyć.
 // Pochodzenie przedmiotów (ziarno wytopu, podpis serwera na przedmiotach Zbrojowni) i tempo rozwoju kuźni sprawdza save.ts.
 import {
-  ABYSS_FROM, ACHIEVEMENTS, B, CLAN, COMPANION_MAX, EVENT, EVENT_MILESTONES, FRAMES, FRAME_IDS, SKINS, SKIN_IDS, MOUNTS, OFFERS, ORES, PETS, RANK_MAX, RAR, SKILLS, SKILL_MAX, SLOTS, STARS_MAX, SUBS, TECH, FEATURE_IDS, rRank,
+  ABYSS_FROM, ACHIEVEMENTS, B, CLAN, COMPANION_MAX, EVENT, EVENT_MILESTONES, FRAMES, FRAME_IDS, SKINS, SKIN_IDS, MOUNTS, OFFERS, ORES, PETS, RANK_MAX, RAR, SKILLS, SKILL_MAX, SLOTS, STARS_MAX, SUBS, TECH, TECH_QUEUE, FEATURE_IDS, rRank,
 } from '../../src/data';
 import { eventOf, eventPtsMax, eventReached } from '../../src/engine/events';
 import { maxJump, oreRamps } from '../../src/engine/formulas';
-import { techMax } from '../../src/engine/tech';
+import { techCost, techMax } from '../../src/engine/tech';
 import type { GameState, Item, SubId, TechId } from '../../src/engine/types';
 
 const MAX_ITEM_LVL = 2 * B.FORGE_MAX + 2;
@@ -54,6 +54,16 @@ export function validateSave(s: GameState): string[] {
   if (!Array.isArray(s.eggs) || !s.eggs.every(nonNeg)) bad('jaja');
   // poziomy badań: najwyżej tyle, ile otwiera obecny poziom kuźni (stopnie II i III)
   for (const [id, l] of Object.entries(s.tech.lv)) if (!TECH[id as keyof typeof TECH] || !fin(l) || l < 0 || l > techMax(id as TechId, s.forge.lvl)) bad(`technologia ${id}`);
+  // Kolejka badań: najwyżej TECH_QUEUE miejsc, poziomy w granicach stopnia, a zapłacone (i zwracane przy anulowaniu)
+  // Księgi, złoto i czas nie większe niż dwukrotny koszt tego poziomu (zapas na przyszłe zmiany cen).
+  const q = Array.isArray(s.tech.q) ? s.tech.q : null;
+  if (!q || q.length > TECH_QUEUE || (q.length && !s.tech.cur)) bad('kolejka badań');
+  else q.forEach((e, i) => {
+    if (!TECH[e.id] || ![e.books, e.gold, e.ms].every(nonNeg)) { bad('kolejka badań'); return; }
+    const l = (s.tech.lv[e.id] ?? 0) + (s.tech.cur?.id === e.id ? 1 : 0) + q.slice(0, i).filter(x => x.id === e.id).length;
+    const c = techCost(e.id, l);
+    if (l >= techMax(e.id, s.forge.lvl) || e.books > 2 * c.books || e.gold > 2 * c.gold + 10 || e.ms > 2 * c.ms) bad(`kolejka badań ${e.id}`);
+  });
   for (const [id, l] of Object.entries(s.skills.lv)) if (!SKILLS[id as keyof typeof SKILLS] || !fin(l) || l < 1 || l > SKILL_MAX) bad(`umiejętność ${id}`);
   for (const [id, c] of Object.entries(s.pets)) if (!PETS[id as keyof typeof PETS] || !c || c.lvl < 1 || c.lvl > COMPANION_MAX || c.stars < 0 || c.stars > STARS_MAX) bad(`chowaniec ${id}`);
   for (const [id, c] of Object.entries(s.mounts)) if (!MOUNTS[id as keyof typeof MOUNTS] || !c || c.lvl < 1 || c.lvl > COMPANION_MAX || c.stars < 0 || c.stars > STARS_MAX) bad(`wierzchowiec ${id}`);

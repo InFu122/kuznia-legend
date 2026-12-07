@@ -1,9 +1,11 @@
 import { useState } from 'preact/hooks';
-import { TECH, TECH_BRANCHES, TECH_IDS, TECH_UNLOCK_FORGE } from '../../data';
+import { TECH, TECH_BRANCHES, TECH_IDS, TECH_QUEUE, TECH_UNLOCK_FORGE, type TechBranch } from '../../data';
 import { resUrl, techUrl } from '../../art/render';
 import { Costs, Px } from '../Px';
 import type { Game } from '../../engine/game';
-import { nextTier, techBlock, techCost, techLvl, techMax, techMaxAll, techText, techTier, techValue, type TechBlock } from '../../engine/tech';
+import {
+  branchBaseDone, branchPct, masteryOf, nextTier, techBlock, techCost, techLvl, techMax, techNext, techPending, techText, techTier, techValue, type TechBlock,
+} from '../../engine/tech';
 import type { TechId } from '../../engine/types';
 import { fmt, tfmt } from '../format';
 import { booksShort } from '../texts';
@@ -11,96 +13,115 @@ import { Res } from '../RewardIcons';
 import { AdUpButton, SpeedupButton } from './Shop';
 import { ClanHelpLine } from './ClanLife';
 
-const BLOCK: Record<Exclude<TechBlock, null>, string> = {
-  max: 'Maks.',
-  forge: '',
-  tier: '',
-  busy: 'Trwa badanie',
-  books: 'Za mało Ksiąg',
-  gold: 'Za mało złota',
-};
-
+/** Kolor gałęzi: ramki ikon, paski i zakładki (jak tła ikon badań). */
+const BR_COL: Record<TechBranch, string> = { kucie: '#ff9f43', walka: '#e35a52', ekonomia: '#6dc57b', towarzysze: '#a77bff' };
 const ROMAN = ['I', 'II', 'III', 'IV'];
+
+/** Przycisk przy badaniu, które teraz nie może ruszyć. */
+const LACK: Partial<Record<Exclude<TechBlock, null>, string>> = { books: 'Za mało Ksiąg', gold: 'Za mało złota', busy: 'Kolejka pełna' };
 
 /** Jednostka efektu wzięta z opisu (np. „%” albo „ min”). */
 const unit = (id: TechId) => { const after = TECH[id].d.split('{v}')[1] ?? ''; return after.startsWith('%') ? '%' : after.startsWith(' min') ? ' min' : ''; };
 
-/** Węzeł drzewka: ikona, nazwa i poziom. Dotknięcie pokazuje szczegóły i przycisk badania (karta nad drzewkiem, przypięta u góry ekranu). */
-function TechNode({ game, id, on, pick }: { game: Game; id: TechId; on: boolean; pick: (id: TechId) => void }) {
-  const s = game.s;
-  const T = TECH[id];
-  const l = techLvl(s, id);
-  const block = techBlock(s, id);
-  const cur = s.tech.cur?.id === id;
-  const max = techMax(id, s.forge.lvl);
-  const nt = block === 'tier' ? nextTier(id, s.forge.lvl) : null;
-  const tierNow = techTier(id, Math.max(0, Math.min(l, max) - 1)).tier;
-  const cls = ['tnode', on ? 'on' : '', block === 'max' ? 'max' : '', block === 'forge' ? 'locked' : '', block === 'tier' ? 'wait' : '', cur ? 'busy' : '', !block ? 'can' : ''].filter(Boolean).join(' ');
-  return (
-    <button class={cls} onClick={() => pick(id)} aria-pressed={on} aria-label={`${T.n}, poziom ${l} z ${max}`}>
-      <Px src={techUrl(id)} size={32} />
-      <span class="tn-n">{T.n}</span>
-      <span class="tn-l">{block === 'forge' ? `od ${Math.max(T.req, TECH_UNLOCK_FORGE)}. poz.` : cur ? 'w toku' : nt ? `${ROMAN[(T.tiers ?? []).indexOf(nt) + 1]} od ${nt[0]}.` : `${l}/${max}`}</span>
-      <i class="tn-bar"><i style={{ width: (l / max) * 100 + '%' }} /></i>
-      {tierNow > 0 && <em class="tn-tier" aria-hidden="true">{ROMAN[tierNow]}</em>}
-    </button>
-  );
-}
+/** Badania gałęzi w kolejności odblokowania, bez Mistrzostwa (to zawsze na końcu ścieżki). */
+const branchIds = (br: TechBranch) => TECH_IDS.filter(id => TECH[id].branch === br && !TECH[id].mastery).sort((a, b) => TECH[a].req - TECH[b].req);
 
-function TechRow({ game, id }: { game: Game; id: TechId }) {
+/** Jeden krok ścieżki gałęzi: ikona, poziom, efekt teraz → po następnym poziomie, koszt i przycisk (Badaj / Do kolejki). */
+function AkNode({ game, id }: { game: Game; id: TechId }) {
   const s = game.s;
   const T = TECH[id];
   const l = techLvl(s, id);
+  const next = techNext(s, id);
+  const pend = techPending(s, id);
   const block = techBlock(s, id);
-  const c = techCost(id, l);
-  const cur = s.tech.cur?.id === id;
-  const max = techMax(id, s.forge.lvl), all = techMaxAll(id);
+  const max = techMax(id, s.forge.lvl);
   const nt = nextTier(id, s.forge.lvl);
-  // Stopnie badania: I (od początku), II i III (od 40. i 100. poziomu kuźni).
-  const stages: [string, number, number, number][] = [];
-  { let a = 1; [[T.req, T.max] as const, ...(T.tiers ?? [])].forEach(([f, n], i) => { stages.push([ROMAN[i], f, a, a + n - 1]); a += n; }); }
+  const c = techCost(id, next);
+  const cur = s.tech.cur?.id === id;
+  const queued = pend - (cur ? 1 : 0);
+  const tierNow = l > 0 ? techTier(id, Math.min(l, max) - 1).tier : 0;
+  const st = block === 'max' ? 'max' : block === 'forge' || block === 'branch' ? 'locked' : block === 'tier' ? 'wait' : !block ? 'can' : 'lack';
+  const [done, all] = T.mastery ? branchBaseDone(s, T.branch) : [0, 0];
   return (
-    <li class={`tech${block === 'forge' ? ' locked' : ''}`}>
-      <Px src={techUrl(id)} size={40} cls="row-ic" />
-      <div class="tech-main">
-        <div class="tech-n">{T.n} <span class="muted">· {l}/{max}{all > max ? ` (z ${all})` : ''}</span></div>
-        <div class="sub">
-          {l === 0 ? `Poziom 1: ${techText(id, 1)}` : techText(id, l)}
-          {l > 0 && l < max ? ` · następny poziom: ${techValue(id, l + 1)}${unit(id)}` : ''}
+    <li class={`ak-node ${st}${cur ? ' busy' : ''}${T.mastery ? ' mastery' : ''}`}>
+      <span class="ak-ic">
+        <Px src={techUrl(id)} size={32} />
+        {tierNow > 0 && <em class="ak-tier" aria-hidden="true">{ROMAN[tierNow]}</em>}
+      </span>
+      <div class="ak-main">
+        <div class="ak-top">
+          <b>{T.n}</b>
+          <span class="ak-lv">{block === 'forge' ? '' : T.mastery ? `poziom ${l}` : `${l}/${max}`}</span>
         </div>
-        {stages.length > 1 && (
-          <div class="tech-stages" aria-label="Stopnie badania">
-            {stages.map(([r, f, a, b], i) => (
-              <span key={r} class={l >= b ? 'done' : s.forge.lvl >= f || i === 0 ? 'open' : 'shut'}>
-                <b>{r}</b> {a}–{b}{i > 0 ? ` · kuźnia ${f}` : ''}
-              </span>
-            ))}
-          </div>
-        )}
-        {block !== 'max' && (
-          <div class="tech-cost">
-            {block === 'forge' ? `Od ${Math.max(T.req, TECH_UNLOCK_FORGE)}. poziomu kuźni` : block === 'tier' && nt ? `Stopień ${ROMAN[(T.tiers ?? []).indexOf(nt) + 1]} (+${nt[1]} ${nt[1] === 1 ? 'poziom' : nt[1] < 5 ? 'poziomy' : 'poziomów'}) od ${nt[0]}. poziomu kuźni` : (
-              <Costs items={[[resUrl('ksiega'), booksShort(c.books)], [resUrl('zloto'), `${fmt(c.gold)} zł.`], [resUrl('czas'), tfmt(c.ms)]]}
-                cls={block === 'books' ? 'lack-0' : block === 'gold' ? 'lack-1' : ''} />
-            )}
+        {!T.mastery && block !== 'forge' && <i class="ak-bar"><i style={{ width: (Math.min(l, max) / Math.max(1, max)) * 100 + '%' }} /></i>}
+        {(cur || queued > 0) && <div class="ak-pend">{cur ? 'W toku' : ''}{cur && queued > 0 ? ' · ' : ''}{queued > 0 ? `w kolejce: ${queued}` : ''}</div>}
+        <div class="ak-eff">
+          {block === 'forge' ? `Od ${Math.max(T.req, TECH_UNLOCK_FORGE)}. poziomu kuźni` : l === 0 ? techText(id, Math.max(1, next + 1)) : (
+            <>{techText(id, l)}{block !== 'max' && block !== 'tier' && block !== 'branch' ? <em> → {techValue(id, next + 1)}{unit(id)}{pend > 0 ? <small> (poziom {next + 1})</small> : null}</em> : null}</>
+          )}
+        </div>
+        {block === 'branch' && <div class="ak-cost">Otwiera się po I stopniu całej gałęzi: {done}/{all} poziomów</div>}
+        {block === 'tier' && nt && <div class="ak-cost">Stopień {ROMAN[(T.tiers ?? []).indexOf(nt) + 1]} (+{nt[1]}) od {nt[0]}. poziomu kuźni</div>}
+        {(st === 'can' || st === 'lack') && (
+          <div class="ak-cost">
+            <Costs items={[[resUrl('ksiega'), booksShort(c.books)], [resUrl('zloto'), `${fmt(c.gold)} zł.`], [resUrl('czas'), tfmt(c.ms)]]}
+              cls={block === 'books' ? 'lack-0' : block === 'gold' ? 'lack-1' : ''} />
           </div>
         )}
       </div>
-      {cur ? <span class="tech-busy">W toku</span> : (
-        <button class="btn small primary" disabled={!!block} onClick={() => game.research(id)}>
-          {block === 'tier' ? `Od ${nt?.[0]}. poz.` : block ? BLOCK[block] || 'Zablokowane' : 'Badaj'}
+      {st === 'max' ? <span class="ak-stamp">Maks.</span> : st === 'can' || st === 'lack' ? (
+        <button class={`btn small${!block && !s.tech.cur ? ' primary' : ''}`} disabled={!!block} onClick={() => game.research(id)}>
+          {block ? LACK[block] ?? 'Zablokowane' : s.tech.cur ? 'Do kolejki' : 'Badaj'}
         </button>
-      )}
+      ) : null}
     </li>
+  );
+}
+
+/** Stół badań: trwające badanie z paskiem i przyspieszeniami oraz kolejka (dotknięcie badania w kolejce — usunięcie). */
+function Bench({ game }: { game: Game }) {
+  const s = game.s;
+  const cur = s.tech.cur;
+  const q = s.tech.q ?? [];
+  const [ask, setAsk] = useState<number | null>(null);
+  // Poziomy badań w kolejce: kolejne po trwającym i wcześniejszych wpisach tego samego badania.
+  const lvOf = (i: number) => techLvl(s, q[i].id) + (cur?.id === q[i].id ? 1 : 0) + q.slice(0, i).filter(e => e.id === q[i].id).length + 1;
+  return (
+    <div class="ak-bench">
+      {cur ? (
+        <>
+          <div class="ak-now" style={{ '--bc': BR_COL[TECH[cur.id].branch] }}>
+            <span class="ak-ic big"><Px src={techUrl(cur.id)} size={40} /></span>
+            <div class="cmain">
+              <div class="ak-top"><b>{TECH[cur.id].n}</b><span class="ak-lv">poziom {techLvl(s, cur.id) + 1}</span></div>
+              <div class="bar"><i style={{ width: Math.max(0, (1 - cur.left / cur.total) * 100) + '%' }} /></div>
+              <div class="ak-cost">zostało {tfmt(cur.left)}</div>
+            </div>
+          </div>
+          {game.net && <ClanHelpLine game={game} what="tech" />}
+          <SpeedupButton game={game} what="tech" />
+          <AdUpButton game={game} what="tech" />
+        </>
+      ) : <p class="sub">Stół badań jest wolny. Wybierz badanie poniżej.</p>}
+      <div class="ak-q" aria-label="Kolejka badań">
+        <span class="ak-ql">Kolejka</span>
+        {Array.from({ length: TECH_QUEUE }, (_, i) => q[i] ? (
+          <button key={i} class={`ak-qs on${ask === i ? ' ask' : ''}`} onClick={() => { if (ask === i) { game.cancelResearch(i); setAsk(null); } else setAsk(i); }}
+            aria-label={`${TECH[q[i].id].n}, poziom ${lvOf(i)}`}>
+            <Px src={techUrl(q[i].id)} size={20} />
+            {ask === i ? 'Usunąć?' : <>{TECH[q[i].id].n} {lvOf(i)}</>}
+          </button>
+        ) : <span key={i} class="ak-qs" aria-hidden="true">+</span>)}
+      </div>
+      <p class="sub ak-qhint">{cur ? 'Gdy trwa badanie, kolejne trafiają do kolejki i ruszają same, także gdy nie grasz. Księgi i złoto płacisz od razu, a usunięcie z kolejki je zwraca.' : 'Gdy trwa badanie, kolejne trafiają do kolejki i ruszają same, także gdy nie grasz.'}</p>
+    </div>
   );
 }
 
 export function ResearchPanel({ game }: { game: Game }) {
   const s = game.s;
   const cur = s.tech.cur;
-  const [sel, setSel] = useState<TechId | null>(null);
-  // Domyślnie: trwające badanie albo pierwsze, które można teraz zbadać.
-  const shown = sel ?? cur?.id ?? TECH_IDS.find(id => !techBlock(s, id)) ?? TECH_IDS[0];
+  const [br, setBr] = useState<TechBranch>(() => (cur ? TECH[cur.id].branch : TECH_BRANCHES.find(b => branchIds(b.id).some(id => !techBlock(s, id)))?.id) ?? 'kucie');
   if (s.forge.lvl < TECH_UNLOCK_FORGE) {
     return (
       <section class="card">
@@ -111,47 +132,38 @@ export function ResearchPanel({ game }: { game: Game }) {
       </section>
     );
   }
+  const pct = branchPct(s, br);
   return (
     <>
-      <section class="card">
+      <section class="card ak-desk">
         <div class="row">
           <div>
             <div class="eyebrow">Nauka</div>
             <div class="h">Akademia Kowalska</div>
           </div>
-          <span class="keys bookbal"><Px src={resUrl('ksiega')} size={24} />{fmt(s.books)}<small>{booksShort(s.books).replace(/^[\d\s ]+/, '')}</small></span>
+          <span class="keys bookbal"><Px src={resUrl('ksiega')} size={24} />{fmt(s.books)}<small>{booksShort(s.books).replace(/^[\d\s ,.]+/, '')}</small></span>
         </div>
-        {cur ? (
-          <>
-            <div class="row tech-now">
-              <Px src={techUrl(cur.id)} size={40} />
-              <div class="cmain"><b>{TECH[cur.id].n}</b> · poziom {techLvl(s, cur.id) + 1}<div class="tech-cost"><Costs items={[[resUrl('czas'), `zostało ${tfmt(cur.left)}`]]} /></div></div>
-            </div>
-            <div class="bar" style={{ marginTop: '6px' }}><i style={{ width: Math.max(0, (1 - cur.left / cur.total) * 100) + '%' }} /></div>
-            {game.net && <ClanHelpLine game={game} what="tech" />}
-            <SpeedupButton game={game} what="tech" />
-            <AdUpButton game={game} what="tech" />
-          </>
-        ) : <p class="sub">Jedno badanie naraz. Czas biegnie także, gdy nie grasz.</p>}
-        <p class="sub" style={{ marginTop: '6px' }}>Księgi Wiedzy wypadają z bossów (najwięcej za pierwsze pokonanie), rzadko z fal wrogów i co 5 pięter Wieży Wyzwań.</p>
+        <Bench game={game} />
+        <p class="sub ak-src">Księgi Wiedzy wypadają z bossów (najwięcej za pierwsze pokonanie), rzadko z fal wrogów i co 5 pięter Wieży Wyzwań.</p>
       </section>
-      {shown && (
-        <section class="card tech-detail">
-          <div class="eyebrow">{TECH_BRANCHES.find(b => b.id === TECH[shown].branch)?.n} · wybrane badanie</div>
-          <ul class="techs"><TechRow game={game} id={shown} /></ul>
-        </section>
-      )}
-      <section class="card tech-tree" aria-label="Drzewka badań">
-        <div class="tt-cols">
-          {TECH_BRANCHES.map(br => (
-            <div class="tt-col" key={br.id}>
-              <div class="tt-h">{br.n}</div>
-              {TECH_IDS.filter(id => TECH[id].branch === br.id).sort((a, b) => TECH[a].req - TECH[b].req).map(id => (
-                <TechNode key={id} game={game} id={id} on={id === shown} pick={setSel} />
-              ))}
-            </div>
-          ))}
+      <section class="card ak-tree" style={{ '--bc': BR_COL[br] }} aria-label="Drzewka badań">
+        <div class="ak-tabs" role="tablist">
+          {TECH_BRANCHES.map(b => {
+            const can = [...branchIds(b.id), masteryOf(b.id)].some(id => !techBlock(s, id));
+            return (
+              <button key={b.id} role="tab" aria-selected={b.id === br} class={`ak-tab${b.id === br ? ' on' : ''}${can ? ' can' : ''}`} style={{ '--tc': BR_COL[b.id] }} onClick={() => setBr(b.id)}>
+                <Px src={techUrl(branchIds(b.id)[0])} size={24} />
+                <span>{b.n}</span>
+                <small>{branchPct(s, b.id)}%</small>
+              </button>
+            );
+          })}
         </div>
+        <div class="ak-prog"><span>Gałąź ukończona w {pct}%</span><i class="ak-bar wide"><i style={{ width: pct + '%' }} /></i></div>
+        <ul class="ak-path">
+          {branchIds(br).map(id => <AkNode key={id} game={game} id={id} />)}
+          <AkNode game={game} id={masteryOf(br)} />
+        </ul>
       </section>
     </>
   );

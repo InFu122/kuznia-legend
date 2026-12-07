@@ -50,7 +50,7 @@ describe('stopnie badań', () => {
 
   it('wszystkie badania razem: ok. 3 razy więcej Ksiąg niż I stopień — Akademia starcza mniej więcej na rok gry', () => {
     let first = 0, all = 0;
-    for (const id of TECH_IDS) for (let l = 0; l < techMaxAll(id); l++) { const k = techCost(id, l).books; all += k; if (techTier(id, l).tier === 0 && TECH[id].req < 30) first += k; }
+    for (const id of TECH_IDS.filter(i => !TECH[i].mastery)) for (let l = 0; l < techMaxAll(id); l++) { const k = techCost(id, l).books; all += k; if (techTier(id, l).tier === 0 && TECH[id].req < 30) first += k; }
     expect(all / first).toBeGreaterThan(2.5);
     expect(all / first).toBeLessThan(4);
   });

@@ -77,7 +77,7 @@ describe('osiągnięcia długoterminowe i Sława kowala', () => {
   it('nowe osiągnięcia liczą wytopy Legendarne+, zadania, dni logowania i poziomy badań', () => {
     const { s } = makeGame(12);
     s.stats.leg = 12; s.stats.missions = 101; s.stats.days = 31;
-    s.tech.lv = { k_hart: 5, k_miech: 6 };
+    s.tech.lv = { k_hart: 10, k_miech: 12 }; // poziomy podzielone na pół liczą się jak dawne (5 + 6)
     expect(achReached(s, 'legendy')).toBe(2);
     expect(achReached(s, 'zadania')).toBe(2);
     expect(achReached(s, 'dni')).toBe(2);

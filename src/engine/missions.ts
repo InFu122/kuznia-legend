@@ -27,7 +27,7 @@ function available(s: GameState, scope: 'daily' | 'weekly'): MissionKind[] {
       case 'boss': return lezaOpen(s);
       case 'dung': return s.cleared[0];
       case 'equip': return s.forge.lvl < EQUIP_MISSION_MAX_FORGE;
-      case 'research': return s.forge.lvl >= TECH_UNLOCK_FORGE && TECH_IDS.some(id => !['max', 'tier', 'forge'].includes(techBlock(s, id) ?? ''));
+      case 'research': return s.forge.lvl >= TECH_UNLOCK_FORGE && TECH_IDS.some(id => !['max', 'tier', 'forge', 'branch'].includes(techBlock(s, id) ?? ''));
       case 'scroll': return skillsUnlocked(s) && s.scrolls > 0;
       default: return true;
     }

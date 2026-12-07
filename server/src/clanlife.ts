@@ -12,6 +12,7 @@
 // Skrzynia tygodnia i Kowal tygodnia: punkty aktywności członków w stanie klanu (`wk`), poprzedni zwycięzca w `top`.
 import { B, CLAN, CLAN_LEVELS, CLAN_WEEK, ORES, ORE_WANT, TECH, clanBossHp, clanBossOf, clanEmbOf, clanLevelOf, clanWeekGoal, type ClanWeekKind } from '../../src/data';
 import { attackLoot, clanAttackReward, clanBossChest, clanWeekChest, lastHitChest, type ServerReward } from '../../src/engine/clan';
+import { techMaxAll } from '../../src/engine/tech';
 import type { Reward, TechId } from '../../src/engine/types';
 import { clanOf, postClan } from './clan';
 import { raidBrief } from './raid';
@@ -202,7 +203,7 @@ function tkOf(raw: unknown): string {
   if (!m) return '';
   const T = TECH[m[1] as TechId];
   const lv = Number(m[2]);
-  return T && lv >= 1 && lv <= T.max ? `${m[1]}:${lv}` : '';
+  return T && lv >= 1 && lv <= techMaxAll(m[1] as TechId) ? `${m[1]}:${lv}` : '';
 }
 const techName = (tk: string) => { const [id, lv] = tk.split(':'); return `${TECH[id as TechId]?.n ?? 'Badanie'} → poz. ${lv}`; };
 const isTech = (h: HelpReq) => !!h.tk;

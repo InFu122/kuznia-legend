@@ -1,7 +1,7 @@
 // Stan gry do zrzutów Google Play: Akt IV, kuźnia 78, ekwipunek ze Smoczej Stali, chowańce i wierzchowce.
 // Uruchom: npx tsx tools/store/zrzuty/mkshow.ts NAZWA PLIK.json [dec]  (dec: nowy wytop czeka na decyzję)
 import { writeFileSync } from 'node:fs';
-import { ELEM_KEYS, FEATURE_IDS, OFFER_IDS, R, SLOTS, SLOT_ORDER, TECH_IDS, TUTORIAL } from '../../../src/data';
+import { ELEM_KEYS, FEATURE_IDS, OFFER_IDS, R, SLOTS, SLOT_ORDER, TECH, TECH_IDS, TUTORIAL } from '../../../src/data';
 import { CHANGELOG } from '../../../src/data/changelog';
 import { Game } from '../../../src/engine/game';
 import { newState } from '../../../src/engine/state';
@@ -48,7 +48,7 @@ function item(slot: SlotId, r: number, kind: number, q: number, ls: number, ore 
 }
 for (const sl of SLOT_ORDER) { const [r, kind, q, ls] = PICK[sl]; s.eq[sl] = item(sl, r, kind, q, ls); }
 s.runes = Object.fromEntries(SLOT_ORDER.map((sl, i) => [sl, 14 + (i % 4) * 2]));
-s.tech = { lv: Object.fromEntries(TECH_IDS.map((id, i) => [id, Math.max(0, techMax(id, FORGE) - (i % 3))])), cur: null };
+s.tech = { lv: Object.fromEntries(TECH_IDS.filter(id => !TECH[id].mastery).map((id, i) => [id, Math.max(0, techMax(id, FORGE) - (i % 3))])), cur: null, q: [] };
 const SK = ['oddech', 'kula', 'burza', 'okrzyk', 'tarcza', 'eliksir', 'krwawe', 'nova', 'deszcz'] as const;
 SK.forEach((id, i) => { s.skills.lv[id] = 14 - i; s.skills.cards[id] = 3; });
 s.pets = { salamandra: { lvl: 40, stars: 5 }, wilczek: { lvl: 40, stars: 4 }, kruk: { lvl: 32, stars: 3 }, zolw: { lvl: 30, stars: 3 }, gryfiatko: { lvl: 26, stars: 2 }, sowa: { lvl: 22, stars: 2 }, smoczek: { lvl: 12, stars: 1 } };

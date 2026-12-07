@@ -76,7 +76,7 @@ export function devMax(ctx: Ctx): void {
   for (const sl of SLOT_ORDER) s.eq[sl] = devItem(ctx, sl);
   s.pending = null;
   s.runes = Object.fromEntries(SLOT_ORDER.map(sl => [sl, B.RUNE_MAX]));
-  s.tech = { lv: Object.fromEntries(TECH_IDS.map(id => [id, techMaxAll(id)])), cur: null };
+  s.tech = { lv: Object.fromEntries(TECH_IDS.map(id => [id, techMaxAll(id)])), cur: null, q: [] };
   for (const id of SKILL_IDS) { s.skills.lv[id] = SKILL_MAX; s.skills.cards[id] = 0; }
   for (const id of PET_IDS) s.pets[id] = { lvl: COMPANION_MAX, stars: STARS_MAX };
   for (const id of MOUNT_IDS) s.mounts[id] = { lvl: COMPANION_MAX, stars: STARS_MAX };

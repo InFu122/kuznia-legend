@@ -2,7 +2,7 @@
 import { B, CLAN, R } from '../../src/data';
 import { upgradeTime } from '../../src/engine/forge';
 import { allMods, techMods } from '../../src/engine/mods';
-import { SAVE_VERSION, migrate } from '../../src/engine/state';
+import { SAVE_VERSION, TECH_SPLIT_VERSION, migrate } from '../../src/engine/state';
 import { computeStats, extraOf } from '../../src/engine/stats';
 import type { GameState, Item, SlotId } from '../../src/engine/types';
 import { verifySmelt } from '../../src/engine/verify';
@@ -132,6 +132,10 @@ function conflict(cur: ReturnType<typeof readSave>, now: number, force = false):
  * (np. z drugiego urządzenia), serwer zwraca konflikt razem ze swoim zapisem i klient wybiera nowszy.
  * Zapis, w którym numer wytopu się cofnął, przegrywa zawsze (`force`): wytopu nie da się powtórzyć.
  */
+/** Zapis ze starej aplikacji (wersja zapisu przed podziałem badań), gdy na serwerze jest już zapis nowej. */
+export const staleApp = (v: unknown, stored: unknown) =>
+  (typeof v === 'number' ? v : 1) < TECH_SPLIT_VERSION && (typeof stored === 'number' ? stored : 0) >= TECH_SPLIT_VERSION;
+
 export function rpcSavePut(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   const userId = userOf(ctx);
   if (payload.length > MAX_SAVE_BYTES) throw err('Zapis jest za duży.', INVALID);
@@ -155,6 +159,9 @@ export function rpcSavePut(ctx: nkruntime.Context, logger: nkruntime.Logger, nk:
   }
 
   const cur = readSave(nk, userId);
+  // Grudzień 2026: od wersji 14 poziomy badań są drobniejsze. Stara aplikacja po wczytaniu nowego zapisu źle by je odczytała
+  // (i oddała Księgi za „nadmiarowe” poziomy), więc gdy na serwerze jest już nowy zapis, stara wersja musi się zaktualizować.
+  if (cur && staleApp(raw.v, cur.value.state.v)) throw err('Zaktualizuj grę do najnowszej wersji, żeby zapisać postęp.', PRECONDITION);
   if (cur) {
     if (req.version === null || (typeof req.version === 'string' && req.version !== cur.version)) return conflict(cur, now);
     if (s.sx < (cur.value.state.sx || 0)) return conflict(cur, now, true);

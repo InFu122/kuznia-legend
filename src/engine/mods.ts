@@ -15,7 +15,7 @@ const emptyMods = (): Mods => ({
 /** Zsumowane efekty zbadanych technologii. */
 export function techMods(s: GameState): Mods {
   const m = emptyMods();
-  for (const id of TECH_IDS) m[TECH[id].eff] += techLvl(s, id) * TECH[id].per;
+  for (const id of TECH_IDS) { const T = TECH[id], v = techLvl(s, id) * T.per; m[T.eff] += v; if (T.eff2) m[T.eff2] += v; }
   return m;
 }
 

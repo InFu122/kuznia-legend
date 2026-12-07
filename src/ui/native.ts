@@ -28,7 +28,13 @@ export function upcoming(game: Game): { id: number; at: number; title: string; b
   const out: { id: number; at: number; title: string; body: string }[] = [];
   // Treści: krótko i konkretnie, co się stało; bez ponaglania i bez długich myślników.
   if (s.forge.up && s.forge.left > 0) out.push({ id: 1, at: s.forge.left / sp, title: 'Kuźnia ulepszona', body: `Kuźnia ma teraz ${s.forge.up}. poziom. Nowe wytopy dadzą mocniejszy ekwipunek.` });
-  if (s.tech.cur && s.tech.cur.left > 0) out.push({ id: 2, at: s.tech.cur.left / sp, title: 'Badanie ukończone', body: `${TECH[s.tech.cur.id].n} ma teraz ${(s.tech.lv[s.tech.cur.id] ?? 0) + 1}. poziom. Akademia czeka na kolejne badanie.` });
+  // Z kolejką: jedno powiadomienie, gdy skończy się ostatnie badanie z kolejki.
+  const q = s.tech.q ?? [];
+  if (s.tech.cur && s.tech.cur.left > 0) {
+    out.push(q.length
+      ? { id: 2, at: (s.tech.cur.left + q.reduce((a, e) => a + e.ms, 0)) / sp, title: 'Badania ukończone', body: 'Kolejka badań w Akademii jest pusta. Czas na kolejne badania.' }
+      : { id: 2, at: s.tech.cur.left / sp, title: 'Badanie ukończone', body: `${TECH[s.tech.cur.id].n} ma teraz ${(s.tech.lv[s.tech.cur.id] ?? 0) + 1}. poziom. Akademia czeka na kolejne badanie.` });
+  }
   if (s.hatch && s.hatch.left > 0) out.push({ id: 3, at: s.hatch.left / sp, title: 'Jajo się wykluło', body: 'Nowy chowaniec jest w zakładce Bohater.' });
   const cap = offlineCapMs(s);
   out.push({ id: 4, at: cap, title: 'Łupy za nieobecność są pełne', body: `Bohater zebrał limit łupów w krainie ${landDef(s.cur.land).n}. Odbierzesz je po powrocie do gry.` });

@@ -12,12 +12,16 @@ export type ElemKey = 'zar' | 'szron' | 'burz' | 'jad' | 'cien' | 'jasn';
 export type FoeType = 'Bestie' | 'Nieumarli' | 'Demony' | 'Smoki';
 export type SubId = 'crit' | 'critd' | 'spd' | 'ls' | 'dodge' | 'regen' | 'boss';
 export type Gender = 'm' | 'f' | 'p';
+/** Badanie w kolejce Akademii: opłacone przy dodaniu (anulowanie zwraca Księgi i złoto). */
+export interface TechQueued { id: TechId; books: number; gold: number; ms: number }
+
 export type TechId =
   | 'k_hart' | 'k_miech' | 'k_auto' | 'k_oszcz' | 'k_tanie'
   | 'w_ostrze' | 'w_pancerz' | 'w_precyzja' | 'w_pogromca'
   | 'e_kupiec' | 'e_gornik' | 'e_noc' | 'e_poszuk'
   | 't_hodowca' | 't_wylegarnia' | 't_wiez' | 't_stajnia'
-  | 'k_runy' | 'w_otchlan' | 'e_klucz' | 'e_zyla' | 't_gniazdo';
+  | 'k_runy' | 'w_otchlan' | 'e_klucz' | 'e_zyla' | 't_gniazdo'
+  | 'm_kucie' | 'm_walka' | 'm_ekonomia' | 'm_towarzysze';
 export type DungId = 'skarbiec' | 'sztolnia' | 'wieza' | 'leza' | 'oltarze' | 'kopalnia' | 'labirynt' | 'zbrojownia' | 'krypta' | 'sezon';
 export type SetId = 'lowca' | 'straz' | 'wicher' | 'nekro' | 'smok' | 'gwiazda';
 export type SkillId = 'deszcz' | 'tarcza' | 'okrzyk' | 'eliksir' | 'kula' | 'nova' | 'krwawe' | 'burza' | 'oddech';
@@ -139,7 +143,8 @@ export interface GameState {
   books: number;                              // Księgi Wiedzy
   uniq: Partial<Record<SetId, number>>;       // rudy unikalne
   uniqSel: SetId | null;
-  tech: { lv: Partial<Record<TechId, number>>; cur: { id: TechId; left: number; total: number } | null };
+  /** Badania: poziomy, trwające badanie i kolejka (opłacona przy dodaniu: Księgi, złoto i czas badania). */
+  tech: { lv: Partial<Record<TechId, number>>; cur: { id: TechId; left: number; total: number } | null; q: TechQueued[] };
   scrolls: number;                                     // Zwoje zaklęć
   skills: { lv: Partial<Record<SkillId, number>>; cards: Partial<Record<SkillId, number>>; eq: (SkillId | null)[] };
   eggs: number[];                                      // jaja według rzadkości 0–4

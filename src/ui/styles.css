@@ -851,24 +851,6 @@ a.linkbtn{display:inline-block}
 .di-stats .stat b{display:flex; align-items:center; min-height:22px}
 @media (max-width:360px){ .arena-banner{grid-template-columns:1fr auto} .ab-ic{display:none} }
 /* ---------- Nauka: wszystkie drzewka naraz ---------- */
-.tt-cols{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; align-items:start}
-.tt-col{position:relative; display:flex; flex-direction:column; gap:8px; align-items:stretch}
-.tt-col::before{content:""; position:absolute; left:50%; top:28px; bottom:20px; width:2px; translate:-1px 0; background:var(--rivet); z-index:0}
-.tt-h{position:relative; z-index:1; text-align:center; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--straw); font-weight:700; padding:4px 0; background:var(--plate)}
-.tnode{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px 7px; border-radius:12px; background:var(--plate-2); border:1px solid var(--rivet); color:var(--frost); font:inherit; cursor:pointer; min-width:0}
-.tnode .tn-n{font-size:11px; font-weight:600; line-height:1.15; text-align:center; max-width:100%; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; min-height:2.3em}
-.tnode .tn-l{font-size:11px; color:var(--ash); font-variant-numeric:tabular-nums}
-.tnode .tn-bar{display:block; width:70%; height:3px; border-radius:2px; background:#100c09; overflow:hidden}
-.tnode .tn-bar i{display:block; height:100%; background:var(--straw)}
-.tnode.on{border-color:var(--straw); box-shadow:0 0 0 1px var(--straw), 0 0 12px -2px rgba(231,190,98,.45)}
-.tnode.can::after{content:""; position:absolute; top:6px; right:6px; width:7px; height:7px; border-radius:50%; background:var(--good); box-shadow:0 0 6px var(--good)}
-.tnode.max{border-color:color-mix(in srgb, var(--straw) 55%, var(--rivet))}
-.tnode.max .tn-l{color:var(--straw); font-weight:700}
-.tnode.locked{opacity:.5}
-.tnode.locked img{filter:grayscale(1)}
-.tnode.busy{border-color:var(--ember)}
-.tnode.busy .tn-l{color:var(--ember); font-weight:700}
-.tech-detail .techs{margin-top:4px}
 /* ---------- test gry: aktualizacja, aplikacja, zgłoszenia ---------- */
 .app-actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
 .fb-text{width:100%; resize:vertical; min-height:110px; font:inherit; color:var(--frost); background:#100c09; border:1px solid var(--rivet); border-radius:10px; padding:10px; margin-top:6px}
@@ -1361,17 +1343,6 @@ a.linkbtn{display:inline-block}
 @keyframes coachTapDown{0%,100%{transform:translate(-12px, -26px) rotate(-14deg)} 42%,58%{transform:translate(0, -4px) rotate(-14deg) scale(.92)}}
 
 /* ---------- stopnie badań (II od kuźni 40, III od 100) ---------- */
-.tnode .tn-tier{position:absolute; top:5px; left:6px; font-style:normal; font-size:9.5px; font-weight:800; letter-spacing:.04em; color:var(--straw);
-  padding:0 4px; border-radius:6px; background:color-mix(in srgb, var(--straw) 16%, #100c09)}
-.tnode.wait{border-style:dashed}
-.tnode.wait .tn-l{color:var(--straw)}
-.tech-stages{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px}
-.tech-stages span{font-size:11.5px; padding:2px 8px; border-radius:999px; border:1px solid var(--rivet); color:var(--ash); background:#140f0c}
-.tech-stages span b{color:var(--frost)}
-.tech-stages span.done{border-color:color-mix(in srgb, var(--straw) 55%, var(--rivet)); color:var(--straw)}
-.tech-stages span.done b{color:var(--straw)}
-.tech-stages span.open{color:var(--frost)}
-.tech-stages span.shut{opacity:.6; border-style:dashed}
 
 /* ---------- układ „wariant B”: nagłówek, cel, dolny pasek z kowadłem i czatem, Menu ---------- */
 .app{padding-block:10px calc(var(--bottom-h, 150px) + 12px)}
@@ -1482,7 +1453,6 @@ a.linkbtn{display:inline-block}
 .dock-auto small{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px}
 .dock-auto.on small{font-weight:700}
 /* Nauka: wybrane badanie nad drzewkiem, przypięte u góry przy przewijaniu */
-.tech-detail{position:sticky; top:calc(env(safe-area-inset-top, 0px) + 6px); z-index:5; box-shadow:0 10px 24px rgba(0,0,0,.55)}
 .btn.wide{width:100%}
 /* Bohater: podzakładki z ikonkami, statystyki z pixelowymi ikonkami, sceny w nagłówkach */
 .seg.seg-ic button{display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 0 6px}
@@ -3507,3 +3477,62 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .dc-stats{grid-template-columns:repeat(3, 1fr)}
 .dc-stats .stat b{display:inline-flex; align-items:center; gap:5px}
 .dc-stats .dc-low{color:var(--blood, #ff6b6b)}
+
+/* Akademia (grudzień 2026): stół badań z kolejką, zakładki gałęzi i ścieżka badań */
+.ak-bench{margin-top:10px; padding:10px; border-radius:12px; background:linear-gradient(180deg,#2a211a,#1d1611); border:1px solid var(--rivet)}
+.ak-bench > .sub:first-child{margin:0}
+.ak-now{display:flex; align-items:center; gap:10px}
+.ak-now .cmain{flex:1; min-width:0}
+.ak-now .bar{margin:5px 0 3px}
+.ak-now .bar i{background:linear-gradient(90deg, color-mix(in srgb, var(--bc) 70%, #000), var(--bc))}
+.ak-ic{position:relative; flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--bc) 30%, transparent), #17110d 75%); border:1px solid color-mix(in srgb, var(--bc) 55%, var(--rivet))}
+.ak-ic.big{width:52px; height:52px}
+.ak-tier{position:absolute; left:-4px; bottom:-5px; font-style:normal; font-size:9.5px; font-weight:800; letter-spacing:.04em; color:var(--straw-ink); background:var(--straw); border-radius:5px; padding:0 3px; line-height:13px}
+.ak-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.ak-top b{font-weight:700; font-size:15px; min-width:0}
+.ak-lv{font-size:12px; color:var(--ash); font-variant-numeric:tabular-nums; white-space:nowrap}
+.ak-q{display:flex; align-items:center; gap:6px; margin-top:10px; flex-wrap:wrap}
+.ak-ql{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--straw); font-weight:700; margin-right:2px}
+.ak-qs{display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:38px; height:32px; padding:0 8px; border-radius:9px; border:1px dashed var(--rivet); color:var(--ash); font:inherit; font-size:12px; font-weight:600; background:none}
+.ak-qs.on{border-style:solid; border-color:color-mix(in srgb, var(--straw) 45%, var(--rivet)); color:var(--frost); background:var(--plate-2); cursor:pointer}
+.ak-qs.ask{border-color:var(--blood); color:var(--blood)}
+.ak-qhint{font-size:12px; margin-top:6px}
+.ak-src{font-size:12px; margin-top:8px}
+.ak-tabs{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin:-2px -2px 10px}
+.ak-tab{display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px 6px; border-radius:10px; border:1px solid var(--rivet); background:var(--plate-2); color:var(--ash); font:inherit; font-size:12px; font-weight:700; cursor:pointer; position:relative; min-width:0}
+.ak-tab span{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ak-tab small{font-size:11px; font-weight:600; font-variant-numeric:tabular-nums}
+.ak-tab.on{color:var(--frost); border-color:var(--tc); background:linear-gradient(180deg, color-mix(in srgb, var(--tc) 22%, var(--plate-2)), var(--plate-2)); box-shadow:0 0 12px -4px var(--tc)}
+.ak-tab.on small{color:var(--tc)}
+.ak-tab.can::after{content:""; position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:var(--good); box-shadow:0 0 6px var(--good)}
+.ak-prog{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ash); margin-bottom:8px}
+.ak-prog span{white-space:nowrap}
+.ak-bar{display:block; height:4px; border-radius:2px; background:#100c09; overflow:hidden; margin-top:4px}
+.ak-bar.wide{flex:1; margin:0; height:6px; border-radius:3px}
+.ak-bar i{display:block; height:100%; background:var(--bc, var(--straw))}
+.ak-path{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; position:relative}
+.ak-path::before{content:""; position:absolute; left:22px; top:20px; bottom:40px; width:2px; translate:-1px 0; background:linear-gradient(180deg, var(--bc), var(--rivet) 70%); opacity:.6}
+.ak-node{position:relative; display:flex; align-items:center; gap:10px; padding:9px 10px 9px 0; border-radius:12px}
+.ak-node .ak-ic{z-index:1}
+.ak-main{flex:1; min-width:0}
+.ak-pend{font-size:11px; font-weight:700; color:var(--ember); margin-top:3px}
+.ak-eff{font-size:13px; color:var(--frost); margin-top:3px; line-height:1.3}
+.ak-eff em{font-style:normal; color:var(--good); font-weight:700}
+.ak-cost{font-size:12px; color:var(--ash); margin-top:3px; font-variant-numeric:tabular-nums}
+.ak-node .btn{flex:none; min-width:92px}
+.ak-node.can{background:linear-gradient(90deg, transparent 22px, color-mix(in srgb, var(--bc) 9%, transparent) 60px)}
+.ak-node.can .ak-ic::after{content:""; position:absolute; top:-3px; right:-3px; width:9px; height:9px; border-radius:50%; background:var(--good); box-shadow:0 0 6px var(--good)}
+.ak-node.max .ak-ic{border-color:var(--straw); box-shadow:0 0 10px -3px var(--straw)}
+.ak-node.max .ak-lv{color:var(--straw); font-weight:700}
+.ak-node.max .ak-bar i{background:var(--straw)}
+.ak-stamp{flex:none; min-width:92px; text-align:center; font-family:var(--f-display); font-size:18px; color:var(--straw); rotate:-6deg; opacity:.9}
+.ak-node.busy .ak-ic{border-color:var(--ember); box-shadow:0 0 10px -3px var(--ember)}
+.ak-node.locked, .ak-node.wait{opacity:.55}
+.ak-node.locked img{filter:grayscale(1)}
+.ak-node.mastery{margin-top:4px; padding:12px 10px 10px 0; border-top:1px dashed var(--rivet); border-radius:0}
+.ak-node.mastery .ak-ic{border-color:var(--straw); background:radial-gradient(circle at 50% 40%, rgba(231,190,98,.35), #17110d 75%)}
+.ak-node.mastery .ak-top{flex-wrap:wrap; row-gap:0}
+.ak-node.mastery b{color:var(--straw); font-family:var(--f-display); font-size:17px; font-weight:500}
+.ak-eff em small{font-size:11px; font-weight:600; color:var(--ash)}
+.ak-node.mastery.locked{opacity:.75}
+.ak-node.mastery.locked img{filter:none}

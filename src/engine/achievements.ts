@@ -1,5 +1,5 @@
 // Osiągnięcia i Kolekcja Kowala. Postęp liczy się z liczników gry; nagrody to zasoby (bez Klejnotów).
-import { ABYSS_FROM, ACHIEVEMENTS, ACH_IDS, ORES, RAR, SLOTS, SLOT_ORDER, type AchId, achFame, rRank } from '../data';
+import { ABYSS_FROM, ACHIEVEMENTS, ACH_IDS, ORES, RAR, SLOTS, SLOT_ORDER, TECH, TECH_IDS, type AchId, achFame, rRank } from '../data';
 import { toast, type Ctx } from './context';
 import { goldWaveOf } from './formulas';
 import { grant } from './reward';
@@ -51,7 +51,8 @@ export function achValue(s: GameState, id: AchId): number {
     case 'runy': return Object.values(s.runes || {}).reduce((a: number, b) => a + (b ?? 0), 0);
     case 'towarzysze': return Object.keys(s.pets).length + Object.keys(s.mounts).length;
     case 'legendy': return s.stats.leg || 0;
-    case 'nauka': return Object.values(s.tech.lv || {}).reduce((a: number, b) => a + (b ?? 0), 0);
+    // Poziomy liczone w dawnych jednostkach (badania z `split` mają drobniejsze poziomy), bez Mistrzostwa.
+    case 'nauka': return Math.floor(TECH_IDS.reduce((a, id) => a + (TECH[id].mastery ? 0 : (s.tech.lv?.[id] ?? 0) / (TECH[id].split ?? 1)), 0));
     case 'zadania': return s.stats.missions || 0;
     case 'dni': return s.stats.days || 0;
   }

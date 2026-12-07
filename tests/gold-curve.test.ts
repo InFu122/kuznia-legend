@@ -55,10 +55,11 @@ describe('krzywa złota', () => {
 });
 
 describe('premie do złota (listopad 2026)', () => {
-  it('Kupiec: +2,5% na poziom, najwyżej +25%', () => {
-    expect(TECH.e_kupiec.per).toBe(2.5);
+  it('Kupiec: najwyżej +25% (grudzień 2026: 20 poziomów po +1,25%)', () => {
+    expect(TECH.e_kupiec.per).toBe(1.25);
     expect(TECH.e_kupiec.per * TECH.e_kupiec.max).toBe(25);
-    expect(techText('e_kupiec', 3)).toBe('+7,5% złota z walki i sprzedaży');
+    expect(techText('e_kupiec', 6)).toBe('+7,5% złota z walki i sprzedaży');
+    expect(techText('e_kupiec', 1)).toBe('+1,25% złota z walki i sprzedaży');
   });
 
   it('Kruk: premia do złota najwyżej 10%, także z Więzią', () => {
@@ -68,7 +69,7 @@ describe('premie do złota (listopad 2026)', () => {
     const { s } = makeGame();
     s.pets.kruk = { lvl: COMPANION_MAX, stars: STARS_MAX };
     s.petSel = 'kruk';
-    s.tech.lv.t_wiez = 10;
+    s.tech.lv.t_wiez = 20;
     expect(allMods(s).goldPct).toBe(PET_GOLD_MAX);
     // Inne cechy bez limitu
     expect(petTraitValue('zolw', COMPANION_MAX, STARS_MAX)).toBeGreaterThan(PET_GOLD_MAX);

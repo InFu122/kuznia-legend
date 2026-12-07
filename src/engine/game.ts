@@ -12,7 +12,7 @@ import { itemName, type AwStat } from './formulas';
 import { setAwakening } from './legend';
 import { devFinish, devForge, devLand, devMax, devResources } from './dev';
 import { allMods, techKey } from './mods';
-import { startResearch, tickResearch } from './tech';
+import { cancelQueued, startResearch, tickResearch } from './tech';
 import { checkUnlocks, isUnlocked, seenFeature } from './unlocks';
 import { applyOffline } from './offline';
 import { mulberry32, type Rng } from './rng';
@@ -106,7 +106,7 @@ export class Game {
     const ctx = this.ctx;
     const ms = realMs * ctx.s.speed;
     if (tickForge(ctx, ms)) this.changed();
-    if (tickResearch(ctx, ms)) this.changed();
+    if (tickResearch(ctx, ms).length) this.changed();
     if (tickHatch(ctx, ms)) this.changed();
     if (tutTick(ctx)) this.changed();
     if (ctx.s.auto && ctx.s.forge.lvl >= B.AUTO_FORGE_LVL && !this.uiBusy) {
@@ -357,8 +357,16 @@ export class Game {
   upgradeCost(): number { return upgradeCost(this.s, this.s.forge.lvl + 1); }
   upgradeTime(): number { return upgradeTime(this.s, this.s.forge.lvl + 1); }
   research(id: TechId): boolean {
+    const queued = !!this.s.tech.cur;
     const ok = startResearch(this.ctx, id);
-    if (ok) toast(this.ctx, `Badanie rozpoczęte: ${TECH[id].n}`);
+    if (ok) toast(this.ctx, queued ? `Dodano do kolejki: ${TECH[id].n}` : `Badanie rozpoczęte: ${TECH[id].n}`);
+    this.changed();
+    return ok;
+  }
+  /** Usuwa badanie z kolejki (z dalszymi poziomami tego samego badania), zwraca Księgi i złoto. */
+  cancelResearch(i: number): boolean {
+    const ok = cancelQueued(this.ctx, i);
+    if (ok) toast(this.ctx, 'Usunięto z kolejki. Księgi i złoto wróciły.');
     this.changed();
     return ok;
   }

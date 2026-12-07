@@ -16,9 +16,10 @@ describe('technologie', () => {
     expect(g.research('w_ostrze')).toBe(true);
     expect(s.books).toBe(0);
     expect(s.gold).toBe(0);
-    expect(techBlock(s, 'w_pancerz')).toBe('busy');
-    expect(tickResearch(ctx, c.ms - 1, true)).toBe(false);
-    expect(tickResearch(ctx, 1, true)).toBe(true);
+    // Gdy trwa badanie, kolejne trafiają do kolejki — tu brakuje już Ksiąg.
+    expect(techBlock(s, 'w_pancerz')).toBe('books');
+    expect(tickResearch(ctx, c.ms - 1, true)).toEqual([]);
+    expect(tickResearch(ctx, 1, true)).toEqual(['w_ostrze']);
     expect(s.tech.lv.w_ostrze).toBe(1);
     expect(techMods(s).dmgPct).toBe(TECH.w_ostrze.per);
   });
@@ -30,7 +31,7 @@ describe('technologie', () => {
     s.forge.lvl = 30;
     s.tech.lv.w_ostrze = TECH.w_ostrze.max;
     expect(techBlock(s, 'w_ostrze')).toBe('tier'); // II stopień od 40. poziomu kuźni
-    for (const id of TECH_IDS) if (id !== 'w_ostrze') expect(techBlock(s, id)).toBe(TECH[id].req > 30 ? 'forge' : null);
+    for (const id of TECH_IDS) if (id !== 'w_ostrze') expect(techBlock(s, id)).toBe(TECH[id].mastery ? 'branch' : TECH[id].req > 30 ? 'forge' : null);
     s.forge.lvl = 200;
     s.tech.lv.w_ostrze = techMaxAll('w_ostrze');
     expect(techBlock(s, 'w_ostrze')).toBe('max');
@@ -48,7 +49,7 @@ describe('technologie', () => {
 
   it('Cech kowali obniża koszt ulepszenia kuźni', () => {
     const { ctx, s } = makeGame();
-    s.tech.lv.k_tanie = 5;
+    s.tech.lv.k_tanie = 10; // 10 × 2% (grudzień 2026: dawniej 5 × 4%)
     s.gold = 1000;
     startUpgrade(ctx);
     expect(s.gold).toBe(1000 - Math.round(upCost(2) * 0.8));
@@ -105,20 +106,20 @@ describe('gałąź Towarzysze', () => {
     const { extraOf } = await import('../src/engine/stats');
     const { s, ctx } = makeGame(5);
     s.maxLand = PETS_UNLOCK_LAND; s.eggs[1] = 2;
-    s.tech.lv.t_wylegarnia = 10;
+    s.tech.lv.t_wylegarnia = 20; // grudzień 2026: 20 poziomów po 2,5% (dawniej 10 po 5%)
     expect(startHatch(ctx, 1)).toBe(true);
     expect(s.hatch!.total).toBe(HATCH_MS[1] * 0.5);
     const full = upgradeCost('pet', 'wilczek' as never, 10);
-    s.tech.lv.t_stajnia = 5;
+    s.tech.lv.t_stajnia = 10;
     expect(upgradeCost('pet', 'wilczek' as never, 10, s)).toBe(Math.round(full * 0.8));
     s.pets = { wilczek: { lvl: 5, stars: 1 } } as never; s.petSel = 'wilczek' as never;
     s.mounts = { kon: { lvl: 5, stars: 0 } } as never; s.mountSel = 'kon' as never;
     const atk0 = extraOf(s).pet!.atk, m0 = mountBonus(s).dmg;
-    s.tech.lv.t_wiez = 10;
+    s.tech.lv.t_wiez = 20;
     expect(extraOf(s).pet!.atk).toBeCloseTo(atk0 * 1.2);
     expect(mountBonus(s).dmg).toBeGreaterThan(m0);
     expect(allMods(s).eggPct).toBe(0);
-    s.tech.lv.t_hodowca = 10;
+    s.tech.lv.t_hodowca = 20;
     expect(allMods(s).eggPct).toBe(100);
   });
 });

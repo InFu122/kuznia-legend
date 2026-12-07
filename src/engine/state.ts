@@ -1,5 +1,5 @@
 import { unlockedNow } from './unlocks';
-import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, SKILL_SLOTS, SKINS, TECH, TUTORIAL, type AchId, type FrameId, type SkinId, rRank } from '../data';
+import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, SKILL_SLOTS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type SkinId, rRank } from '../data';
 import { awakeningFor, normAwakening, oldAwakening } from './formulas';
 import { techCost, techMaxAll } from './tech';
 import type { Battle, DungId, Fx, GameState, TechId } from './types';
@@ -16,9 +16,13 @@ import type { Battle, DungId, Fx, GameState, TechId } from './types';
  * 9 — Klejnoty, sklep, Przepustka Kowala, wzmocnienia z reklam, przyspieszenia kuźni,
  * 10 — Dziedzictwo (pokolenie, Gwiazdy Mistrza, Pamiątka Rodu),
  * 11 — runy slotów,
- * 12 — osiągnięcia i Kolekcja Kowala.
+ * 12 — osiągnięcia i Kolekcja Kowala,
+ * 13 — (bez zmian w poziomach badań),
+ * 14 — badania podzielone na drobniejsze poziomy (TECH.split), kolejka badań i Mistrzostwo gałęzi.
  */
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
+/** Od tej wersji zapisu poziomy badań z `split` liczą się w nowych (drobniejszych) jednostkach. */
+export const TECH_SPLIT_VERSION = 14;
 
 function newDungeons(): GameState['dungeons'] {
   const d = {} as GameState['dungeons'];
@@ -33,7 +37,7 @@ export function newState(now: number): GameState {
     cur: { land: 0, stage: 1, wave: 1 }, maxLand: 0, frontStage: 1, cleared: LANDS.map(() => false), bestG: 0,
     auto: false, autoStop: 0, oreSel: 1, elSel: null, autoEl: null,
     smith: { fame: 0, sent: [], log: [], v: 1 },
-    dungeons: newDungeons(), books: 0, uniq: {}, uniqSel: null, tech: { lv: {}, cur: null },
+    dungeons: newDungeons(), books: 0, uniq: {}, uniqSel: null, tech: { lv: {}, cur: null, q: [] },
     scrolls: 0, skills: { lv: {}, cards: {}, eq: Array(SKILL_SLOTS).fill(null) },
     eggs: [0, 0, 0, 0, 0], hatch: null, pets: {}, petSel: null,
     saddles: 0, mounts: {}, mountSel: null, stones: 0, seals: 0, found: [],
@@ -78,12 +82,37 @@ function capTech(s: GameState): void {
     for (let l = max; l < lv; l++) s.books += techCost(id, l).books;
     s.tech.lv[id] = max;
   }
+  // Kolejka ponad limit poziomów: zwrot zapłaconych Ksiąg i złota.
+  const q = s.tech.q ?? [];
+  const keep: typeof q = [];
+  for (const e of q) {
+    const pend = (s.tech.lv[e.id] ?? 0) + (s.tech.cur?.id === e.id ? 1 : 0) + keep.filter(x => x.id === e.id).length;
+    if (pend < techMaxAll(e.id)) keep.push(e); else { s.books += e.books; s.gold += e.gold; }
+  }
+  s.tech.q = keep;
   const cur = s.tech.cur;
   if (cur && TECH[cur.id] && (s.tech.lv[cur.id] ?? 0) >= techMaxAll(cur.id)) {
     const c = techCost(cur.id, techMaxAll(cur.id));
     s.books += c.books;
     s.gold += c.gold;
     s.tech.cur = null;
+  }
+  // Kolejka bez trwającego badania: pierwsze z kolejki rusza od razu.
+  if (!s.tech.cur && s.tech.q.length) { const [e, ...rest] = s.tech.q; s.tech.cur = { id: e.id, left: e.ms, total: e.ms }; s.tech.q = rest; }
+}
+
+/**
+ * Grudzień 2026: badania z `split` mają `split` razy więcej poziomów o tyle samo słabszych — poziomy ze starego zapisu
+ * mnożą się, więc efekt zostaje ten sam. Trwające badanie dawnego poziomu n+1 to nowe poziomy k·n+1 … k·n+k:
+ * wszystkie oprócz ostatniego wliczają się od razu, a ostatni kończy się po pozostałym czasie (Księgi już zapłacone).
+ */
+function splitTech(s: GameState): void {
+  for (const id of Object.keys(TECH) as TechId[]) {
+    const k = TECH[id].split ?? 1;
+    if (k === 1) continue;
+    const lv = s.tech.lv[id] ?? 0;
+    const cur = s.tech.cur?.id === id;
+    if (lv > 0 || cur) s.tech.lv[id] = lv * k + (cur ? k - 1 : 0);
   }
 }
 
@@ -100,7 +129,10 @@ export function migrate(raw: unknown, now: number): GameState {
   out.stats = Object.assign(fresh.stats, isObj(raw.stats) ? raw.stats : {});
   out.tech = Object.assign(fresh.tech, isObj(raw.tech) ? raw.tech : {});
   if (!isObj(out.tech.lv)) out.tech.lv = {};
+  if (out.tech.cur && !TECH[out.tech.cur.id]) out.tech.cur = null;
+  out.tech.q = Array.isArray(out.tech.q) ? out.tech.q.filter(e => isObj(e) && !!TECH[e.id] && [e.books, e.gold, e.ms].every(n => typeof n === 'number' && n >= 0)).slice(0, TECH_QUEUE) : [];
   if (typeof out.books !== 'number') out.books = 0;
+  if ((typeof raw.v === 'number' ? raw.v : 1) < TECH_SPLIT_VERSION) splitTech(out);
   capTech(out);
   const dungeons = isObj(raw.dungeons) ? raw.dungeons : {};
   out.dungeons = fresh.dungeons;
