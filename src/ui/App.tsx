@@ -27,6 +27,7 @@ import { B, FEATURES, FEATURE_IDS, ORES, logList, type FeatureId } from '../data
 import { getLang } from '../i18n/core';
 import { gearHint, tutStep } from '../engine/tutorial';
 import { bossWaiting } from '../engine/combat';
+import { researchIdle } from '../engine/tech';
 import { play, setSound, unlockAudio } from './sound';
 import { initMusic, kickMusic, moodOf, onTrackEnd, setMood, setMusic, setTrack } from './music';
 import { NoteIcon } from './MusicSheet';
@@ -191,6 +192,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   const nav = NAV_OF[tab];
   const goNav = (n: Nav) => {
     if (n === 'menu') { open({ kind: 'menu' }); return; }
+    if (n === 'nauka' && !game.unlocked('nauka')) { open({ kind: 'locked', id: 'nauka' }); return; }
     if (n === 'przygoda') { goTab(lastAdv.current); return; }
     goTab(n);
   };
@@ -349,7 +351,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
           {tab === 'kuznia' && <ForgeDock game={game} onElem={() => open({ kind: 'mix', what: 'el' })} onUniq={() => open({ kind: 'mix', what: 'set' })} onPick={() => open({ kind: 'ores' })} onDecide={() => open({ kind: 'decide' })} onAuto={() => open({ kind: 'auto' })} />}
           <nav class="tabs-in" aria-label="Zakładki">
             {NAVS.map(([id, n]) => {
-              const locked = id === 'bohater' ? !game.unlocked('bohater') : id === 'przygoda' ? !game.unlocked('krainy') && !game.unlocked('lochy') : false;
+              const locked = id === 'bohater' ? !game.unlocked('bohater') : id === 'przygoda' ? !game.unlocked('krainy') && !game.unlocked('lochy') : id === 'nauka' ? !game.unlocked('nauka') : false;
               const on = id === 'menu' ? nav === 'menu' || modal?.kind === 'menu' : nav === id;
               return (
                 <button key={id} data-tab={id} class={`tab tab-${id}${on ? ' on' : ''}${locked ? ' locked' : ''}`} aria-current={on && id !== 'menu' ? 'page' : undefined}
@@ -358,6 +360,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
                   {id === 'kuznia' && nav !== 'kuznia' && forgeTodo(game) && <i class="tab-dot" aria-label="znaleziska czekają" />}
                   {id === 'bohater' && nav !== 'bohater' && !locked && heroAny(game) && <i class="tab-dot" aria-label="coś do otwarcia" />}
                   {id === 'przygoda' && tab !== 'lochy' && game.eventTodo() > 0 && <i class="tab-dot" aria-label="nagrody wydarzenia do odebrania" />}
+                  {id === 'nauka' && nav !== 'nauka' && !locked && researchIdle(game.s) && <i class="tab-dot" aria-label="można zacząć badanie" />}
                   {id === 'menu' && (mt.n > 0 ? <i class="tab-num">{mt.n > 99 ? '99+' : mt.n}</i> : mt.dot && <i class="tab-dot" aria-label="w menu coś do odebrania" />)}
                 </button>
               );

@@ -1396,7 +1396,7 @@ a.linkbtn{display:inline-block}
 /* dolny pasek: kowadło (tylko w Kuźni), czat i cztery zakładki */
 .tabs{background:#1a140f}
 .tabs-wrap{max-width:560px; margin:0 auto}
-.tabs .tabs-in{max-width:none; grid-template-columns:repeat(4, minmax(0,1fr))}
+.tabs .tabs-in{max-width:none; grid-template-columns:repeat(5, minmax(0,1fr))}
 .tab{min-height:58px; padding:6px 0 8px; font-size:12px}
 .tab .tab-ic{display:grid; place-items:center; width:54px; height:30px; border-radius:15px; transition:background .15s}
 .tab.on .tab-ic{background:color-mix(in srgb, var(--straw) 18%, transparent)}

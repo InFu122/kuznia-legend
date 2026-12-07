@@ -295,4 +295,5 @@ export const extra: Dict = {
   '+{0}% złota': '+{0}% gold',
   'Wywerna Gromu': 'Thunder Wyvern',
   'Działają tak samo, tylko zamrożenie i ogłuszenie ({0}, {1}) trwają o połowę krócej.': 'They work the same, only freezes and stuns ({0}, {1}) last half as long.',
+  'można zacząć badanie': 'research can be started',
 };

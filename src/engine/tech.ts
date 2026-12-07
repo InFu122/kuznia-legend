@@ -139,6 +139,9 @@ export function techBlock(s: GameState, id: TechId): TechBlock {
   return null;
 }
 
+/** Nauka stoi: nic się nie bada, a na któreś badanie już stać (kropka na przycisku Nauki). */
+export const researchIdle = (s: GameState) => !s.tech.cur && TECH_IDS.some(id => !techBlock(s, id));
+
 /** Bada kolejny poziom albo — gdy trwa inne badanie — dodaje go do kolejki. Księgi i złoto płaci się od razu. */
 export function startResearch(ctx: Ctx, id: TechId): boolean {
   const s = ctx.s;

@@ -13,13 +13,13 @@ import { resUrl } from '../art/render';
 import { Px } from './Px';
 import { LockIcon, TabIcon, type Tab } from './icons';
 import { toast } from '../engine/context';
-import { fmt, tfmt } from './format';
+import { tfmt } from './format';
 
 /** Funkcje tylko z serwerem (klan, czat, ranking) w wersji bez serwera. */
 const onlineOnly = (n: string) => `${n} działa tylko w grze połączonej z serwerem (aplikacja na telefonie). Ta wersja gra bez serwera.`;
 
 /** Funkcje, które mieszkają w Menu (znaczek „nowe” na przycisku Menu). */
-const MENU_FEATURES: FeatureId[] = ['nauka', 'zadania', 'klan', 'sklep', 'czat'];
+const MENU_FEATURES: FeatureId[] = ['zadania', 'klan', 'sklep', 'czat'];
 
 const giftWaiting = (game: Game) => game.shopNow.gift !== game.shopNow.day;
 const passWaiting = (game: Game) => {
@@ -86,7 +86,6 @@ export function MenuView({ game, close, goTab }: { game: Game; close: () => void
       tiles.push({ ...t, d: unlockWhen(id), badge: 0, dot: false, fresh: false, locked: true, prog: now / Math.max(1, goal), next: id === next, go: show({ kind: 'locked', id }) });
     } else tiles.push(t);
   };
-  add('nauka', { key: 'nauka', n: 'Nauka', d: `Księgi: ${fmt(s.books)}`, ic: <Px src={resUrl('ksiega')} size={36} />, go: view('nauka'), fresh: s.unlNew.includes('nauka'), attrs: { 'data-tab': 'nauka' } });
   {
     const n = game.unlocked('zadania') ? game.claimable() : 0;
     add('zadania', { key: 'zadania', n: 'Zadania', d: n ? `${n} do odebrania` : 'dzienne i tygodniowe', ic: <Px src={resUrl('trofeum')} size={36} />, go: seen('zadania', show({ kind: 'missions' })), badge: n, fresh: s.unlNew.includes('zadania'), attrs: { 'data-btn': 'zadania' } });
