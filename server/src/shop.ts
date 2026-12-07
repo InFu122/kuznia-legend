@@ -12,6 +12,7 @@ import { AD, AD_BUFFS, GEM_PACKS, GEM_SHOP, OFFERS, OFFER_PRODUCTS, PASS, adMax,
 import { offerBlock, offerDupReward, offerForProduct, offerReward } from '../../src/engine/offers';
 import { upgradeTime } from '../../src/engine/forge';
 import { techKey } from '../../src/engine/mods';
+import { techSlotNext } from '../../src/engine/tech';
 import {
   buffUntil, gemItemBlock, gemItemReward, giftReward, newShop, packReward, passUnclaimed, passUpdate, shopToday,
   type PassTrack, type ShopState,
@@ -268,6 +269,23 @@ export function rpcSpeedup(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk
     boost = { lvl, ms: b[String(lvl)] };
   }
   return JSON.stringify(view(nk, userId, now, { boost, techDone: what === 'tech', cost }));
+}
+
+/**
+ * Kolejne miejsce w kolejce badań za Klejnoty (na zawsze, po kolei: drugie 150, trzecie 500). Kupione miejsca są na liście
+ * `once` (shop/iap), którą serwer wpisuje do każdego zapisu — save_put odrzuca kolejkę dłuższą niż wykupiona.
+ */
+export function rpcTechSlot(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
+  const userId = userOf(ctx);
+  const now = Date.now();
+  const next = techSlotNext({ shop: { once: readIap(nk, userId).once } } as GameState);
+  if (!next) throw err('Wszystkie miejsca w kolejce są już kupione.', PRECONDITION);
+  spendGems(nk, userId, next.gems, `kolejka badań: ${next.id}`);
+  updateObject<Iap>(nk, 'shop', 'iap', userId, cur => {
+    const once = (cur && cur.once) || [];
+    return once.includes(next.id) ? null : { ...(cur || {}), once: once.concat(next.id) };
+  }, perm);
+  return JSON.stringify(view(nk, userId, now));
 }
 
 /**

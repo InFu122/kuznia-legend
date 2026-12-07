@@ -4,13 +4,13 @@ import { resUrl, techUrl } from '../../art/render';
 import { Costs, Px } from '../Px';
 import type { Game } from '../../engine/game';
 import {
-  branchBaseDone, branchPct, masteryOf, nextTier, techBlock, techCost, techLvl, techMax, techNext, techPending, techText, techTier, techValue, type TechBlock,
+  branchBaseDone, branchPct, masteryOf, nextTier, techBlock, techCost, techLvl, techMax, techNext, techPending, techSlots, techText, techTier, techValue, type TechBlock,
 } from '../../engine/tech';
 import type { TechId } from '../../engine/types';
 import { fmt, tfmt } from '../format';
 import { booksShort } from '../texts';
 import { Res } from '../RewardIcons';
-import { AdUpButton, SpeedupButton } from './Shop';
+import { AdUpButton, SpeedupButton, TechSlotButton } from './Shop';
 import { ClanHelpLine } from './ClanLife';
 
 /** Kolor gałęzi: ramki ikon, paski i zakładki (jak tła ikon badań). */
@@ -84,6 +84,7 @@ function Bench({ game }: { game: Game }) {
   const cur = s.tech.cur;
   const q = s.tech.q ?? [];
   const [ask, setAsk] = useState<number | null>(null);
+  const slots = techSlots(s);
   // Poziomy badań w kolejce: kolejne po trwającym i wcześniejszych wpisach tego samego badania.
   const lvOf = (i: number) => techLvl(s, q[i].id) + (cur?.id === q[i].id ? 1 : 0) + q.slice(0, i).filter(e => e.id === q[i].id).length + 1;
   return (
@@ -105,7 +106,7 @@ function Bench({ game }: { game: Game }) {
       ) : <p class="sub">Stół badań jest wolny. Wybierz badanie poniżej.</p>}
       <div class="ak-q" aria-label="Kolejka badań">
         <span class="ak-ql">Kolejka</span>
-        {Array.from({ length: TECH_QUEUE }, (_, i) => q[i] ? (
+        {Array.from({ length: TECH_QUEUE }, (_, i) => i >= slots ? <TechSlotButton key={i} game={game} i={i} /> : q[i] ? (
           <button key={i} class={`ak-qs on${ask === i ? ' ask' : ''}`} onClick={() => { if (ask === i) { game.cancelResearch(i); setAsk(null); } else setAsk(i); }}
             aria-label={`${TECH[q[i].id].n}, poziom ${lvOf(i)}`}>
             <Px src={techUrl(q[i].id)} size={20} />
@@ -113,7 +114,10 @@ function Bench({ game }: { game: Game }) {
           </button>
         ) : <span key={i} class="ak-qs" aria-hidden="true">+</span>)}
       </div>
-      <p class="sub ak-qhint">{cur ? 'Gdy trwa badanie, kolejne trafiają do kolejki i ruszają same, także gdy nie grasz. Księgi i złoto płacisz od razu, a usunięcie z kolejki je zwraca.' : 'Gdy trwa badanie, kolejne trafiają do kolejki i ruszają same, także gdy nie grasz.'}</p>
+      <p class="sub ak-qhint">
+        {cur ? 'Gdy trwa badanie, kolejne trafiają do kolejki i ruszają same, także gdy nie grasz. Księgi i złoto płacisz od razu, a usunięcie z kolejki je zwraca.' : 'Gdy trwa badanie, kolejne trafiają do kolejki i ruszają same, także gdy nie grasz.'}
+        {slots < TECH_QUEUE && <> Pierwsze miejsce w kolejce jest za darmo, kolejne kupisz na zawsze za Klejnoty.</>}
+      </p>
     </div>
   );
 }

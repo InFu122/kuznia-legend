@@ -114,3 +114,22 @@ describe('oferty specjalne na serwerze', () => {
     expect(buy('t3')).toMatchObject({ given: 1, offer: 'r_srebro' }); // zakup dokańczany bez wskazania
   });
 });
+
+describe('miejsca w kolejce badań na serwerze', () => {
+  const ctx = { userId: 'p1', username: 'p1', env: {} };
+  it('kupuje po kolei za Klejnoty z portfela i zapisuje na liście jednorazowych zakupów', () => {
+    const { nk, store, wallet } = makeNk();
+    player(store, 20, {});
+    wallet.gems = 640;
+    const r1 = JSON.parse(g.rpcTechSlot(ctx, log, nk, '{}')) as { gems: number; shop: { once: string[] } };
+    expect(wallet.gems).toBe(490);
+    expect(r1.shop.once).toEqual(['kolejka2']);
+    expect(() => g.rpcTechSlot(ctx, log, nk, '{}')).toThrow(/Klejnotów/);
+    expect(wallet.gems).toBe(490);
+    wallet.gems = 500;
+    const r2 = JSON.parse(g.rpcTechSlot(ctx, log, nk, '{}')) as { shop: { once: string[] } };
+    expect(r2.shop.once).toEqual(['kolejka2', 'kolejka3']);
+    expect(wallet.gems).toBe(0);
+    expect(() => g.rpcTechSlot(ctx, log, nk, '{}')).toThrow(/już kupione/);
+  });
+});

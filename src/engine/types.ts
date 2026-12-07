@@ -296,6 +296,8 @@ export type ModalData =
   | { kind: 'info'; k: 'forge' | 'level' | 'runes' | 'pets' | 'mounts' }
   | { kind: 'reset' }
   | { kind: 'shop'; tab?: 'sklep' | 'przepustka' | 'klejnoty' }
+  /** Zakup kolejnego miejsca w kolejce badań za Klejnoty. */
+  | { kind: 'techSlot' }
   | { kind: 'adOffer'; what: BuffId | 'gems' }
   | { kind: 'menu' }
   | { kind: 'ores' }

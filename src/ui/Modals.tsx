@@ -36,7 +36,7 @@ import { pl } from './texts';
 import { OddsBar } from './panels/Forge';
 import { CompUpgrade } from './panels/Companions';
 import { MissionsView } from './panels/Missions';
-import { AdOfferView, ShopView } from './panels/Shop';
+import { AdOfferView, ShopView, TechSlotView } from './panels/Shop';
 import { Reforge } from './Reforge';
 import { RankingView } from './panels/Ranking';
 import { ArenaView } from './panels/Pvp';
@@ -342,6 +342,8 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
       return <EventView game={game} close={close} onDung={() => { close(); goTab?.('lochy'); }} />;
     case 'shop':
       return <ShopView game={game} initial={m.tab} close={close} />;
+    case 'techSlot':
+      return <TechSlotView game={game} close={close} />;
     case 'adOffer':
       return <AdOfferView game={game} what={m.what} close={close} />;
     case 'chat':

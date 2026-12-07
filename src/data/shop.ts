@@ -57,7 +57,7 @@ export const AD_BUFFS: Record<BuffId, { n: string; d: string; mult: number; ms: 
 };
 export const BUFF_IDS = Object.keys(AD_BUFFS) as BuffId[];
 export const AD = {
-  GEMS: 10,                   // Klejnoty za reklamę (sklep i ikonka na polu walki)
+  GEMS: 5,                    // Klejnoty za reklamę (sklep i ikonka na polu walki); grudzień 2026: 5 zamiast 10
   GEMS_DAY: 1,
   BUFF_MAX_MS: 3 * 3600000,   // kolejne reklamy przedłużają wzmocnienie najwyżej do 3 godzin naprzód
   OFFER_EVERY_MS: 4 * 60000,  // co tyle minut gry na polu walki pojawia się ikonka reklamy

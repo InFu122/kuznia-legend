@@ -329,6 +329,8 @@ export class ServerLink {
   passClaim(): Promise<ShopResp> { return this.rpc('pass_claim', {}); }
   /** `key` — poziom trwającego ulepszenia kuźni albo trwające badanie (serwer sprawdza, że zna ten sam stan). */
   speedup(what: 'forge' | 'tech', key?: number | string): Promise<ShopResp> { return this.rpc('speedup', { what, key }); }
+  /** Kolejne miejsce w kolejce badań za Klejnoty. */
+  techSlot(): Promise<ShopResp> { return this.rpc('tech_slot', {}); }
   adUp(what: 'forge' | 'tech', key?: number | string): Promise<ShopResp> { return this.rpc('ad_up', { what, key }); }
   iapTest(item: IapItem): Promise<ShopResp> { return this.rpc('iap_test', item); }
   /** Zakup w Google Play: serwer sprawdza token zakupu u Google i wydaje pakiet albo ofertę (raz na zakup). */

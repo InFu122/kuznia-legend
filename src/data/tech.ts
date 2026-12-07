@@ -38,6 +38,12 @@ export interface TechDef {
 export const MASTERY_MAX = 100;
 /** Kolejka badań: tyle badań może czekać za trwającym (Księgi i złoto płaci się przy dodaniu). */
 export const TECH_QUEUE = 3;
+/**
+ * Miejsca w kolejce: pierwsze za darmo, drugie (150) i trzecie (500) kupuje się na zawsze za Klejnoty (po kolei). `TECH_SLOT_IDS[i]`
+ * — zakup (i + 1). miejsca na liście jednorazowych zakupów `shop.once` (prowadzi ją serwer), `TECH_SLOT_GEMS[i]` — cena.
+ */
+export const TECH_SLOT_IDS = ['', 'kolejka2', 'kolejka3'] as const;
+export const TECH_SLOT_GEMS = [0, 150, 500] as const;
 
 /** Stopnie badań: od tych poziomów kuźni dochodzą kolejne poziomy istniejących badań. */
 export const TECH_TIER_FORGE = [40, 100] as const;

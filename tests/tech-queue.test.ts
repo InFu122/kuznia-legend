@@ -4,12 +4,12 @@ import { TECH, TECH_IDS, TECH_QUEUE } from '../src/data';
 import { migrate, SAVE_VERSION } from '../src/engine/state';
 import { allMods } from '../src/engine/mods';
 import { applyOffline } from '../src/engine/offline';
-import { branchBase, branchBaseDone, masteryOf, techBlock, techCost, techMaxAll, techMods, techNext, tickResearch } from '../src/engine/tech';
+import { branchBase, branchBaseDone, masteryOf, techBlock, techCost, techMaxAll, techMods, techNext, techSlotNext, techSlots, tickResearch } from '../src/engine/tech';
 import { staleApp } from '../server/src/save';
 import { validateSave } from '../server/src/validate';
 import { makeGame } from './helpers';
 
-const rich = (s: ReturnType<typeof makeGame>['s']) => { s.books = 1e7; s.gold = 1e15; s.forge.lvl = 30; };
+const rich = (s: ReturnType<typeof makeGame>['s']) => { s.books = 1e7; s.gold = 1e15; s.forge.lvl = 30; s.shop.once = ['kolejka2', 'kolejka3']; };
 
 describe('drobniejsze poziomy badań', () => {
   it('łączny efekt bez zmian, dwa razy więcej poziomów', () => {
@@ -38,6 +38,16 @@ describe('drobniejsze poziomy badań', () => {
     // II stopień Hartowania od 40. poziomu kuźni: poziomy 21–26
     expect(techCost('k_hart', 20).ms).toBe(techCost('k_hart', 21).ms);
     expect(techCost('k_hart', 20).ms / 3600000).toBeCloseTo((24 + 0.12 * 40) / 2, 5);
+  });
+
+  it('czas I stopnia rośnie z poziomem: ostatni poziom co najmniej 6 h, długich badań nie zmienia', () => {
+    const h = (id: 'e_kupiec' | 'k_hart' | 'w_ostrze', l: number) => techCost(id, l).ms / 3600000;
+    expect(h('e_kupiec', 0)).toBeCloseTo(5 / 60, 9);          // pierwsze poziomy dalej minuty
+    expect(h('e_kupiec', 19)).toBeCloseTo(6, 9);              // ostatni: 6 h (dawniej 84 min)
+    expect(h('e_kupiec', 9)).toBeCloseTo(6 * 0.25, 9);        // połowa drogi: ¼ progu
+    expect(h('k_hart', 19)).toBeCloseTo(6, 9);
+    expect(h('w_ostrze', 19)).toBe(48);                      // Ostrze już dłuższe — bez zmian
+    expect(h('k_hart', 20)).toBeCloseTo((24 + 0.12 * 40) / 2, 5); // II stopień bez progu
   });
 
   it('stary zapis: poziomy się podwajają, trwające badanie kończy dawny poziom', () => {
@@ -133,6 +143,32 @@ describe('kolejka badań', () => {
     expect(validateSave(s).join()).toContain('kolejka badań');
     s.tech.q = [s.tech.q[0]]; s.tech.cur = null;
     expect(validateSave(s).join()).toContain('kolejka badań');
+  });
+});
+
+describe('miejsca w kolejce za Klejnoty', () => {
+  it('pierwsze za darmo, drugie 150, trzecie 500 — po kolei', () => {
+    const { g, s } = makeGame(10);
+    s.books = 1e7; s.gold = 1e15; s.forge.lvl = 30;
+    expect(techSlots(s)).toBe(1);
+    expect(techSlotNext(s)).toEqual({ id: 'kolejka2', gems: 150 });
+    g.research('w_ostrze'); g.research('w_ostrze');
+    expect(techBlock(s, 'w_pancerz')).toBe('busy');
+    s.shop.once = ['kolejka3'];             // trzecie bez drugiego się nie liczy
+    expect(techSlots(s)).toBe(1);
+    s.shop.once = [];
+    s.gems = 149;
+    expect(g.buyTechSlot()).toBe(false);
+    s.gems = 700;
+    expect(g.buyTechSlot()).toBe(true);
+    expect(s.gems).toBe(550);
+    expect(techSlots(s)).toBe(2);
+    expect(g.research('w_pancerz')).toBe(true);
+    expect(g.buyTechSlot()).toBe(true);
+    expect(s.gems).toBe(50);
+    expect(techSlots(s)).toBe(TECH_QUEUE);
+    expect(techSlotNext(s)).toBeNull();
+    expect(g.buyTechSlot()).toBe(false);
   });
 });
 

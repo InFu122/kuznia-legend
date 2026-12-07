@@ -1,5 +1,5 @@
 // Akademia Kowalska: badania za Księgi Wiedzy i złoto. Jeden slot badań naraz; czas biegnie też offline.
-import { B, TECH, TECH_IDS, TECH_QUEUE, TECH_TIME_MIN, TECH_UNLOCK_FORGE, type TechBranch } from '../data';
+import { B, TECH, TECH_IDS, TECH_QUEUE, TECH_SLOT_GEMS, TECH_SLOT_IDS, TECH_TIME_MIN, TECH_UNLOCK_FORGE, type TechBranch } from '../data';
 import { toast, type Ctx } from './context';
 import { upCost } from './formulas';
 
@@ -37,6 +37,9 @@ import { dec } from '../i18n/core';
 
 export { allMods, techLvl, techMods } from './mods';
 
+/** Najkrótszy czas ostatniego poziomu I stopnia badania (godziny) — patrz techCost. */
+export const TECH_FLOOR_H = 6;
+
 /** Koszt poziomu `l` (od 0) w dawnych jednostkach: `start` — pierwszy poziom stopnia, `forge` — jego poziom kuźni. */
 function baseCost(id: TechId, l: number, tier: number, forge: number, start: number) {
   const T = TECH[id];
@@ -71,9 +74,12 @@ export function techCost(id: TechId, l: number) {
   if (T.mastery) return masteryCost(id, l);
   const { tier, forge, start } = techTier(id, l);
   const k = T.split ?? 1;
-  if (k === 1) return baseCost(id, l, tier, forge, start);
-  const c = baseCost(id, Math.floor(l / k), tier, forge, start / k);
-  return { books: Math.ceil(c.books / k), gold: Math.round(c.gold / k), ms: Math.max(5 * 60000, Math.round(c.ms / k)) };
+  const c0 = baseCost(id, Math.floor(l / k), tier, forge, start / k);
+  const c = k === 1 ? c0 : { books: Math.ceil(c0.books / k), gold: Math.round(c0.gold / k), ms: Math.max(5 * 60000, Math.round(c0.ms / k)) };
+  // Grudzień 2026 (z kolejką badań): I stopień rośnie w czasie z poziomem — poziom l trwa co najmniej
+  // TECH_FLOOR_H × ((l + 1) / max)², czyli pierwsze minuty, środek ~¼ progu, ostatni cały próg (6 h). Długich badań nie zmienia.
+  if (tier === 0 && T.req < TECH_CAP) c.ms = Math.max(c.ms, Math.round(TECH_FLOOR_H * 3600000 * ((l + 1) / T.max) ** 2));
+  return c;
 }
 
 /** Badania I stopnia gałęzi (bez późnych i bez Mistrzostwa) — ich komplet otwiera Mistrzostwo. */
@@ -92,6 +98,19 @@ export function branchPct(s: GameState, br: TechBranch): number {
   return Math.floor((ids.reduce((a, id) => a + Math.min(techLvl(s, id), techMaxAll(id)), 0) / all) * 100);
 }
 
+/** Wykupione miejsca w kolejce badań (pierwsze darmowe, kolejne po kolei za Klejnoty). */
+export function techSlots(s: GameState): number {
+  const once = s.shop?.once ?? [];
+  let n = 1;
+  while (n < TECH_QUEUE && once.includes(TECH_SLOT_IDS[n])) n++;
+  return n;
+}
+/** Kolejne miejsce w kolejce do kupienia: id zakupu i cena w Klejnotach (null — wszystkie kupione). */
+export function techSlotNext(s: GameState): { id: string; gems: number } | null {
+  const n = techSlots(s);
+  return n < TECH_QUEUE ? { id: TECH_SLOT_IDS[n], gems: TECH_SLOT_GEMS[n] } : null;
+}
+
 /** Ile poziomów badania już czeka: trwające badanie i kolejka. */
 export const techPending = (s: GameState, id: TechId) => (s.tech.cur?.id === id ? 1 : 0) + (s.tech.q ?? []).filter(e => e.id === id).length;
 /** Poziom (od 0), który zbada się jako następny po trwającym badaniu i kolejce. */
@@ -107,7 +126,7 @@ export function techBlock(s: GameState, id: TechId): TechBlock {
   if (s.forge.lvl < Math.max(T.req, TECH_UNLOCK_FORGE)) return 'forge';
   if (T.mastery) { const [d, a] = branchBaseDone(s, T.branch); if (d < a) return 'branch'; }
   if (l >= techMax(id, s.forge.lvl)) return 'tier';
-  if (s.tech.cur && (s.tech.q ?? []).length >= TECH_QUEUE) return 'busy';
+  if (s.tech.cur && (s.tech.q ?? []).length >= techSlots(s)) return 'busy';
   const c = techCost(id, l);
   if (s.books < c.books) return 'books';
   if (s.gold < c.gold) return 'gold';

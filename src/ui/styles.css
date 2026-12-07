@@ -3492,10 +3492,14 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .ak-top b{font-weight:700; font-size:15px; min-width:0}
 .ak-lv{font-size:12px; color:var(--ash); font-variant-numeric:tabular-nums; white-space:nowrap}
 .ak-q{display:flex; align-items:center; gap:6px; margin-top:10px; flex-wrap:wrap}
-.ak-ql{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--straw); font-weight:700; margin-right:2px}
+.ak-ql{flex-basis:100%; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--straw); font-weight:700; margin-bottom:-1px}
 .ak-qs{display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:38px; height:32px; padding:0 8px; border-radius:9px; border:1px dashed var(--rivet); color:var(--ash); font:inherit; font-size:12px; font-weight:600; background:none}
 .ak-qs.on{border-style:solid; border-color:color-mix(in srgb, var(--straw) 45%, var(--rivet)); color:var(--frost); background:var(--plate-2); cursor:pointer}
 .ak-qs.ask{border-color:var(--blood); color:var(--blood)}
+.ak-qs.lock{border-style:solid; border-color:color-mix(in srgb, var(--gem, #c77dff) 45%, var(--rivet)); color:var(--frost); background:var(--plate-2); cursor:pointer; gap:5px}
+.ak-qs.lock.off{opacity:.5; cursor:default}
+.ak-qs.lock svg{width:12px; height:12px; color:var(--ash)}
+.ak-qs.lock.ask{border-color:var(--straw); color:var(--straw)}
 .ak-qhint{font-size:12px; margin-top:6px}
 .ak-src{font-size:12px; margin-top:8px}
 .ak-tabs{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin:-2px -2px 10px}
@@ -3536,3 +3540,15 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .ak-eff em small{font-size:11px; font-weight:600; color:var(--ash)}
 .ak-node.mastery.locked{opacity:.75}
 .ak-node.mastery.locked img{filter:none}
+/* Okno zakupu miejsca w kolejce badań */
+.tslot .tslot-art{position:relative; display:grid; place-items:center; width:96px; height:96px; margin:4px auto 10px; border-radius:20px; background:radial-gradient(circle at 50% 40%, rgba(199,125,255,.28), #17110d 72%); border:1px solid color-mix(in srgb, #c77dff 45%, var(--rivet)); box-shadow:0 0 24px -8px #c77dff}
+.tslot .tslot-slot{display:grid; place-items:center; width:60px; height:60px; border-radius:14px; border:3px dashed color-mix(in srgb, var(--straw) 70%, var(--rivet)); color:var(--straw); font-size:38px; font-weight:300; line-height:1; background:rgba(0,0,0,.25)}
+.tslot .tslot-n{position:absolute; bottom:-10px; left:50%; translate:-50% 0; white-space:nowrap; font-size:12px; font-weight:800; color:var(--straw-ink); background:var(--straw); border-radius:8px; padding:1px 8px}
+.tslot .eyebrow, .tslot .h{text-align:center}
+.tslot > .sub{text-align:center}
+.tslot-list{list-style:none; margin:12px 0 0; padding:10px 12px; display:flex; flex-direction:column; gap:6px; border-radius:12px; background:var(--plate-2); border:1px solid var(--rivet); font-size:13px}
+.tslot-list li{display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+.tslot-list li::before{content:"•"; color:var(--straw); margin-right:2px}
+.tslot-have{display:flex; align-items:center; justify-content:center; gap:5px; margin:12px 0 0; font-size:13px; color:var(--ash)}
+.tslot .result-actions .btn{display:inline-flex; align-items:center; justify-content:center; gap:5px}
+

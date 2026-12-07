@@ -12,7 +12,7 @@ import { itemName, type AwStat } from './formulas';
 import { setAwakening } from './legend';
 import { devFinish, devForge, devLand, devMax, devResources } from './dev';
 import { allMods, techKey } from './mods';
-import { cancelQueued, startResearch, tickResearch } from './tech';
+import { cancelQueued, startResearch, techSlotNext, tickResearch } from './tech';
 import { checkUnlocks, isUnlocked, seenFeature } from './unlocks';
 import { applyOffline } from './offline';
 import { mulberry32, type Rng } from './rng';
@@ -362,6 +362,18 @@ export class Game {
     if (ok) toast(this.ctx, queued ? `Dodano do kolejki: ${TECH[id].n}` : `Badanie rozpoczęte: ${TECH[id].n}`);
     this.changed();
     return ok;
+  }
+  /** Komunikat na dole ekranu (np. po zakupie na serwerze). */
+  notice(msg: string): void { toast(this.ctx, msg, 'good'); this.changed(); }
+  /** Kolejne miejsce w kolejce badań za Klejnoty — w grze bez serwera (z serwerem kupuje je serwer, tech_slot). */
+  buyTechSlot(): boolean {
+    const next = techSlotNext(this.s);
+    if (!next || this.s.gems < next.gems) return false;
+    this.s.gems -= next.gems;
+    this.s.shop = { ...this.s.shop, once: [...(this.s.shop.once ?? []), next.id] };
+    toast(this.ctx, 'Nowe miejsce w kolejce badań!', 'good');
+    this.changed();
+    return true;
   }
   /** Usuwa badanie z kolejki (z dalszymi poziomami tego samego badania), zwraca Księgi i złoto. */
   cancelResearch(i: number): boolean {

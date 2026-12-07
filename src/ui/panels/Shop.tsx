@@ -3,7 +3,8 @@
 // Reklamy: w aplikacji na Androida — prawdziwa reklama z nagrodą (AdMob, ads.ts); w przeglądarce — reklama testowa (odliczanie).
 // Pakiety Klejnotów: w aplikacji z Google Play — płatność Google (billing.ts); serwer w trybie testowym — bez płatności.
 import { useEffect, useState } from 'preact/hooks';
-import { AD, AD_BUFFS, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, PASS, PASS_LEVELS, type BuffId, type GemItemId } from '../../data';
+import { AD, AD_BUFFS, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, PASS, PASS_LEVELS, TECH_QUEUE, TECH_SLOT_GEMS, TECH_SLOT_IDS, type BuffId, type GemItemId } from '../../data';
+import { techSlotNext, techSlots } from '../../engine/tech';
 import { dungeonBgUrl, resUrl } from '../../art/render';
 import type { Game } from '../../engine/game';
 import type { Reward } from '../../engine/types';
@@ -173,6 +174,58 @@ export function SpeedupButton({ game, what, onShop }: { game: Game; what: 'forge
         {lack ? <>Potrzeba <GemIco size={14} /> {fmt(cost)} · kup Klejnoty</> : sure ? <>Na pewno? <GemIco size={14} /> {fmt(cost)}</> : <>Dokończ teraz · <GemIco size={14} /> {fmt(cost)}</>}
       </button>
       <Note msg={a.msg} />
+    </div>
+  );
+}
+
+/** Zamknięte miejsce w kolejce badań: kolejne do kupienia otwiera okno zakupu, dalsze tylko pokazują cenę. */
+export function TechSlotButton({ game, i }: { game: Game; i: number }) {
+  const next = techSlotNext(game.s);
+  const cost = TECH_SLOT_GEMS[i];
+  const mine = !!next && TECH_SLOT_IDS[i] === next.id;
+  return (
+    <button class={`ak-qs lock${mine ? '' : ' off'}`} disabled={!mine} onClick={() => game.openModal({ kind: 'techSlot' })}
+      aria-label={mine ? `Kup miejsce w kolejce za ${cost} Klejnotów` : `Miejsce w kolejce za ${cost} Klejnotów, najpierw poprzednie`}>
+      <LockIcon /><GemIco size={14} />{fmt(cost)}
+    </button>
+  );
+}
+
+/** Okno zakupu miejsca w kolejce badań: co daje, cena, stan Klejnotów; za mało Klejnotów — przejście do sklepu. */
+export function TechSlotView({ game, close }: { game: Game; close: () => void }) {
+  const a = useShopAct(game);
+  const s = game.s;
+  const next = techSlotNext(s);
+  const have = techSlots(s);
+  if (!next) return <><div class="h">Kolejka badań</div><p class="sub">Wszystkie miejsca w kolejce są już kupione.</p><div class="result-actions"><button class="btn primary" onClick={close}>Zamknij</button></div></>;
+  const lack = s.gems < next.gems;
+  const buy = () => void a.act(() => game.buyTechSlot(), l => l.techSlot(), '').then(() => {
+    if (techSlots(game.s) <= have) return;
+    if (game.net) game.notice('Nowe miejsce w kolejce badań!'); // bez serwera komunikat daje już sam zakup
+    close();
+  });
+  return (
+    <div class="tslot">
+      <div class="tslot-art" aria-hidden="true">
+        <span class="tslot-slot">+</span>
+        <span class="tslot-n">{have} → {have + 1}</span>
+      </div>
+      <div class="eyebrow">Akademia Kowalska</div>
+      <div class="h">Nowe miejsce w kolejce</div>
+      <p class="sub">Badanie z kolejki rusza samo, gdy skończy się poprzednie, także gdy nie grasz. Więcej miejsc to rzadsze zaglądanie do Akademii.</p>
+      <ul class="tslot-list">
+        <li>Miejsca w kolejce: <b>{have} → {have + 1}</b> z {TECH_QUEUE}</li>
+        <li>Zakup na zawsze, dla tego konta</li>
+        {next.id === TECH_SLOT_IDS[1] && <li>Ostatnie miejsce kosztuje potem <GemIco size={14} /> {fmt(TECH_SLOT_GEMS[2])}</li>}
+      </ul>
+      <p class="tslot-have">Masz <GemIco size={16} /> {fmt(s.gems)}</p>
+      <Note msg={a.msg} />
+      <div class="result-actions">
+        <button class="btn" onClick={close}>Anuluj</button>
+        {lack
+          ? <button class="btn primary" onClick={() => { close(); game.openModal({ kind: 'shop', tab: 'klejnoty' }); }}>Kup Klejnoty</button>
+          : <button class="btn primary" disabled={a.busy} onClick={buy}>Kup za <GemIco size={16} /> {fmt(next.gems)}</button>}
+      </div>
     </div>
   );
 }

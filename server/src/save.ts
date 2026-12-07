@@ -6,6 +6,7 @@ import { SAVE_VERSION, TECH_SPLIT_VERSION, migrate } from '../../src/engine/stat
 import { computeStats, extraOf } from '../../src/engine/stats';
 import type { GameState, Item, SlotId } from '../../src/engine/types';
 import { verifySmelt } from '../../src/engine/verify';
+import { techSlots } from '../../src/engine/tech';
 import { updateArenaHero } from './arena';
 import { announceDivine } from './chat';
 import {
@@ -203,6 +204,8 @@ export function rpcSavePut(ctx: nkruntime.Context, logger: nkruntime.Logger, nk:
   // Klejnoty, limity sklepu, wzmocnienia i przepustkę ustala serwer (punkty przepustki z różnicy liczników od poprzedniego zapisu).
   const pass = passOnSave(nk, logger, userId, cur ? cur.value.state : null, s, now);
   shopIntoSave(nk, userId, s, now, pass);
+  // Kolejka badań nie dłuższa niż wykupione miejsca (lista kupionych jest na serwerze i trafiła do zapisu wyżej).
+  if ((s.tech.q ?? []).length > techSlots(s)) throw err('Zapis odrzucony: kolejka badań dłuższa niż wykupione miejsca.', INVALID);
   s.legacy = readLegacy(nk, userId); // Dziedzictwo prowadzi serwer
 
   const proof = proofFor(nk, userId, s, meta);
