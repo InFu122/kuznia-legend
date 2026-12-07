@@ -4,7 +4,7 @@ import { InfoBtn } from './Forge';
 import { Px } from '../Px';
 import {
   COMPANION_MAX, DRAW_ODDS, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS, RAR,
-  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, capTrait, companionMult, mountTraitValue, petAtkPct, petTrait2Value, petTraitValue,
+  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, capTrait, companionMult, mountTraitValue, petAtkPct, petAwakenValue, petAwakened, petTrait2Value, petTraitValue,
 } from '../../data';
 import { mountsUnlocked, petsUnlocked, skillNeed, skillsUnlocked, upgradeCost } from '../../engine/companions';
 import type { Game } from '../../engine/game';
@@ -160,15 +160,21 @@ export function petTraitText(id: PetId, lvl: number, stars: number, k = 1): stri
   return t;
 }
 
+/** Opis cechy Przebudzenia z wartością na danym poziomie (`k` — mnożnik Więzi). */
+export function petAwakenText(id: PetId, lvl: number, k = 1): string {
+  const P = PETS[id];
+  return P.aw && P.awd ? P.awd.replace('{v}', f1(capTrait(P.aw, petAwakenValue(id, lvl) * k))) : '';
+}
+
 /** Opis cechy wierzchowca z wartością na danym poziomie i z gwiazdkami (`k` — mnożnik Więzi). */
 export const mountTraitText = (id: MountId, lvl: number, stars: number, k = 1) => MOUNTS[id].d.replace('{v}', f1(mountTraitValue(id, lvl, stars) * k));
 
 /* ---------- chowańce ---------- */
 
 /** Portret towarzysza 32×32 (odwrócony w stronę bohatera) w ramce w kolorze rzadkości. */
-export function CompPortrait({ id, r, size = 48, locked = false }: { id: string; r: number; size?: number; locked?: boolean }) {
+export function CompPortrait({ id, r, size = 48, locked = false, awk = false }: { id: string; r: number; size?: number; locked?: boolean; awk?: boolean }) {
   return (
-    <span class={`cport r${r}${locked ? ' locked' : ''}`} style={{ '--ps': size + 'px' } as Record<string, string>}>
+    <span class={`cport r${r}${locked ? ' locked' : ''}${awk ? ' awk' : ''}`} style={{ '--ps': size + 'px' } as Record<string, string>}>
       <Px src={companionUrl(id)} size={size} cls={size < 48 ? 'flip smooth' : 'flip'} />
     </span>
   );
@@ -240,17 +246,23 @@ export function PetsView({ game }: { game: Game }) {
           ))}
         </ul>
       </section>
-      {sel && t && (
-        <section class={`card compshow r${PETS[sel].r}`}>
-          <CompPortrait id={sel} r={PETS[sel].r} size={72} />
-          <div class="cmain">
-            <div class="eyebrow">Walczy u twojego boku</div>
-            <div class="h"><span class={`rt${PETS[sel].r}`}>{PETS[sel].n}</span> <Stars n={s.pets[sel]!.stars} /></div>
-            <div class="sub">Poziom {s.pets[sel]!.lvl} · atak {pct(petAtkPct(sel, s.pets[sel]!.lvl, s.pets[sel]!.stars))} obrażeń bohatera co {f1(PETS[sel].int / 1000)} s</div>
-            <div class="sub">Cecha: {petTraitText(sel, s.pets[sel]!.lvl, s.pets[sel]!.stars, 1 + techMods(s).compPct / 100)}</div>
-          </div>
-        </section>
-      )}
+      {sel && t && (() => {
+        const c = s.pets[sel]!, k = 1 + techMods(s).compPct / 100, awk = petAwakened(sel, c.stars);
+        return (
+          <section class={`card compshow r${PETS[sel].r}`}>
+            <CompPortrait id={sel} r={PETS[sel].r} size={72} awk={awk} />
+            <div class="cmain">
+              <div class="eyebrow">Walczy u twojego boku</div>
+              <div class="h"><span class={`rt${PETS[sel].r}`}>{PETS[sel].n}</span> <Stars n={c.stars} />{awk && <span class="awk-tag">Przebudzony</span>}</div>
+              <div class="sub">Poziom {c.lvl} · atak {pct(petAtkPct(sel, c.lvl, c.stars))} obrażeń bohatera co {f1(PETS[sel].int / 1000)} s</div>
+              <div class="sub">Cecha: {petTraitText(sel, c.lvl, c.stars, k)}</div>
+              {PETS[sel].aw && (awk
+                ? <div class="sub awk-line">Przebudzenie: {petAwakenText(sel, c.lvl, k)}</div>
+                : <div class="sub muted">Przebudzenie przy {STARS_MAX}★: {petAwakenText(sel, c.lvl, k)}</div>)}
+            </div>
+          </section>
+        );
+      })()}
       {owned.length > 0 && (
         <section class="card">
           <div class="row"><IconEyebrow icon={<Px src={resUrl('lapa')} size={16} />}>Twoje chowańce</IconEyebrow><BestBtn onClick={() => game.equipBest('pet')} /></div>
@@ -270,12 +282,14 @@ function PetRow({ game, id }: { game: Game; id: PetId }) {
   const c = s.pets[id]!;
   const on = s.petSel === id;
   const cost = upgradeCost('pet', id, c.lvl, game.s);
+  const awk = petAwakened(id, c.stars);
   return (
     <li class={on ? 'on' : ''}>
-      <CompPortrait id={id} r={P.r} />
+      <CompPortrait id={id} r={P.r} awk={awk} />
       <div class="cmain">
         <div class="cname"><span class={`rt${P.r}`}>{P.n}</span> <span class="muted">· poz. {c.lvl}</span> <Stars n={c.stars} /></div>
         <div class="sub">Atak {pct(petAtkPct(id, c.lvl, c.stars))} co {f1(P.int / 1000)} s · {petTraitText(id, c.lvl, c.stars)}</div>
+        {awk && <div class="sub awk-line">Przebudzenie: {petAwakenText(id, c.lvl)}</div>}
         {c.lvl < COMPANION_MAX && <div class="tech-cost"><Px src={resUrl('kamien')} size={14} /> {fmt(cost)} Kamieni na poziom {c.lvl + 1}</div>}
       </div>
       <div class="cbtns">
@@ -385,6 +399,10 @@ export function CompUpgrade({ game, what, id, close }: { game: Game; what: 'pet'
     rows.push(['Cecha', pre + tv(L) + unit, pre + tv(N) + unit]);
     if (P.d2) rows.push(['Podwójny cios', f1(petTrait2Value(id as PetId, L, c.stars)) + '%', f1(petTrait2Value(id as PetId, N, c.stars)) + '%']);
     trait = petTraitText(id as PetId, N, c.stars);
+    if (petAwakened(id as PetId, c.stars)) {
+      rows.push(['Przebudzenie', `+${f1(petAwakenValue(id as PetId, L))}%`, `+${f1(petAwakenValue(id as PetId, N))}%`]);
+      trait += ' · ' + petAwakenText(id as PetId, N);
+    }
   } else {
     const M = MOUNTS[id as MountId];
     const k0 = companionMult(L, c.stars), k1 = companionMult(N, c.stars);
@@ -406,7 +424,7 @@ export function CompUpgrade({ game, what, id, close }: { game: Game; what: 'pet'
     <div class={`cup r${def.r}`}>
       <div class="eyebrow">Ulepszenie · {pet ? 'chowaniec' : 'wierzchowiec'}</div>
       <div class="cup-head">
-        <span class={`cup-port${pop ? ' fx' : ''}`} key={pop}><CompPortrait id={id} r={def.r} size={72} /></span>
+        <span class={`cup-port${pop ? ' fx' : ''}`} key={pop}><CompPortrait id={id} r={def.r} size={72} awk={pet && petAwakened(id as PetId, c.stars)} /></span>
         <div>
           <div class="h"><span class={`rt${def.r}`}>{def.n}</span> <Stars n={c.stars} /></div>
           <div class="cup-lvl">

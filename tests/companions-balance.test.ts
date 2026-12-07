@@ -1,7 +1,7 @@
 // Grudzień 2026: poprawki rzadkości — Oddech Smoka, Feniks (Odrodzenie), Wilkor (podwójny cios), Gryfiątko,
 // kopie umiejętności z kompletem poziomów zamieniane na Księgi.
 import { describe, expect, it } from 'vitest';
-import { MOUNTS, MOUNT_IDS, PETS, SKILLS, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX } from '../src/data';
+import { MOUNTS, MOUNT_IDS, PETS, PET_IDS, SKILLS, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX, petAwakened } from '../src/data';
 import { drawSkill } from '../src/engine/companions';
 import { duel, type Fighter } from '../src/engine/duel';
 import { allMods } from '../src/engine/mods';
@@ -21,7 +21,7 @@ describe('poprawki rzadkości', () => {
     expect(allMods(s).revive).toBe(10);
     s.pets.feniks = { lvl: 40, stars: 5 };
     expect(allMods(s).revive).toBe(50);
-    expect(allMods(s).regen).toBe(0);
+    expect(allMods(s).regen).toBeCloseTo(1, 1); // tylko z Przebudzenia przy 5★
     expect(fullStats(ctx).revive).toBe(50);
     s.pets.wilkor = { lvl: 40, stars: 5 }; s.petSel = 'wilkor';
     expect(allMods(s).ls).toBeCloseTo(12.9, 1);
@@ -77,5 +77,24 @@ describe('cechy wierzchowców', () => {
     expect(allMods(s).critd).toBe(3);
     s.mounts.smok = { lvl: 40, stars: 5 }; s.mountSel = 'smok';
     expect(allMods(s).bossPct).toBeCloseTo(20.7, 1); // 4 × 2,95 × 1,75
+  });
+});
+
+describe('Przebudzenie chowańców', () => {
+  it('epicki i legendarny chowaniec przy komplecie gwiazdek dostaje trzecią cechę', () => {
+    const { ctx, s } = makeGame(5);
+    for (const id of PET_IDS) expect(!!PETS[id].aw).toBe(PETS[id].r >= 3);
+    s.pets.smoczek = { lvl: 40, stars: 4 }; s.petSel = 'smoczek';
+    expect(petAwakened('smoczek', 4)).toBe(false);
+    const c0 = fullStats(ctx).critd;
+    expect(allMods(s).critd).toBe(0);
+    s.pets.smoczek.stars = 5;
+    expect(petAwakened('smoczek', 5)).toBe(true);
+    expect(allMods(s).critd).toBeCloseTo(15.5, 1); // 3 × 2,95 × 1,75
+    expect(fullStats(ctx).critd).toBeCloseTo(c0 + 15.5, 1);
+    s.pets.feniks = { lvl: 40, stars: 5 }; s.petSel = 'feniks';
+    expect(allMods(s).regen).toBeCloseTo(1, 1);
+    s.pets.wilczek = { lvl: 40, stars: 5 }; s.petSel = 'wilczek';
+    expect(allMods(s).dodge).toBe(0);
   });
 });

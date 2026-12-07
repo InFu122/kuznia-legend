@@ -34,7 +34,7 @@ import { hasProof } from '../engine/verify';
 import { f1, fmt, pct, pctS, tfmt } from './format';
 import { booksShort, pl } from './texts';
 import { OddsBar } from './panels/Forge';
-import { CompUpgrade, mountTraitText, petTraitText } from './panels/Companions';
+import { CompUpgrade, mountTraitText, petAwakenText, petTraitText } from './panels/Companions';
 import { MissionsView } from './panels/Missions';
 import { AdOfferView, ShopView, TechSlotView } from './panels/Shop';
 import { Reforge } from './Reforge';
@@ -541,6 +541,10 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
   } else {
     change = m.stones ? <div class="draw-tag">Komplet gwiazdek: dostajesz {m.stones} Kamieni</div>
       : <div class="draw-tag up"><span class="stars">{stars(to, to - 1)}</span> {from} → <b>{to}</b> gwiazdek</div>;
+    const pid = m.id as PetId;
+    if (m.what === 'pet' && !m.stones && to >= STARS_MAX && from < STARS_MAX && PETS[pid]?.aw) {
+      change = <>{change}<div class="draw-tag awk"><b>Przebudzenie!</b><small>{petAwakenText(pid, game.s.pets[pid]?.lvl ?? 1)}</small></div></>;
+    }
   }
   return (
     <div class={`dec draw revealed r${r}`}>

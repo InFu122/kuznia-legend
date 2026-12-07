@@ -270,4 +270,10 @@ export const extra: Dict = {
   'bazowo +{0}% obrażeń, +{1}% zdrowia · {2}': 'base +{0}% damage, +{1}% health · {2}',
   '+{0}% uniku': '+{0}% dodge',
   '+{0}% obrażeń krytycznych': '+{0}% critical damage',
+  // Przebudzenie chowańców (grudzień 2026)
+  'Przebudzenie!': 'Awakening!',
+  'Przebudzenie: {0}': 'Awakening: {0}',
+  'Przebudzenie przy {0}★: {1}': 'Awakening at {0}★: {1}',
+  'Przebudzenie': 'Awakening',
+  'Epicki i legendarny chowaniec z kompletem {0} gwiazdek budzi się i dostaje trzecią cechę, która dalej rośnie z poziomem. Poznasz go po złotym blasku.': 'An epic or legendary pet with all {0} stars awakens and gains a third trait that keeps growing with level. You will recognize it by its golden glow.',
 };

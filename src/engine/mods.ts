@@ -1,4 +1,4 @@
-import { B, CODEX_PCT, MOUNTS, PETS, TECH, TECH_IDS, capTrait, clanBonus, companionMult, petTrait2Value, petTraitValue, type MountTrait, type PetTrait } from '../data';
+import { B, CODEX_PCT, MOUNTS, PETS, TECH, TECH_IDS, capTrait, clanBonus, companionMult, petAwakenValue, petAwakened, petTrait2Value, petTraitValue, type MountTrait, type PetTrait } from '../data';
 import type { GameState, Mods } from './types';
 
 export const techLvl = (s: GameState, id: keyof GameState['tech']['lv']) => s.tech.lv[id] ?? 0;
@@ -38,6 +38,16 @@ export function petTrait2(s: GameState): { trait: PetTrait; v: number } | null {
   return { trait: t2, v: capTrait(t2, Math.round(petTrait2Value(id, c.lvl, c.stars) * k * 10) / 10) };
 }
 
+/** Cecha Przebudzenia wybranego chowańca (z Więzią), jeśli ma komplet gwiazdek. */
+export function petAwaken(s: GameState): { trait: PetTrait; v: number } | null {
+  const id = s.petSel;
+  const c = id ? s.pets[id] : null;
+  const aw = id ? PETS[id].aw : undefined;
+  if (!id || !c || !aw || !petAwakened(id, c.stars)) return null;
+  const k = 1 + techMods(s).compPct / 100;
+  return { trait: aw, v: capTrait(aw, Math.round(petAwakenValue(id, c.lvl) * k * 10) / 10) };
+}
+
 /** Premie wierzchowca: +% obrażeń i zdrowia oraz jego cecha. */
 export function mountBonus(s: GameState): { dmg: number; hp: number; trait: MountTrait | null; v: number } {
   const id = s.mountSel;
@@ -55,6 +65,8 @@ export function allMods(s: GameState): Mods {
   if (t) m[t.trait] += t.v;
   const t2 = petTrait2(s);
   if (t2) m[t2.trait] += t2.v;
+  const aw = petAwaken(s);
+  if (aw) m[aw.trait] += aw.v;
   const mb = mountBonus(s);
   m.dmgPct += mb.dmg;
   m.hpPct += mb.hp;

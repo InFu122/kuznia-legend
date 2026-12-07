@@ -15,7 +15,7 @@ import { f1, fmt, pct, tfmt } from '../format';
 
 import { tr } from '../../i18n/core';
 import { Px } from '../Px';
-import { CompPortrait, mountTraitText, petTraitText } from './Companions';
+import { CompPortrait, mountTraitText, petAwakenText, petTraitText } from './Companions';
 
 /** Nazwa rzadkości małą literą, już w języku gracza (słownik zna tylko formę z wielkiej litery). */
 const rarLow = (r: number) => tr(RAR[r].n).toLowerCase();
@@ -109,6 +109,7 @@ export function PetsInfo({ close }: { close: () => void }) {
         [resUrl('trofeum'), 'Gwiazdki i kopie', <StarsTip />],
         [resUrl('moc'), 'Walczy jeden', <>Wybierasz jednego chowańca. Jego atak to % obrażeń bohatera, a cecha działa cały czas, także za nieobecność. Rzadsze chowańce biją mocniej.</>],
         [resUrl('pieczec'), 'Wyjątkowe cechy', <>{PETS.feniks.n}: Odrodzenie, czyli raz na przeciwnika bohater wstaje z częścią zdrowia (najwyżej {REVIVE_MAX}%, na arenie połowa). {PETS.wilkor.n}: obok kradzieży życia szansa na podwójny cios.</>],
+        [resUrl('iskra'), 'Przebudzenie', <>Epicki i legendarny chowaniec z kompletem {STARS_MAX} gwiazdek budzi się i dostaje trzecią cechę, która dalej rośnie z poziomem. Poznasz go po złotym blasku.</>],
         [techUrl('t_wiez'), 'Badania', <>W Nauce: {TECH.t_wiez.n} wzmacnia chowańce i wierzchowce, {TECH.t_hodowca.n} daje więcej jaj, a {TECH.t_wylegarnia.n} skraca wykluwanie.</>],
         [resUrl('trofeum'), 'Na zawsze', <>Chowańce zostają z tobą na całą grę, warto inwestować w ulubionego.</>],
       ]}
@@ -130,7 +131,8 @@ export function PetsInfo({ close }: { close: () => void }) {
         {PET_IDS.map(id => (
           <li key={id}>
             <CompPortrait id={id} r={PETS[id].r} size={32} />
-            <div><b class={`rt${PETS[id].r}`}>{PETS[id].n}</b><small>atak {PETS[id].atk}% co {f1(PETS[id].int / 1000)} s · {petTraitText(id, 1, 0)}</small></div>
+            <div><b class={`rt${PETS[id].r}`}>{PETS[id].n}</b><small>atak {PETS[id].atk}% co {f1(PETS[id].int / 1000)} s · {petTraitText(id, 1, 0)}</small>
+              {PETS[id].aw && <small class="awk-line">Przebudzenie przy {STARS_MAX}★: {petAwakenText(id, 1)}</small>}</div>
           </li>
         ))}
       </ul>

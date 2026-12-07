@@ -36,7 +36,7 @@ export const SKILL_GROWTH = 0.08;
 
 /* ---------- chowańce ---------- */
 
-export type PetTrait = 'crit' | 'goldPct' | 'hpPct' | 'eldmg' | 'rarePct' | 'spd' | 'ls' | 'regen' | 'bossPct' | 'revive' | 'dbl';
+export type PetTrait = 'crit' | 'goldPct' | 'hpPct' | 'eldmg' | 'rarePct' | 'spd' | 'ls' | 'regen' | 'bossPct' | 'revive' | 'dbl' | 'dodge' | 'critd';
 
 export interface PetDef {
   n: string;
@@ -48,6 +48,8 @@ export interface PetDef {
   d: string;           // opis cechy z {v}
   /** Druga cecha (rośnie z poziomem i gwiazdkami tak samo jak pierwsza). */
   trait2?: PetTrait; tv2?: number; d2?: string;
+  /** Przebudzenie: cecha, którą epicki lub legendarny chowaniec dostaje przy komplecie gwiazdek (rośnie z poziomem). */
+  aw?: PetTrait; awv?: number; awd?: string;
 }
 
 export const PETS: Record<PetId, PetDef> = {
@@ -59,9 +61,12 @@ export const PETS: Record<PetId, PetDef> = {
   // Grudzień 2026: Gryfiątko 5 (dawniej 8 — rzadkie biło legendarne), Wilkor mniej kradzieży życia (limit 15%) i podwójny cios,
   // Feniks zamiast regeneracji (limit 3%/s osiągał już w połowie) Odrodzenie raz na walkę.
   gryfiatko: { n: 'Gryfiątko', r: 2, atk: 16, int: 1400, trait: 'spd', tv: 5, d: '+{v}% szybkości ataku' },
-  wilkor: { n: 'Wilkor Cienia', r: 3, atk: 20, int: 1300, trait: 'ls', tv: 2.5, d: '+{v}% kradzieży życia', trait2: 'dbl', tv2: 2, d2: '{v}% szansy na podwójny cios' },
-  feniks: { n: 'Feniks', r: 4, atk: 24, int: 1500, trait: 'revive', tv: 10, d: 'Odrodzenie: raz na przeciwnika bohater wstaje z {v}% zdrowia (najwyżej 50%)' },
-  smoczek: { n: 'Smoczek', r: 4, atk: 30, int: 1600, trait: 'bossPct', tv: 15, d: '+{v}% obrażeń wobec bossów' },
+  wilkor: { n: 'Wilkor Cienia', r: 3, atk: 20, int: 1300, trait: 'ls', tv: 2.5, d: '+{v}% kradzieży życia', trait2: 'dbl', tv2: 2, d2: '{v}% szansy na podwójny cios',
+    aw: 'dodge', awv: 0.8, awd: '+{v}% uniku' },
+  feniks: { n: 'Feniks', r: 4, atk: 24, int: 1500, trait: 'revive', tv: 10, d: 'Odrodzenie: raz na przeciwnika bohater wstaje z {v}% zdrowia (najwyżej 50%)',
+    aw: 'regen', awv: 0.2, awd: '+{v}% regeneracji zdrowia na sekundę' },
+  smoczek: { n: 'Smoczek', r: 4, atk: 30, int: 1600, trait: 'bossPct', tv: 15, d: '+{v}% obrażeń wobec bossów',
+    aw: 'critd', awv: 3, awd: '+{v}% obrażeń krytycznych' },
 };
 export const PET_IDS = Object.keys(PETS) as PetId[];
 /** Czas wykluwania jaja według rzadkości. */
@@ -127,6 +132,12 @@ export const capTrait = (trait: PetTrait, v: number) => (trait === 'goldPct' ? M
 /** Wartość drugiej cechy chowańca (Wilkor: podwójny cios). */
 export const petTrait2Value = (id: PetId, lvl: number, stars: number) =>
   Math.round((PETS[id].tv2 ?? 0) * (1 + 0.05 * (lvl - 1)) * (1 + STAR_BONUS * stars) * 10) / 10;
+
+/** Przebudzenie (grudzień 2026): epicki lub legendarny chowaniec z kompletem gwiazdek budzi trzecią cechę. */
+export const petAwakened = (id: PetId, stars: number) => !!PETS[id].aw && stars >= STARS_MAX;
+/** Wartość cechy Przebudzenia na danym poziomie (zawsze z kompletem gwiazdek). */
+export const petAwakenValue = (id: PetId, lvl: number) =>
+  Math.round((PETS[id].awv ?? 0) * (1 + 0.05 * (lvl - 1)) * (1 + STAR_BONUS * STARS_MAX) * 10) / 10;
 
 /** Kopia umiejętności z kompletem poziomów daje Księgi Wiedzy (według rzadkości umiejętności). */
 export const SKILL_DUPE_BOOKS = [2, 3, 5, 8, 12];
