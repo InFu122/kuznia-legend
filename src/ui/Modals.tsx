@@ -3,7 +3,7 @@ import {
   B, DIVINE_ORE, GEM_PACKS, OFFERS, ELEM, ELEM_KEYS, EVENT, SET_IDS, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, MOUNTS, ORES, PETS, RAR, SEAL_FAME, SETS, SET_FORGE_LVL,
   MOUNTS_UNLOCK_LAND, PETS_UNLOCK_LAND, SKILLS, SKILL_MAX, STARS_MAX, TECH, TECH_UNLOCK_FORGE, FORGE_UNLOCKS, FEATURES, ORE_ORDER, rAt, rRank, type FeatureId, type OfferId, isRareOre, oreShares, setOfLand, landDef, LEGEND, ABYSS_FROM, actName, isAbyss, abyssCircle, QUAL, QUAL_UNIQ_IV } from '../data';
 import type { MountId, PetId, SkillId } from '../engine/types';
-import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo } from './panels/InfoSheets';
+import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo, SkillsInfo } from './panels/InfoSheets';
 import { Component } from 'preact';
 import { reportCaught } from './report';
 import { packReward } from '../engine/shop';
@@ -32,9 +32,9 @@ import { HeroSprite } from './Arena';
 import { RewardIcons, RewardTiles } from './RewardIcons';
 import { hasProof } from '../engine/verify';
 import { f1, fmt, pct, pctS, tfmt } from './format';
-import { pl } from './texts';
+import { booksShort, pl } from './texts';
 import { OddsBar } from './panels/Forge';
-import { CompUpgrade } from './panels/Companions';
+import { CompUpgrade, petTraitText } from './panels/Companions';
 import { MissionsView } from './panels/Missions';
 import { AdOfferView, ShopView, TechSlotView } from './panels/Shop';
 import { Reforge } from './Reforge';
@@ -382,6 +382,7 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
     case 'info':
       if (m.k === 'runes') return <RuneInfo game={game} close={close} />;
       if (m.k === 'pets') return <PetsInfo close={close} />;
+      if (m.k === 'skills') return <SkillsInfo close={close} />;
       if (m.k === 'mounts') return <MountsInfo close={close} />;
       return m.k === 'level' ? <ForgeLevelInfo game={game} close={close} /> : <ForgeInfo game={game} close={close} />;
   }
@@ -530,7 +531,8 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
   else if (skill) {
     change = to > from ? (
       <div class="draw-tag up">Poziom {from} → <b>{to}</b>{to - from > 1 ? ` (+${to - from})` : ''}</div>
-    ) : to >= SKILL_MAX ? <div class="draw-tag">Maksymalny poziom {SKILL_MAX}</div> : (
+    ) : m.books ? <div class="draw-tag up">Maksymalny poziom, kopia zamienia się w <Px src={resUrl('ksiega')} size={16} /> <b>{booksShort(m.books)}</b></div>
+      : to >= SKILL_MAX ? <div class="draw-tag">Maksymalny poziom {SKILL_MAX}</div> : (
       <div class="draw-prog">
         <div class="row"><span>Kopia · poziom {to}</span><b>{m.cards ?? 0}/{m.need ?? 1} do poziomu {to + 1}</b></div>
         <div class="bar"><i style={{ width: Math.min(100, ((m.cards ?? 0) / Math.max(1, m.need ?? 1)) * 100) + '%' }} /></div>
@@ -563,7 +565,7 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
           </div>
         );
       })()}
-      {m.what === 'pet' && <p class="sub draw-eff">{PETS[m.id as PetId].d.replace('{v}', String(PETS[m.id as PetId].tv))}</p>}
+      {m.what === 'pet' && <p class="sub draw-eff">{petTraitText(m.id as PetId, 1, 0)}</p>}
       {m.what === 'mount' && <p class="sub draw-eff">Bazowo: +{MOUNTS[m.id as MountId].dmg}% obrażeń, +{MOUNTS[m.id as MountId].hp}% zdrowia</p>}
       <Close onClose={close} label="Dalej" />
     </div>

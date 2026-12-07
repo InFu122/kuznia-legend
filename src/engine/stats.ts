@@ -1,4 +1,4 @@
-import { B, ELEM, PETS, SKILLS, SLOTS, STAT_CAPS, petAtkPct, skillValue, R } from '../data';
+import { B, ELEM, PETS, REVIVE_MAX, SKILLS, SLOTS, STAT_CAPS, petAtkPct, skillValue, R } from '../data';
 import type { Ctx } from './context';
 import { asEquipped, mainVal } from './formulas';
 import { allMods, techMods } from './mods';
@@ -83,14 +83,17 @@ export function computeStats(eq: GameState['eq'], mods: Mods, extra: Extra = {})
   hp *= 1 + hpPct / 100;
   crit = Math.min(crit, STAT_CAPS.crit); critd = Math.min(critd, STAT_CAPS.critd); spd = Math.min(spd, STAT_CAPS.spd);
   ls = Math.min(ls, STAT_CAPS.ls); dodge = Math.min(dodge, STAT_CAPS.dodge); regen = Math.min(regen, STAT_CAPS.regen);
+  const revive = Math.max(0, Math.min(REVIVE_MAX, mods.revive ?? 0));
+  const dbl = Math.max(0, Math.min(STAT_CAPS.dbl, mods.dbl ?? 0));
   const petAtk = extra.pet ? dmg * extra.pet.atk / 100 : 0;
   const petInt = extra.pet ? extra.pet.int : 0;
   // Moc = średnie obrażenia na sekundę × 4 + zdrowie efektywne × 0,4 (te same wzory co w walce),
   // plus chowaniec i szacunkowy wkład umiejętności
   const [sd, sh] = skillFactor(extra.skills, spd);
-  const dps = dmg * (1 + (crit / 100) * (critd / 100)) * (1 + spd / 100) * (1 + eldmg / 100) + (petInt ? petAtk * 1000 / petInt : 0);
-  const power = Math.round(dps * 4 * sd + (hp * 0.4 / (1 - dodge / 100)) * sh);
-  return { dmg, hp, crit, critd, spd, ls, dodge, regen, boss, eldmg, slow, holy, abyss: mods.abyssPct ?? 0, aura, petAtk, petInt, power };
+  const dps = dmg * (1 + (crit / 100) * (critd / 100)) * (1 + spd / 100) * (1 + eldmg / 100) * (1 + dbl / 100) + (petInt ? petAtk * 1000 / petInt : 0);
+  // Odrodzenie liczy się jak dodatkowe zdrowie (raz na walkę).
+  const power = Math.round(dps * 4 * sd + (hp * 0.4 / (1 - dodge / 100)) * sh * (1 + revive / 100));
+  return { dmg, hp, crit, critd, spd, ls, dodge, regen, boss, eldmg, slow, holy, abyss: mods.abyssPct ?? 0, aura, petAtk, petInt, revive, dbl, power };
 }
 
 /** Ekwipunek, którym walczy bohater: w Krypcie Bohaterów tylko przedmioty z legendą. */

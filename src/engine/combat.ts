@@ -93,7 +93,13 @@ export function stepCombat(ctx: Ctx, ms: number): void {
   while (b.et >= eInt && e.hp > 0 && b.heroHp > 0 && guard++ < 50) { b.et -= eInt; enemyHit(ctx, st, e); }
   if (e.hp > 0 && b.heroHp > 0 && a.regen) b.heroHp = Math.min(b.heroMax, b.heroHp + (b.heroMax * st.regen / 100) * ms / 1000);
   if (e.hp <= 0) onEnemyDown(ctx, e);
-  else if (b.heroHp <= 0) onHeroDown(ctx, e);
+  else if (b.heroHp <= 0 && st.revive > 0 && !e.revived) {
+    // Odrodzenie (Feniks): raz na przeciwnika bohater wstaje z częścią zdrowia.
+    e.revived = true;
+    b.heroHp = b.heroMax * st.revive / 100;
+    ctx.emit({ t: 'float', side: 'hero', text: 'Odrodzenie!', cls: 'loot', force: true });
+    ctx.emit({ t: 'sfx', k: 'skill' });
+  } else if (b.heroHp <= 0) onHeroDown(ctx, e);
 }
 
 function tickFx(fx: Fx, ms: number): void {
@@ -148,7 +154,7 @@ function castSkills(ctx: Ctx, st: Stats, e: Enemy): void {
   });
 }
 
-function heroHit(ctx: Ctx, st: Stats, e: Enemy): void {
+function heroHit(ctx: Ctx, st: Stats, e: Enemy, again = false): void {
   const a = arena(ctx);
   let d = st.dmg * rnd(ctx.rng, 0.92, 1.08) * (1 + bonusVs(ctx, st, e) / 100) * a.dmg;
   const crit = ctx.rng.next() < st.crit / 100;
@@ -160,6 +166,8 @@ function heroHit(ctx: Ctx, st: Stats, e: Enemy): void {
   ctx.emit({ t: 'bump', who: 'foe', cls: 'hit' });
   ctx.emit({ t: 'float', side: 'foe', text: fmtN(d), cls: crit ? 'crit' : 'dmg', force: crit });
   ctx.emit({ t: 'sfx', k: crit ? 'crit' : 'hit' });
+  // Podwójny cios (Wilkor Cienia): drugi cios zaraz po pierwszym (bez kolejnego podwojenia).
+  if (!again && st.dbl > 0 && e.hp > 0 && ctx.rng.next() < st.dbl / 100) heroHit(ctx, st, e, true);
 }
 
 function petHit(ctx: Ctx, st: Stats, e: Enemy): void {

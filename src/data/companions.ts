@@ -25,7 +25,8 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   nova: { n: 'Lodowa Nova', r: 2, kind: 'stun', v: 2.5, dur: 0, cd: 14000, d: 'zamraża wroga na {v} s' },
   krwawe: { n: 'Krwawe Ostrze', r: 3, kind: 'buffLs', v: 25, dur: 6000, cd: 18000, d: '+{v}% kradzieży życia przez 6 s' },
   burza: { n: 'Gniew Burzy', r: 3, kind: 'buffSpd', v: 50, dur: 6000, cd: 18000, d: '+{v}% szybkości ataku przez 6 s' },
-  oddech: { n: 'Oddech Smoka', r: 4, kind: 'dmg', v: 450, dur: 0, cd: 25000, d: 'zadaje {v}% obrażeń' },
+  // Grudzień 2026: 600% co 22 s (dawniej 450% co 25 s — legendarna biła tyle samo na sekundę co rzadka Ognista Kula).
+  oddech: { n: 'Oddech Smoka', r: 4, kind: 'dmg', v: 600, dur: 0, cd: 22000, d: 'zadaje {v}% obrażeń' },
 };
 export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
 export const SKILL_SLOTS = 3;
@@ -35,7 +36,7 @@ export const SKILL_GROWTH = 0.08;
 
 /* ---------- chowańce ---------- */
 
-export type PetTrait = 'crit' | 'goldPct' | 'hpPct' | 'eldmg' | 'rarePct' | 'spd' | 'ls' | 'regen' | 'bossPct';
+export type PetTrait = 'crit' | 'goldPct' | 'hpPct' | 'eldmg' | 'rarePct' | 'spd' | 'ls' | 'regen' | 'bossPct' | 'revive' | 'dbl';
 
 export interface PetDef {
   n: string;
@@ -45,6 +46,8 @@ export interface PetDef {
   trait: PetTrait;
   tv: number;          // wartość cechy na 1. poziomie
   d: string;           // opis cechy z {v}
+  /** Druga cecha (rośnie z poziomem i gwiazdkami tak samo jak pierwsza). */
+  trait2?: PetTrait; tv2?: number; d2?: string;
 }
 
 export const PETS: Record<PetId, PetDef> = {
@@ -53,9 +56,11 @@ export const PETS: Record<PetId, PetDef> = {
   zolw: { n: 'Żółw Skalny', r: 1, atk: 9, int: 2000, trait: 'hpPct', tv: 10, d: '+{v}% zdrowia' },
   salamandra: { n: 'Salamandra', r: 1, atk: 13, int: 1500, trait: 'eldmg', tv: 8, d: '+{v}% obrażeń z żywiołów' },
   sowa: { n: 'Sowa Śnieżna', r: 2, atk: 11, int: 1300, trait: 'rarePct', tv: 15, d: '+{v}% szansy na rzadką rudę (względnie)' },
-  gryfiatko: { n: 'Gryfiątko', r: 2, atk: 16, int: 1400, trait: 'spd', tv: 8, d: '+{v}% szybkości ataku' },
-  wilkor: { n: 'Wilkor Cienia', r: 3, atk: 20, int: 1300, trait: 'ls', tv: 4, d: '+{v}% kradzieży życia' },
-  feniks: { n: 'Feniks', r: 4, atk: 24, int: 1500, trait: 'regen', tv: 1, d: '+{v}% regeneracji zdrowia na sekundę' },
+  // Grudzień 2026: Gryfiątko 5 (dawniej 8 — rzadkie biło legendarne), Wilkor mniej kradzieży życia (limit 15%) i podwójny cios,
+  // Feniks zamiast regeneracji (limit 3%/s osiągał już w połowie) Odrodzenie raz na walkę.
+  gryfiatko: { n: 'Gryfiątko', r: 2, atk: 16, int: 1400, trait: 'spd', tv: 5, d: '+{v}% szybkości ataku' },
+  wilkor: { n: 'Wilkor Cienia', r: 3, atk: 20, int: 1300, trait: 'ls', tv: 2.5, d: '+{v}% kradzieży życia', trait2: 'dbl', tv2: 2, d2: '{v}% szansy na podwójny cios' },
+  feniks: { n: 'Feniks', r: 4, atk: 24, int: 1500, trait: 'revive', tv: 10, d: 'Odrodzenie: raz na przeciwnika bohater wstaje z {v}% zdrowia (najwyżej 50%)' },
   smoczek: { n: 'Smoczek', r: 4, atk: 30, int: 1600, trait: 'bossPct', tv: 15, d: '+{v}% obrażeń wobec bossów' },
 };
 export const PET_IDS = Object.keys(PETS) as PetId[];
@@ -110,4 +115,12 @@ export const petTraitValue = (id: PetId, lvl: number, stars: number) =>
  * (na 40. poziomie z 5 gwiazdkami i Więzią ok. +62%), złota było kilka razy za dużo.
  */
 export const PET_GOLD_MAX = 10;
-export const capTrait = (trait: PetTrait, v: number) => (trait === 'goldPct' ? Math.min(PET_GOLD_MAX, v) : v);
+/** Odrodzenie (Feniks): najwyżej tyle % zdrowia. */
+export const REVIVE_MAX = 50;
+export const capTrait = (trait: PetTrait, v: number) => (trait === 'goldPct' ? Math.min(PET_GOLD_MAX, v) : trait === 'revive' ? Math.min(REVIVE_MAX, v) : v);
+/** Wartość drugiej cechy chowańca (Wilkor: podwójny cios). */
+export const petTrait2Value = (id: PetId, lvl: number, stars: number) =>
+  Math.round((PETS[id].tv2 ?? 0) * (1 + 0.05 * (lvl - 1)) * (1 + STAR_BONUS * stars) * 10) / 10;
+
+/** Kopia umiejętności z kompletem poziomów daje Księgi Wiedzy (według rzadkości umiejętności). */
+export const SKILL_DUPE_BOOKS = [2, 3, 5, 8, 12];

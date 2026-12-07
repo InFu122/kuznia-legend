@@ -204,6 +204,8 @@ export interface Enemy {
   atk: number;
   boss: boolean;
   int: number;          // odstęp między atakami w ms
+  /** Bohater już się odrodził w walce z tym przeciwnikiem (Feniks: raz na przeciwnika). */
+  revived?: boolean;
 }
 
 /** Stan umiejętności i efektów w trakcie walki (nie trafia do zapisu). */
@@ -239,6 +241,8 @@ export interface Stats {
   aura: number;        // Boska aura: ile założonych przedmiotów Boskich (każdy daje B.DIVINE_AURA % obrażeń i zdrowia)
   petAtk: number;      // obrażenia chowańca na trafienie (wartość)
   petInt: number;      // odstęp ataków chowańca (ms), 0 = brak
+  revive: number;      // Odrodzenie: raz na walkę wstaje z tylu % zdrowia (0 = brak)
+  dbl: number;         // szansa (%) na podwójny cios
   power: number;
 }
 
@@ -250,6 +254,7 @@ export interface Mods {
   spd: number; ls: number; regen: number; eldmg: number;
   eggPct: number; hatchTime: number; compPct: number; compCost: number;
   runeCost: number; abyssPct: number; keys: number; bossLoot: number; eggUp: number;
+  revive: number; dbl: number;   // cechy chowańców: Odrodzenie (% zdrowia) i podwójny cios (% szansy)
 }
 
 /** Co wypadło z pokonanej fali — pokazywane na chwilę nad wrogiem. */
@@ -289,11 +294,11 @@ export type ModalData =
   | { kind: 'ranking'; board?: 'moc' | 'wieza' | 'postep' | 'arena' | 'klany' }
   | { kind: 'arena' }
   | { kind: 'chat'; ch?: 'global' | 'clan' }
-  | { kind: 'draw'; what: 'skill' | 'mount' | 'pet'; id: string; dupe: boolean; from?: number; to?: number; cards?: number; need?: number; stones?: number }
+  | { kind: 'draw'; what: 'skill' | 'mount' | 'pet'; id: string; dupe: boolean; from?: number; to?: number; cards?: number; need?: number; stones?: number; books?: number }
   /** `again` — ta sama nieobecność była już podsumowana (np. nowszy zapis z serwera policzył ją od nowa). */
   | { kind: 'offline'; report: OfflineReport; again?: boolean }
   | { kind: 'item'; item: Item }
-  | { kind: 'info'; k: 'forge' | 'level' | 'runes' | 'pets' | 'mounts' }
+  | { kind: 'info'; k: 'forge' | 'level' | 'runes' | 'pets' | 'mounts' | 'skills' }
   | { kind: 'reset' }
   | { kind: 'shop'; tab?: 'sklep' | 'przepustka' | 'klejnoty' }
   /** Zakup kolejnego miejsca w kolejce badań za Klejnoty. */

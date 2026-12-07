@@ -1,4 +1,4 @@
-import { B, CODEX_PCT, MOUNTS, PETS, TECH, TECH_IDS, capTrait, clanBonus, companionMult, petTraitValue } from '../data';
+import { B, CODEX_PCT, MOUNTS, PETS, TECH, TECH_IDS, capTrait, clanBonus, companionMult, petTrait2Value, petTraitValue, type PetTrait } from '../data';
 import type { GameState, Mods } from './types';
 
 export const techLvl = (s: GameState, id: keyof GameState['tech']['lv']) => s.tech.lv[id] ?? 0;
@@ -6,7 +6,7 @@ export const techLvl = (s: GameState, id: keyof GameState['tech']['lv']) => s.te
 export const techKey = (s: Pick<GameState, 'tech'>) => (s.tech.cur ? `${s.tech.cur.id}:${(s.tech.lv[s.tech.cur.id] ?? 0) + 1}` : '');
 
 const emptyMods = (): Mods => ({
-  jumpRel: 0, saveOre: 0, forgeTime: 0, forgeCost: 0, autoSpeed: 0, dmgPct: 0, hpPct: 0, crit: 0, bossPct: 0,
+  revive: 0, dbl: 0, jumpRel: 0, saveOre: 0, forgeTime: 0, forgeCost: 0, autoSpeed: 0, dmgPct: 0, hpPct: 0, crit: 0, bossPct: 0,
   goldPct: 0, extraOre: 0, offlineMin: 0, rarePct: 0, spd: 0, ls: 0, regen: 0, eldmg: 0,
   eggPct: 0, hatchTime: 0, compPct: 0, compCost: 0,
   runeCost: 0, abyssPct: 0, keys: 0, bossLoot: 0, eggUp: 0,
@@ -28,6 +28,16 @@ export function petTrait(s: GameState): { trait: (typeof PETS)[keyof typeof PETS
   return { trait: PETS[id].trait, v: capTrait(PETS[id].trait, Math.round(petTraitValue(id, c.lvl, c.stars) * k * 10) / 10) };
 }
 
+/** Druga cecha wybranego chowańca (z Więzią), jeśli ją ma. */
+export function petTrait2(s: GameState): { trait: PetTrait; v: number } | null {
+  const id = s.petSel;
+  const c = id ? s.pets[id] : null;
+  const t2 = id ? PETS[id].trait2 : undefined;
+  if (!id || !c || !t2) return null;
+  const k = 1 + techMods(s).compPct / 100;
+  return { trait: t2, v: capTrait(t2, Math.round(petTrait2Value(id, c.lvl, c.stars) * k * 10) / 10) };
+}
+
 /** Premie wierzchowca: +% obrażeń i zdrowia. */
 export function mountBonus(s: GameState): { dmg: number; hp: number } {
   const id = s.mountSel;
@@ -42,6 +52,8 @@ export function allMods(s: GameState): Mods {
   const m = techMods(s);
   const t = petTrait(s);
   if (t) m[t.trait] += t.v;
+  const t2 = petTrait2(s);
+  if (t2) m[t2.trait] += t2.v;
   const mb = mountBonus(s);
   m.dmgPct += mb.dmg;
   m.hpPct += mb.hp;

@@ -8,6 +8,8 @@ import type { SkillId, Stats } from './types';
 export interface FighterStats {
   dmg: number; hp: number; crit: number; critd: number; spd: number; ls: number; dodge: number; regen: number;
   eldmg: number; slow: number; petAtk: number; petInt: number;
+  /** Cechy chowańców (grudzień 2026; starsze kopie bohaterów ich nie mają): Odrodzenie (% zdrowia) i podwójny cios (%). */
+  revive?: number; dbl?: number;
 }
 export interface Fighter { name: string; st: FighterStats; skills: { id: SkillId; lvl: number }[] }
 
@@ -32,11 +34,12 @@ export const DUEL_MAX_MS = 60000;
 export const EV_MAX = 700;
 const FATIGUE_FROM = 20000;
 const STUN_PVP = 0.5;           // na arenie zamrożenie trwa o połowę krócej
+const REVIVE_PVP = 0.5;         // i Odrodzenie (Feniks) daje połowę zdrowia
 
 export function fighterStats(st: Stats): FighterStats {
   return {
     dmg: st.dmg, hp: st.hp, crit: st.crit, critd: st.critd, spd: st.spd, ls: st.ls, dodge: st.dodge, regen: st.regen,
-    eldmg: st.eldmg, slow: st.slow, petAtk: st.petAtk, petInt: st.petInt,
+    eldmg: st.eldmg, slow: st.slow, petAtk: st.petAtk, petInt: st.petInt, revive: st.revive, dbl: st.dbl,
   };
 }
 
@@ -48,17 +51,19 @@ export function scaleFighter(f: Fighter, k: number, name: string): Fighter {
 interface Side {
   i: 0 | 1; f: Fighter; hp: number; max: number; ht: number; pt: number; cd: number[];
   dmgT: number; dmgV: number; spdT: number; spdV: number; lsT: number; lsV: number;
-  shield: number; shieldT: number; stunT: number; crits: number; casts: number;
+  shield: number; shieldT: number; stunT: number; crits: number; casts: number; revived: boolean;
 }
 
 const side = (f: Fighter, i: 0 | 1): Side => ({
   i, f, hp: f.st.hp, max: f.st.hp, ht: 0, pt: 0, cd: f.skills.map(() => 1500),
-  dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, crits: 0, casts: 0,
+  dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, crits: 0, casts: 0, revived: false,
 });
 
 function hurt(x: Side, d: number): void {
   if (x.shield > 0) { const a = Math.min(x.shield, d); x.shield -= a; d -= a; }
   x.hp -= d;
+  // Odrodzenie (Feniks): raz na pojedynek wstaje z częścią zdrowia.
+  if (x.hp <= 0 && (x.f.st.revive ?? 0) > 0 && !x.revived) { x.revived = true; x.hp = x.max * (x.f.st.revive ?? 0) * REVIVE_PVP / 100; }
 }
 
 type Rec = (s: 0 | 1, k: DuelEv[2], v: number, id?: SkillId) => void;
@@ -95,14 +100,18 @@ function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Re
     let guard = 0;
     while (me.ht >= int && foe.hp > 0 && guard++ < 50) {
       me.ht -= int;
-      if (rng.next() < foe.f.st.dodge / 100) { rec(me.i, 'd', 0); continue; }
-      let d = st.dmg * rnd(rng, 0.92, 1.08) * bonus * fatigue;
-      let crit = false;
-      if (rng.next() < st.crit / 100) { d *= 1 + st.critd / 100; me.crits++; crit = true; }
-      hurt(foe, d);
-      rec(me.i, crit ? 'c' : 'h', d);
-      const ls = st.ls + (me.lsT > 0 ? me.lsV : 0);
-      me.hp = Math.min(me.max, me.hp + d * ls / 100);
+      // Podwójny cios (Wilkor Cienia): czasem drugi cios zaraz po pierwszym.
+      const hits = (st.dbl ?? 0) > 0 && rng.next() < (st.dbl ?? 0) / 100 ? 2 : 1;
+      for (let h = 0; h < hits && foe.hp > 0; h++) {
+        if (rng.next() < foe.f.st.dodge / 100) { rec(me.i, 'd', 0); continue; }
+        let d = st.dmg * rnd(rng, 0.92, 1.08) * bonus * fatigue;
+        let crit = false;
+        if (rng.next() < st.crit / 100) { d *= 1 + st.critd / 100; me.crits++; crit = true; }
+        hurt(foe, d);
+        rec(me.i, crit ? 'c' : 'h', d);
+        const ls = st.ls + (me.lsT > 0 ? me.lsV : 0);
+        me.hp = Math.min(me.max, me.hp + d * ls / 100);
+      }
     }
     if (st.petInt > 0) {
       me.pt += ms;

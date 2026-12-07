@@ -4,11 +4,11 @@ import { InfoBtn } from './Forge';
 import { Px } from '../Px';
 import {
   COMPANION_MAX, DRAW_ODDS, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS, RAR,
-  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, companionMult, petAtkPct, petTraitValue,
+  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, capTrait, companionMult, petAtkPct, petTrait2Value, petTraitValue,
 } from '../../data';
 import { mountsUnlocked, petsUnlocked, skillNeed, skillsUnlocked, upgradeCost } from '../../engine/companions';
 import type { Game } from '../../engine/game';
-import { mountBonus, petTrait } from '../../engine/mods';
+import { mountBonus, petTrait, techMods } from '../../engine/mods';
 import type { MountId, PetId } from '../../engine/types';
 import { useState } from 'preact/hooks';
 import { f1, fmt, pct, tfmt } from '../format';
@@ -54,7 +54,9 @@ function SkillsBook({ game }: { game: Game }) {
   return (
     <>
       <section class="card">
-        <Banner bg={dungeonBgUrl('wieza')} icon={<Px src={resUrl('zwoj')} size={32} />} eyebrow="Umiejętności" title="Księga zaklęć" />
+        <Banner bg={dungeonBgUrl('wieza')} icon={<Px src={resUrl('zwoj')} size={32} />} eyebrow="Umiejętności" cls="fb-i" title="Księga zaklęć">
+          <InfoBtn corner onClick={() => game.openModal({ kind: 'info', k: 'skills' })} label="Jak działają umiejętności" />
+        </Banner>
         <ScrollBox game={game} />
         <details class="odds-mini">
           <summary>Szanse ze zwoju</summary>
@@ -137,12 +139,25 @@ export function SkillsView({ game }: { game: Game }) {
   if (!skillsUnlocked(s)) {
     return (
       <section class="card">
-        <Banner bg={dungeonBgUrl('wieza')} icon={<Px src={resUrl('zwoj')} size={32} />} eyebrow="Umiejętności" title="Wkrótce" />
+        <Banner bg={dungeonBgUrl('wieza')} icon={<Px src={resUrl('zwoj')} size={32} />} eyebrow="Umiejętności" cls="fb-i" title="Wkrótce">
+          <InfoBtn corner onClick={() => game.openModal({ kind: 'info', k: 'skills' })} label="Jak działają umiejętności" />
+        </Banner>
         <p class="sub">Odblokujesz je na 5. etapie pierwszej krainy. Dostaniesz wtedy pierwsze Zwoje zaklęć.</p>
       </section>
     );
   }
   return <SkillsBook game={game} />;
+}
+
+/**
+ * Opis cech chowańca z wartościami na danym poziomie i z gwiazdkami (`k` — mnożnik Więzi). Odrodzenie z limitem,
+ * Wilkor Cienia z drugą cechą (podwójny cios).
+ */
+export function petTraitText(id: PetId, lvl: number, stars: number, k = 1): string {
+  const P = PETS[id];
+  let t = P.d.replace('{v}', f1(capTrait(P.trait, petTraitValue(id, lvl, stars) * k)));
+  if (P.d2) t += ' · ' + P.d2.replace('{v}', f1(petTrait2Value(id, lvl, stars) * k));
+  return t;
 }
 
 /* ---------- chowańce ---------- */
@@ -229,7 +244,7 @@ export function PetsView({ game }: { game: Game }) {
             <div class="eyebrow">Walczy u twojego boku</div>
             <div class="h"><span class={`rt${PETS[sel].r}`}>{PETS[sel].n}</span> <Stars n={s.pets[sel]!.stars} /></div>
             <div class="sub">Poziom {s.pets[sel]!.lvl} · atak {pct(petAtkPct(sel, s.pets[sel]!.lvl, s.pets[sel]!.stars))} obrażeń bohatera co {f1(PETS[sel].int / 1000)} s</div>
-            <div class="sub">Cecha: {PETS[sel].d.replace('{v}', f1(t.v))}</div>
+            <div class="sub">Cecha: {petTraitText(sel, s.pets[sel]!.lvl, s.pets[sel]!.stars, 1 + techMods(s).compPct / 100)}</div>
           </div>
         </section>
       )}
@@ -252,13 +267,12 @@ function PetRow({ game, id }: { game: Game; id: PetId }) {
   const c = s.pets[id]!;
   const on = s.petSel === id;
   const cost = upgradeCost('pet', id, c.lvl, game.s);
-  const tv = petTraitValue(id, c.lvl, c.stars);
   return (
     <li class={on ? 'on' : ''}>
       <CompPortrait id={id} r={P.r} />
       <div class="cmain">
         <div class="cname"><span class={`rt${P.r}`}>{P.n}</span> <span class="muted">· poz. {c.lvl}</span> <Stars n={c.stars} /></div>
-        <div class="sub">Atak {pct(petAtkPct(id, c.lvl, c.stars))} co {f1(P.int / 1000)} s · {P.d.replace('{v}', f1(tv))}</div>
+        <div class="sub">Atak {pct(petAtkPct(id, c.lvl, c.stars))} co {f1(P.int / 1000)} s · {petTraitText(id, c.lvl, c.stars)}</div>
         {c.lvl < COMPANION_MAX && <div class="tech-cost"><Px src={resUrl('kamien')} size={14} /> {fmt(cost)} Kamieni na poziom {c.lvl + 1}</div>}
       </div>
       <div class="cbtns">
@@ -363,8 +377,10 @@ export function CompUpgrade({ game, what, id, close }: { game: Game; what: 'pet'
     rows.push(['Atak', pct(petAtkPct(id as PetId, L, c.stars)), pct(petAtkPct(id as PetId, N, c.stars))]);
     // Cecha z jednostką z opisu („+{v}% zdrowia” → „+13,8%”), pełne zdanie pod spodem.
     const pre = P.d.startsWith('+') ? '+' : '', unit = P.d.includes('{v}%') ? '%' : '';
-    rows.push(['Cecha', pre + f1(petTraitValue(id as PetId, L, c.stars)) + unit, pre + f1(petTraitValue(id as PetId, N, c.stars)) + unit]);
-    trait = P.d.replace('{v}', f1(petTraitValue(id as PetId, N, c.stars)));
+    const tv = (l: number) => f1(capTrait(P.trait, petTraitValue(id as PetId, l, c.stars)));
+    rows.push(['Cecha', pre + tv(L) + unit, pre + tv(N) + unit]);
+    if (P.d2) rows.push(['Podwójny cios', f1(petTrait2Value(id as PetId, L, c.stars)) + '%', f1(petTrait2Value(id as PetId, N, c.stars)) + '%']);
+    trait = petTraitText(id as PetId, N, c.stars);
   } else {
     const M = MOUNTS[id as MountId];
     const k0 = companionMult(L, c.stars), k1 = companionMult(N, c.stars);

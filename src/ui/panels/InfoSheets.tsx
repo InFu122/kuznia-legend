@@ -2,19 +2,19 @@
 // Runy bohatera, chowańce i wierzchowce.
 import type { ComponentChildren } from 'preact';
 import {
-  B, COMPANION_MAX, DIVINE_ORE, DRAW_ODDS, DUPE_STONES, FORGE_UNLOCKS, HATCH_MS, MOUNTS, MOUNT_IDS, ORES, ORE_ORDER, PETS, PET_IDS, RAR, SLOTS, SLOT_ORDER,
-  STARS_MAX, STAR_BONUS, TECH,
+  B, COMPANION_MAX, DIVINE_ORE, DRAW_ODDS, DUPE_STONES, FORGE_UNLOCKS, HATCH_MS, MOUNTS, MOUNT_IDS, ORES, ORE_ORDER, PETS, PET_IDS, RAR,
+  REVIVE_MAX, SKILLS, SKILL_DUPE_BOOKS, SKILL_GROWTH, SKILL_IDS, SKILL_MAX, SKILL_SLOTS, SLOTS, SLOT_ORDER, STARS_MAX, STAR_BONUS, TECH,
 } from '../../data';
-import { itemUrl, oreUrl, resUrl, techUrl } from '../../art/render';
+import { itemUrl, oreUrl, resUrl, skillUrl, techUrl } from '../../art/render';
 import { upgradeCost, upgradeTime } from '../../engine/forge';
 import { jumpChances } from '../../engine/formulas';
 import { techMods } from '../../engine/mods';
 import type { Game } from '../../engine/game';
 import { runeCost, runeLvl } from '../../engine/runes';
-import { fmt, pct, tfmt } from '../format';
+import { f1, fmt, pct, tfmt } from '../format';
 
 import { Px } from '../Px';
-import { CompPortrait } from './Companions';
+import { CompPortrait, petTraitText } from './Companions';
 
 type Tip = [string, string, ComponentChildren];
 
@@ -96,15 +96,17 @@ export function PetsInfo({ close }: { close: () => void }) {
     <Sheet
       eyebrow="Bohater · chowańce" title="Jak działają chowańce" close={close}
       steps={[
-        [resUrl('jajo2'), '1. Jajo', 'z bossów od aktu II, Leży Bossów i Labiryntu'],
+        [resUrl('jajo2'), '1. Jajo', 'z bossów od aktu II, Leży Bossów, Labiryntu, kalendarza i sklepu'],
         [resUrl('czas'), '2. Inkubator', 'jedno jajo naraz; wykluwa się także, gdy nie grasz'],
         [resUrl('lapa'), '3. Chowaniec', 'atakuje razem z bohaterem i daje stałą cechę'],
       ]}
       tips={[
         [resUrl('kamien'), 'Poziomy', <>Kamienie podnoszą poziom (do {COMPANION_MAX}): +5% siły za poziom. Kamienie dają bossowie, lochy, sklep, klan i arena.</>],
         [resUrl('trofeum'), 'Gwiazdki i kopie', <StarsTip />],
-        [resUrl('moc'), 'Walczy jeden', <>Wybierasz jednego chowańca. Jego atak to % obrażeń bohatera, a cecha działa cały czas, także za nieobecność.</>],
-        [resUrl('pieczec'), 'Na zawsze', <>Chowańce zostają z tobą na całą grę, warto inwestować w ulubionego.</>],
+        [resUrl('moc'), 'Walczy jeden', <>Wybierasz jednego chowańca. Jego atak to % obrażeń bohatera, a cecha działa cały czas, także za nieobecność. Rzadsze chowańce biją mocniej.</>],
+        [resUrl('pieczec'), 'Wyjątkowe cechy', <>{PETS.feniks.n}: Odrodzenie, czyli raz na przeciwnika bohater wstaje z częścią zdrowia (najwyżej {REVIVE_MAX}%, na arenie połowa). {PETS.wilkor.n}: obok kradzieży życia szansa na podwójny cios.</>],
+        [techUrl('t_wiez'), 'Badania', <>W Nauce: {TECH.t_wiez.n} wzmacnia chowańce i wierzchowce, {TECH.t_hodowca.n} daje więcej jaj, a {TECH.t_wylegarnia.n} skraca wykluwanie.</>],
+        [resUrl('trofeum'), 'Na zawsze', <>Chowańce zostają z tobą na całą grę, warto inwestować w ulubionego.</>],
       ]}
     >
       <div class="fi-sec">Czas wykluwania</div>
@@ -124,7 +126,39 @@ export function PetsInfo({ close }: { close: () => void }) {
         {PET_IDS.map(id => (
           <li key={id}>
             <CompPortrait id={id} r={PETS[id].r} size={32} />
-            <div><b class={`rt${PETS[id].r}`}>{PETS[id].n}</b><small>{PETS[id].d.replace('{v}', String(PETS[id].tv))}</small></div>
+            <div><b class={`rt${PETS[id].r}`}>{PETS[id].n}</b><small>atak {PETS[id].atk}% co {f1(PETS[id].int / 1000)} s · {petTraitText(id, 1, 0)}</small></div>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
+  );
+}
+
+/* ---------- umiejętności ---------- */
+
+export function SkillsInfo({ close }: { close: () => void }) {
+  return (
+    <Sheet
+      eyebrow="Bohater · umiejętności" title="Jak działają umiejętności" close={close}
+      steps={[
+        [resUrl('zwoj'), '1. Zwój zaklęć', 'z bossów, lochów, zadań, kalendarza, klanu i ligi areny'],
+        [skillUrl('kula'), '2. Losowanie', `rzadkość: ${DRAW_ODDS.map((p, r) => `${RAR[r].n.toLowerCase()} ${p}%`).join(', ')}`],
+        [resUrl('moc'), `3. ${SKILL_SLOTS} miejsca`, 'założone umiejętności bohater rzuca sam, gdy są gotowe'],
+      ]}
+      tips={[
+        [resUrl('trofeum'), 'Poziomy', <>Kopia tej samej umiejętności przybliża następny poziom: na poziom 2 potrzeba 1 kopii, na 3 dwóch i tak dalej, do {SKILL_MAX}. poziomu. Każdy poziom to +{Math.round(SKILL_GROWTH * 100)}% wartości z 1. poziomu.</>],
+        [resUrl('ksiega'), 'Kopie po maksimum', <>Kopia umiejętności z kompletem poziomów zamienia się w Księgi Wiedzy, tym więcej, im rzadsza:{' '}
+          {SKILL_DUPE_BOOKS.map((n, r) => <span key={r}>{r > 0 && ', '}<span class={`rt${r}`}>{RAR[r].n.toLowerCase()}</span> {n}</span>)}.</>],
+        [resUrl('czas'), 'Kiedy rzuca', <>Umiejętność rusza, gdy minie jej odnowienie i jest w kogo. {SKILLS.eliksir.n} czeka, aż zdrowie spadnie poniżej 60%.</>],
+        [resUrl('puchar'), 'Na arenie', <>Działają tak samo, tylko zamrożenie ({SKILLS.nova.n}) trwa o połowę krócej.</>],
+      ]}
+    >
+      <div class="fi-sec">Umiejętności (1. poziom)</div>
+      <ul class="fi-comp">
+        {SKILL_IDS.map(id => (
+          <li key={id}>
+            <Px src={skillUrl(id)} size={32} />
+            <div><b class={`rt${SKILLS[id].r}`}>{SKILLS[id].n}</b><small>{SKILLS[id].d.replace('{v}', f1(SKILLS[id].v))} · co {f1(SKILLS[id].cd / 1000)} s</small></div>
           </li>
         ))}
       </ul>
@@ -139,7 +173,7 @@ export function MountsInfo({ close }: { close: () => void }) {
     <Sheet
       eyebrow="Bohater · wierzchowce" title="Jak działają wierzchowce" close={close}
       steps={[
-        [resUrl('siodlo'), '1. Siodło', 'z bossów aktu III i IV, Kopalni Kryształów i Leży Bossów'],
+        [resUrl('siodlo'), '1. Siodło', 'z bossów od aktu III, Leży Bossów, Kopalni Kryształów, sklepu, klanu i ligi areny'],
         [resUrl('klejnot'), '2. Losowanie', `rzadkość: ${DRAW_ODDS.map((p, r) => `${RAR[r].n.toLowerCase()} ${p}%`).join(', ')}`],
         [resUrl('moc'), '3. Dosiadasz', 'stała premia do obrażeń i zdrowia bohatera'],
       ]}

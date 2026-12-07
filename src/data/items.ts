@@ -117,7 +117,7 @@ export const SUBS: Record<SubId, { n: string; u: string; lo: number; hi: number 
   regen: { n: 'Regeneracja zdrowia', u: '%/s', lo: 0.1, hi: 0.3 },
   boss: { n: 'Obrażenia wobec bossów', u: '%', lo: 2, hi: 5 },
 };
-export const STAT_CAPS = { crit: 40, critd: 150, spd: 60, ls: 15, dodge: 25, regen: 3 } as const;
+export const STAT_CAPS = { crit: 40, critd: 150, spd: 60, ls: 15, dodge: 25, regen: 3, dbl: 25 } as const;
 export const SUB_IDS = Object.keys(SUBS) as SubId[];
 
 /** Domieszki żywiołów: drugi, opcjonalny składnik wytopu. */

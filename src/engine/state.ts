@@ -1,8 +1,8 @@
 import { unlockedNow } from './unlocks';
-import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, SKILL_SLOTS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type SkinId, rRank } from '../data';
+import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, SKILLS, SKILL_DUPE_BOOKS, SKILL_MAX, SKILL_SLOTS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type SkinId, rRank } from '../data';
 import { awakeningFor, normAwakening, oldAwakening } from './formulas';
 import { techCost, techMaxAll } from './tech';
-import type { Battle, DungId, Fx, GameState, TechId } from './types';
+import type { Battle, DungId, Fx, GameState, SkillId, TechId } from './types';
 
 /**
  * Wersje zapisu:
@@ -116,6 +116,16 @@ function splitTech(s: GameState): void {
   }
 }
 
+/** Grudzień 2026: kopie umiejętności z kompletem poziomów, które dawniej przepadały, zamieniają się w Księgi. */
+function maxedSkillCards(s: GameState): void {
+  for (const id of Object.keys(s.skills?.cards ?? {}) as SkillId[]) {
+    const n = Math.floor(s.skills.cards[id] ?? 0);
+    if (!SKILLS[id] || (s.skills.lv[id] ?? 0) < SKILL_MAX || n <= 0) continue;
+    s.books += n * (SKILL_DUPE_BOOKS[SKILLS[id].r] ?? 2);
+    s.skills.cards[id] = 0;
+  }
+}
+
 export function migrate(raw: unknown, now: number): GameState {
   const d = newState(now);
   if (!isObj(raw)) return d;
@@ -152,6 +162,7 @@ export function migrate(raw: unknown, now: number): GameState {
   if (!isObj(out.skills.cards)) out.skills.cards = {};
   if (!Array.isArray(out.skills.eq)) out.skills.eq = fresh.skills.eq;
   while (out.skills.eq.length < SKILL_SLOTS) out.skills.eq.push(null);
+  if ((typeof raw.v === 'number' ? raw.v : 1) < TECH_SPLIT_VERSION) maxedSkillCards(out);
   if (!Array.isArray(out.eggs) || out.eggs.length !== 5) out.eggs = fresh.eggs;
   for (const k of ['pets', 'mounts'] as const) if (!isObj(out[k])) out[k] = {};
   for (const k of ['scrolls', 'saddles', 'stones', 'seals'] as const) if (typeof out[k] !== 'number') out[k] = 0;

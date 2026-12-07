@@ -1,7 +1,7 @@
 // Umiejętności (Zwoje zaklęć), chowańce (Jaja i wykluwanie), wierzchowce (Siodła) i Pieczęcie Legendy.
 import {
   COMPANION_MAX, DRAW_ODDS, dupeStones, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS,
-  SEAL_FAME, SKILLS, SKILLS_UNLOCK_G, SKILL_IDS, SKILL_MAX, STARS_MAX, levelCost,
+  SEAL_FAME, SKILLS, SKILLS_UNLOCK_G, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX, STARS_MAX, levelCost,
 } from '../data';
 import { toast, type Ctx } from './context';
 import { baseName } from './formulas';
@@ -31,7 +31,7 @@ export const skillNeed = (lvl: number) => lvl;
 
 /** Otwiera Zwój: nowa umiejętność albo kopia, która podnosi poziom. */
 /** Wynik losowania: co wypadło i jak zmienił się poziom (umiejętność) albo gwiazdki (chowaniec, wierzchowiec). */
-export interface DrawResult<K> { id: K; dupe: boolean; from: number; to: number; cards?: number; need?: number; stones?: number }
+export interface DrawResult<K> { id: K; dupe: boolean; from: number; to: number; cards?: number; need?: number; stones?: number; books?: number }
 
 export function openScroll(ctx: Ctx): DrawResult<SkillId> | null {
   const s = ctx.s;
@@ -53,6 +53,13 @@ export function drawSkill(ctx: Ctx, min: number): DrawResult<SkillId> {
     s.skills.cards[id] = 0;
     const free = s.skills.eq.indexOf(null);
     if (free >= 0) s.skills.eq[free] = id;
+  } else if ((s.skills.lv[id] ?? 1) >= SKILL_MAX) {
+    // Kopia umiejętności z kompletem poziomów: Księgi Wiedzy zamiast przepadającej karty.
+    const books = SKILL_DUPE_BOOKS[SKILLS[id].r] ?? 2;
+    s.books += books;
+    invalidate(ctx);
+    ctx.dirty = true;
+    return { id, dupe, from, to: SKILL_MAX, cards: 0, need: 0, books };
   } else {
     s.skills.cards[id] = (s.skills.cards[id] ?? 0) + 1;
     let lvl = s.skills.lv[id] ?? 1;

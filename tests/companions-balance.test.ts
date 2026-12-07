@@ -1,0 +1,65 @@
+// Grudzień 2026: poprawki rzadkości — Oddech Smoka, Feniks (Odrodzenie), Wilkor (podwójny cios), Gryfiątko,
+// kopie umiejętności z kompletem poziomów zamieniane na Księgi.
+import { describe, expect, it } from 'vitest';
+import { PETS, SKILLS, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX } from '../src/data';
+import { drawSkill } from '../src/engine/companions';
+import { duel, type Fighter } from '../src/engine/duel';
+import { allMods } from '../src/engine/mods';
+import { migrate } from '../src/engine/state';
+import { fullStats } from '../src/engine/stats';
+import { makeGame } from './helpers';
+
+describe('poprawki rzadkości', () => {
+  it('Oddech Smoka bije wyraźnie mocniej na sekundę niż Ognista Kula', () => {
+    const dps = (id: 'kula' | 'oddech') => SKILLS[id].v / (SKILLS[id].cd / 1000);
+    expect(dps('oddech')).toBeGreaterThan(dps('kula') * 1.4);
+  });
+
+  it('Feniks: Odrodzenie rośnie z poziomem, najwyżej 50%; Wilkor: kradzież życia i podwójny cios', () => {
+    const { ctx, s } = makeGame(1);
+    s.pets.feniks = { lvl: 1, stars: 0 }; s.petSel = 'feniks';
+    expect(allMods(s).revive).toBe(10);
+    s.pets.feniks = { lvl: 40, stars: 5 };
+    expect(allMods(s).revive).toBe(50);
+    expect(allMods(s).regen).toBe(0);
+    expect(fullStats(ctx).revive).toBe(50);
+    s.pets.wilkor = { lvl: 40, stars: 5 }; s.petSel = 'wilkor';
+    expect(allMods(s).ls).toBeCloseTo(12.9, 1);
+    expect(allMods(s).dbl).toBeCloseTo(10.3, 1);
+    expect(PETS.gryfiatko.tv).toBe(5);
+  });
+
+  it('kopia umiejętności z kompletem poziomów daje Księgi według rzadkości', () => {
+    const { ctx, s } = makeGame(3);
+    for (const id of SKILL_IDS) s.skills.lv[id] = SKILL_MAX;
+    const books = s.books;
+    const r = drawSkill(ctx, 0);
+    expect(r.books).toBe(SKILL_DUPE_BOOKS[SKILLS[r.id].r]);
+    expect(s.books).toBe(books + r.books!);
+    expect(s.skills.cards[r.id] ?? 0).toBe(0);
+  });
+
+  it('stary zapis: zaległe kopie umiejętności z kompletem poziomów zamieniają się w Księgi', () => {
+    const { s } = makeGame(4);
+    const raw = JSON.parse(JSON.stringify({ ...s, v: 13 })) as typeof s & { v: number };
+    raw.books = 5;
+    raw.skills.lv = { deszcz: SKILL_MAX, kula: 4 };
+    raw.skills.cards = { deszcz: 3, kula: 2 };
+    const m = migrate(raw, Date.now());
+    expect(m.books).toBe(5 + 3 * SKILL_DUPE_BOOKS[SKILLS.deszcz.r]);
+    expect(m.skills.cards.deszcz).toBe(0);
+    expect(m.skills.cards.kula).toBe(2);
+  });
+
+  it('arena: Odrodzenie (połowa) i podwójny cios przechylają wyrównany pojedynek', () => {
+    const base = { dmg: 100, hp: 2000, crit: 0, critd: 0, spd: 0, ls: 0, dodge: 0, regen: 0, eldmg: 0, slow: 0, petAtk: 0, petInt: 0 };
+    const f = (st: Partial<Fighter['st']>): Fighter => ({ name: 'x', skills: [], st: { ...base, ...st } });
+    let wRev = 0, wDbl = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      if (duel(f({ revive: 50 }), f({}), seed).win) wRev++;
+      if (duel(f({ dbl: 25 }), f({}), seed).win) wDbl++;
+    }
+    expect(wRev).toBeGreaterThan(30);
+    expect(wDbl).toBeGreaterThan(30);
+  });
+});
