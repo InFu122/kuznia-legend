@@ -252,7 +252,7 @@ export function migrate(raw: unknown, now: number): GameState {
 }
 
 export function newFx(): Fx {
-  return { cd: Array(SKILL_SLOTS).fill(1500), dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0 };
+  return { cd: Array(SKILL_SLOTS).fill(1500), dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, defT: 0, defV: 0 };
 }
 
 export function newBattle(): Battle {

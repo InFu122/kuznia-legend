@@ -1,4 +1,4 @@
-import { B, ELEM, PETS, REVIVE_MAX, SKILLS, SLOTS, STAT_CAPS, petAtkPct, skillValue, R } from '../data';
+import { B, DEF_MAX, ELEM, PETS, REVIVE_MAX, SKILLS, SLOTS, STAT_CAPS, petAtkPct, skillValue, R } from '../data';
 import type { Ctx } from './context';
 import { asEquipped, mainVal } from './formulas';
 import { allMods, techMods } from './mods';
@@ -35,6 +35,9 @@ export function skillFactor(skills: Extra['skills'], spd: number): [number, numb
       case 'shield': h += (v / 100) * Math.min(1, 10000 / S.cd); break;
       case 'heal': h += (v / 100) * Math.min(1, 10000 / S.cd); break;
       case 'stun': h += Math.min(0.5, (v * 1000) / S.cd); break;
+      case 'dot': d += v / 100 / per / (1 + spd / 100) * 0.9; break; // część jadu przepada, gdy wróg padnie wcześniej
+      case 'meteor': d += v / 100 / per / (1 + spd / 100); h += Math.min(0.5, ((S.stun ?? 0) * 1000) / S.cd); break;
+      case 'buffDef': h += (Math.min(DEF_MAX, v) / 100) * (S.dur / S.cd) / (1 - Math.min(DEF_MAX, v) / 100 * (S.dur / S.cd)); break;
     }
   }
   return [d, h];

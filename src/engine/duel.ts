@@ -1,7 +1,7 @@
 // Pojedynek na arenie: bohater przeciw kopii bohatera innego gracza. Liczy go serwer (z ziarnem),
 // a gra tylko odtwarza przebieg. Zasady jak w zwykłej walce: ataki, krytyki, uniki, kradzież życia,
 // regeneracja, chowaniec i umiejętności. Po 20 s narasta zmęczenie, więc walka zawsze się kończy.
-import { SKILLS, skillValue } from '../data';
+import { DEF_MAX, SKILLS, skillValue } from '../data';
 import { mulberry32, rnd, type Rng } from './rng';
 import type { SkillId, Stats } from './types';
 
@@ -52,14 +52,18 @@ interface Side {
   i: 0 | 1; f: Fighter; hp: number; max: number; ht: number; pt: number; cd: number[];
   dmgT: number; dmgV: number; spdT: number; spdV: number; lsT: number; lsV: number;
   shield: number; shieldT: number; stunT: number; crits: number; casts: number; revived: boolean;
+  defT: number; defV: number;         // Kamienna Skóra
+  poisonT: number; poisonDps: number; // zatrucie od przeciwnika (Jadowy Pocisk)
 }
 
 const side = (f: Fighter, i: 0 | 1): Side => ({
   i, f, hp: f.st.hp, max: f.st.hp, ht: 0, pt: 0, cd: f.skills.map(() => 1500),
   dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, crits: 0, casts: 0, revived: false,
+  defT: 0, defV: 0, poisonT: 0, poisonDps: 0,
 });
 
 function hurt(x: Side, d: number): void {
+  if (x.defT > 0) d *= 1 - x.defV / 100; // Kamienna Skóra
   if (x.shield > 0) { const a = Math.min(x.shield, d); x.shield -= a; d -= a; }
   x.hp -= d;
   // Odrodzenie (Feniks): raz na pojedynek wstaje z częścią zdrowia.
@@ -71,8 +75,9 @@ type Rec = (s: 0 | 1, k: DuelEv[2], v: number, id?: SkillId) => void;
 function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Rec): void {
   const st = me.f.st;
   for (let i = 0; i < me.cd.length; i++) me.cd[i] = Math.max(0, me.cd[i] - ms);
-  me.dmgT -= ms; me.spdT -= ms; me.lsT -= ms; me.stunT -= ms; me.shieldT -= ms;
+  me.dmgT -= ms; me.spdT -= ms; me.lsT -= ms; me.stunT -= ms; me.shieldT -= ms; me.defT -= ms;
   if (me.shieldT <= 0) me.shield = 0;
+  if (me.poisonT > 0) { hurt(me, me.poisonDps * Math.min(ms, me.poisonT) / 1000); me.poisonT -= ms; if (me.hp <= 0) return; }
   const bonus = 1 + (st.eldmg + (me.dmgT > 0 ? me.dmgV : 0)) / 100;
 
   me.f.skills.forEach(({ id, lvl }, i) => {
@@ -88,6 +93,12 @@ function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Re
       case 'buffSpd': me.spdT = S.dur; me.spdV = v; break;
       case 'buffLs': me.lsT = S.dur; me.lsV = v; break;
       case 'stun': shown = v * 1000 * STUN_PVP; foe.stunT = Math.max(foe.stunT, shown); break;
+      case 'buffDef': me.defT = S.dur; me.defV = Math.min(DEF_MAX, v); break;
+      case 'dot': shown = st.dmg * (v / 100) * bonus * fatigue; foe.poisonT = S.dur; foe.poisonDps = shown / (S.dur / 1000); break;
+      case 'meteor':
+        shown = st.dmg * (v / 100) * bonus * fatigue; hurt(foe, shown);
+        foe.stunT = Math.max(foe.stunT, (S.stun ?? 0) * 1000 * STUN_PVP);
+        break;
     }
     me.cd[i] = S.cd;
     me.casts++;

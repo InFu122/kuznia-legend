@@ -1,4 +1,4 @@
-import { ABYSS_FROM, B, DIVINE_ORE, LANDS, MOUNTS_UNLOCK_LAND, ORES, PETS_UNLOCK_LAND, SETS, SKILLS, SKILLS_UNLOCK_G, isAbyss, isRareOre, oreShares, setOfLand, skillValue, landDef } from '../data';
+import { ABYSS_FROM, B, DEF_MAX, DIVINE_ORE, LANDS, MOUNTS_UNLOCK_LAND, ORES, PETS_UNLOCK_LAND, SETS, SKILLS, SKILLS_UNLOCK_G, isAbyss, isRareOre, oreShares, setOfLand, skillValue, landDef } from '../data';
 import { shortNum } from './num';
 import { buffMult } from './shop';
 import { toast, type Ctx } from './context';
@@ -78,6 +78,7 @@ export function stepCombat(ctx: Ctx, ms: number): void {
   const a = arena(ctx);
   tickFx(b.fx, ms);
   castSkills(ctx, st, e);
+  tickPoison(ctx, e, ms);
   const hInt = 1000 / (1 + (st.spd + (b.fx.spdT > 0 ? b.fx.spdV : 0)) / 100) / a.pace;
   b.ht += ms;
   let guard = 0;
@@ -102,9 +103,22 @@ export function stepCombat(ctx: Ctx, ms: number): void {
   } else if (b.heroHp <= 0) onHeroDown(ctx, e);
 }
 
+/** Jadowy Pocisk: zatrucie zadaje obrażenia co krok, liczby pokazuje raz na sekundę. */
+function tickPoison(ctx: Ctx, e: Enemy, ms: number): void {
+  if (!e.poisonT || e.poisonT <= 0 || e.hp <= 0) return;
+  const t = Math.min(ms, e.poisonT);
+  const d = (e.poisonDps ?? 0) * t / 1000;
+  e.hp -= d; e.poisonT -= ms;
+  e.poisonAcc = (e.poisonAcc ?? 0) + d; e.poisonTick = (e.poisonTick ?? 0) + t;
+  if (e.poisonTick >= 1000 || e.poisonT <= 0) {
+    if (e.poisonAcc > 0) ctx.emit({ t: 'float', side: 'foe', text: fmtN(e.poisonAcc), cls: 'poison', force: true }); // raz na sekundę, nie gubi się wśród ciosów
+    e.poisonAcc = 0; e.poisonTick = 0;
+  }
+}
+
 function tickFx(fx: Fx, ms: number): void {
   for (let i = 0; i < fx.cd.length; i++) fx.cd[i] = Math.max(0, fx.cd[i] - ms);
-  fx.dmgT -= ms; fx.spdT -= ms; fx.lsT -= ms; fx.stunT -= ms;
+  fx.dmgT -= ms; fx.spdT -= ms; fx.lsT -= ms; fx.stunT -= ms; fx.defT -= ms;
   fx.shieldT -= ms;
   if (fx.shieldT <= 0) fx.shield = 0;
 }
@@ -147,8 +161,24 @@ function castSkills(ctx: Ctx, st: Stats, e: Enemy): void {
       case 'buffSpd': fx.spdT = S.dur; fx.spdV = v; break;
       case 'buffLs': fx.lsT = S.dur; fx.lsV = v; break;
       case 'stun': fx.stunT = v * 1000; break;
+      case 'buffDef': fx.defT = S.dur; fx.defV = Math.min(DEF_MAX, v); break;
+      case 'dot': {
+        // Jadowy Pocisk: obrażenia rozłożone na czas działania; ponowne trafienie odświeża zatrucie.
+        const total = st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg;
+        e.poisonDps = total / (S.dur / 1000); e.poisonT = S.dur; e.poisonAcc = 0; e.poisonTick = 0;
+        ctx.emit({ t: 'float', side: 'foe', text: `${S.n}!`, cls: 'poison', force: true });
+        break;
+      }
+      case 'meteor': {
+        const d = st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg;
+        e.hp -= d;
+        fx.stunT = Math.max(fx.stunT, (S.stun ?? 0) * 1000);
+        ctx.emit({ t: 'float', side: 'foe', text: `${S.n}! ${fmtN(d)}`, cls: 'crit', force: true });
+        ctx.emit({ t: 'bump', who: 'foe', cls: 'hit' });
+        break;
+      }
     }
-    if (S.kind !== 'dmg' && S.kind !== 'heal') ctx.emit({ t: 'float', side: 'hero', text: S.n, cls: 'loot', force: true });
+    if (S.kind !== 'dmg' && S.kind !== 'heal' && S.kind !== 'dot' && S.kind !== 'meteor') ctx.emit({ t: 'float', side: 'hero', text: S.n, cls: 'loot', force: true });
     ctx.emit({ t: 'sfx', k: 'skill' });
     fx.cd[i] = S.cd;
   });
@@ -180,6 +210,7 @@ function enemyHit(ctx: Ctx, st: Stats, e: Enemy): void {
   if (ctx.rng.next() < st.dodge / 100) { ctx.emit({ t: 'float', side: 'hero', text: 'unik', cls: 'miss' }); ctx.emit({ t: 'sfx', k: 'dodge' }); return; }
   let d = (e.atk * rnd(ctx.rng, 0.9, 1.1)) / arena(ctx).tough;
   const fx = ctx.b.fx;
+  if (fx.defT > 0) d *= 1 - fx.defV / 100; // Kamienna Skóra
   if (fx.shield > 0) {
     const absorbed = Math.min(fx.shield, d);
     fx.shield -= absorbed;

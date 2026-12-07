@@ -156,7 +156,7 @@ export function SkillsInfo({ close }: { close: () => void }) {
         [resUrl('ksiega'), 'Kopie po maksimum', <>Kopia umiejętności z kompletem poziomów zamienia się w Księgi Wiedzy, tym więcej, im rzadsza:{' '}
           {SKILL_DUPE_BOOKS.map((n, r) => <span key={r}>{r > 0 && ', '}<span class={`rt${r}`}>{rarLow(r)}</span> {n}</span>)}.</>],
         [resUrl('czas'), 'Kiedy rzuca', <>Umiejętność rusza, gdy minie jej odnowienie i jest w kogo. {SKILLS.eliksir.n} czeka, aż zdrowie spadnie poniżej 60%.</>],
-        [resUrl('puchar'), 'Na arenie', <>Działają tak samo, tylko zamrożenie ({SKILLS.nova.n}) trwa o połowę krócej.</>],
+        [resUrl('puchar'), 'Na arenie', <>Działają tak samo, tylko zamrożenie i ogłuszenie ({SKILLS.nova.n}, {SKILLS.meteor.n}) trwają o połowę krócej.</>],
       ]}
     >
       <div class="fi-sec">Umiejętności (1. poziom)</div>

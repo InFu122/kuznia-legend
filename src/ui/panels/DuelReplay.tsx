@@ -124,11 +124,13 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
         cast(s, sk);
         play('skill');
         const F = fx.current;
-        if (S.kind === 'dmg') {
+        if (S.kind === 'dmg' || S.kind === 'meteor') {
           bump(me, 'lunge', 260); bump(foe, 'hit');
           float(tg, num(v), 'skill', true);
           setShake(x => x + 1);
-        } else if (S.kind === 'heal') float(s, '+' + num(v), 'heal', true);
+          if (S.kind === 'meteor') F.frozen[tg] = at + (S.stun ?? 0) * 500; // na arenie ogłuszenie trwa połowę
+        } else if (S.kind === 'dot') float(tg, <><small>JAD</small>{num(v)}</>, 'poison', true);
+        else if (S.kind === 'heal') float(s, '+' + num(v), 'heal', true);
         else if (S.kind === 'shield') F.shield[s] = at + S.dur;
         else if (S.kind === 'stun') F.frozen[tg] = at + v;
         else F.buff[s] = at + S.dur;

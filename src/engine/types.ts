@@ -24,9 +24,9 @@ export type TechId =
   | 'm_kucie' | 'm_walka' | 'm_ekonomia' | 'm_towarzysze';
 export type DungId = 'skarbiec' | 'sztolnia' | 'wieza' | 'leza' | 'oltarze' | 'kopalnia' | 'labirynt' | 'zbrojownia' | 'krypta' | 'sezon';
 export type SetId = 'lowca' | 'straz' | 'wicher' | 'nekro' | 'smok' | 'gwiazda';
-export type SkillId = 'deszcz' | 'tarcza' | 'okrzyk' | 'eliksir' | 'kula' | 'nova' | 'krwawe' | 'burza' | 'oddech';
-export type PetId = 'wilczek' | 'kruk' | 'zolw' | 'salamandra' | 'sowa' | 'gryfiatko' | 'wilkor' | 'feniks' | 'smoczek';
-export type MountId = 'kon' | 'dzik' | 'wilk' | 'niedzwiedz' | 'jaszczur' | 'jednorozec' | 'gryf' | 'smok';
+export type SkillId = 'deszcz' | 'tarcza' | 'okrzyk' | 'eliksir' | 'kula' | 'nova' | 'jad' | 'krwawe' | 'burza' | 'skora' | 'oddech' | 'meteor';
+export type PetId = 'wilczek' | 'kruk' | 'zolw' | 'salamandra' | 'sowa' | 'gryfiatko' | 'wilkor' | 'skarabeusz' | 'feniks' | 'smoczek';
+export type MountId = 'kon' | 'dzik' | 'wilk' | 'ogar' | 'niedzwiedz' | 'jaszczur' | 'jednorozec' | 'gryf' | 'smok' | 'wywerna';
 export type LabDoorKind = 'walka' | 'elita' | 'skarb' | 'zrodlo' | 'oltarz';
 export type KryptaRuleId = 'zywioly' | 'szybkosc' | 'krew' | 'giganci';
 export type MissionKind = 'smelt' | 'wave' | 'boss' | 'jump' | 'sell' | 'equip' | 'dung' | 'research' | 'scroll';
@@ -206,6 +206,8 @@ export interface Enemy {
   int: number;          // odstęp między atakami w ms
   /** Bohater już się odrodził w walce z tym przeciwnikiem (Feniks: raz na przeciwnika). */
   revived?: boolean;
+  /** Jadowy Pocisk: pozostały czas zatrucia (ms), obrażenia na sekundę i licznik do pokazywania liczb co sekundę. */
+  poisonT?: number; poisonDps?: number; poisonAcc?: number; poisonTick?: number;
 }
 
 /** Stan umiejętności i efektów w trakcie walki (nie trafia do zapisu). */
@@ -216,6 +218,7 @@ export interface Fx {
   lsT: number; lsV: number;
   shield: number; shieldT: number;
   stunT: number;
+  defT: number; defV: number;   // Kamienna Skóra: mniej otrzymywanych obrażeń (%)
 }
 
 export interface Battle {
@@ -322,7 +325,7 @@ export type ModalData =
 
 export type GameEvent =
   | { t: 'toast'; msg: string; kind?: 'good' | 'bad' }
-  | { t: 'float'; side: 'hero' | 'foe'; text: string; cls: 'crit' | 'dmg' | 'hurt' | 'loot' | 'miss' | 'pet'; force?: boolean }
+  | { t: 'float'; side: 'hero' | 'foe'; text: string; cls: 'crit' | 'dmg' | 'hurt' | 'loot' | 'miss' | 'pet' | 'poison'; force?: boolean }
   | { t: 'bump'; who: 'hero' | 'foe'; cls: 'lunge' | 'hit' }
   | { t: 'modal'; m: ModalData }
   | { t: 'drop'; ore: number; n: number; rare: boolean }

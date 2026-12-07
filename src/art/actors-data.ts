@@ -254,16 +254,19 @@ export const COMPANION_LOOK: Record<string, [string, Record<string, string>]> = 
   "sowa": ['sowa', {"p": "#d0d8e2", "q": "#f4f6fa", "s": "#94a2b4", "t": "#d9a83a", "e": "#ffcf3a"}],
   "gryfiatko": ['gryf', {"p": "#f0dcb0", "q": "#c8b590", "r": "#b08a5a", "s": "#8a9ab8", "t": "#d9a83a", "e": "#2a6aff"}],
   "wilkor": ['wilk', {"p": "#3e3258", "q": "#6a5a90", "s": "#1a1426", "e": "#c88aff"}],
+  "skarabeusz": ['chrzaszcz', {"p": "#d9a83a", "q": "#7a5a1a", "r": "#45c6b8", "s": "#3a2a10", "t": "#f0e0a8", "e": "#9ff0ff"}],
   "feniks": ['feniks', {"p": "#e0702a", "q": "#ffd060", "r": "#ffe08a", "s": "#b8361a", "t": "#d9a83a", "e": "#fff6c0", "g": "#fff2a8"}],
   "smoczek": ['smok', {"p": "#45a698", "q": "#c8f0e0", "r": "#1c4250", "s": "#2b7468", "t": "#e6dcc0", "e": "#ffe03a"}],
   "kon": ['kon', {"p": "#8a5d3b", "r": "#a0302a", "s": "#2a1a10", "t": "#5a3a22", "e": "#1a1010"}],
   "dzik": ['dzik', {"p": "#4a413c", "q": "#9c6e52", "s": "#939ca8", "t": "#e6dcc0", "e": "#ff5a3a"}],
   "wilk": ['wilk', {"p": "#c2a468", "q": "#e9dcc0", "s": "#8a5d3b", "e": "#ffd23a"}],
+  "ogar": ['ogar', {"p": "#5a5048", "q": "#8a7a6a", "r": "#c8b590", "s": "#2a2420", "e": "#ffd23a", "g": "#e6dcc0"}],
   "niedzwiedz": ['mis', {"p": "#7a5232", "q": "#a07a54", "r": "#939ca8", "s": "#2a1c14", "t": "#636b77", "e": "#ffcf4a"}],
   "jaszczur": ['jaszczur', {"p": "#c2a468", "q": "#e9dcc0", "r": "#b8582a", "s": "#8a5d3b", "e": "#ffe03a", "g": "#ff5a6a"}],
   "jednorozec": ['jednorozec', {"p": "#e6eaf2", "r": "#b880f0", "s": "#b880f0", "t": "#d9a83a", "e": "#5a3a8a"}],
   "gryf": ['gryf', {"p": "#e8dcc0", "q": "#c8b590", "r": "#c09a3e", "s": "#56648a", "t": "#d9a83a", "e": "#9ff0ff"}],
   "smok": ['smok', {"p": "#33284a", "q": "#7458a6", "r": "#7044c0", "s": "#221a32", "t": "#e6dcc0", "e": "#c8a0ff"}],
+  "wywerna": ['wywerna', {"p": "#2a6a78", "q": "#bff4f0", "r": "#f0d040", "s": "#1a3e4a", "t": "#e6dcc0", "e": "#fff07a"}],
 };
 
 /** Bossowie klanowi (klucz: pal z CLAN_BOSSES). */

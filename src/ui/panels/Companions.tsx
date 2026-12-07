@@ -185,10 +185,12 @@ const StoneChip = ({ n }: { n: number }) => <span class="reschip" title="Kamieni
 /** Kolekcja: wszystkie chowańce albo wierzchowce, nieposiadane jako cienie. */
 function Collection({ ids, have, r, label }: { ids: string[]; have: (id: string) => boolean; r: (id: string) => number; label: string }) {
   const n = ids.filter(have).length;
+  // Równe rzędy: najwyżej 8 w rzędzie, a przy 10 dwa rzędy po 5 (zamiast 8 i 2).
+  const cols = Math.ceil(ids.length / Math.ceil(ids.length / 8));
   return (
     <div class="ccoll">
       <div class="row"><span class="eyebrow">{label}</span><span class="num">{n}/{ids.length}</span></div>
-      <div class="ccoll-grid">
+      <div class="ccoll-grid" style={{ '--cols': cols } as Record<string, number>}>
         {ids.map(id => <CompPortrait key={id} id={id} r={r(id)} size={28} locked={!have(id)} />)}
       </div>
     </div>

@@ -3,7 +3,7 @@ import type { MountId, PetId, SkillId } from '../engine/types';
 
 /* ---------- umiejętności ---------- */
 
-export type SkillKind = 'dmg' | 'shield' | 'heal' | 'buffDmg' | 'buffSpd' | 'buffLs' | 'stun';
+export type SkillKind = 'dmg' | 'shield' | 'heal' | 'buffDmg' | 'buffSpd' | 'buffLs' | 'stun' | 'dot' | 'buffDef' | 'meteor';
 
 export interface SkillDef {
   n: string;
@@ -13,6 +13,8 @@ export interface SkillDef {
   dur: number;         // czas działania w ms (wzmocnienia, tarcza)
   cd: number;          // odnowienie w ms
   d: string;           // opis z {v}
+  /** Meteoryt: stałe ogłuszenie w sekundach (nie rośnie z poziomem). */
+  stun?: number;
 }
 
 /** Trzy umiejętności rzucają się same, gdy są gotowe. Duplikaty ze Zwojów podnoszą poziom. */
@@ -23,11 +25,17 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   eliksir: { n: 'Eliksir Życia', r: 1, kind: 'heal', v: 25, dur: 0, cd: 20000, d: 'leczy {v}% zdrowia, gdy spadnie poniżej 60%' },
   kula: { n: 'Ognista Kula', r: 2, kind: 'dmg', v: 200, dur: 0, cd: 11000, d: 'zadaje {v}% obrażeń' },
   nova: { n: 'Lodowa Nova', r: 2, kind: 'stun', v: 2.5, dur: 0, cd: 14000, d: 'zamraża wroga na {v} s' },
+  // Grudzień 2026: trzy nowe umiejętności (jad, ochrona przed obrażeniami, obrażenia z ogłuszeniem).
+  jad: { n: 'Jadowy Pocisk', r: 2, kind: 'dot', v: 240, dur: 6000, cd: 12000, d: 'zatruwa wroga: {v}% obrażeń przez 6 s' },
   krwawe: { n: 'Krwawe Ostrze', r: 3, kind: 'buffLs', v: 25, dur: 6000, cd: 18000, d: '+{v}% kradzieży życia przez 6 s' },
   burza: { n: 'Gniew Burzy', r: 3, kind: 'buffSpd', v: 50, dur: 6000, cd: 18000, d: '+{v}% szybkości ataku przez 6 s' },
+  skora: { n: 'Kamienna Skóra', r: 3, kind: 'buffDef', v: 40, dur: 6000, cd: 14000, d: 'otrzymujesz o {v}% mniej obrażeń przez 6 s' },
   // Grudzień 2026: 600% co 22 s (dawniej 450% co 25 s — legendarna biła tyle samo na sekundę co rzadka Ognista Kula).
   oddech: { n: 'Oddech Smoka', r: 4, kind: 'dmg', v: 600, dur: 0, cd: 22000, d: 'zadaje {v}% obrażeń' },
+  meteor: { n: 'Meteoryt', r: 4, kind: 'meteor', v: 500, dur: 0, cd: 24000, stun: 2, d: 'zadaje {v}% obrażeń i ogłusza wroga na 2 s' },
 };
+/** Kamienna Skóra: najwyżej tyle % mniej otrzymywanych obrażeń. */
+export const DEF_MAX = 60;
 export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
 export const SKILL_SLOTS = 3;
 export const SKILL_MAX = 10;
@@ -65,6 +73,9 @@ export const PETS: Record<PetId, PetDef> = {
     aw: 'dodge', awv: 0.8, awd: '+{v}% uniku' },
   feniks: { n: 'Feniks', r: 4, atk: 24, int: 1500, trait: 'revive', tv: 10, d: 'Odrodzenie: raz na przeciwnika bohater wstaje z {v}% zdrowia (najwyżej 50%)',
     aw: 'regen', awv: 0.2, awd: '+{v}% regeneracji zdrowia na sekundę' },
+  // Grudzień 2026: drugi epicki chowaniec.
+  skarabeusz: { n: 'Złoty Skarabeusz', r: 3, atk: 17, int: 1100, trait: 'critd', tv: 8, d: '+{v}% obrażeń krytycznych',
+    aw: 'crit', awv: 1, awd: '+{v}% szansy na krytyk' },
   smoczek: { n: 'Smoczek', r: 4, atk: 30, int: 1600, trait: 'bossPct', tv: 15, d: '+{v}% obrażeń wobec bossów',
     aw: 'critd', awv: 3, awd: '+{v}% obrażeń krytycznych' },
 };
@@ -75,7 +86,7 @@ export const HATCH_MS = [30, 60, 120, 240, 480].map(m => m * 60000);
 /* ---------- wierzchowce ---------- */
 
 /** Cecha wierzchowca (grudzień 2026): mała premia obok obrażeń i zdrowia, rośnie z poziomem i gwiazdkami jak premie. */
-export type MountTrait = 'spd' | 'dodge' | 'crit' | 'ls' | 'eldmg' | 'regen' | 'critd' | 'bossPct';
+export type MountTrait = 'spd' | 'dodge' | 'crit' | 'ls' | 'eldmg' | 'regen' | 'critd' | 'bossPct' | 'goldPct' | 'dbl';
 
 export interface MountDef { n: string; r: number; dmg: number; hp: number; trait: MountTrait; tv: number; d: string }
 
@@ -83,11 +94,13 @@ export const MOUNTS: Record<MountId, MountDef> = {
   kon: { n: 'Koń Bojowy', r: 0, dmg: 3, hp: 3, trait: 'spd', tv: 1, d: '+{v}% szybkości ataku' },
   dzik: { n: 'Dzik Pancerny', r: 0, dmg: 2, hp: 5, trait: 'dodge', tv: 1, d: '+{v}% uniku' },
   wilk: { n: 'Wilk Stepowy', r: 1, dmg: 5, hp: 2, trait: 'crit', tv: 1, d: '+{v}% szansy na krytyk' },
+  ogar: { n: 'Ogar Tropiciel', r: 1, dmg: 4, hp: 4, trait: 'goldPct', tv: 1, d: '+{v}% złota' },
   niedzwiedz: { n: 'Niedźwiedź Wojenny', r: 2, dmg: 5, hp: 7, trait: 'ls', tv: 0.8, d: '+{v}% kradzieży życia' },
   jaszczur: { n: 'Jaszczur Pustyni', r: 2, dmg: 7, hp: 4, trait: 'eldmg', tv: 3, d: '+{v}% obrażeń z żywiołów' },
   jednorozec: { n: 'Jednorożec', r: 3, dmg: 7, hp: 9, trait: 'regen', tv: 0.3, d: '+{v}% regeneracji zdrowia na sekundę' },
   gryf: { n: 'Gryf', r: 3, dmg: 9, hp: 7, trait: 'critd', tv: 3, d: '+{v}% obrażeń krytycznych' },
   smok: { n: 'Smok Cienia', r: 4, dmg: 12, hp: 12, trait: 'bossPct', tv: 4, d: '+{v}% obrażeń wobec bossów' },
+  wywerna: { n: 'Wywerna Gromu', r: 4, dmg: 14, hp: 10, trait: 'dbl', tv: 1.5, d: '{v}% szansy na podwójny cios' },
 };
 export const MOUNT_IDS = Object.keys(MOUNTS) as MountId[];
 
