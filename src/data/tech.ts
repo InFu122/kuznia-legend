@@ -28,6 +28,11 @@ export interface TechDef {
    * się w dawnych (poziom l to dawny poziom ⌊l / split⌋, a koszt dzieli się przez `split`).
    */
   split?: number;
+  /**
+   * Droższe dalsze poziomy: od poziomu `from` (liczonego od 0) Księgi i złoto ×`k`, a ostatni poziom trwa co najmniej
+   * `floorH` godzin (wcześniejsze proporcjonalnie, jak próg I stopnia w tech.ts).
+   */
+  pricey?: { from: number; k: number; floorH: number };
   /** Mistrzostwo gałęzi: otwiera się po I stopniu wszystkich badań gałęzi, poziomy prawie bez końca. */
   mastery?: true;
   /** Drugi efekt tego samego badania (Mistrzostwo Walki: obrażenia i zdrowie). */
@@ -72,7 +77,8 @@ export const TECH: Record<TechId, TechDef> = {
   e_kupiec: { n: 'Kupiec', branch: 'ekonomia', eff: 'goldPct', per: 1.25, max: 20, req: 4, b0: 1, d: '+{v}% złota z walki i sprzedaży', split: 2 }, // bez kolejnych stopni: złota w późnej grze i tak jest dość
   e_gornik: { n: 'Górnik', branch: 'ekonomia', eff: 'extraOre', per: 1, max: 20, req: 4, b0: 1, d: '{v}% szansy na dodatkową rudę z fali', tiers: [[II, 6], [III, 6]], split: 2 },
   // Listopad 2026: 12 poziomów po 15 min, limit offline najwyżej 4 h (dawniej 14 + 4 poziomy po 30 min, do 10 h).
-  e_noc: { n: 'Nocna zmiana', branch: 'ekonomia', eff: 'offlineMin', per: 15, max: 12, req: 5, b0: 1, d: '+{v} limitu nagród offline (bazowo 1 h)' },
+  // Grudzień 2026: poziomy 5–12 (limit ponad 2 h) ×3 Księgi i złoto, ostatni poziom 24 h — limit offline to cel średniej gry.
+  e_noc: { n: 'Nocna zmiana', branch: 'ekonomia', eff: 'offlineMin', per: 15, max: 12, req: 5, b0: 1, d: '+{v} limitu nagród offline (bazowo 1 h)', pricey: { from: 4, k: 3, floorH: 24 } },
   e_poszuk: { n: 'Poszukiwacz', branch: 'ekonomia', eff: 'rarePct', per: 2.5, max: 20, req: 9, b0: 2, d: '+{v}% szansy na rzadką rudę (względnie)', tiers: [[II, 6], [III, 6]], split: 2 },
   t_hodowca: { n: 'Hodowca', branch: 'towarzysze', eff: 'eggPct', per: 5, max: 20, req: 8, b0: 2, d: '+{v}% szansy na jajo z bossów i lochów (względnie)', tiers: [[II, 6], [III, 6]], split: 2 },
   t_wylegarnia: { n: 'Wylęgarnia', branch: 'towarzysze', eff: 'hatchTime', per: 2.5, max: 20, req: 9, b0: 2, d: '−{v}% czasu wykluwania jaj', tiers: [[II, 4], [III, 4]], split: 2 },

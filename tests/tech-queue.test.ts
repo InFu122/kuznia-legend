@@ -51,6 +51,16 @@ describe('drobniejsze poziomy badań', () => {
     expect(h('k_hart', 20)).toBeCloseTo((24 + 0.12 * 40) / 2, 5); // II stopień bez progu
   });
 
+  it('Nocna zmiana: poziomy 1–4 bez zmian, 5–12 ×3 Księgi i złoto, ostatni 24 h', () => {
+    expect(techCost('e_noc', 3)).toEqual({ books: 4, gold: 1709, ms: 40 * 60000 });
+    expect(techCost('e_noc', 11)).toEqual({ books: 36, gold: 3 * 268172, ms: 24 * 3600000 });
+    let b = 0, g = 0, t = 0;
+    for (let l = 0; l < 12; l++) { const c = techCost('e_noc', l); b += c.books; g += c.gold; t += c.ms; }
+    expect(b).toBe(214);
+    expect(g).toBe(1659234);
+    expect(t / 3600000).toBeCloseTo(104.7, 0);
+  });
+
   it('stary zapis: poziomy się podwajają, trwające badanie kończy dawny poziom', () => {
     const { s } = makeGame(3);
     s.forge.lvl = 20;

@@ -79,6 +79,12 @@ export function techCost(id: TechId, l: number) {
   // Grudzień 2026 (z kolejką badań): I stopień rośnie w czasie z poziomem — poziom l trwa co najmniej
   // TECH_FLOOR_H × ((l + 1) / max)², czyli pierwsze minuty, środek ~¼ progu, ostatni cały próg (6 h). Długich badań nie zmienia.
   if (tier === 0 && T.req < TECH_CAP) c.ms = Math.max(c.ms, Math.round(TECH_FLOOR_H * 3600000 * ((l + 1) / T.max) ** 2));
+  const P = T.pricey;
+  if (P && l >= P.from) {
+    c.books *= P.k;
+    c.gold *= P.k;
+    c.ms = Math.max(c.ms, Math.round(P.floorH * 3600000 * ((l + 1) / T.max) ** 2));
+  }
   return c;
 }
 
