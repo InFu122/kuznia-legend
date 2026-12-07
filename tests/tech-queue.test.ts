@@ -8,6 +8,7 @@ import { branchBase, branchBaseDone, masteryOf, techBlock, techCost, techMaxAll,
 import { staleApp } from '../server/src/save';
 import { validateSave } from '../server/src/validate';
 import { makeGame } from './helpers';
+import { loginItem } from '../src/engine/missions';
 
 const rich = (s: ReturnType<typeof makeGame>['s']) => { s.books = 1e7; s.gold = 1e15; s.forge.lvl = 30; s.shop.once = ['kolejka2', 'kolejka3']; };
 
@@ -199,5 +200,13 @@ describe('Mistrzostwo gałęzi', () => {
     expect(techMods(s).dmgPct).toBe(2);
     expect(techMods(s).hpPct).toBe(2);
     expect(TECH_IDS.filter(id => TECH[id].mastery)).toHaveLength(4);
+  });
+});
+
+describe('kalendarz logowania: 7. dzień', () => {
+  it('daje też 10 Klejnotów', () => {
+    const { s } = makeGame(11);
+    expect(loginItem(s, 6).gems).toBe(10);
+    expect(loginItem(s, 5).gems).toBeUndefined();
   });
 });

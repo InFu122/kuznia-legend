@@ -4,7 +4,7 @@ import { resUrl, techUrl } from '../../art/render';
 import { Costs, Px } from '../Px';
 import type { Game } from '../../engine/game';
 import {
-  branchBaseDone, branchPct, masteryOf, nextTier, techBlock, techCost, techLvl, techMax, techNext, techPending, techSlots, techText, techTier, techValue, type TechBlock,
+  branchBaseDone, branchPct, masteryOf, nextTier, techBlock, techCost, techLvl, techMax, techNext, techPending, techSlotNext, techSlots, techText, techTier, techValue, type TechBlock,
 } from '../../engine/tech';
 import type { TechId } from '../../engine/types';
 import { fmt, tfmt } from '../format';
@@ -42,6 +42,7 @@ function AkNode({ game, id }: { game: Game; id: TechId }) {
   const tierNow = l > 0 ? techTier(id, Math.min(l, max) - 1).tier : 0;
   const st = block === 'max' ? 'max' : block === 'forge' || block === 'branch' ? 'locked' : block === 'tier' ? 'wait' : !block ? 'can' : 'lack';
   const [done, all] = T.mastery ? branchBaseDone(s, T.branch) : [0, 0];
+  const slot = techSlotNext(s);
   return (
     <li class={`ak-node ${st}${cur ? ' busy' : ''}${T.mastery ? ' mastery' : ''}`}>
       <span class="ak-ic">
@@ -69,7 +70,12 @@ function AkNode({ game, id }: { game: Game; id: TechId }) {
           </div>
         )}
       </div>
-      {st === 'max' ? <span class="ak-stamp">Maks.</span> : st === 'can' || st === 'lack' ? (
+      {st === 'max' ? <span class="ak-stamp">Maks.</span> : block === 'busy' && slot ? (
+        // Kolejka pełna, a da się dokupić miejsce: okno zakupu (cena dopiero tam, żeby nie wyglądała na opłatę za to badanie).
+        <button class="btn small ak-full" onClick={() => game.openModal({ kind: 'techSlot' })} aria-label="Kolejka pełna, zobacz więcej miejsc w kolejce">
+          Kolejka pełna<small>Więcej miejsc ›</small>
+        </button>
+      ) : st === 'can' || st === 'lack' ? (
         <button class={`btn small${!block && !s.tech.cur ? ' primary' : ''}`} disabled={!!block} onClick={() => game.research(id)}>
           {block ? LACK[block] ?? 'Zablokowane' : s.tech.cur ? 'Do kolejki' : 'Badaj'}
         </button>

@@ -3551,4 +3551,18 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .tslot-list li::before{content:"•"; color:var(--straw); margin-right:2px}
 .tslot-have{display:flex; align-items:center; justify-content:center; gap:5px; margin:12px 0 0; font-size:13px; color:var(--ash)}
 .tslot .result-actions .btn{display:inline-flex; align-items:center; justify-content:center; gap:5px}
+/* Kalendarz logowania: Klejnoty za 7. dzień */
+.lday-gem{display:inline-flex; align-items:center; gap:3px; margin-left:6px; padding:1px 7px 1px 4px; border-radius:999px; font-size:12px; color:#ffc2dc; background:linear-gradient(180deg, rgba(255,110,180,.28), rgba(120,30,80,.35)); border:1px solid rgba(255,140,200,.45); box-shadow:0 0 10px -3px rgba(255,110,180,.7)}
+.lday-gem b{color:#ff9ccc; font-variant-numeric:tabular-nums}
+.ak-node .btn.ak-full{display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.15; border-color:color-mix(in srgb, #c77dff 45%, var(--rivet))}
+.ak-node .btn.ak-full small{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:#ffc2dc}
+/* Oferta specjalna: zawartość w równych kafelkach, Klejnoty wyróżnione blaskiem, ale nie wyglądają jak cena */
+.offer .of-in{font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--ash); text-align:center; margin-top:2px}
+.offer .of-items{display:grid; grid-template-columns:repeat(var(--n, 3), minmax(0, 1fr)); gap:6px}
+.offer .of-items li{flex:none; position:relative; overflow:hidden}
+.offer .of-items li.gem{background:linear-gradient(180deg, rgba(255,110,180,.30), rgba(90,20,60,.55)); border-color:rgba(255,140,200,.55); box-shadow:0 0 16px -4px rgba(255,110,180,.75), inset 0 1px 0 rgba(255,255,255,.12)}
+.offer .of-items li.gem b{color:#ff9ccc; text-shadow:0 0 10px rgba(255,110,180,.6)}
+.offer .of-items li.gem small{color:#ffc2dc}
+.offer .of-gemglow{position:absolute; inset:-30% -10% auto; height:80%; background:radial-gradient(circle, rgba(255,150,210,.35), transparent 65%); pointer-events:none}
+.offer .of-items li > :not(.of-gemglow){position:relative}
 

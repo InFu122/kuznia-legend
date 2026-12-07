@@ -38,6 +38,12 @@ export const EQUIP_MISSION_MAX_FORGE = 25;
 /** Kalendarz logowania: 7 dni, 7. dnia epicka umiejętność (od razu losowanie od rzadkości Epicki wzwyż, to nie przedmiot). */
 /** Złoto w kalendarzu: codziennie, z każdym dniem więcej (w falach złota z najdalszego etapu). */
 export const LOGIN_GOLD_WAVES = [500, 600, 700, 800, 1000, 1200, 1500] as const;
+/**
+ * Klejnoty za 7. dzień kalendarza (grudzień 2026). Klejnoty są w portfelu serwera: serwer dodaje je przy zapisie, w którym
+ * kalendarz przeszedł przez 7. dzień — najwyżej raz na LOGIN_GEMS_GAP_MS (tydzień kalendarzowy z zapasem na strefy czasu).
+ */
+export const LOGIN_WEEK_GEMS = 10;
+export const LOGIN_GEMS_GAP_MS = 5.5 * 86400000;
 /** Złoto za misję obok Ksiąg (w falach złota z najdalszego etapu). */
 export const MISSION_GOLD_WAVES = { daily: 100, weekly: 400 } as const;
 

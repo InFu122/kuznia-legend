@@ -1,5 +1,5 @@
 // Misje dzienne i tygodniowe oraz kalendarz logowania.
-import { DAILY_BOOKS, DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, LOGIN_GOLD_WAVES, MISSION_GOLD_WAVES, MISSIONS, SETS, SET_FORGE_LVL, SET_IDS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
+import { DAILY_BOOKS, DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, LOGIN_GOLD_WAVES, LOGIN_WEEK_GEMS, MISSION_GOLD_WAVES, MISSIONS, SETS, SET_FORGE_LVL, SET_IDS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
 import { drawSkill, petsUnlocked, skillsUnlocked } from './companions';
 import { toast, type Ctx } from './context';
 import { goldWaveOf, todayStr } from './formulas';
@@ -170,7 +170,7 @@ export function loginItem(s: GameState, idx: number): Reward {
     case 3: return { scrolls: 2 };
     case 4: { const u = loginUniq(s); return u ? { uniq: { [u]: 1 } } : { ores: { [L.rare]: 10 } }; }
     case 5: return { stones: 20, eggs: { 2: 1 } };
-    default: return skillsUnlocked(s) ? {} : { scrolls: 3 };
+    default: return skillsUnlocked(s) ? { gems: LOGIN_WEEK_GEMS } : { scrolls: 3, gems: LOGIN_WEEK_GEMS };
   }
 }
 

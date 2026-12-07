@@ -8,7 +8,7 @@
 // i wydane zakupy Google Play,
 // shop/buffs — wzmocnienia z reklam, shop/boost — przyspieszenia ulepszeń kuźni (kontrola tempa kuźni je odejmuje),
 // pass/state — Przepustka Kowala (punkty liczy save_put z różnicy liczników, jak punkty wojny klanów).
-import { AD, AD_BUFFS, GEM_PACKS, GEM_SHOP, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
+import { AD, AD_BUFFS, GEM_PACKS, GEM_SHOP, LOGIN_GEMS_GAP_MS, LOGIN_WEEK_GEMS, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
 import { offerBlock, offerDupReward, offerForProduct, offerReward } from '../../src/engine/offers';
 import { upgradeTime } from '../../src/engine/forge';
 import { techKey } from '../../src/engine/mods';
@@ -93,6 +93,28 @@ function bumpShop(nk: nkruntime.Nakama, userId: string, now: number, fn: (sh: Sh
   }, perm);
   if (!ok) throw err(msg, PRECONDITION);
   return { ...(out as ShopState), once: readIap(nk, userId).once };
+}
+
+/* ---------- kalendarz logowania ---------- */
+
+/**
+ * Klejnoty za 7. dzień kalendarza logowania: gdy od poprzedniego zapisu gracz odebrał tyle dni, że przeszedł przez 7. dzień
+ * (poprzedni dzień kalendarza + liczba odbiorów ≥ 7), serwer dodaje LOGIN_WEEK_GEMS do portfela — najwyżej raz na
+ * LOGIN_GEMS_GAP_MS (shop/login7). Gra pokazuje je od razu; bez zgody serwera i tak zniknęłyby przy zapisie (portfel).
+ */
+export function loginGemsOnSave(nk: nkruntime.Nakama, userId: string, prev: GameState | null, s: GameState, now: number): boolean {
+  if (!prev || !prev.login || !s.login || !prev.stats || !s.stats) return false;
+  const claims = Math.min(7, (Number(s.stats.days) || 0) - (Number(prev.stats.days) || 0));
+  if (claims <= 0 || (Number(prev.login.idx) || 0) + claims < 7) return false;
+  let given = false;
+  updateObject<{ t: number }>(nk, 'shop', 'login7', userId, cur => {
+    given = false;
+    if (cur && now - cur.t < LOGIN_GEMS_GAP_MS) return null;
+    given = true;
+    return { t: now };
+  }, perm);
+  if (given) addGems(nk, userId, LOGIN_WEEK_GEMS, 'kalendarz: 7. dzień');
+  return given;
 }
 
 /* ---------- przepustka ---------- */

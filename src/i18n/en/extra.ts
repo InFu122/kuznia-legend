@@ -229,4 +229,9 @@ export const extra: Dict = {
   'Zakup na zawsze, dla tego konta': 'Yours for good, on this account',
   'Ostatnie miejsce kosztuje potem': 'The last slot then costs',
   'Kup Klejnoty': 'Buy Gems',
+  'W środku': 'Inside',
+  '{0} Klejnotów': '{0} Gems',
+  'kalendarz: 7. dzień': 'calendar: day 7',
+  'Więcej miejsc ›': 'More slots ›',
+  'Kolejka pełna, zobacz więcej miejsc w kolejce': 'Queue full, see more queue slots',
 };

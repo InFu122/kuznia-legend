@@ -127,10 +127,17 @@ export function OfferView({ game, id, close }: { game: Game; id: OfferId; close:
       </div>
       <div class="of-why">{d.why}</div>
       <div class="of-name">{d.n}</div>
-      {gems && (
-        <div class="of-gems"><Px src={resUrl('klejnot')} size={30} /><b>{gems.n}</b><span>Klejnotów</span></div>
-      )}
-      <ul class="of-items">
+      <div class="of-in">W środku</div>
+      {/* Klejnoty to zawartość, nie cena: kafelek jak reszta, tylko z różowym blaskiem. */}
+      <ul class="of-items" style={{ '--n': Math.min(4, rest.length + (gems ? 1 : 0)) } as Record<string, number>}>
+        {gems && (
+          <li class="gem">
+            <span class="of-gemglow" aria-hidden="true" />
+            <Px src={resUrl('klejnot')} size={30} />
+            <b>{gems.n}</b>
+            <small>Klejnotów</small>
+          </li>
+        )}
         {rest.map(c => (
           <li key={c.key} class={c.cls ?? ''}>
             <Px src={c.ic!} size={30} />

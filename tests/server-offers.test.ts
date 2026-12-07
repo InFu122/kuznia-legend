@@ -133,3 +133,19 @@ describe('miejsca w kolejce badań na serwerze', () => {
     expect(() => g.rpcTechSlot(ctx, log, nk, '{}')).toThrow(/już kupione/);
   });
 });
+
+describe('Klejnoty za 7. dzień kalendarza logowania', () => {
+  const st = (idx: number, days: number) => { const s = newState(Date.now()); s.login = { last: '2026-12-01', idx }; s.stats.days = days; return s; };
+  it('przy zapisie po odebraniu 7. dnia: +10 do portfela, najwyżej raz na 5,5 dnia', () => {
+    const { nk, wallet } = makeNk();
+    const t0 = Date.UTC(2026, 11, 7);
+    expect(g.loginGemsOnSave(nk, 'p1', st(6, 6), st(0, 7), t0)).toBe(true);
+    expect(wallet.gems).toBe(10);
+    expect(g.loginGemsOnSave(nk, 'p1', st(6, 13), st(0, 14), t0 + 3 * 86400000)).toBe(false); // za wcześnie
+    expect(g.loginGemsOnSave(nk, 'p1', st(2, 2), st(3, 3), t0 + 7 * 86400000)).toBe(false);   // zwykły dzień
+    expect(g.loginGemsOnSave(nk, 'p1', st(5, 12), st(1, 14), t0 + 7 * 86400000)).toBe(true);  // dwa dni naraz, przez 7.
+    expect(wallet.gems).toBe(20);
+    expect(g.loginGemsOnSave(nk, 'p1', null, st(0, 7), t0 + 30 * 86400000)).toBe(false);      // bez poprzedniego zapisu
+    expect(g.loginGemsOnSave(nk, 'p1', st(6, 20), st(1, 0), t0 + 30 * 86400000)).toBe(false); // nowa gra po resecie
+  });
+});

@@ -133,7 +133,9 @@ function LoginView({ game }: { game: Game }) {
         {LOGIN_DAYS.map((d, i) => {
           const state = i < today ? 'got' : i === today ? (can ? 'now' : 'next') : 'soon';
           const r = loginItem(s, i);
-          const chips = rewardChips(r);
+          const all = rewardChips(r);
+          const gem = all.find(c => c.key === 'gems');
+          const chips = all.filter(c => c.key !== 'gems');
           const gold = loginGold(s, i);
           const epic = i === 6 && !chips.length;
           return (
@@ -155,7 +157,10 @@ function LoginView({ game }: { game: Game }) {
                   </span>
                 </>
               )}
-              <span class="lday-g" title={`${fmt(gold)} złota`}><Px src={resUrl('zloto')} size={16} /><b>{short(gold)}</b></span>
+              <span class="lday-g" title={`${fmt(gold)} złota`}>
+                <Px src={resUrl('zloto')} size={16} /><b>{short(gold)}</b>
+                {gem && <span class="lday-gem" title={`${gem.n} Klejnotów`}><Px src={resUrl('klejnot')} size={16} /><b>+{gem.n}</b></span>}
+              </span>
             </div>
           );
         })}
