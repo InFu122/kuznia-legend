@@ -20,6 +20,47 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-08',
+    date: '8 grudnia 2026',
+    add: [
+      'Akademia w nowej odsłonie: kolejka badań, drobniejsze poziomy (łącznie dają tyle samo) i Mistrzostwo gałęzi, gdy zbadasz jej podstawy do końca.',
+      'Dodatkowe miejsca w kolejce badań za Klejnoty.',
+      'Cechy wierzchowców: każdy wierzchowiec ma własną premię, np. szybkość ataku, unik albo obrażenia wobec bossów.',
+      'Przebudzenie: epicki i legendarny chowaniec z kompletem 5 gwiazdek dostaje trzecią cechę.',
+      'Nowe umiejętności: Jadowy Pocisk, Kamienna Skóra i Meteoryt.',
+      'Nowi towarzysze: Złoty Skarabeusz, Ogar Tropiciel i Wywerna Gromu.',
+      'Kalendarz logowania: 7. dzień daje dodatkowo 10 Klejnotów.',
+      'Ekran „i” z opisem umiejętności. Kopia umiejętności na maksymalnym poziomie daje Księgi Wiedzy.',
+    ],
+    change: [
+      'Nauka ma własny przycisk na dolnym pasku, a Kuźnia jest na środku.',
+      'Wyższe poziomy badań trwają dłużej, a Nocna zmiana jest droższa.',
+      'Feniks ma Odrodzenie, Wilkor Cienia szansę na podwójny cios, a Oddech Smoka bije mocniej i częściej. Gryfiątko daje mniej szybkości ataku.',
+      'Reklama za Klejnoty daje 5 Klejnotów.',
+      'Oferty specjalne pokazują Klejnoty jako część zawartości, obok złota i srebra.',
+    ],
+    en: {
+      date: 'December 8, 2026',
+      add: [
+        'A new Smiths\' Academy: a research queue, finer levels (same total gain) and branch Mastery once you finish the branch basics.',
+        'Extra research queue slots for Gems.',
+        'Mount traits: every mount has its own bonus, such as attack speed, dodge or damage against bosses.',
+        'Awakening: an epic or legendary pet with all 5 stars gains a third trait.',
+        'New skills: Venom Bolt, Stoneskin and Meteor.',
+        'New companions: Golden Scarab, Tracker Hound and Thunder Wyvern.',
+        'Login calendar: day 7 also gives 10 Gems.',
+        'An “i” screen describing skills. A copy of a max level skill gives Tomes of Knowledge.',
+      ],
+      change: [
+        'Research has its own button on the bottom bar, with the Forge in the middle.',
+        'Higher research levels take longer, and Night Shift costs more.',
+        'Phoenix has Rebirth, Shadow Direwolf a chance to strike twice, and Dragon\'s Breath hits harder and more often. Griffin Chick gives less attack speed.',
+        'Gem reward ads give 5 Gems.',
+        'Special offers show Gems as part of the contents, next to gold and silver.',
+      ],
+    },
+  },
+  {
     id: '2026-12-06-b',
     date: '6 grudnia 2026',
     change: [
