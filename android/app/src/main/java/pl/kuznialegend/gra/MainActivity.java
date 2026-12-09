@@ -16,6 +16,8 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().setVerticalScrollBarEnabled(false);
             getBridge().getWebView().setHorizontalScrollBarEnabled(false);
+            // Muzyka gra od razu po włączeniu gry, bez czekania na pierwsze dotknięcie ekranu.
+            getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
         }
     }
 }

@@ -110,6 +110,9 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     const unlock = () => { unlockAudio(); initMusic(); kickMusic(); };
     const evs = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
     for (const ev of evs) window.addEventListener(ev, unlock, { capture: true, passive: true });
+    // W aplikacji z Google Play dźwięk wolno włączyć bez dotknięcia (MainActivity), więc muzyka rusza od razu.
+    // W przeglądarce to się nie uda, dlatego zostaje start przy pierwszym geście.
+    if (isNative()) unlock();
     return () => { off(); offPwa(); offStore(); offHist(); clearInterval(id); for (const ev of evs) window.removeEventListener(ev, unlock, { capture: true }); };
   }, [game]);
 
