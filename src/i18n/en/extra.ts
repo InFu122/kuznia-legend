@@ -296,4 +296,7 @@ export const extra: Dict = {
   'Wywerna Gromu': 'Thunder Wyvern',
   'Działają tak samo, tylko zamrożenie i ogłuszenie ({0}, {1}) trwają o połowę krócej.': 'They work the same, only freezes and stuns ({0}, {1}) last half as long.',
   'można zacząć badanie': 'research can be started',
+  // Akademia: duże miejsce na badanie (grudzień 2026)
+  'Wolne miejsce': 'Free slot',
+  'Wybierz badanie poniżej.': 'Pick a research below.',
 };

@@ -95,9 +95,10 @@ function Bench({ game }: { game: Game }) {
   const lvOf = (i: number) => techLvl(s, q[i].id) + (cur?.id === q[i].id ? 1 : 0) + q.slice(0, i).filter(e => e.id === q[i].id).length + 1;
   return (
     <div class="ak-bench">
+      <span class="ak-ql">Badanie</span>
       {cur ? (
         <>
-          <div class="ak-now" style={{ '--bc': BR_COL[TECH[cur.id].branch] }}>
+          <div class="ak-now ak-slot on" style={{ '--bc': BR_COL[TECH[cur.id].branch] }}>
             <span class="ak-ic big"><Px src={techUrl(cur.id)} size={40} /></span>
             <div class="cmain">
               <div class="ak-top"><b>{TECH[cur.id].n}</b><span class="ak-lv">poziom {techLvl(s, cur.id) + 1}</span></div>
@@ -109,7 +110,12 @@ function Bench({ game }: { game: Game }) {
           <SpeedupButton game={game} what="tech" />
           <AdUpButton game={game} what="tech" />
         </>
-      ) : <p class="sub">Stół badań jest wolny. Wybierz badanie poniżej.</p>}
+      ) : (
+        <div class="ak-slot">
+          <span class="ak-ic big ak-plus" aria-hidden="true">+</span>
+          <div class="cmain"><b>Wolne miejsce</b><small>Wybierz badanie poniżej.</small></div>
+        </div>
+      )}
       <div class="ak-q" aria-label="Kolejka badań">
         <span class="ak-ql">Kolejka</span>
         {Array.from({ length: TECH_QUEUE }, (_, i) => i >= slots ? <TechSlotButton key={i} game={game} i={i} /> : q[i] ? (

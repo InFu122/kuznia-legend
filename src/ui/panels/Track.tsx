@@ -54,7 +54,7 @@ export function RewardCard({ r, state, prem, onClaim }: { r: Reward; state: Card
       ) : (
         <span class={`tc-grid n${Math.min(chips.length, 6)}`}>
           {chips.map(c => (
-            <span key={c.key} class="tc-mini"><ChipIcon c={c} size={22} />{c.n && <b>{c.n}</b>}</span>
+            <span key={c.key} class="tc-mini"><ChipIcon c={c} size={chips.length > 3 ? 20 : 24} />{c.n && c.n !== '1' ? <b>{c.n}</b> : <b class="e" aria-hidden="true">0</b>}</span>
           ))}
         </span>
       )}
