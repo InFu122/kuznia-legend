@@ -20,6 +20,35 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-10',
+    date: '10 grudnia 2026',
+    add: [
+      'Nowa zakładka Wygląd w sklepie: animowane ramki awatara (Płomienna, Runiczny Krąg, Królewska) i style nicku (Złoty Połysk, Żar, Szron, Zorza) za Klejnoty. Przed zakupem przymierzysz je na sobie.',
+      'Ramkę i styl nicku widzą inni gracze w rankingach, na arenie, w klanie, w wojnie klanów i na czacie. Na czacie przy wiadomościach widać awatary.',
+      'Okno Wygląd ma nową sekcję: Styl nicku.',
+    ],
+    change: [
+      'Muzyka gra od razu po włączeniu gry.',
+      'Akademia: trwające badanie ma duże miejsce nad kolejką.',
+      'Przepustka: czytelniejsze nagrody z kilkoma przedmiotami naraz.',
+      'Bez połączenia z serwerem gra jasno mówi, co nie działa, a napis Offline na górze ekranu łączy ponownie po dotknięciu.',
+    ],
+    en: {
+      date: 'December 10, 2026',
+      add: [
+        'A new Look tab in the shop: animated avatar frames (Blazing, Rune Circle, Royal) and name styles (Golden Gleam, Ember, Frost, Aurora) for Gems. Try them on before you buy.',
+        'Other players see your frame and name style in rankings, the arena, your clan, clan wars and chat. Chat messages now show avatars.',
+        'The Look window has a new section: Name style.',
+      ],
+      change: [
+        'Music starts as soon as the game launches.',
+        'Academy: the current research has a big slot above the queue.',
+        'Pass: rewards with several items are easier to read.',
+        'Without a server connection the game clearly says what is unavailable, and tapping Offline at the top of the screen reconnects.',
+      ],
+    },
+  },
+  {
     id: '2026-12-08',
     date: '8 grudnia 2026',
     add: [
