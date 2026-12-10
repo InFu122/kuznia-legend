@@ -8,8 +8,9 @@
 // i wydane zakupy Google Play,
 // shop/buffs — wzmocnienia z reklam, shop/boost — przyspieszenia ulepszeń kuźni (kontrola tempa kuźni je odejmuje),
 // pass/state — Przepustka Kowala (punkty liczy save_put z różnicy liczników, jak punkty wojny klanów).
-import { AD, AD_BUFFS, GEM_PACKS, GEM_SHOP, LOGIN_GEMS_GAP_MS, LOGIN_WEEK_GEMS, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
+import { AD, AD_BUFFS, GEM_PACKS, GEM_SHOP, LOGIN_GEMS_GAP_MS, lookWare, LOGIN_WEEK_GEMS, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
 import { offerBlock, offerDupReward, offerForProduct, offerReward } from '../../src/engine/offers';
+import { syncShopLook } from '../../src/engine/cosmetics';
 import { upgradeTime } from '../../src/engine/forge';
 import { techKey } from '../../src/engine/mods';
 import { techSlotNext } from '../../src/engine/tech';
@@ -152,6 +153,7 @@ export function shopIntoSave(nk: nkruntime.Nakama, userId: string, s: GameState,
   s.shop = x.shop;
   s.pass = x.pass;
   s.buffs = x.buffs;
+  syncShopLook(s); // ramki i style nicku ze sklepu tylko kupione (lista `once` od serwera)
 }
 
 function view(nk: nkruntime.Nakama, userId: string, now: number, extra: Record<string, unknown> = {}) {
@@ -308,6 +310,27 @@ export function rpcTechSlot(ctx: nkruntime.Context, _logger: nkruntime.Logger, n
     return once.includes(next.id) ? null : { ...(cur || {}), once: once.concat(next.id) };
   }, perm);
   return JSON.stringify(view(nk, userId, now));
+}
+
+/**
+ * Ramka albo styl nicku z zakładki Wygląd za Klejnoty (na zawsze). Kupione są na liście `once` (shop/iap), którą serwer
+ * wpisuje do każdego zapisu; zapis bez zakupu traci takie ramki i style (syncShopLook w shopIntoSave).
+ */
+export function rpcLookBuy(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  const userId = userOf(ctx);
+  const now = Date.now();
+  const w = lookWare(String(parse(payload).key || ''));
+  if (!w) throw err('Nie ma takiego towaru.', INVALID);
+  if (readIap(nk, userId).once.includes(w.key)) throw err('Już to masz.', PRECONDITION);
+  spendGems(nk, userId, w.gems, `wygląd: ${w.key}`);
+  let fresh = false;
+  updateObject<Iap>(nk, 'shop', 'iap', userId, cur => {
+    const once = (cur && cur.once) || [];
+    fresh = !once.includes(w.key);
+    return fresh ? { ...(cur || {}), once: once.concat(w.key) } : null;
+  }, perm);
+  if (!fresh) addGems(nk, userId, w.gems, `zwrot: ${w.key} (już kupione)`); // dwa zakupy naraz: drugi wraca
+  return JSON.stringify(view(nk, userId, now, { look: w.key }));
 }
 
 /**

@@ -11,7 +11,7 @@
 //                   war_clan/{tydzień}:{klan} — skład, punkty, ataki i wynik klanu.
 // Magazyn gracza:   war/me — punkty dnia i liczniki z początku dnia.
 import { GHOST_CLANS, GHOST_NAMES, WAR, WAR_DAYS, type WarDayKind } from '../../src/data';
-import { frameOr, skinOr } from '../../src/engine/cosmetics';
+import { frameOr, nickOr, skinOr } from '../../src/engine/cosmetics';
 import { duel, scaleFighter } from '../../src/engine/duel';
 import { warChest, type WarResult } from '../../src/engine/clan';
 import { shuffle } from '../../src/engine/rng';
@@ -355,7 +355,7 @@ function finalize(nk: nkruntime.Nakama, week: string, gid: string, now: number):
 
 /* ---------- bitwa (sobota) ---------- */
 
-interface DefView extends Def { ghost: boolean }
+interface DefView extends Def { ghost: boolean; sk?: string; fr?: string; ns?: string }
 
 /** Obrońcy wrogiego klanu: bohaterowie areny członków (bez nich — cienie o sile klanu). */
 function defendersOf(nk: nkruntime.Nakama, rec: WarClan, o: WarClan | null): DefView[] {
@@ -363,7 +363,10 @@ function defendersOf(nk: nkruntime.Nakama, rec: WarClan, o: WarClan | null): Def
   if (!o) return [];
   const ids = Object.keys(o.roster);
   const heroes = readHeroes(nk, ids);
-  const list: DefView[] = ids.filter(u => heroes[u]).map(u => ({ id: u, n: heroes[u].f.name || o.roster[u], power: heroes[u].power, ghost: false }));
+  const list: DefView[] = ids.filter(u => heroes[u]).map(u => ({
+    id: u, n: heroes[u].f.name || o.roster[u], power: heroes[u].power, ghost: false,
+    sk: skinOr(heroes[u].sk), fr: frameOr(heroes[u].fr), ns: nickOr(heroes[u].ns),
+  }));
   if (!list.length) {
     const avg = Math.max(1, o.power / Math.max(1, ids.length));
     for (let i = 0; i < 3; i++) list.push({ id: 'cien-' + i, n: `Cień ${['I', 'II', 'III'][i]}`, power: Math.round(avg * (0.85 + 0.15 * i)), ghost: true });
@@ -470,8 +473,8 @@ export function rpcWarAttack(ctx: nkruntime.Context, _logger: nkruntime.Logger, 
   return JSON.stringify(view(nk, clock, rec, userId, t.me, now, {
     fight: {
       win: res.win, ms: res.ms, frames: res.frames, crits: res.crits, skills: res.skills, ev: res.ev, pts,
-      me: { name: hero.f.name, power: hero.power, look: hero.look ?? {}, sk: skinOr(hero.sk), fr: frameOr(hero.fr) },
-      foe: { name: d.n, power: d.power, ghost: d.ghost, look: (foeHero ? foeHero.look : hero.look) ?? {}, sk: skinOr(foeHero?.sk), fr: frameOr(foeHero?.fr) },
+      me: { name: hero.f.name, power: hero.power, look: hero.look ?? {}, sk: skinOr(hero.sk), fr: frameOr(hero.fr), ns: nickOr(hero.ns) },
+      foe: { name: d.n, power: d.power, ghost: d.ghost, look: (foeHero ? foeHero.look : hero.look) ?? {}, sk: skinOr(foeHero?.sk), fr: frameOr(foeHero?.fr), ns: nickOr(foeHero?.ns) },
     },
   }));
 }

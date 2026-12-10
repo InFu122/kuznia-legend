@@ -1,5 +1,5 @@
 import { unlockedNow } from './unlocks';
-import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, SKILLS, SKILL_DUPE_BOOKS, SKILL_MAX, SKILL_SLOTS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type SkinId, rRank } from '../data';
+import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, NICKS, SKILLS, SKILL_DUPE_BOOKS, SKILL_MAX, SKILL_SLOTS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type NickId, type SkinId, rRank } from '../data';
 import { awakeningFor, normAwakening, oldAwakening } from './formulas';
 import { techCost, techMaxAll } from './tech';
 import type { Battle, DungId, Fx, GameState, SkillId, TechId } from './types';
@@ -47,7 +47,7 @@ export function newState(now: number): GameState {
     stats: { smelted: 0, jumps: 0, kills: 0, bosses: 0, keys: 0, bestR: -1, leg: 0, missions: 0, days: 0 },
     sx: 0, seeds: [], obIn: [], obOut: [],
     clanLvl: 0, clanCoins: 0, clanShop: { week: '', n: {} }, clanHelp: { lvl: 0, n: 0 }, clanHelpT: { tk: '', n: 0 }, adUp: { forge: 0, tech: '' }, clanGot: [],
-    gems: 0, shop: { day: '', n: {}, ads: {}, gift: '', once: [] }, buffs: {}, pass: null, event: null, look: { skin: 'zwykly', frame: 'prosta', skins: ['zwykly'], frames: ['prosta'] }, boost: { lvl: 0, ms: 0 },
+    gems: 0, shop: { day: '', n: {}, ads: {}, gift: '', once: [] }, buffs: {}, pass: null, event: null, look: { skin: 'zwykly', frame: 'prosta', nick: 'zwykly', skins: ['zwykly'], frames: ['prosta'], nicks: ['zwykly'] }, boost: { lvl: 0, ms: 0 },
     runes: {}, codex: [], ach: {}, legacy: { gen: 0, stars: 0, item: null },
     speed: 1, savedAt: 0, lastSeen: now, nid: 1,
   };
@@ -201,10 +201,13 @@ export function migrate(raw: unknown, now: number): GameState {
     const frames = (Array.isArray(l.frames) ? l.frames : []).filter((x): x is FrameId => typeof x === 'string' && x in FRAMES);
     if (!skins.includes('zwykly')) skins.unshift('zwykly');
     if (!frames.includes('prosta')) frames.unshift('prosta');
+    const nicks = (Array.isArray(l.nicks) ? l.nicks : []).filter((x): x is NickId => typeof x === 'string' && x in NICKS);
+    if (!nicks.includes('zwykly')) nicks.unshift('zwykly');
     out.look = {
-      skins: [...new Set(skins)], frames: [...new Set(frames)],
+      skins: [...new Set(skins)], frames: [...new Set(frames)], nicks: [...new Set(nicks)],
       skin: typeof l.skin === 'string' && skins.includes(l.skin as SkinId) ? l.skin as SkinId : 'zwykly',
       frame: typeof l.frame === 'string' && frames.includes(l.frame as FrameId) ? l.frame as FrameId : 'prosta',
+      nick: typeof l.nick === 'string' && nicks.includes(l.nick as NickId) ? l.nick as NickId : 'zwykly',
     };
   }
   if (!isObj(out.event) || !isObj(out.event.base) || typeof out.event.ev !== 'number' || typeof out.event.pts !== 'number') out.event = null;

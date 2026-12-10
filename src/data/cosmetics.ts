@@ -1,11 +1,13 @@
-// Wygląd: stroje bohatera (kolory włosów, tuniki i spodni oraz płaszcz) i ramki awatara.
-// Wyłącznie ozdoby — nie zmieniają statystyk. Zdobywa się je w przepustce, wydarzeniach, ligach, sezonach wojen i za kuźnię.
+// Wygląd: stroje bohatera (kolory włosów, tuniki i spodni oraz płaszcz), ramki awatara i style nicku.
+// Wyłącznie ozdoby — nie zmieniają statystyk. Zdobywa się je w przepustce, wydarzeniach, ligach, sezonach wojen i za kuźnię;
+// animowane ramki i style nicku kupuje się za Klejnoty w sklepie (zakładka Wygląd).
 
 /** Strój „Złoty Kowal” za ten poziom kuźni (dawniej za Dziedzictwo). */
 export const GOLD_SKIN_FORGE = 100;
 
 export type SkinId = 'zwykly' | 'nocny' | 'szkarlat' | 'ognisty' | 'lowca' | 'upiorny' | 'mistrz' | 'zloty';
-export type FrameId = 'prosta' | 'przepustka' | 'braz' | 'srebro' | 'zloto' | 'platyna' | 'diament' | 'iskra' | 'szron' | 'widmo' | 'puchar';
+export type FrameId = 'prosta' | 'przepustka' | 'braz' | 'srebro' | 'zloto' | 'platyna' | 'diament' | 'iskra' | 'szron' | 'widmo' | 'puchar'
+  | 'plomienna' | 'runiczny' | 'krolewska';
 
 /** Znaki palety bohatera: D–F włosy, H–J tunika, P–R spodnie, T–V buty (skóra A–C się nie zmienia). */
 export type SkinPal = Partial<Record<'D' | 'E' | 'F' | 'H' | 'I' | 'J' | 'P' | 'Q' | 'R' | 'T' | 'U' | 'V', string>>;
@@ -51,8 +53,13 @@ export const SKINS: Record<SkinId, SkinDef> = {
 };
 export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
 
-/** Ramka awatara: dwa kolory obramowania (gradient) i opcjonalna poświata. */
-export interface FrameDef { n: string; src: string; c1: string; c2: string; glow?: string }
+/** Źródło kosmetyków ze sklepu. */
+export const LOOK_SHOP_SRC = 'sklep: zakładka Wygląd';
+/**
+ * Ramka awatara: dwa kolory obramowania (gradient) i opcjonalna poświata. Animowana ramka (`anim`) to arkusz klatek
+ * pixel artu (src/art/frames-data.ts) z ozdobami poza obrysem; `gems` — cena w sklepie (taką ramkę ma się tylko z zakupu).
+ */
+export interface FrameDef { n: string; src: string; c1: string; c2: string; glow?: string; anim?: { n: number; ms: number }; gems?: number }
 export const FRAMES: Record<FrameId, FrameDef> = {
   prosta: { n: 'Prosta', src: 'na start', c1: '#6a5a4a', c2: '#3a2e24' },
   przepustka: { n: 'Proporzec', src: 'Przepustka Kowala: 10. poziom złotej ścieżki', c1: '#f07a5a', c2: '#8e2420' },
@@ -65,8 +72,32 @@ export const FRAMES: Record<FrameId, FrameDef> = {
   szron: { n: 'Szron', src: 'wydarzenie Wielkie Łowy: ostatni próg', c1: '#f0faff', c2: '#5a9ac8', glow: '#9ae0ff' },
   widmo: { n: 'Widmo', src: 'wydarzenie Noc Upiorów: ostatni próg', c1: '#e0d8ff', c2: '#5a4a9a', glow: '#9a8ae0' },
   puchar: { n: 'Pucharowa', src: 'sezon wojen: klan w pierwszej trójce', c1: '#fff1b8', c2: '#8a5a32', glow: '#f2c14e' },
+  plomienna: { n: 'Płomienna', src: LOOK_SHOP_SRC, c1: '#ff8a2a', c2: '#8a1e0e', glow: '#ff6a1a', anim: { n: 6, ms: 800 }, gems: 500 },
+  runiczny: { n: 'Runiczny Krąg', src: LOOK_SHOP_SRC, c1: '#5ae0ff', c2: '#232833', glow: '#2a8aa8', anim: { n: 8, ms: 1600 }, gems: 600 },
+  krolewska: { n: 'Królewska', src: LOOK_SHOP_SRC, c1: '#fff1b8', c2: '#c8922a', glow: '#f2c14e', anim: { n: 8, ms: 1600 }, gems: 700 },
 };
 export const FRAME_IDS = Object.keys(FRAMES) as FrameId[];
+
+/** Styl nicku: animowany kolor imienia (klasa CSS `n-<id>`), widoczny dla innych graczy. */
+export type NickId = 'zwykly' | 'zloty' | 'zar' | 'szron' | 'zorza';
+export interface NickDef { n: string; src: string; d: string; gems?: number }
+export const NICKS: Record<NickId, NickDef> = {
+  zwykly: { n: 'Zwykły', src: 'na start', d: 'zwykłe litery' },
+  zloty: { n: 'Złoty Połysk', src: LOOK_SHOP_SRC, d: 'złote litery z przesuwającym się błyskiem', gems: 300 },
+  zar: { n: 'Żar', src: LOOK_SHOP_SRC, d: 'ogniste litery, które migoczą', gems: 350 },
+  szron: { n: 'Szron', src: LOOK_SHOP_SRC, d: 'lodowe litery z pulsującą poświatą', gems: 350 },
+  zorza: { n: 'Zorza', src: LOOK_SHOP_SRC, d: 'litery mieniące się kolorami zorzy', gems: 400 },
+};
+export const NICK_IDS = Object.keys(NICKS) as NickId[];
+
+/** Towar zakładki Wygląd: klucz zakupu (lista kupionych na serwerze, `shop.once`), rodzaj, id i cena. */
+export interface LookWare { key: string; kind: 'frame' | 'nick'; id: FrameId | NickId; gems: number }
+export const lookKey = (kind: LookWare['kind'], id: string) => `${kind === 'frame' ? 'ramka' : 'nick'}:${id}`;
+export const LOOK_SHOP: LookWare[] = [
+  ...FRAME_IDS.filter(id => FRAMES[id].gems).map(id => ({ key: lookKey('frame', id), kind: 'frame' as const, id, gems: FRAMES[id].gems! })),
+  ...NICK_IDS.filter(id => NICKS[id].gems).map(id => ({ key: lookKey('nick', id), kind: 'nick' as const, id, gems: NICKS[id].gems! })),
+];
+export const lookWare = (key: string): LookWare | undefined => LOOK_SHOP.find(w => w.key === key);
 
 /** Ramka za ligę areny (indeks ligi → ramka; Diament III–I mają jedną). */
 export const LEAGUE_FRAMES: FrameId[] = ['braz', 'srebro', 'zloto', 'platyna', 'diament', 'diament', 'diament'];

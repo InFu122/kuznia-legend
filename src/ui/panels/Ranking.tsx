@@ -7,6 +7,7 @@ import { fmt, tfmt } from '../format';
 import { Px } from '../Px';
 import { Avatar } from '../Avatar';
 import { showProfile } from '../profile';
+import { Nick } from '../Nick';
 
 type Tab = BoardId | 'klany';
 const BOARDS: [Tab, string, string][] = [
@@ -64,12 +65,12 @@ function PlayerBoard({ board }: { board: BoardId }) {
               {data.records.map(r => (
                 <tr key={r.rank} class={r.me ? 'sel' : ''}>
                   <td class="num">{r.rank}</td>
-                  <td class="oname"><button class="rk-who" disabled={!r.id} onClick={() => r.id && showProfile(r.me ? null : r.id)} aria-label={`Profil: ${r.name}`}><Avatar skin={r.sk} frame={r.fr} size={28} /><span>{r.name}<small>{r.land}</small></span></button></td>
+                  <td class="oname"><button class="rk-who" disabled={!r.id} onClick={() => r.id && showProfile(r.me ? null : r.id)} aria-label={`Profil: ${r.name}`}><Avatar skin={r.sk} frame={r.fr} size={28} /><span><Nick name={r.name} ns={r.ns} /><small>{r.land}</small></span></button></td>
                   <td class="num">{val(r.score)}</td>
                 </tr>
               ))}
               {data.mine && !data.records.some(r => r.me) && (
-                <tr class="sel"><td class="num">{data.mine.rank}</td><td class="oname">{data.mine.name} (ty)</td><td class="num">{val(data.mine.score)}</td></tr>
+                <tr class="sel"><td class="num">{data.mine.rank}</td><td class="oname"><Nick name={data.mine.name} ns={data.mine.ns} /> (ty)</td><td class="num">{val(data.mine.score)}</td></tr>
               )}
             </tbody>
           </table>

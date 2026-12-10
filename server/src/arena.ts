@@ -11,7 +11,7 @@ import { INVALID, NOT_FOUND, PRECONDITION, err, goldStage, parse, readSave, serv
 import { TOKENS, leagueBrief, leagueOnFight } from './league';
 import { walletAdd } from './shop';
 import { boardMeta, ownRecord } from './ranking';
-import { frameOr, skinOr } from '../../src/engine/cosmetics';
+import { frameOr, nickOr, skinOr } from '../../src/engine/cosmetics';
 import { cleanName } from './validate';
 
 const HERO = { collection: 'arena', key: 'hero' };
@@ -23,7 +23,7 @@ export const NOTE_DEFENSE = 101;
 
 /** Wygląd bohatera na arenie: rodzaj i ruda widocznego ekwipunku. */
 export type Look = Record<string, { kind: string; ore: number }>;
-export interface Hero { f: Fighter; power: number; land: string; t: number; look?: Look; sk?: string; fr?: string }
+export interface Hero { f: Fighter; power: number; land: string; t: number; look?: Look; sk?: string; fr?: string; ns?: string }
 
 const LOOK_SLOTS = ['bron', 'helm', 'zbroja', 'rekawice', 'buty', 'pas', 'amulet'];
 function lookOf(eq: GameState['eq']): Look {
@@ -34,7 +34,7 @@ function lookOf(eq: GameState['eq']): Look {
   }
   return o;
 }
-interface Opp { id: string; name: string; rating: number; power: number; land: string; ghost: boolean; k?: number; sk?: string; fr?: string }
+interface Opp { id: string; name: string; rating: number; power: number; land: string; ghost: boolean; k?: number; sk?: string; fr?: string; ns?: string }
 interface ArenaMe {
   day: string; left: number; wins: number; losses: number; opp: Opp[]; extra?: number;
   streak?: number;   // wygrane z rzędu
@@ -50,7 +50,7 @@ export function updateArenaHero(
   if (!arenaOpen(s)) return;
   const st = computeStats(eq, allMods(s), extraOf(s));
   const name = cleanName(s.name);
-  const hero: Hero = { f: { name, st: fighterStats(st), skills: extraOf(s).skills ?? [] }, power, land: landDef(s.maxLand).n, t: Date.now(), look: lookOf(eq), sk: skinOr(s.look?.skin), fr: frameOr(s.look?.frame) };
+  const hero: Hero = { f: { name, st: fighterStats(st), skills: extraOf(s).skills ?? [] }, power, land: landDef(s.maxLand).n, t: Date.now(), look: lookOf(eq), sk: skinOr(s.look?.skin), fr: frameOr(s.look?.frame), ns: nickOr(s.look?.nick) };
   try {
     nk.storageWrite([{ ...HERO, userId, value: hero as unknown as { [k: string]: unknown }, permissionRead: 0, permissionWrite: 0 }]);
     const rec = ownRecord(nk, 'arena', userId);
@@ -89,7 +89,7 @@ function pickOpponents(nk: nkruntime.Nakama, userId: string, mine: number, me: H
     power: (r.metadata && r.metadata.power) || 0, land: (r.metadata && r.metadata.land) || '', ghost: false,
   }));
   const heroes = readHeroes(nk, opp.map(o => o.id));
-  for (const o of opp) { o.sk = skinOr(heroes[o.id]?.sk); o.fr = frameOr(heroes[o.id]?.fr); }
+  for (const o of opp) { o.sk = skinOr(heroes[o.id]?.sk); o.fr = frameOr(heroes[o.id]?.fr); o.ns = nickOr(heroes[o.id]?.ns); }
   const ks = [0.85, 1, 1.15];
   const names = shuffle(rng, FAKE_PLAYERS);
   for (let i = 0; opp.length < OPPONENTS; i++) {
@@ -190,7 +190,7 @@ export function rpcArenaFight(ctx: nkruntime.Context, logger: nkruntime.Logger, 
     if (!n || !canRevenge(n, me, now)) throw err('Ten rewanż nie jest już możliwy.', PRECONDITION);
     const h = readHero(nk, n.from);
     if (!h) throw err('Przeciwnik zniknął z areny.', NOT_FOUND);
-    opp = { id: n.from, name: h.f.name, rating: rating(nk, n.from), power: h.power, land: h.land, ghost: false, sk: skinOr(h.sk), fr: frameOr(h.fr) };
+    opp = { id: n.from, name: h.f.name, rating: rating(nk, n.from), power: h.power, land: h.land, ghost: false, sk: skinOr(h.sk), fr: frameOr(h.fr), ns: nickOr(h.ns) };
   } else {
     opp = me.opp[Math.floor(Number(req.i))];
     if (!opp || (typeof req.id === 'string' && req.id !== opp.id)) throw err('Nie ma takiego przeciwnika, odśwież listę.', INVALID);
@@ -198,14 +198,14 @@ export function rpcArenaFight(ctx: nkruntime.Context, logger: nkruntime.Logger, 
 
   let foe: Fighter;
   let foeLook: Look | undefined = hero.look;
-  let foeSk = 'zwykly', foeFr = 'prosta';
+  let foeSk = 'zwykly', foeFr = 'prosta', foeNs = 'zwykly';
   if (opp.ghost) foe = scaleFighter(hero.f, opp.k ?? 1, opp.name);
   else {
     const h = readHero(nk, opp.id);
     if (!h) throw err('Przeciwnik zniknął z areny, odśwież listę.', NOT_FOUND);
     foe = h.f;
     foeLook = h.look;
-    foeSk = skinOr(h.sk); foeFr = frameOr(h.fr);
+    foeSk = skinOr(h.sk); foeFr = frameOr(h.fr); foeNs = nickOr(h.ns);
   }
   const rng = serverRng(nk);
   const res = duel(hero.f, foe, Math.floor(rng.next() * 0xffffffff));
@@ -260,8 +260,8 @@ export function rpcArenaFight(ctx: nkruntime.Context, logger: nkruntime.Logger, 
   return JSON.stringify({
     lp: lg ? lg.lp : 0, tk: lg ? lg.tk : 0, league: lg ? lg.league : null,
     win: res.win, ms: res.ms, frames: res.frames, crits: res.crits, skills: res.skills, ev: res.ev, bonus,
-    me: { name: hero.f.name, power: hero.power, look: hero.look ?? {}, sk: skinOr(hero.sk), fr: frameOr(hero.fr) },
-    foe: { name: opp.name, power: opp.power, ghost: opp.ghost, look: foeLook ?? {}, sk: foeSk, fr: foeFr },
+    me: { name: hero.f.name, power: hero.power, look: hero.look ?? {}, sk: skinOr(hero.sk), fr: frameOr(hero.fr), ns: nickOr(hero.ns) },
+    foe: { name: opp.name, power: opp.power, ghost: opp.ghost, look: foeLook ?? {}, sk: foeSk, fr: foeFr, ns: foeNs },
     d, gold, ...view(nk, userId, me, hero),
   });
 }

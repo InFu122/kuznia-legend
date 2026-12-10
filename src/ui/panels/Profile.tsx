@@ -17,12 +17,13 @@ import { ItemCard } from '../ItemCard';
 import { Px } from '../Px';
 import { starsText } from '../texts';
 import { LeagueBadge } from './League';
+import { Nick } from '../Nick';
 
 function ownProfile(game: Game): Profile {
   const s = game.s;
   const c = clanLife.data?.clan;
   return {
-    id: '', me: true, name: s.name, title: smithTitle(s.smith.fame).n, sk: s.look.skin, fr: s.look.frame,
+    id: '', me: true, name: s.name, title: smithTitle(s.smith.fame).n, sk: s.look.skin, fr: s.look.frame, ns: s.look.nick,
     power: game.stats.power, forge: s.forge.lvl, land: landDef(s.maxLand).n, maxLand: s.maxLand,
     eq: s.eq, st: fighterStats(game.stats), skills: s.skills.eq.filter((x): x is NonNullable<typeof x> => !!x), pet: s.petSel, mount: s.mountSel,
     clan: c ? { n: c.name, tag: c.tag } : null, arena: null, league: null,
@@ -68,7 +69,7 @@ export function ProfileView({ game, id, close }: { game: Game; id: string | null
           <Avatar skin={p.sk} frame={p.fr} size={46} />
           <div class="pf-name">
             <div class="eyebrow">{p.me ? 'Twój bohater' : 'Profil gracza'}</div>
-            <div class="h" translate={false}>{p.name}</div>
+            <div class="h"><Nick name={p.name} ns={p.ns} /></div>
             <div class="sub">{p.title}{p.clan ? <> · [{p.clan.tag}] {p.clan.n}</> : null}</div>
           </div>
         </div>

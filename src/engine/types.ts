@@ -3,7 +3,7 @@
 import type { ClanShopId } from '../data/clan';
 import type { AdKind, BuffId, GemItemId } from '../data/shop';
 import type { AchId } from '../data/achievements';
-import type { FrameId, SkinId } from '../data/cosmetics';
+import type { FrameId, NickId, SkinId } from '../data/cosmetics';
 import type { FeatureId } from '../data/unlocks';
 import type { OfferId } from '../data/offers';
 
@@ -183,7 +183,7 @@ export interface GameState {
   buffs: Partial<Record<BuffId, number>>;              // wzmocnienia z reklam: do kiedy działają (ms)
   pass: PassTrack | null;                              // Przepustka Kowala (z serwerem: kopia stanu serwera)
   event: EventTrack | null;                            // wydarzenie co 2 tygodnie (liczy gra)
-  look: { skin: SkinId; frame: FrameId; skins: SkinId[]; frames: FrameId[] }; // wygląd: wybrany strój i ramka, zdobyte
+  look: { skin: SkinId; frame: FrameId; nick: NickId; skins: SkinId[]; frames: FrameId[]; nicks: NickId[] }; // wygląd: wybrany strój, ramka i styl nicku, zdobyte
   boost: { lvl: number; ms: number };                  // przyspieszenie Klejnotami już wliczone do ulepszenia kuźni na poziom `lvl`
   runes: Partial<Record<SlotId, number>>;              // poziomy run slotów (0–30)
   codex: string[];                                     // Kolekcja Kowala: odkryte modele „rodzaj|ruda”
@@ -304,9 +304,10 @@ export type ModalData =
   | { kind: 'item'; item: Item }
   | { kind: 'info'; k: 'forge' | 'level' | 'runes' | 'pets' | 'mounts' | 'skills' }
   | { kind: 'reset' }
-  | { kind: 'shop'; tab?: 'sklep' | 'przepustka' | 'klejnoty' }
+  | { kind: 'shop'; tab?: 'sklep' | 'wyglad' | 'przepustka' | 'klejnoty' }
   /** Zakup kolejnego miejsca w kolejce badań za Klejnoty. */
   | { kind: 'techSlot' }
+  | { kind: 'lookBuy'; key: string }                   // potwierdzenie zakupu ramki albo stylu nicku i efekt zakupu
   | { kind: 'adOffer'; what: BuffId | 'gems' }
   | { kind: 'menu' }
   | { kind: 'ores' }

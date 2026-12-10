@@ -17,6 +17,7 @@ import { showProfile } from '../profile';
 import { ArenaShopTab, LeagueBadge, LeagueTab, TokenIco } from './League';
 import { icUrl } from './ClanUi';import { useTabScroll } from '../tabScroll';
 import { locale } from '../../i18n/core';
+import { Nick } from '../Nick';
 
 
 const errText = (e: unknown) => (e instanceof ServerError ? e.message : 'Brak połączenia z serwerem.');
@@ -335,7 +336,7 @@ function Fights({ game, st, busy, attack, revenge, refresh, toShop, adBtn }: {
                 <Avatar skin={o.ghost ? game.s.look.skin : o.sk} frame={o.ghost ? 'prosta' : o.fr} size={44} />
               </button>
               <div class="ao-main">
-                <div class="ao-name"><span class="ao-nm" translate={false}>{o.name}</span>{o.ghost && <span class="tag">Duch</span>}</div>
+                <div class="ao-name"><Nick name={o.name} ns={o.ghost ? undefined : o.ns} class="ao-nm" />{o.ghost && <span class="tag">Duch</span>}</div>
                 <div class="ao-pow"><span class={`ao-dif ${dif.cls}`}>{dif.n}</span><span class="ao-p">Moc <b class="num">{fmt(o.power)}</b> <small class="ao-pct" title="w porównaniu z twoją Mocą na arenie">({pctDiff(o.power, st.power)})</small></span></div>
                 <div class="ao-stake"><span class="ao-lbl">Ocena: </span>wygrana <b class="good">+{win}</b> · porażka <b class="bad">−{Math.abs(lose)}</b></div>
               </div>

@@ -14,7 +14,7 @@ import { T0, makeGame } from './helpers';
 describe('wygląd: stroje i ramki', () => {
   it('nowa gra: strój kowala i prosta ramka', () => {
     const s = newState(T0);
-    expect(s.look).toEqual({ skin: 'zwykly', frame: 'prosta', skins: ['zwykly'], frames: ['prosta'] });
+    expect(s.look).toEqual({ skin: 'zwykly', frame: 'prosta', nick: 'zwykly', skins: ['zwykly'], frames: ['prosta'], nicks: ['zwykly'] });
   });
 
   it('odblokowanie i wybór; nieznane i zablokowane odrzucone', () => {

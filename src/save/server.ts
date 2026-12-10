@@ -24,7 +24,9 @@ export class ServerError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-export interface RankRow { id?: string; rank: number; name: string; score: number; sub: number; land: string; me: boolean; sk?: string; fr?: string }
+/** Wygląd gracza widoczny dla innych: strój, ramka i styl nicku (starszy serwer: bez `ns`). */
+export interface LookPub { sk?: string; fr?: string; ns?: string }
+export interface RankRow extends LookPub { id?: string; rank: number; name: string; score: number; sub: number; land: string; me: boolean }
 export interface Ranking { board: string; title: string; records: RankRow[]; mine: RankRow | null }
 export type BoardId = 'moc' | 'wieza' | 'postep' | 'arena';
 /** Ranking klanów: Moc klanów albo Puchary w sezonie wojen. */
@@ -35,7 +37,7 @@ export interface ClanRanking {
   season: WarSeason & { rewards: { top: number; gems: number; coins: number }[] }; serverTime: number;
 }
 
-export interface ArenaOpp { id: string; name: string; rating: number; power: number; land: string; ghost: boolean; sk?: string; fr?: string }
+export interface ArenaOpp extends LookPub { id: string; name: string; rating: number; power: number; land: string; ghost: boolean }
 export interface ArenaState {
   rating: number; rank: number; left: number; max: number; wins: number; losses: number; power: number;
   /** Wygrane z rzędu (starszy serwer: brak). */
@@ -49,8 +51,8 @@ export interface DuelShow {
   win: boolean; ms: number; frames: [number, number][]; crits: [number, number]; skills: [number, number];
   /** Przebieg walki (starszy serwer: brak — wtedy widać tylko paski życia). */
   ev?: DuelEv[];
-  me: { name: string; power: number; look?: Record<string, { kind: string; ore: number }>; sk?: string; fr?: string };
-  foe: { name: string; power: number; ghost: boolean; look?: Record<string, { kind: string; ore: number }>; sk?: string; fr?: string };
+  me: LookPub & { name: string; power: number; look?: Record<string, { kind: string; ore: number }> };
+  foe: LookPub & { name: string; power: number; ghost: boolean; look?: Record<string, { kind: string; ore: number }> };
 }
 export interface ArenaFight extends ArenaState, DuelShow {
   d: number; gold: number; lp: number; tk: number;
@@ -58,8 +60,8 @@ export interface ArenaFight extends ArenaState, DuelShow {
   bonus?: { gold: number; tk: number; streak: boolean; rv: boolean };
 }
 /** Profil gracza (okno profilu): wygląd, Moc, ekwipunek, statystyki, klan, liga i arena. */
-export interface Profile {
-  id: string; me: boolean; name: string; title: string; sk?: string; fr?: string;
+export interface Profile extends LookPub {
+  id: string; me: boolean; name: string; title: string;
   power: number; forge: number; land: string; maxLand: number;
   eq: GameState['eq']; st: FighterStats; skills: SkillId[]; pet: PetId | null; mount: MountId | null;
   clan: { n: string; tag: string } | null; arena: { rating: number; rank: number } | null; league: number | null;
@@ -99,7 +101,7 @@ export interface WarState {
   us: WarSide; them: WarSide | null;
   me: { in: boolean; pts: number; today: number; cap: number; atkLeft: number };
   members: { n: string; pts: number; atk: number; me: boolean }[];
-  def: { id: string; n: string; power: number; ghost: boolean; beaten: number }[];
+  def: (LookPub & { id: string; n: string; power: number; ghost: boolean; beaten: number })[];
   log: { t: number; a: string; d: string; w: boolean; p: number; us: boolean }[];
   res: { r: 'win' | 'draw' | 'loss'; us: number; them: number; vs: string } | null;
   rewards: ServerReward[]; serverTime: number;
@@ -119,7 +121,7 @@ const newDeviceId = () => 'kl-' + (crypto.randomUUID?.() ?? Math.random().toStri
 export type ClanMode = 'open' | 'request' | 'closed';
 export type ClanRole = 'lider' | 'zastepca' | 'starszy' | 'czlonek' | 'prosba';
 export interface ClanSummary { id: string; name: string; tag: string; desc: string; members: number; max: number; minPower: number; mode: ClanMode; lang: string; pending?: boolean; emb?: ClanEmb | null }
-export interface ClanMember { id: string; name: string; role: ClanRole; power: number; online: boolean; me: boolean }
+export interface ClanMember extends LookPub { id: string; name: string; role: ClanRole; power: number; online: boolean; me: boolean }
 export interface ClanInfo {
   clan: (ClanSummary & { ann: string; annBy: string; annT: number }) | null;
   role?: ClanRole; members?: ClanMember[]; requests?: ClanMember[]; pending?: ClanSummary[]; unlocked: boolean;
@@ -331,6 +333,8 @@ export class ServerLink {
   speedup(what: 'forge' | 'tech', key?: number | string): Promise<ShopResp> { return this.rpc('speedup', { what, key }); }
   /** Kolejne miejsce w kolejce badań za Klejnoty. */
   techSlot(): Promise<ShopResp> { return this.rpc('tech_slot', {}); }
+  /** Ramka albo styl nicku z zakładki Wygląd (klucz z LOOK_SHOP). */
+  lookBuy(key: string): Promise<ShopResp> { return this.rpc('look_buy', { key }); }
   adUp(what: 'forge' | 'tech', key?: number | string): Promise<ShopResp> { return this.rpc('ad_up', { what, key }); }
   iapTest(item: IapItem): Promise<ShopResp> { return this.rpc('iap_test', item); }
   /** Zakup w Google Play: serwer sprawdza token zakupu u Google i wydaje pakiet albo ofertę (raz na zakup). */

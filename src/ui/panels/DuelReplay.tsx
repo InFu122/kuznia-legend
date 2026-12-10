@@ -13,6 +13,7 @@ import { HeroSprite } from '../Arena';
 import { Px } from '../Px';
 import { fmtShort } from '../format';
 import { play } from '../sound';
+import { Nick } from '../Nick';
 
 /** Odtworzenie jest 2× szybsze niż walka, a z „×2” 4×. Wybór „×2” gra pamięta. */
 const BASE = 2;
@@ -193,7 +194,7 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
   );
   const bar = (side: Side) => (
     <div class={`bar-side${side ? ' foe' : ''}`}>
-      <div class="fname">{who[side].name}</div>
+      <div class="fname"><Nick name={who[side].name} ns={who[side].ns} /></div>
       <div class={`hp dx-hp${side ? ' foe' : ''}`}><s style={{ width: trail(side) + '%' }} /><i style={{ width: hp(side) + '%' }} /></div>
       <div class="hpnum">Moc {fmtShort(who[side].power)}</div>
     </div>

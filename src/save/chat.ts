@@ -23,6 +23,8 @@ export interface DropCard { name: string; r: number; slot: SlotId; kind?: string
 export interface ChatMsg {
   id: string; ch: ChatCh; uid: string; n: string; t: string;
   k: 'msg' | 'sys' | 'drop' | 'ann' | 'ask'; it?: DropCard; time: number;
+  /** Wygląd autora wiadomości (strój, ramka, styl nicku), podpisany przez serwer; starsze wiadomości: brak. */
+  sk?: string; fr?: string; ns?: string;
   /** Wiadomość gracza albo jego własna prośba w klanie (prośby wysyła serwer, autora zna pole `by`). */
   mine: boolean;
 }
@@ -170,12 +172,13 @@ export class ChatLink {
   /** Wiadomość Nakamy → wiadomość gry. Pomija zdarzenia grup Nakamy (kod różny od 0). */
   private parse(m: NkMessage, ch: ChatCh): ChatMsg | null {
     if (m.code) return null;
-    let c: { k?: ChatMsg['k']; t?: string; n?: string; it?: DropCard; by?: string } = {};
+    let c: { k?: ChatMsg['k']; t?: string; n?: string; it?: DropCard; by?: string; sk?: unknown; fr?: unknown; ns?: unknown } = {};
     try { c = JSON.parse(m.content); } catch { return null; }
     if (!c.t) return null;
     addNames([c.n]);
     return {
       id: m.message_id, ch, uid: m.sender_id || '', n: c.n || '', t: c.t, k: c.k || 'msg', it: c.it,
+      sk: typeof c.sk === 'string' ? c.sk : undefined, fr: typeof c.fr === 'string' ? c.fr : undefined, ns: typeof c.ns === 'string' ? c.ns : undefined,
       time: Date.parse(m.create_time) || Date.now(), mine: !!this.me && (m.sender_id === this.me || (c.k === 'ask' && c.by === this.me)),
     };
   }

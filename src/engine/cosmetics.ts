@@ -1,5 +1,5 @@
-// Wygląd: odblokowane stroje i ramki oraz wybór (tylko ozdoby).
-import { FRAMES, SKINS, type FrameId, type SkinId } from '../data';
+// Wygląd: odblokowane stroje, ramki i style nicku oraz wybór (tylko ozdoby).
+import { FRAMES, LOOK_SHOP, NICKS, SKINS, lookKey, lookWare, type FrameId, type LookWare, type NickId, type SkinId } from '../data';
 import type { Ctx } from './context';
 import type { GameState } from './types';
 
@@ -27,6 +27,62 @@ export function setFrame(ctx: Ctx, id: FrameId): boolean {
   return true;
 }
 
+export function setNick(ctx: Ctx, id: NickId): boolean {
+  if (!ctx.s.look.nicks.includes(id) || ctx.s.look.nick === id) return false;
+  ctx.s.look = { ...ctx.s.look, nick: id };
+  ctx.dirty = true;
+  return true;
+}
+
+/** Czy towar zakładki Wygląd jest już kupiony (lista `shop.once`, z serwerem prowadzi ją serwer). */
+export const lookOwned = (s: GameState, w: LookWare): boolean => (s.shop.once ?? []).includes(w.key);
+
+/**
+ * Wygląd ze sklepu zgodny z listą kupionych: kupione ramki i style nicku są odblokowane, a te tylko ze sklepu, których
+ * nie kupiono, znikają (z serwerem zapis nie przemyci ramki bez zakupu). Zwraca, czy coś się zmieniło.
+ */
+export function syncShopLook(s: GameState): boolean {
+  const l = s.look;
+  const bought = (kind: LookWare['kind'], id: string) => (s.shop.once ?? []).includes(lookKey(kind, id));
+  const frames = l.frames.filter(id => !FRAMES[id].gems || bought('frame', id));
+  const nicks = l.nicks.filter(id => !NICKS[id].gems || bought('nick', id));
+  for (const w of LOOK_SHOP) {
+    if (!lookOwned(s, w)) continue;
+    if (w.kind === 'frame' && !frames.includes(w.id as FrameId)) frames.push(w.id as FrameId);
+    if (w.kind === 'nick' && !nicks.includes(w.id as NickId)) nicks.push(w.id as NickId);
+  }
+  const frame = frames.includes(l.frame) ? l.frame : 'prosta';
+  const nick = nicks.includes(l.nick) ? l.nick : 'zwykly';
+  const same = frames.length === l.frames.length && frames.every((x, i) => x === l.frames[i])
+    && nicks.length === l.nicks.length && nicks.every((x, i) => x === l.nicks[i]) && frame === l.frame && nick === l.nick;
+  if (same) return false;
+  s.look = { ...l, frames, nicks, frame, nick };
+  return true;
+}
+
+/** Dlaczego nie da się kupić towaru zakładki Wygląd (albo null). */
+export function lookBlock(s: GameState, key: string): string | null {
+  const w = lookWare(key);
+  if (!w) return 'nie ma takiego towaru';
+  if (lookOwned(s, w)) return 'już kupione';
+  if (s.gems < w.gems) return 'za mało Klejnotów';
+  return null;
+}
+
+/** Zakup za Klejnoty w grze bez serwera (z serwerem kupuje serwer, look_buy). Kupione od razu się zakłada. */
+export function buyLook(ctx: Ctx, key: string): boolean {
+  const s = ctx.s;
+  const w = lookWare(key);
+  if (!w || lookBlock(s, key)) return false;
+  s.gems -= w.gems;
+  s.shop = { ...s.shop, once: [...(s.shop.once ?? []), w.key] };
+  syncShopLook(s);
+  s.look = w.kind === 'frame' ? { ...s.look, frame: w.id as FrameId } : { ...s.look, nick: w.id as NickId };
+  ctx.dirty = true;
+  return true;
+}
+
 /** Znany strój albo zwykły (dane od serwera, np. przeciwnik na arenie). */
 export const skinOr = (x: unknown): SkinId => (typeof x === 'string' && x in SKINS ? x as SkinId : 'zwykly');
 export const frameOr = (x: unknown): FrameId => (typeof x === 'string' && x in FRAMES ? x as FrameId : 'prosta');
+export const nickOr = (x: unknown): NickId => (typeof x === 'string' && x in NICKS ? x as NickId : 'zwykly');

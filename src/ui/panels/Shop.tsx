@@ -1,9 +1,11 @@
-// Sklep: prezent dnia, reklamy z nagrodą, towary za Klejnoty, Przepustka Kowala i pakiety Klejnotów.
+// Sklep: prezent dnia, reklamy z nagrodą, towary za Klejnoty, wygląd (animowane ramki, style nicku), Przepustka Kowala
+// i pakiety Klejnotów.
 // Z serwerem każdą akcję wykonuje serwer (Klejnoty w jego portfelu); bez serwera — silnik gry.
 // Reklamy: w aplikacji na Androida — prawdziwa reklama z nagrodą (AdMob, ads.ts); w przeglądarce — reklama testowa (odliczanie).
 // Pakiety Klejnotów: w aplikacji z Google Play — płatność Google (billing.ts); serwer w trybie testowym — bez płatności.
 import { useEffect, useState } from 'preact/hooks';
-import { AD, AD_BUFFS, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, PASS, PASS_LEVELS, TECH_QUEUE, TECH_SLOT_GEMS, TECH_SLOT_IDS, type BuffId, type GemItemId } from '../../data';
+import { AD, AD_BUFFS, FRAMES, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, LOOK_SHOP, NICKS, PASS, PASS_LEVELS, TECH_QUEUE, TECH_SLOT_GEMS, TECH_SLOT_IDS, lookWare, type BuffId, type FrameId, type GemItemId, type LookWare, type NickId } from '../../data';
+import { lookOwned } from '../../engine/cosmetics';
 import { techSlotNext, techSlots } from '../../engine/tech';
 import { dungeonBgUrl, resUrl } from '../../art/render';
 import type { Game } from '../../engine/game';
@@ -20,6 +22,7 @@ import { buffIcon } from '../buffs';
 import { Note, errText, useAction } from './ClanLife';
 import { Res, RewardIcons, rewardChips } from '../RewardIcons';
 import { Avatar } from '../Avatar';
+import { Nick } from '../Nick';
 import { OfflineNote, isOffline } from '../NetNote';
 import { LockIcon } from '../icons';
 import { ClaimReveal, RewardCard, Track, TrackHead, rewardTier, seasonScene, type CardState } from './Track';
@@ -29,9 +32,11 @@ import { OddsTable, type OddsWhat } from '../Odds';
 import { legalUrl } from '../pages';
 import { dec } from '../../i18n/core';
 import { OfferCards } from '../Offer';
+import { buzz } from '../haptics';
+import { play } from '../sound';
 
-export type ShopTab = 'sklep' | 'przepustka' | 'klejnoty';
-const TABS: [ShopTab, string][] = [['sklep', 'Sklep'], ['przepustka', 'Przepustka'], ['klejnoty', 'Klejnoty']];
+export type ShopTab = 'sklep' | 'wyglad' | 'przepustka' | 'klejnoty';
+const TABS: [ShopTab, string][] = [['sklep', 'Sklep'], ['wyglad', 'Wygląd'], ['przepustka', 'Przepustka'], ['klejnoty', 'Klejnoty']];
 
 const GemIco = ({ size = 16 }: { size?: number }) => <Px src={resUrl('klejnot')} size={size} />;
 const decN = (v: number) => dec(String(v));
@@ -259,8 +264,14 @@ export function AdUpButton({ game, what }: { game: Game; what: 'forge' | 'tech' 
 
 /* ---------- okno sklepu ---------- */
 
+/**
+ * Powrót do sklepu po oknie nad nim (potwierdzenie zakupu wyglądu): sklep otwiera się na tej samej zakładce
+ * i z tym samym przymierzanym towarem. Zużywa go zakładka Wygląd.
+ */
+let resume: { tab: ShopTab; pick?: string } | null = null;
+
 export function ShopView({ game, initial, close }: { game: Game; initial?: ShopTab; close: () => void }) {
-  const [tab, setTab] = useState<ShopTab>(initial ?? 'sklep');
+  const [tab, setTab] = useState<ShopTab>(resume?.tab ?? initial ?? 'sklep');
   const [, force] = useState(0);
   useEffect(() => {
     // Z serwerem: świeży stan sklepu przy otwarciu.
@@ -280,7 +291,7 @@ export function ShopView({ game, initial, close }: { game: Game; initial?: ShopT
         <div class="eyebrow">Sklep</div>
         <span class="gembal"><GemIco size={18} /><b>{fmt(s.gems)}</b></span>
       </div>
-      <div class="seg seg3" role="tablist">
+      <div class="seg shoptabs" role="tablist">
         {TABS.map(([id, n]) => (
           <button key={id} role="tab" aria-selected={tab === id} class={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
             {n}{dots[id] && <span class="dot" aria-label="coś czeka" />}
@@ -288,8 +299,9 @@ export function ShopView({ game, initial, close }: { game: Game; initial?: ShopT
         ))}
       </div>
       <OfflineNote what="Zakupy, prezent dnia i nagrody przepustki wrócą, gdy gra się połączy." />
-      {tab !== 'przepustka' && <OfferCards game={game} onOpen={id => game.ctx.emit({ t: 'modal', m: { kind: 'offer', id, top: true } })} />}
+      {(tab === 'sklep' || tab === 'klejnoty') && <OfferCards game={game} onOpen={id => game.ctx.emit({ t: 'modal', m: { kind: 'offer', id, top: true } })} />}
       {tab === 'sklep' && <ShopTabView game={game} goGems={() => setTab('klejnoty')} />}
+      {tab === 'wyglad' && <LookTabView game={game} goGems={() => setTab('klejnoty')} />}
       {tab === 'przepustka' && <PassTabView game={game} goGems={() => setTab('klejnoty')} />}
       {tab === 'klejnoty' && <GemsTabView game={game} />}
       <button class="btn" onClick={close}>Zamknij</button>
@@ -377,6 +389,150 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
       )}
       <p class="sub">Limity odnawiają się o północy czasu UTC.</p>
     </>
+  );
+}
+
+/* ---------- wygląd: animowane ramki i style nicku ---------- */
+
+/**
+ * Zakładka Wygląd: przymierzalnia (awatar i nick tak, jak zobaczą je inni) i towary za Klejnoty. Dotknięcie towaru
+ * go przymierza, zakup jest drugim krokiem (przycisk pod przymierzalnią) — bez przypadkowych wydatków.
+ */
+function LookTabView({ game, goGems }: { game: Game; goGems: () => void }) {
+  const a = useShopAct(game);
+  const s = game.s;
+  const l = s.look;
+  const [pick, setPick] = useState<string | null>(() => {
+    const back = resume?.pick;
+    resume = null;
+    return back ?? LOOK_SHOP.find(w => !lookOwned(s, w))?.key ?? null;
+  });
+  const w = pick ? lookWare(pick) : undefined;
+  const frame = w?.kind === 'frame' ? w.id : l.frame;
+  const nick = w?.kind === 'nick' ? w.id : l.nick;
+  const name = s.name || 'Kowal';
+  const wear = (x: LookWare) => (x.kind === 'frame' ? game.setFrame(x.id as FrameId) : game.setNick(x.id as NickId));
+  const worn = (x: LookWare) => (x.kind === 'frame' ? l.frame === x.id : l.nick === x.id);
+  const title = (x: LookWare) => (x.kind === 'frame' ? FRAMES[x.id as FrameId].n : NICKS[x.id as NickId].n);
+  const buy = (x: LookWare) => {
+    if (s.gems < x.gems) { goGems(); return; }
+    resume = { tab: 'wyglad', pick: x.key };
+    game.openModal({ kind: 'lookBuy', key: x.key });
+  };
+  const card = (x: LookWare) => {
+    const have = lookOwned(s, x);
+    return (
+      <li key={x.key} class={`${pick === x.key ? 'pick' : ''}${worn(x) ? ' on' : ''}`}>
+        <button onClick={() => setPick(x.key)} aria-pressed={pick === x.key}>
+          {x.kind === 'frame' ? <Avatar skin={l.skin} frame={x.id} size={46} /> : <Nick name={name} ns={x.id} class="lk-nick" />}
+          <b>{title(x)}</b>
+          <small>{worn(x) ? 'założone' : have ? 'masz' : <><GemIco size={12} /> {fmt(x.gems)}</>}</small>
+        </button>
+      </li>
+    );
+  };
+  return (
+    <>
+      <section class="lk-stage">
+        <div class="lk-show">
+          <Avatar skin={l.skin} frame={frame} size={72} />
+          <Nick name={name} ns={nick} class="lk-name" />
+        </div>
+        {w ? (
+          <div class="lk-pick">
+            <b>{title(w)}</b>
+            <small>{w.kind === 'frame' ? 'Animowana ramka awatara' : NICKS[w.id as NickId].d}</small>
+            {lookOwned(s, w)
+              ? <button class="btn small" disabled={worn(w)} onClick={() => wear(w)}>{worn(w) ? 'Założone' : 'Załóż'}</button>
+              : <button class="btn small primary" disabled={a.busy} onClick={() => buy(w)}>{s.gems < w.gems ? <>Brakuje <GemIco size={14} /> {fmt(w.gems - s.gems)}</> : <>Kup za <GemIco size={14} /> {fmt(w.gems)}</>}</button>}
+          </div>
+        ) : <p class="sub lk-pick">Tak widzą cię inni gracze. Dotknij ramki albo stylu, żeby przymierzyć.</p>}
+      </section>
+      <Note msg={a.msg} />
+      <div class="eyebrow" style={{ marginTop: '6px' }}>Animowane ramki</div>
+      <ul class="lookgrid lk-shop">{LOOK_SHOP.filter(x => x.kind === 'frame').map(card)}</ul>
+      <div class="eyebrow" style={{ marginTop: '6px' }}>Style nicku</div>
+      <ul class="lookgrid lk-shop nicks">{LOOK_SHOP.filter(x => x.kind === 'nick').map(card)}</ul>
+      <p class="sub">Tylko wygląd, bez wpływu na statystyki. Zakup jest na zawsze. Ramkę i styl nicku widać w rankingach, na arenie, w klanie i na czacie. Zmienisz je też w oknie Wygląd (dotknij awatara w Kodeksie).</p>
+    </>
+  );
+}
+
+/** Kolor blasku towaru (efekt zakupu, okno potwierdzenia). */
+const LOOK_GLOW: Record<string, string> = { zloty: '#ffd25a', zar: '#ff8a2a', szron: '#7ad8ff', zorza: '#c88aff' };
+const lookGlow = (w: LookWare) => (w.kind === 'frame' ? FRAMES[w.id as FrameId].glow ?? '#f2c14e' : LOOK_GLOW[w.id] ?? '#f2c14e');
+
+/**
+ * Okno zakupu ramki albo stylu nicku (jak zakup miejsca w kolejce badań): podgląd na awatarze gracza, co daje, cena
+ * i stan Klejnotów przed i po. Po zakupie w tym samym oknie efekt: wybuch blasku, iskry, nowy wygląd już założony.
+ */
+export function LookBuyView({ game, wkey, close }: { game: Game; wkey: string; close: () => void }) {
+  const a = useShopAct(game);
+  const [got, setGot] = useState(false);
+  const w = lookWare(wkey);
+  const s = game.s;
+  if (!w) return <><p class="sub">Nie ma takiego towaru.</p><div class="result-actions"><button class="btn primary" onClick={close}>Zamknij</button></div></>;
+  const frame = w.kind === 'frame';
+  const n = frame ? FRAMES[w.id as FrameId].n : NICKS[w.id as NickId].n;
+  const name = s.name || 'Kowal';
+  const glow = lookGlow(w);
+  const show = (size: number) => (
+    <>
+      <Avatar skin={s.look.skin} frame={frame ? w.id : s.look.frame} size={size} />
+      <Nick name={name} ns={frame ? s.look.nick : w.id} class="lkb-name" />
+    </>
+  );
+  if (got) {
+    return (
+      <div class="dec draw revealed r6 lk-got" style={{ '--rc': glow } as Record<string, string>}>
+        <div class="eyebrow">{frame ? 'Nowa ramka!' : 'Nowy styl nicku!'}</div>
+        <div class="dec-drop lk-drop" aria-hidden="true">
+          <span class="dec-burst" />
+          <span class="lk-glow" />
+          {Array.from({ length: 18 }, (_, i) => <i key={i} class="lk-spark" style={{ '--i': i, '--a': `${i * 20 + (i % 2) * 9}deg` } as Record<string, string | number>} />)}
+          {Array.from({ length: 10 }, (_, i) => <i key={'t' + i} class="lk-mote" style={{ '--i': i } as Record<string, number>} />)}
+          <div class={`lk-pop${frame ? '' : ' nick'}`}>{show(frame ? 104 : 72)}</div>
+        </div>
+        <div class="dec-title">
+          <div class="dec-name">{n}</div>
+          <p class="sub lk-got-t">Założone! Tak widzą cię teraz inni gracze: w rankingach, na arenie, w klanie i na czacie.</p>
+        </div>
+        <button class="btn primary" onClick={close}>Super!</button>
+      </div>
+    );
+  }
+  const have = lookOwned(s, w);
+  const lack = s.gems < w.gems;
+  const buy = () => void a.act(() => game.buyLook(w.key), l => l.lookBuy(w.key), '').then(() => {
+    if (!lookOwned(game.s, w)) return;
+    if (frame) game.setFrame(w.id as FrameId); else game.setNick(w.id as NickId); // z serwerem zakup tylko odblokowuje
+    setGot(true);
+    play('jump', 6);
+    void buzz(6, game.s.opts.vibe !== false);
+  });
+  return (
+    <div class="tslot lkb">
+      <div class="lkb-art" style={{ '--rc': glow } as Record<string, string>} aria-hidden="true">{show(80)}</div>
+      <div class="eyebrow">Sklep · Wygląd</div>
+      <div class="h">{n}</div>
+      <p class="sub">{frame ? 'Animowana ramka awatara.' : `Styl nicku: ${NICKS[w.id as NickId].d}.`} Tak zobaczą cię inni gracze w rankingach, na arenie, w klanie i na czacie.</p>
+      <OfflineNote what="Zakup za Klejnoty zadziała, gdy gra się połączy." />
+      <ul class="tslot-list">
+        <li>Zakup na zawsze, dla tego konta</li>
+        <li>Tylko wygląd, bez wpływu na statystyki</li>
+        <li>Od razu założony, zmienisz go w oknie Wygląd</li>
+      </ul>
+      <p class="tslot-have">Masz <GemIco size={16} /> {fmt(s.gems)}{!lack && !have && <> · po zakupie <GemIco size={16} /> {fmt(s.gems - w.gems)}</>}</p>
+      <Note msg={a.msg} />
+      <div class="result-actions">
+        <button class="btn" onClick={close}>Anuluj</button>
+        {have
+          ? <button class="btn primary" disabled>Już to masz</button>
+          : lack
+            ? <button class="btn primary" onClick={() => { resume = { tab: 'klejnoty' }; close(); }}>Kup Klejnoty</button>
+            : <button class="btn primary" disabled={a.busy} onClick={buy}>Kup za <GemIco size={16} /> {fmt(w.gems)}</button>}
+      </div>
+    </div>
   );
 }
 

@@ -2,6 +2,7 @@
 // więc serwer pilnuje zasad: odblokowanie po pierwszym bossie, minimalna Moc, tryb wstępu, limity ról.
 // Role: Przywódca = superadmin (0), Zastępca = admin (1), Starszy = członek z listy `elders`, Członek (2), prośba (3).
 import { B, clanEmbOf, type ClanEmb } from '../../src/data';
+import { frameOr, nickOr, skinOr } from '../../src/engine/cosmetics';
 import { INVALID, NOT_FOUND, PRECONDITION, SYSTEM_USER, err, parse, readSave, userOf } from './common';
 import { censor, nameClean } from './filter';
 import { dropClanPower } from './clanrank';
@@ -213,9 +214,13 @@ export function rpcClanInfo(ctx: nkruntime.Context, _logger: nkruntime.Logger, n
   const ids = list.map(u => u.user.userId);
   const power: Record<string, number> = {};
   for (const r of nk.leaderboardRecordsList('moc', ids, ids.length).ownerRecords || []) power[r.ownerId] = r.score;
+  // Wygląd członków (strój, ramka, styl nicku) z bohatera areny — zapisywany przy każdym zapisie gry.
+  const look: Record<string, { sk?: string; fr?: string; ns?: string }> = {};
+  for (const o of ids.length ? nk.storageRead(ids.map(id => ({ collection: 'arena', key: 'hero', userId: id }))) : []) look[o.userId] = o.value as { sk?: string; fr?: string; ns?: string };
   const people = list.map(u => ({
     id: u.user.userId, name: u.user.displayName || u.user.username, role: roleOf(u.state, u.user.userId, m),
     power: power[u.user.userId] || 0, online: !!u.user.online, me: u.user.userId === userId,
+    sk: skinOr(look[u.user.userId]?.sk), fr: frameOr(look[u.user.userId]?.fr), ns: nickOr(look[u.user.userId]?.ns),
   }));
   const order: Record<Role, number> = { lider: 0, zastepca: 1, starszy: 2, czlonek: 3, prosba: 4 };
   people.sort((a, b) => order[a.role] - order[b.role] || b.power - a.power);

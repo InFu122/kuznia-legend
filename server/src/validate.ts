@@ -1,7 +1,7 @@
 // Kontrola zapisu wysłanego przez klienta. Odrzuca wartości, których uczciwa gra nie może wytworzyć.
 // Pochodzenie przedmiotów (ziarno wytopu, podpis serwera na przedmiotach Zbrojowni) i tempo rozwoju kuźni sprawdza save.ts.
 import {
-  ABYSS_FROM, ACHIEVEMENTS, B, CLAN, COMPANION_MAX, EVENT, EVENT_MILESTONES, FRAMES, FRAME_IDS, SKINS, SKIN_IDS, MOUNTS, OFFERS, ORES, PETS, RANK_MAX, RAR, SKILLS, SKILL_MAX, SLOTS, STARS_MAX, SUBS, TECH, TECH_QUEUE, FEATURE_IDS, rRank,
+  ABYSS_FROM, ACHIEVEMENTS, B, CLAN, COMPANION_MAX, EVENT, EVENT_MILESTONES, FRAMES, FRAME_IDS, NICKS, NICK_IDS, SKINS, SKIN_IDS, MOUNTS, OFFERS, ORES, PETS, RANK_MAX, RAR, SKILLS, SKILL_MAX, SLOTS, STARS_MAX, SUBS, TECH, TECH_QUEUE, FEATURE_IDS, rRank,
 } from '../../src/data';
 import { eventOf, eventPtsMax, eventReached } from '../../src/engine/events';
 import { maxJump, oreRamps } from '../../src/engine/formulas';
@@ -91,7 +91,8 @@ export function validateSave(s: GameState): string[] {
     || Object.entries(s.offers).some(([id, o]) => !(id in OFFERS) || !o || !nonNeg(o.t)))) bad('oferty specjalne');
   const l = s.look;
   if (!l || !Array.isArray(l.skins) || !Array.isArray(l.frames) || l.skins.length > SKIN_IDS.length || l.frames.length > FRAME_IDS.length
-    || !l.skins.every(x => x in SKINS) || !l.frames.every(x => x in FRAMES) || !l.skins.includes(l.skin) || !l.frames.includes(l.frame)) bad('wygląd');
+    || !l.skins.every(x => x in SKINS) || !l.frames.every(x => x in FRAMES) || !l.skins.includes(l.skin) || !l.frames.includes(l.frame)
+    || !Array.isArray(l.nicks) || l.nicks.length > NICK_IDS.length || !l.nicks.every(x => x in NICKS) || !l.nicks.includes(l.nick)) bad('wygląd');
   const e = s.event;
   if (e) {
     const now = Date.now();

@@ -17,6 +17,7 @@ import { flyOre } from './drops';
 import { play } from './sound';
 import { OfferIcon } from './Offer';
 import type { OfferId } from '../data';
+import { Nick } from './Nick';
 
 interface Float { id: number; text: string; cls: string; x: number; y: number }
 interface Loot { id: number; drops: LootDrop[]; boss: boolean }
@@ -247,7 +248,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: {
       </div>
       <div class="bars">
         <div class="bar-side">
-          <div class="fname" translate={false}>{s.name}</div>
+          <div class="fname"><Nick name={s.name} ns={s.look.nick} /></div>
           <div class="hp"><i style={{ width: (hp / b.heroMax) * 100 + '%' }} /></div>
           <div class="hpnum">{fmt(hp)} / {fmt(st.hp)}{b.fx.shield > 0 ? ` · tarcza ${fmt(b.fx.shield)}` : ''}</div>
         </div>

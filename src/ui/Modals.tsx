@@ -36,7 +36,7 @@ import { booksShort, pl } from './texts';
 import { OddsBar } from './panels/Forge';
 import { CompUpgrade, mountTraitText, petAwakenText, petTraitText } from './panels/Companions';
 import { MissionsView } from './panels/Missions';
-import { AdOfferView, ShopView, TechSlotView } from './panels/Shop';
+import { AdOfferView, LookBuyView, ShopView, TechSlotView } from './panels/Shop';
 import { Reforge } from './Reforge';
 import { RankingView } from './panels/Ranking';
 import { ArenaView } from './panels/Pvp';
@@ -344,6 +344,8 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
       return <ShopView game={game} initial={m.tab} close={close} />;
     case 'techSlot':
       return <TechSlotView game={game} close={close} />;
+    case 'lookBuy':
+      return <LookBuyView game={game} wkey={m.key} close={close} />;
     case 'adOffer':
       return <AdOfferView game={game} what={m.what} close={close} />;
     case 'chat':

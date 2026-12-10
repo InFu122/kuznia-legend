@@ -1,7 +1,9 @@
 // Czat na żywo (WebSocket Nakamy): pokój globalny i kanał klanu. Serwer przepuszcza tylko te kanały,
 // filtruje wulgaryzmy, pilnuje trybu wolnego i podpisuje wiadomości nickiem gracza.
-// Wiadomość to JSON: { k: 'msg' | 'sys' | 'drop' | 'ann', t: tekst, n: nick, it?: przedmiot }.
+// Wiadomość to JSON: { k: 'msg' | 'sys' | 'drop' | 'ann', t: tekst, n: nick, it?: przedmiot }; wiadomość gracza ma też
+// jego wygląd z zapisu: sk (strój), fr (ramka), ns (styl nicku).
 import { B, R, RAR, rGe } from '../../src/data';
+import { frameOr, nickOr, skinOr } from '../../src/engine/cosmetics';
 import { itemName } from '../../src/engine/formulas';
 import type { Item } from '../../src/engine/types';
 import { clanOf, postClan } from './clan';
@@ -85,7 +87,8 @@ export function chatSend(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: 
   if (now - last < slow) throw err(`Zwolnij, ${Math.ceil(slow / 1000)} s między wiadomościami.`, PRECONDITION);
   nk.localcachePut(key, now, 60);
 
-  m.content = JSON.stringify({ k: 'msg', t: censor(text).text, n: nameOf(nk, userId) || 'Kowal' });
+  const l = save ? save.value.state.look : undefined;
+  m.content = JSON.stringify({ k: 'msg', t: censor(text).text, n: nameOf(nk, userId) || 'Kowal', sk: skinOr(l?.skin), fr: frameOr(l?.frame), ns: nickOr(l?.nick) });
   return env;
 }
 

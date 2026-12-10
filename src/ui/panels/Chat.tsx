@@ -13,6 +13,8 @@ import { clanLife } from '../../save/clanlife';
 import type { ClanLife } from '../../save/server';
 import { useClanLife, type ClanTab } from './ClanLife';
 import { locale } from '../../i18n/core';
+import { Avatar } from '../Avatar';
+import { Nick } from '../Nick';
 
 const hhmm = (t: number) => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 const STATE: Record<string, string> = { on: 'połączono', connecting: 'łączenie…', off: 'brak połączenia' };
@@ -71,19 +73,22 @@ function Message({ m, open, canHelp, onMenu, onMute, onReport, onHelp }: { m: Ch
     );
   }
   return (
-    <li class={`cm${m.mine ? ' mine' : ''}`}>
-      <div class="cm-h">
-        <b class="cn" translate={false}>{m.n}</b><time>{hhmm(m.time)}</time>
-        {!m.mine && m.uid && <button class="cm-more" aria-label={`Opcje: ${m.n}`} aria-expanded={open} onClick={onMenu}>⋯</button>}
-      </div>
-      <div class="cm-t" translate={false}>{m.t}</div>
-      {open && (
-        <div class="btnrow cm-menu">
-          <button class="btn small" onClick={() => showProfile(m.uid)}>Profil</button>
-          <button class="btn small" onClick={onMute}>Wycisz: {m.n}</button>
-          <button class="btn small danger" onClick={onReport}>Zgłoś wiadomość</button>
+    <li class={`cm av${m.mine ? ' mine' : ''}`}>
+      <Avatar skin={m.sk} frame={m.fr} size={30} />
+      <div class="cm-body">
+        <div class="cm-h">
+          <Nick name={m.n} ns={m.ns} class="cn" /><time>{hhmm(m.time)}</time>
+          {!m.mine && m.uid && <button class="cm-more" aria-label={`Opcje: ${m.n}`} aria-expanded={open} onClick={onMenu}>⋯</button>}
         </div>
-      )}
+        <div class="cm-t" translate={false}>{m.t}</div>
+        {open && (
+          <div class="btnrow cm-menu">
+            <button class="btn small" onClick={() => showProfile(m.uid)}>Profil</button>
+            <button class="btn small" onClick={onMute}>Wycisz: {m.n}</button>
+            <button class="btn small danger" onClick={onReport}>Zgłoś wiadomość</button>
+          </div>
+        )}
+      </div>
     </li>
   );
 }

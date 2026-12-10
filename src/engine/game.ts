@@ -1,4 +1,4 @@
-import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type SkinId, type OfferId } from '../data';
+import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type NickId, type SkinId, type OfferId } from '../data';
 import { DEFAULT_NAME, NAME_MAX, tidyName } from './nick';
 import { applyClanHelp, applyClanHelpTech, buyClanShop, takeServerRewards, type ServerReward } from './clan';
 import { challengeBoss, goLand } from './combat';
@@ -26,7 +26,7 @@ import {
   type PassTrack, type ShopState,
 } from './shop';
 import { claimEvent, dungName, eventUnclaimed, tickEvent } from './events';
-import { setFrame, setSkin } from './cosmetics';
+import { buyLook, setFrame, setNick, setSkin, syncShopLook } from './cosmetics';
 import type { DungId, ElemKey, EventTrack, GameEvent, GameState, Item, ModalData, MountId, PetId, Reward, SetId, SkillId, SlotId, TechId } from './types';
 import { locale } from '../i18n/core';
 import { activeOffers, buyOfferLocal, checkOffers } from './offers';
@@ -211,7 +211,7 @@ export class Game {
   applyShop(r: ShopSync): void {
     const s = this.s;
     if (typeof r.gems === 'number' && r.gems >= 0) s.gems = r.gems;
-    if (r.shop) s.shop = r.shop;
+    if (r.shop) { s.shop = r.shop; syncShopLook(s); }
     if (r.pass !== undefined) s.pass = r.pass;
     if (r.buffs) for (const k of Object.keys(AD_BUFFS) as BuffId[]) { const v = r.buffs[k]; if (typeof v === 'number' && v > (s.buffs[k] ?? 0)) s.buffs = { ...s.buffs, [k]: v }; }
     if (r.boost) applyBoost(this.ctx, r.boost.lvl, r.boost.ms);
@@ -428,6 +428,11 @@ export class Game {
   claimAch(id: AchId): Reward | null { return this.done(claimAch(this.ctx, id)); }
   setSkin(id: SkinId): boolean { return this.done(setSkin(this.ctx, id)); }
   setFrame(id: FrameId): boolean { return this.done(setFrame(this.ctx, id)); }
+  setNick(id: NickId): boolean { return this.done(setNick(this.ctx, id)); }
+  /** Ramka albo styl nicku za Klejnoty — w grze bez serwera (z serwerem kupuje je serwer, look_buy). */
+  buyLook(key: string): boolean {
+    return this.done(buyLook(this.ctx, key)); // efekt zakupu pokazuje okno zakupu
+  }
   /** Wydarzenie: aktualny stan (liczy punkty z gry). */
   event(): EventTrack { return tickEvent(this.ctx); }
   claimEvent(): Reward | null { return this.done(claimEvent(this.ctx)); }

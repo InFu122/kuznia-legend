@@ -14,6 +14,8 @@ import { StrikeResult, StrikeStage, bumpRecord, overtaken, useStrike, type Strik
 import { ChestIcon, ClanEmblem, icUrl } from './ClanUi';
 import { DuelReplay } from './Pvp';
 import { locale } from '../../i18n/core';
+import { Avatar } from '../Avatar';
+import { Nick } from '../Nick';
 
 const RES_N = { win: 'Zwycięstwo!', draw: 'Remis', loss: 'Porażka' } as const;
 /** Ikona dnia wojny. */
@@ -189,9 +191,9 @@ export function ClanWarTab({ game }: { game: Game }) {
               const r = d.power / myPower;
               return (
                 <li key={d.id} class={`hrow${d.beaten ? ' done' : ''}`}>
-                  <span class="mbr-av r-prosba">{d.n.slice(0, 1)}</span>
+                  {d.ghost ? <span class="mbr-av r-prosba">{d.n.slice(0, 1)}</span> : <Avatar skin={d.sk} frame={d.fr} size={36} />}
                   <div class="cmain">
-                    <b class="hname" translate={false}>{d.n}{d.ghost && <span class="tag">Cień</span>}{d.beaten > 0 && <span class="tag">pokonany{d.beaten > 1 ? ` ×${d.beaten}` : ''}</span>}</b>
+                    <b class="hname"><Nick name={d.n} ns={d.ghost ? undefined : d.ns} />{d.ghost && <span class="tag">Cień</span>}{d.beaten > 0 && <span class="tag">pokonany{d.beaten > 1 ? ` ×${d.beaten}` : ''}</span>}</b>
                     <small><span class={`wr-pw${r > 1.15 ? ' hard' : r < 0.85 ? ' easy' : ''}`}>Moc {fmt(d.power)}</span> · wygrana ≈ <b>{win} pkt</b></small>
                   </div>
                   <button class="btn primary small" disabled={a.busy || w.me.atkLeft < 1} onClick={() => attack(d.id)}>Atakuj</button>

@@ -14,6 +14,8 @@ import { ClanRaidTab, ClanWarTab } from './ClanWar';
 import { ClanCard, ClanHero, ClanTabs, ClanToday, ClanWeekCard, EmblemPicker, RoleIcon, icUrl, onClanTab, powerRank, takeClanTab, sortMembers, useEmb } from './ClanUi';
 import { Px } from '../Px';import { useTabScroll } from '../tabScroll';
 import { locale } from '../../i18n/core';
+import { Avatar } from '../Avatar';
+import { Nick } from '../Nick';
 
 
 const ROLE: Record<ClanRole, string> = { lider: 'Przywódca', zastepca: 'Zastępca', starszy: 'Starszy', czlonek: 'Członek', prosba: 'Prośba' };
@@ -273,10 +275,10 @@ function MyClan({ game, info, reload, openChat, onTab }: { game: Game; info: Cla
             const acts = actionsFor(me, m);
             return (
               <li key={m.id} class={`mbr${m.me ? ' me' : ''}`}>
-                <span class={`mbr-av r-${m.role}`}>{m.name.slice(0, 1)}{m.online && <i class="mbr-on" title="w grze" />}</span>
+                <span class="mbr-pic"><Avatar skin={m.sk} frame={m.fr} size={36} />{m.online && <i class="mbr-on" title="w grze" />}</span>
                 <div class="mbr-main">
                   <span class="mbr-nm">
-                    <button class="linkbtn pname" onClick={() => showProfile(m.me ? null : m.id)}>{m.name}{m.me ? ' (ty)' : ''}</button>
+                    <button class="linkbtn pname" onClick={() => showProfile(m.me ? null : m.id)}><Nick name={m.name} ns={m.ns} />{m.me ? ' (ty)' : ''}</button>
                     {topId === m.id && <span class="mbr-smith" title="Kowal tygodnia"><Px src={icUrl('kowadlo')} size={12} />Kowal tygodnia</span>}
                   </span>
                   <small><span class={`mbr-role r-${m.role}`}><RoleIcon role={m.role} />{ROLE[m.role]}</span> · Moc {fmt(m.power)}</small>

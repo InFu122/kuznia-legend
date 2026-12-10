@@ -22,6 +22,7 @@ import { googleAvailable } from '../../save/google';
 import { canOpenNotifySettings, enableNotify, notifyOn, notifyState, onComeBack, openNotifySettings, testNotify, type NotifyState } from '../native';
 import { locale, tr, type Lang } from '../../i18n/core';
 import { chooseLang, langChosen } from '../../i18n/lang';
+import { Nick } from '../Nick';
 
 /** Adres gry do zaproszeń: z ustawień builda (aplikacja) albo adres tej strony. */
 /** Aplikacja i test: wersja gry, instalacja na telefonie, zaproszenie znajomych i zgłaszanie uwag. */
@@ -470,10 +471,10 @@ function SmithCard({ game, save, onRanking }: { game: Game; save: SaveInfo; onRa
   return (
     <section class="card">
       <div class="smith-head">
-        <button class="avbtn" onClick={() => game.openModal({ kind: 'look' })} aria-label="Wygląd: stroje i ramki"><Avatar skin={s.look.skin} frame={s.look.frame} size={52} /></button>
+        <button class="avbtn" onClick={() => game.openModal({ kind: 'look' })} aria-label="Wygląd: stroje, ramki i nick"><Avatar skin={s.look.skin} frame={s.look.frame} size={52} /></button>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div class="eyebrow">Piętno Kowala</div>
-          <div class="h">{t.n} <span translate={false}>{s.name}</span></div>
+          <div class="h">{t.n} <Nick name={s.name} ns={s.look.nick} /></div>
           <div class="fame">
             <div class="bar"><i style={{ width: pct * 100 + '%' }} /></div>
             <small>Sława <b class="num">{fmt(s.smith.fame)}</b>{next ? <> · do tytułu {next.n}: {fmt(next.at - s.smith.fame)}</> : ' · najwyższy tytuł'}</small>
