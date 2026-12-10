@@ -211,7 +211,7 @@ export class Game {
   applyShop(r: ShopSync): void {
     const s = this.s;
     if (typeof r.gems === 'number' && r.gems >= 0) s.gems = r.gems;
-    if (r.shop) { s.shop = r.shop; syncShopLook(s); }
+    if (r.shop) { s.shop = r.shop; syncShopLook(s, false); } // tylko odblokowuje (zdejmuje serwer przy zapisie)
     if (r.pass !== undefined) s.pass = r.pass;
     if (r.buffs) for (const k of Object.keys(AD_BUFFS) as BuffId[]) { const v = r.buffs[k]; if (typeof v === 'number' && v > (s.buffs[k] ?? 0)) s.buffs = { ...s.buffs, [k]: v }; }
     if (r.boost) applyBoost(this.ctx, r.boost.lvl, r.boost.ms);

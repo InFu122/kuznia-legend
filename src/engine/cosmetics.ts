@@ -38,14 +38,16 @@ export function setNick(ctx: Ctx, id: NickId): boolean {
 export const lookOwned = (s: GameState, w: LookWare): boolean => (s.shop.once ?? []).includes(w.key);
 
 /**
- * Wygląd ze sklepu zgodny z listą kupionych: kupione ramki i style nicku są odblokowane, a te tylko ze sklepu, których
- * nie kupiono, znikają (z serwerem zapis nie przemyci ramki bez zakupu). Zwraca, czy coś się zmieniło.
+ * Wygląd ze sklepu zgodny z listą kupionych: kupione ramki i style nicku są odblokowane, a z `strip` te tylko ze sklepu,
+ * których nie kupiono, znikają (serwer przy zapisie: zapis nie przemyci ramki bez zakupu). Gra z serwerem tylko
+ * odblokowuje: odpowiedź na zapis wysłany przed zakupem niesie starą listę i zdjęłaby świeżo kupioną, założoną ramkę.
+ * Zwraca, czy coś się zmieniło.
  */
-export function syncShopLook(s: GameState): boolean {
+export function syncShopLook(s: GameState, strip = true): boolean {
   const l = s.look;
   const bought = (kind: LookWare['kind'], id: string) => (s.shop.once ?? []).includes(lookKey(kind, id));
-  const frames = l.frames.filter(id => !FRAMES[id].gems || bought('frame', id));
-  const nicks = l.nicks.filter(id => !NICKS[id].gems || bought('nick', id));
+  const frames = l.frames.filter(id => !strip || !FRAMES[id].gems || bought('frame', id));
+  const nicks = l.nicks.filter(id => !strip || !NICKS[id].gems || bought('nick', id));
   for (const w of LOOK_SHOP) {
     if (!lookOwned(s, w)) continue;
     if (w.kind === 'frame' && !frames.includes(w.id as FrameId)) frames.push(w.id as FrameId);

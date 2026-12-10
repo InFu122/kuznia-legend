@@ -10,6 +10,8 @@ import { IconEyebrow, StatIcon } from '../Banner';
 import { Px } from '../Px';
 import { MountsView, PetsView, SkillsView } from './Companions';
 import { showProfile } from '../profile';
+import { Avatar } from '../Avatar';
+import { Nick } from '../Nick';
 import { HeroSprite, bestRarity } from '../Arena';
 import { LegacyCard } from './Legacy';
 import { RuneBadge, RunesTab } from './Runes';
@@ -112,7 +114,10 @@ function Equipment({ game, onItem }: { game: Game; onItem: (it: Item) => void })
             style={{ '--bg': `url(${landBgUrl(s.cur.land)})` } as Record<string, string>}><HeroSprite eq={s.eq} skin={s.look.skin} /></div>
           <div>
             <div class="eyebrow">Bohater</div>
-            <div class="h" translate={false}>{s.name}</div>
+            <div class="hh-name">
+              <button class="hh-av" onClick={() => game.openModal({ kind: 'look' })} aria-label="Wygląd: stroje, ramki i nick"><Avatar skin={s.look.skin} frame={s.look.frame} size={38} /></button>
+              <div class="h"><Nick name={s.name} ns={s.look.nick} /></div>
+            </div>
             <p class="sub">{smithTitle(s.smith.fame).n} · najdalej: {landDef(s.maxLand).n}</p>
             <button class="btn small" style={{ marginTop: '6px' }} onClick={() => showProfile(null)}>Podgląd bohatera</button>
           </div>

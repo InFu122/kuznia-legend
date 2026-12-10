@@ -73,6 +73,18 @@ describe('wygląd ze sklepu: animowane ramki i style nicku', () => {
     expect(s.look.frame).toBe('krolewska');
   });
 
+  it('spóźniona odpowiedź serwera (zapis sprzed zakupu) nie zdejmuje świeżo kupionej, założonej ramki ani nicku', () => {
+    const { g, s } = makeGame();
+    const before = { ...s.shop, once: [] as string[] };
+    g.applyShop({ gems: 300, shop: { ...s.shop, once: [lookKey('frame', 'krolewska'), lookKey('nick', 'zar')] } });
+    expect(g.setFrame('krolewska')).toBe(true);
+    expect(g.setNick('zar')).toBe(true);
+    g.applyShop({ gems: 300, shop: before }); // odpowiedź na zapis wysłany przed zakupem
+    expect(s.look.frame).toBe('krolewska');
+    expect(s.look.nick).toBe('zar');
+    expect(s.look.frames).toContain('krolewska');
+  });
+
   it('kontrola zapisu na serwerze: znany styl nicku przechodzi, nieznany nie', () => {
     const s = newState(T0);
     s.look = { ...s.look, nicks: ['zwykly', 'zar'], nick: 'zar' };

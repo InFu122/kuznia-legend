@@ -1069,6 +1069,10 @@ a.linkbtn{display:inline-block}
 .lk-shop li.pick button{border-color:var(--straw); box-shadow:0 0 0 1px var(--straw) inset, 0 0 12px -4px var(--straw)}
 .lk-shop li small{display:inline-flex; align-items:center; gap:3px; color:var(--straw)}
 .lk-shop li.on small{color:var(--good)}
+/* panel Bohatera: awatar w ramce (otwiera Wygląd) i nick w wybranym stylu */
+.hh-name{display:flex; align-items:center; gap:10px; margin:11px 0 4px; min-width:0}
+.hh-name .h{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:2px 0}
+.hh-av{flex:none; padding:0; border:0; background:none; cursor:pointer; display:inline-grid}
 /* okno zakupu wyglądu */
 .lkb .lkb-art{display:flex; flex-direction:column; align-items:center; gap:10px; width:180px; margin:10px auto 12px; padding:22px 10px 14px; border-radius:20px;
   background:radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--rc) 30%, transparent), #17110d 72%); border:1px solid color-mix(in srgb, var(--rc) 50%, var(--rivet)); box-shadow:0 0 26px -8px var(--rc)}
