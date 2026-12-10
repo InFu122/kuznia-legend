@@ -1,5 +1,6 @@
 // Okno czatu: pokój globalny i kanał klanu, ogłoszenie klanu, karty dropów, wyciszanie i zgłaszanie.
 import { showProfile } from '../profile';
+import { OfflineNote } from '../NetNote';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { B, ORES, RAR, SUBS, R } from '../../data';
 import { itemUrl } from '../../art/render';
@@ -114,7 +115,7 @@ export function ChatView({ game, initial, close, goClan }: { game: Game; initial
   useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [ch, count]);
 
   if (!chat) {
-    return (<><div class="eyebrow">Czat</div><p class="sub">Czat działa po połączeniu z serwerem gry.</p><button class="btn" onClick={close}>Zamknij</button></>);
+    return (<><div class="eyebrow">Czat</div>{game.net ? <OfflineNote what="Wiadomości wrócą, gdy gra się połączy." /> : <p class="sub">Czat działa po połączeniu z serwerem gry.</p>}<button class="btn" onClick={close}>Zamknij</button></>);
   }
   // Własnych próśb o pomoc nie pokazujemy (starsze, sprzed pola `by`, rozpoznajemy po nicku na początku).
   const ownAsk = (m: ChatMsg) => m.k === 'ask' && (m.mine || (!!game.s.name && m.t.startsWith(game.s.name + ' prosi o')));

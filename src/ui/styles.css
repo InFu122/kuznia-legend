@@ -3594,3 +3594,13 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .offer .of-gemglow{position:absolute; inset:-30% -10% auto; height:80%; background:radial-gradient(circle, rgba(255,150,210,.35), transparent 65%); pointer-events:none}
 .offer .of-items li > :not(.of-gemglow){position:relative}
 
+
+/* Brak połączenia z serwerem: ramka przy rzeczach, które go wymagają, i plakietka na górze */
+.offnote{display:flex; align-items:center; gap:10px; margin:8px 0; padding:10px 12px; border-radius:12px; border:1px solid color-mix(in srgb, #e0a84a 45%, var(--rivet)); background:linear-gradient(180deg, rgba(224,168,74,.12), rgba(224,168,74,.04))}
+.offnote .off-ic{flex:none; width:26px; height:26px; color:#f0c06a}
+.offnote .cmain{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.offnote b{font-size:14px; color:var(--frost)}
+.offnote small{font-size:12px; line-height:1.3; color:var(--ash)}
+.offnote .btn{flex:none}
+.net-pill .off-ic{width:14px; height:14px; flex:none}
+.net-pill.offline{display:inline-flex; align-items:center; gap:5px; padding:4px 10px}

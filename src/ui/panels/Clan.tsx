@@ -1,6 +1,7 @@
 // Zakładka Klan: wyszukiwanie i zakładanie klanu, a w klanie — ogłoszenie, członkowie z rolami,
 // prośby o przyjęcie, ustawienia Przywódcy i odejście z klanu oraz życie klanu (Wspólna Kuźnia, boss, pomoc, sklep).
 import { useEffect, useState } from 'preact/hooks';
+import { OfflineNote } from '../NetNote';
 import { B, landDef } from '../../data';
 import type { Game } from '../../engine/game';
 import { getChat } from '../../save/chat';
@@ -361,7 +362,7 @@ export function ClanPanel({ game, online, openChat }: { game: Game; online: bool
     const t = setInterval(() => reload(), 60000);
     return () => { off?.(); clearInterval(t); };
   }, [online]);
-  if (!online) return <section class="card"><div class="eyebrow">Klany</div><p class="sub">Klany i czat działają po połączeniu z serwerem gry.</p></section>;
+  if (!online) return <section class="card"><div class="eyebrow">Klany</div>{game.net ? <OfflineNote what="Klan, czat i wspólne zadania wrócą, gdy gra się połączy." /> : <p class="sub">Klany i czat działają po połączeniu z serwerem gry.</p>}</section>;
   return (
     <>
       {note && <div class="toastline" role="status">{note}</div>}

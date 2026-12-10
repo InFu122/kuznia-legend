@@ -2,6 +2,7 @@
 // Zakup: w aplikacji z Google Play — płatność Google (billing.ts) i wydanie przez serwer; serwer w trybie testowym — bez
 // płatności; gra bez serwera — silnik gry. Po udanym zakupie okno oferty zamyka się, a w jego miejsce wchodzi okno wyniku.
 import { useEffect, useState } from 'preact/hooks';
+import { OfflineNote, isOffline } from './NetNote';
 import { OFFERS, type OfferId } from '../data';
 import { oreUrl, resUrl } from '../art/render';
 import type { Game } from '../engine/game';
@@ -114,7 +115,8 @@ export function OfferView({ game, id, close }: { game: Game; id: OfferId; close:
   const price = usePrice(id, play);
   const bought = offerBought(game.s, id);
   // Bez ceny z Google Play nie ma zakupu: gra nigdy nie pokazuje własnej ceny, która mogłaby się różnić.
-  const label = bought ? 'Kupione' : left <= 0 ? 'Oferta wygasła' : free ? 'Kup · test za darmo' : !play ? 'Kup w aplikacji' : price === null ? '…' : !price ? 'Niedostępny' : null;
+  const off = game.net && !free && isOffline();
+  const label = bought ? 'Kupione' : left <= 0 ? 'Oferta wygasła' : off ? 'Brak połączenia' : free ? 'Kup · test za darmo' : !play ? 'Kup w aplikacji' : price === null ? '…' : !price ? 'Niedostępny' : null;
   return (
     <div class="offer" style={{ '--oc': d.col } as Record<string, string>}>
       <div class="of-top"><span class="of-ribbon">Oferta specjalna</span></div>
@@ -147,7 +149,8 @@ export function OfferView({ game, id, close }: { game: Game; id: OfferId; close:
         ))}
       </ul>
       <div class="of-tags"><span>Tylko raz</span><span>Od razu na koncie</span></div>
-      <button class="btn of-buy" disabled={a.busy || bought || left <= 0 || (!free && (!play || !price))} onClick={() => void buy()}>
+      <OfflineNote what="Oferta czeka, kupisz ją, gdy gra się połączy." />
+      <button class="btn of-buy" disabled={a.busy || bought || left <= 0 || off || (!free && (!play || !price))} onClick={() => void buy()}>
         <span class="of-shine" aria-hidden="true" />
         {label ?? <>Kup za <b>{price}</b></>}
       </button>

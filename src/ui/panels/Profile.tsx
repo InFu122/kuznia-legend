@@ -1,6 +1,7 @@
 // Profil gracza: wygląd, tytuł, Moc, ekwipunek (z kartą przedmiotu), statystyki, umiejętności, klan, liga i arena.
 // Własny bohater liczy się z gry (także bez serwera), cudzy — z serwera (player_profile).
 import { useEffect, useState } from 'preact/hooks';
+import { OfflineNote } from '../NetNote';
 import { MOUNTS, PETS, RAR, SKILLS, SLOT_ORDER, SLOTS, landDef } from '../../data';
 import { itemUrl, landBgUrl, resUrl, skillUrl } from '../../art/render';
 import { fighterStats } from '../../engine/duel';
@@ -47,6 +48,7 @@ export function ProfileView({ game, id, close }: { game: Game; id: string | null
     return (
       <>
         <div class="eyebrow">Profil gracza</div>
+        <OfflineNote what="Profil wczyta się, gdy gra się połączy." />
         <p class="sub" role={err ? 'alert' : undefined}>{err || 'Wczytywanie…'}</p>
         <button class="btn" onClick={close}>Zamknij</button>
       </>

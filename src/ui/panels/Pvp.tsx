@@ -1,5 +1,6 @@
 // Okno areny: ocena, walki na dziś, przeciwnicy, odtworzenie pojedynku (liczy go serwer) i dziennik obrony.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { OfflineNote } from '../NetNote';
 import { eloDelta } from '../../engine/duel';
 import type { Game } from '../../engine/game';
 import { AD, ARENA_REVENGE, ARENA_SHOP, ARENA_STREAK, B, LEAGUE, landDef, streakBonus, type ArenaShopId } from '../../data';
@@ -175,7 +176,7 @@ export function ArenaPanel({ game, online }: { game: Game; online: boolean }) {
   const open = game.s.maxLand >= B.ARENA_UNLOCK_LAND;
   const blocked = !game.net ? 'Arena działa w aplikacji połączonej z serwerem gry.'
     : !open ? `Arenę odblokujesz po pokonaniu bossa krainy ${landDef(B.ARENA_UNLOCK_LAND - 1)?.n ?? landDef(0).n}.`
-      : !online ? 'Brak połączenia z serwerem, arena wróci, gdy gra się połączy.' : '';
+      : !online ? 'offline' : '';
   if (!blocked) return <ArenaView game={game} close={() => {}} inline />;
   return (
     <>
@@ -189,7 +190,7 @@ export function ArenaPanel({ game, online }: { game: Game; online: boolean }) {
           </div>
         </div>
       </section>
-      <section class="card"><div class="lockline">{blocked}</div></section>
+      {blocked === 'offline' ? <OfflineNote what="Arena, walki i liga wrócą, gdy gra się połączy." /> : <section class="card"><div class="lockline">{blocked}</div></section>}
     </>
   );
 }

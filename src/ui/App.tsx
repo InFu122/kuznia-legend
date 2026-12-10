@@ -31,6 +31,7 @@ import { researchIdle } from '../engine/tech';
 import { play, setSound, unlockAudio } from './sound';
 import { initMusic, kickMusic, moodOf, onTrackEnd, setMood, setMusic, setTrack } from './music';
 import { NoteIcon } from './MusicSheet';
+import { OfflineIcon, setNetState } from './NetNote';
 import { hasUpdate, isNative, onPwa } from './pwa';
 import { getLink } from '../save/server';
 import { googleAvailable } from '../save/google';
@@ -66,6 +67,7 @@ export interface SaveInfo {
 }
 
 export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onReady?: () => void }) {
+  setNetState(save);
   const [tab, setTab] = useState<Tab>('kuznia');
   const [, force] = useState(0);
   /** Otwarty profil gracza: `undefined` — zamknięty, `null` — własny. */
@@ -294,7 +296,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
                 }
                 toast(game.ctx, save.reason || (save.mode === 'connecting' ? 'Łączenie z serwerem…' : 'Brak połączenia z serwerem, gra zapisuje się na telefonie.'));
               }}>
-              {save.error ? 'Zapis odrzucony' : save.mode === 'connecting' ? 'Łączenie…' : 'Offline'}
+              {save.error ? 'Zapis odrzucony' : save.mode === 'connecting' ? 'Łączenie…' : <><OfflineIcon />Offline · dotknij, aby połączyć</>}
             </button>
           )}
           <button class={`hud-mus${s.opts.music ? '' : ' off'}`} data-btn="muzyka" onClick={() => open({ kind: 'music' })}

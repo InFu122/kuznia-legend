@@ -2,6 +2,7 @@
 // Widać wszystko od początku: zablokowane funkcje są wyblakłe, z kłódką, warunkiem i paskiem postępu,
 // a najbliższe odblokowanie jest podświetlone (i opisane na dole).
 import type { JSX } from 'preact';
+import { isOffline } from './NetNote';
 import { FEATURES, FEATURE_IDS, type FeatureId } from '../data';
 import type { Game } from '../engine/game';
 import { passUnclaimed } from '../engine/shop';
@@ -79,6 +80,7 @@ export function MenuView({ game, close, goTab }: { game: Game; close: () => void
    * (dotknięcie: okno z kłódką); bez serwera (klan, czat) — wyblakły z informacją, że działa tylko online.
    */
   const add = (id: FeatureId | null, t: TileDef, online = false) => {
+    if (online && game.net && isOffline()) t = { ...t, d: 'brak połączenia', badge: 0, dot: false };
     if (online && !game.net) {
       tiles.push({ ...t, d: 'tylko w aplikacji z serwerem', badge: 0, dot: false, fresh: false, locked: true, go: () => { close(); toast(game.ctx, onlineOnly(t.n)); } });
     } else if (id && !game.unlocked(id)) {

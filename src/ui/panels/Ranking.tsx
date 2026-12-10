@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { OfflineNote } from '../NetNote';
 import { resUrl } from '../../art/render';
 import { WAR_TROPHIES } from '../../data';
 import { getLink, type BoardId, type ClanRanking, type Ranking } from '../../save/server';
@@ -27,6 +28,7 @@ export function RankingView({ initial, close }: { initial?: Tab; close: () => vo
       <div class="seg seg5" role="tablist">
         {BOARDS.map(([id, n]) => <button key={id} role="tab" aria-selected={board === id} class={board === id ? 'on' : ''} onClick={() => setBoard(id)}>{n}</button>)}
       </div>
+      <OfflineNote what="Rankingi wczytają się, gdy gra się połączy." />
       {board === 'klany' ? <ClanBoards /> : <PlayerBoard board={board} />}
       <button class="btn" onClick={close}>Zamknij</button>
     </>

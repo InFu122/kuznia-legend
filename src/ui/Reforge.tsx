@@ -2,6 +2,7 @@
 // (nazwy i wartości migają coraz wolniej), wynik „nabija się” od dołu zakresu do wylosowanej wartości, pasek jakości
 // rzutu zapala się kolorem (słaby / dobry / bardzo dobry / wspaniały) → wybór: zostaw starą albo zachowaj nową.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { OfflineNote } from './NetNote';
 import { B, ORES, SUBS, SUB_IDS, subMult } from '../data';
 import { oreUrl, resUrl } from '../art/render';
 import type { Game } from '../engine/game';
@@ -182,6 +183,7 @@ export function Reforge({ game, it }: { game: Game; it: Item }) {
         <div><b>Przekuwanie</b><small>Losuj jedną statystykę od nowa, potem wybierz lepszą wersję.</small></div>
       </div>
       <div class="rf-costrow"><small>Koszt jednego przekucia</small>{cost}</div>
+      <OfflineNote what="Przekuwanie zadziała, gdy gra się połączy." />
       <ul class="rf-list">
         {cur.subs.map((x, i) => (
           <li key={i} class={ph.k === 'ask' && ph.i === i ? 'ask' : ''}>

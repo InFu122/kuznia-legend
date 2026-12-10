@@ -299,4 +299,19 @@ export const extra: Dict = {
   // Akademia: duże miejsce na badanie (grudzień 2026)
   'Wolne miejsce': 'Free slot',
   'Wybierz badanie poniżej.': 'Pick a research below.',
+  // Brak połączenia z serwerem (grudzień 2026)
+  'Offline · dotknij, aby połączyć': 'Offline · tap to reconnect',
+  'Brak połączenia z serwerem': 'No connection to the server',
+  'Połącz': 'Reconnect',
+  'Brak połączenia': 'No connection',
+  'Oferta czeka, kupisz ją, gdy gra się połączy.': 'The offer is waiting, you can buy it once the game reconnects.',
+  'Przekuwanie zadziała, gdy gra się połączy.': 'Reforging will work once the game reconnects.',
+  'Wiadomości wrócą, gdy gra się połączy.': 'Messages will return once the game reconnects.',
+  'Klan, czat i wspólne zadania wrócą, gdy gra się połączy.': 'Clan, chat and clan tasks will return once the game reconnects.',
+  'Nick, konto Google i przeniesienie gry działają po połączeniu.': 'Nickname, Google account and game transfer work once connected.',
+  'Profil wczyta się, gdy gra się połączy.': 'The profile will load once the game reconnects.',
+  'Arena, walki i liga wrócą, gdy gra się połączy.': 'The arena, fights and league will return once the game reconnects.',
+  'Rankingi wczytają się, gdy gra się połączy.': 'Rankings will load once the game reconnects.',
+  'Zakup za Klejnoty zadziała, gdy gra się połączy.': 'Buying with Gems will work once the game reconnects.',
+  'Zakupy, prezent dnia i nagrody przepustki wrócą, gdy gra się połączy.': 'Purchases, the daily gift and pass rewards will return once the game reconnects.',
 };

@@ -20,6 +20,7 @@ import { buffIcon } from '../buffs';
 import { Note, errText, useAction } from './ClanLife';
 import { Res, RewardIcons, rewardChips } from '../RewardIcons';
 import { Avatar } from '../Avatar';
+import { OfflineNote, isOffline } from '../NetNote';
 import { LockIcon } from '../icons';
 import { ClaimReveal, RewardCard, Track, TrackHead, rewardTier, seasonScene, type CardState } from './Track';
 import { adsNative, showRewarded } from '../ads';
@@ -213,6 +214,7 @@ export function TechSlotView({ game, close }: { game: Game; close: () => void })
       <div class="eyebrow">Akademia Kowalska</div>
       <div class="h">Nowe miejsce w kolejce</div>
       <p class="sub">Badanie z kolejki rusza samo, gdy skończy się poprzednie, także gdy nie grasz. Więcej miejsc to rzadsze zaglądanie do Akademii.</p>
+      <OfflineNote what="Zakup za Klejnoty zadziała, gdy gra się połączy." />
       <ul class="tslot-list">
         <li>Miejsca w kolejce: <b>{have} → {have + 1}</b> z {TECH_QUEUE}</li>
         <li>Zakup na zawsze, dla tego konta</li>
@@ -285,6 +287,7 @@ export function ShopView({ game, initial, close }: { game: Game; initial?: ShopT
           </button>
         ))}
       </div>
+      <OfflineNote what="Zakupy, prezent dnia i nagrody przepustki wrócą, gdy gra się połączy." />
       {tab !== 'przepustka' && <OfferCards game={game} onOpen={id => game.ctx.emit({ t: 'modal', m: { kind: 'offer', id, top: true } })} />}
       {tab === 'sklep' && <ShopTabView game={game} goGems={() => setTab('klejnoty')} />}
       {tab === 'przepustka' && <PassTabView game={game} goGems={() => setTab('klejnoty')} />}
@@ -569,7 +572,7 @@ function GemsTabView({ game }: { game: Game }) {
               </div>
               <button class="btn small primary" disabled={a.busy || done || (!free && !play) || noPrice}
                 onClick={() => void (play ? buyPlay(p.id) : buyTest(p.id))}>
-                {done ? 'Kupiony' : free ? 'Test · za darmo' : !play ? 'W aplikacji' : price ?? (prices ? 'Niedostępny' : '…')}
+                {done ? 'Kupiony' : free ? 'Test · za darmo' : !play ? 'W aplikacji' : price ?? (isOffline() ? 'Brak połączenia' : prices ? 'Niedostępny' : '…')}
               </button>
             </li>
           );

@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { OfflineNote } from '../NetNote';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CODEX_PCT, LANDS } from '../../data';
 import { Avatar } from '../Avatar';
@@ -305,7 +306,7 @@ function AccountCard({ game, save }: { game: Game; save: SaveInfo }) {
         </div>
       )}
       {msg && <p class="sub" role="status" style={{ marginTop: '8px' }}>{msg}</p>}
-      {!online && <div class="lockline">Potrzebne połączenie z serwerem.</div>}
+      {!online && (game.net ? <OfflineNote what="Nick, konto Google i przeniesienie gry działają po połączeniu." /> : <div class="lockline">Potrzebne połączenie z serwerem.</div>)}
       {save.deleteAccount && <DeleteAccount save={save} online={online} />}
     </section>
   );
