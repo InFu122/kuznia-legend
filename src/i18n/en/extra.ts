@@ -420,4 +420,11 @@ export const extra: Dict = {
   'Podziel się opinią': 'Share your feedback',
   'Twoja opinia w Google Play pomaga rozwijać Kuźnię Legend i trafić do nowych graczy. Napisz, co ci się podoba, a co warto poprawić. Czytamy każdą opinię.': 'Your review on Google Play helps Legend Forge grow and reach new players. Tell us what you like and what could be better. We read every review.',
   'Oceń w Google Play': 'Rate on Google Play',
+  'za darmo': 'free',
+  '· kup Klejnoty': '· buy Gems',
+  'Ulepszenia kuźni i badania możesz dokończyć od razu za Klejnoty. Pierwsze przyspieszenie masz za darmo.': 'You can finish forge upgrades and research instantly with Gems. Your first speed-up is free.',
+  'Dokończ od razu': 'Finish instantly',
+  'Kuźnia się ulepsza, w tym czasie możesz dalej kuć.': 'The forge is upgrading, you can keep forging in the meantime.',
+  'Zrobione: {0}. +{1} Klejnotów!': 'Done: {0}. +{1} Gems!',
+  'samouczek: {0}': 'tutorial: {0}',
 };

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DAILY_BOOKS, DAILY_COUNT, EQUIP_MISSION_MAX_FORGE, SKILLS, TECH_UNLOCK_FORGE, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT } from '../src/data';
+import { DAILY_BOOKS, DAILY_COUNT, EQUIP_MISSION_MAX_FORGE, FREE_SPEEDUP, SKILLS, TECH_UNLOCK_FORGE, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT } from '../src/data';
 import { smelt } from '../src/engine/forge';
 import { upTime } from '../src/engine/formulas';
-import { bestOre } from '../src/engine/shop';
+import { bestOre, speedupCost, speedupFree } from '../src/engine/shop';
 import { canClaimLogin, chestReady, claimChest, claimLogin, claimMission, claimWeekChest, ensureMissions, loginReward, missionReward, track, weekChestReady } from '../src/engine/missions';
 import { dungKeys } from '../src/engine/dungeon';
-import { gearHint } from '../src/engine/tutorial';
+import { gearHint, tutView } from '../src/engine/tutorial';
 import { makeGame, simulate } from './helpers';
 
 describe('misje', () => {
@@ -136,9 +136,43 @@ describe('samouczek', () => {
     g.smeltManual(); g.sellPending(); g.smeltManual(); g.sellPending();
     g.upgrade();
     g.tick(16);
-    expect(s.tut).toBe(4);           // trzeci wytop i ulepszenie kuźni
+    expect(s.tut).toBe(3);           // trzeci wytop; „Ulepsz kuźnię” czeka na koniec ulepszenia
+    const gems = s.gems;
     simulate(g, upTime(2) + 100);
     expect(s.forge.lvl).toBe(2);
+    expect(s.tut).toBeGreaterThanOrEqual(4);
+    expect(s.gems).toBe(gems + 10);  // Klejnoty za ulepszenie kuźni
+  });
+
+  it('w trakcie ulepszenia „Ulepsz kuźnię” wskazuje darmowe przyspieszenie, które kończy krok', () => {
+    const { g, s } = makeGame(1, undefined, { tutorial: true });
+    s.stats.smelted = 3;
+    s.tut = TUTORIAL.findIndex(t => t.id === 'upgrade');
+    s.gold = 1000;
+    expect(tutView(s, TUTORIAL[s.tut]).target).toBe('.upgrade-btn');
+    g.upgrade();
+    expect(speedupFree(s, 'forge')).toBe(true);
+    expect(speedupCost(s, 'forge')).toBe(1);
+    expect(tutView(s, TUTORIAL[s.tut]).t).toBe('Dokończ od razu');
+    expect(g.speedup('forge')).toBe(true);   // bez Klejnotów
+    expect(s.shop.once).toContain(FREE_SPEEDUP.key);
+    g.tick(16);
+    expect(s.forge.lvl).toBe(2);
+    expect(s.tut).toBe(TUTORIAL.findIndex(t => t.id === 'upgrade') + 1);
+    expect(s.gems).toBe(10);                 // nic nie pobrane, 10 to nagroda za krok
+    // Drugie przyspieszenie już kosztuje.
+    s.gems = 0; s.gold = 1000; g.upgrade();
+    expect(speedupFree(s, 'forge')).toBe(false);
+    expect(g.speedup('forge')).toBe(false);  // 0 Klejnotów
+  });
+
+  it('darmowe przyspieszenie tylko przy pierwszych poziomach kuźni', () => {
+    const { s } = makeGame(1);
+    s.forge.lvl = 3; s.forge.up = 4; s.forge.left = 60000;
+    expect(speedupFree(s, 'forge')).toBe(false);
+    s.forge.lvl = 2; s.forge.up = 3;
+    expect(speedupFree(s, 'forge')).toBe(true);
+    expect(speedupFree(s, 'tech')).toBe(false);
   });
 
   it('krok „Pierwszy loch” kończy dopiero wejście do lochu, nie obejrzenie zakładki', () => {
@@ -161,7 +195,7 @@ describe('samouczek', () => {
     g.tick(16);
     expect(s.tut).toBe(TUTORIAL.findIndex(t => t.id === 'stage5') + 1);
     const done = events.flatMap(e => (e.t === 'toast' && e.msg.startsWith('Zrobione') ? [e.msg] : []));
-    expect(done).toEqual(['Zrobione: Kuj dalej, Ulepsz kuźnię i Naprzód']);
+    expect(done).toEqual(['Zrobione: Kuj dalej, Ulepsz kuźnię i Naprzód. +10 Klejnotów!']);
   });
 
   it('podpowiada wypełnienie ekwipunku, gdy bohater ma puste miejsca, a w kuźni jest ruda', () => {

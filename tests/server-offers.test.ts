@@ -149,3 +149,42 @@ describe('Klejnoty za 7. dzień kalendarza logowania', () => {
     expect(g.loginGemsOnSave(nk, 'p1', st(6, 20), st(1, 0), t0 + 30 * 86400000)).toBe(false); // nowa gra po resecie
   });
 });
+
+describe('Samouczek na serwerze: darmowe przyspieszenie i Klejnoty za krok', () => {
+  const ctx = { userId: 'p1', username: 'p1', env: {} };
+  const saveWith = (store: Map<string, { value: unknown; version: string }>, lvl: number, up: number) => {
+    const s = newState(Date.now());
+    s.forge.lvl = lvl; s.forge.up = up; s.forge.left = 60000;
+    store.set('save|state|p1', { value: { state: s, savedAt: Date.now(), power: 1000 }, version: 'v' + up });
+  };
+  it('pierwsze przyspieszenie ulepszenia do 3. poziomu za darmo, raz na konto; wyżej i drugi raz płatne', () => {
+    const { nk, store, wallet } = makeNk();
+    saveWith(store, 1, 2);
+    const r = JSON.parse(g.rpcSpeedup(ctx, log, nk, JSON.stringify({ what: 'forge', key: 2 }))) as { cost: number; shop: { once: string[] }; boost: { lvl: number } };
+    expect(r.cost).toBe(0);
+    expect(r.shop.once).toContain('przyspieszenie-gratis');
+    expect(r.boost.lvl).toBe(2);
+    saveWith(store, 2, 3);
+    expect(() => g.rpcSpeedup(ctx, log, nk, JSON.stringify({ what: 'forge', key: 3 }))).toThrow(/Za mało Klejnotów/);
+    wallet.gems = 5;
+    expect((JSON.parse(g.rpcSpeedup(ctx, log, nk, JSON.stringify({ what: 'forge', key: 3 }))) as { cost: number }).cost).toBe(1);
+    expect(wallet.gems).toBe(4);
+  });
+  it('bez darmowego przy ulepszeniu powyżej 3. poziomu', () => {
+    const { nk, store } = makeNk();
+    saveWith(store, 3, 4);
+    expect(() => g.rpcSpeedup(ctx, log, nk, JSON.stringify({ what: 'forge', key: 4 }))).toThrow(/Za mało Klejnotów/);
+  });
+  it('Klejnoty za „Ulepsz kuźnię” przy zapisie, raz na konto', () => {
+    const { nk, wallet } = makeNk();
+    const st = (tut: number) => { const s = newState(Date.now()); s.tut = tut; return s; };
+    expect(g.tutGemsOnSave(nk, 'p1', st(3), st(4))).toBe(10);
+    expect(wallet.gems).toBe(10);
+    expect(g.tutGemsOnSave(nk, 'p1', st(0), st(8))).toBe(0);   // już dane
+    expect(g.tutGemsOnSave(nk, 'p1', st(4), st(6))).toBe(0);   // inne kroki bez Klejnotów
+    expect(wallet.gems).toBe(10);
+    const b = makeNk();
+    expect(g.tutGemsOnSave(b.nk, 'p2', null, st(2))).toBe(0);  // jeszcze przed krokiem
+    expect(g.tutGemsOnSave(b.nk, 'p2', st(8), st(8))).toBe(0); // samouczek ukończony przed zmianą: bez Klejnotów
+  });
+});

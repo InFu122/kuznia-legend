@@ -25,7 +25,7 @@ import { LandsPanel } from './panels/Lands';
 import { ResearchPanel } from './panels/Research';
 import { B, FEATURES, FEATURE_IDS, ORES, logList, type FeatureId } from '../data';
 import { getLang } from '../i18n/core';
-import { gearHint, tutStep } from '../engine/tutorial';
+import { gearHint, tutStep, tutView } from '../engine/tutorial';
 import { bossWaiting } from '../engine/combat';
 import { researchIdle } from '../engine/tech';
 import { play, setSound, unlockAudio } from './sound';
@@ -124,7 +124,8 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   }, [game]);
 
   // Samouczek: bieżący krok i wskazówka „palcem” (ukryta przez gracza do następnego kroku).
-  const step = tutStep(game.s);
+  const raw = tutStep(game.s);
+  const step = raw && tutView(game.s, raw); // „Ulepsz kuźnię” w trakcie ulepszenia: darmowe przyspieszenie
   const [coachOff, setCoachOff] = useState('');
   /** Wskazówka po ogłoszeniu nowej funkcji („Pokaż”). */
   const [feat, setFeat] = useState<FeatureId | null>(null);
@@ -264,7 +265,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
       // Przycisk bossa jest dopiero na 10. etapie — wcześniej tylko obwódka paska etapów, bez dłoni.
       mark = waiting ? { key: 'boss1:go', target: '.arena-actions .btn', title: step.t, text: step.d }
         : { key: 'boss1:look', target: '.arena .track', title: step.t, text: step.d, act: 'look' };
-    } else mark = { key: step.id, target: step.target, title: step.t, text: step.d, act: step.act };
+    } else mark = { key: step === raw ? step.id : `${step.id}:run`, target: step.target, title: step.t, text: step.d, act: step.act };
   }
   // Nad oknami wskazówka tylko w Menu (droga do funkcji) i przy decyzji o pierwszej broni (krok „Załóż broń”).
   const coachOn = !!mark && (!modal || (modal.kind === 'menu' && navHint) || (!feat && modal.kind === 'decide' && step?.id === 'equip1'));

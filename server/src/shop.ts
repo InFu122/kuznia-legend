@@ -8,12 +8,13 @@
 // i wydane zakupy Google Play,
 // shop/buffs — wzmocnienia z reklam, shop/boost — przyspieszenia ulepszeń kuźni (kontrola tempa kuźni je odejmuje),
 // pass/state — Przepustka Kowala (punkty liczy save_put z różnicy liczników, jak punkty wojny klanów).
-import { AD, AD_BUFFS, GEM_PACKS, GEM_SHOP, LOGIN_GEMS_GAP_MS, lookWare, LOGIN_WEEK_GEMS, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
+import { AD, AD_BUFFS, FREE_SPEEDUP, GEM_PACKS, GEM_SHOP, LOGIN_GEMS_GAP_MS, TUTORIAL, lookWare, LOGIN_WEEK_GEMS, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
 import { offerBlock, offerDupReward, offerForProduct, offerReward } from '../../src/engine/offers';
 import { syncShopLook } from '../../src/engine/cosmetics';
 import { upgradeTime } from '../../src/engine/forge';
 import { techKey } from '../../src/engine/mods';
 import { techSlotNext } from '../../src/engine/tech';
+import { TUT_REWARDS } from '../../src/engine/tutorial';
 import {
   buffUntil, gemItemBlock, gemItemReward, giftReward, newShop, packReward, passUnclaimed, passUpdate, shopToday,
   type PassTrack, type ShopState,
@@ -94,6 +95,38 @@ function bumpShop(nk: nkruntime.Nakama, userId: string, now: number, fn: (sh: Sh
   }, perm);
   if (!ok) throw err(msg, PRECONDITION);
   return { ...(out as ShopState), once: readIap(nk, userId).once };
+}
+
+/** Jednorazowy wpis na liście `once` (shop/iap). Zwraca true, gdy wpis jest nowy (wcześniej go nie było). */
+function takeOnce(nk: nkruntime.Nakama, userId: string, key: string): boolean {
+  let fresh = false;
+  updateObject<Iap>(nk, 'shop', 'iap', userId, cur => {
+    const once = (cur && cur.once) || [];
+    fresh = !once.includes(key);
+    return fresh ? { ...(cur || {}), once: once.concat(key) } : null;
+  }, perm);
+  return fresh;
+}
+
+/* ---------- samouczek ---------- */
+
+/**
+ * Klejnoty za kroki samouczka (TUT_REWARDS z `gems`): przy zapisie, w którym gracz przeszedł taki krok, serwer dopisuje je
+ * do portfela, raz na konto (klucz `samouczek:<krok>` na liście `once`). Gra pokazuje je od razu po kroku.
+ */
+export function tutGemsOnSave(nk: nkruntime.Nakama, userId: string, prev: GameState | null, s: GameState): number {
+  const from = Math.max(0, Math.floor(Number(prev?.tut) || 0));
+  const to = Math.min(TUTORIAL.length, Math.floor(Number(s.tut) || 0));
+  let got = 0;
+  for (let i = from; i < to; i++) {
+    const id = TUTORIAL[i].id;
+    const gems = TUT_REWARDS[id]?.gems ?? 0;
+    if (gems > 0 && takeOnce(nk, userId, `samouczek:${id}`)) {
+      addGems(nk, userId, gems, `samouczek: ${TUTORIAL[i].t}`);
+      got += gems;
+    }
+  }
+  return got;
 }
 
 /* ---------- kalendarz logowania ---------- */
@@ -279,8 +312,10 @@ export function rpcSpeedup(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk
   }
   const left = leftNow(save, what, now);
   if (left <= 0) throw err(what === 'forge' ? 'Kuźnia nie ma trwającego ulepszenia.' : 'Nie trwa żadne badanie.', PRECONDITION);
-  const cost = speedupGems(left, what);
-  spendGems(nk, userId, cost, `przyspieszenie: ${what}`);
+  // Pierwsze przyspieszenie ulepszenia kuźni (do FREE_SPEEDUP.maxLvl) za darmo, raz na konto.
+  const free = what === 'forge' && st.forge.up > 0 && st.forge.up <= FREE_SPEEDUP.maxLvl && takeOnce(nk, userId, FREE_SPEEDUP.key);
+  const cost = free ? 0 : speedupGems(left, what);
+  if (!free) spendGems(nk, userId, cost, `przyspieszenie: ${what}`);
   let boost: { lvl: number; ms: number } | null = null;
   if (what === 'forge') {
     const lvl = save.value.state.forge.up;

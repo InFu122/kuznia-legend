@@ -1,6 +1,7 @@
 // Teksty wyciągnięte z kodu, które nie wymagają tłumaczenia (identyfikatory, ścieżki, imiona, znaczniki SVG).
 export const IGNORE = new Set<string>([
   '_blank',
+  'samouczek:{0}', // klucz na liście `once` (Klejnoty za krok samouczka)
   // przycięcie połówek skorupki jaja (CSS clip-path)
   'polygon(0 0, 100% 0, 100% {0}, {1}, 0 {2})', 'polygon(0 {0}, {1}, 100% {2}, 100% 100%, 0 100%)',
   'POST', 'Basic {0}', 'Bearer {0}', 'application/json', 'AppSigning', 'AdMob', 'NativePurchases', 'AppSettings',

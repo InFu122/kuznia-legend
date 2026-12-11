@@ -20,7 +20,7 @@ import { submitBoards } from './ranking';
 import { cleanName, validateSave } from './validate';
 import { readLegacy } from './legacy';
 import { googleOf } from './google';
-import { loginGemsOnSave, passOnSave, readBoost, shopIntoSave } from './shop';
+import { loginGemsOnSave, passOnSave, readBoost, shopIntoSave, tutGemsOnSave } from './shop';
 import { warOnSave } from './war';
 
 const MAX_SAVE_BYTES = 300_000;
@@ -204,6 +204,7 @@ export function rpcSavePut(ctx: nkruntime.Context, logger: nkruntime.Logger, nk:
   // Klejnoty, limity sklepu, wzmocnienia i przepustkę ustala serwer (punkty przepustki z różnicy liczników od poprzedniego zapisu).
   const pass = passOnSave(nk, logger, userId, cur ? cur.value.state : null, s, now);
   loginGemsOnSave(nk, userId, cur ? cur.value.state : null, s, now); // Klejnoty za 7. dzień kalendarza (przed wpisaniem portfela)
+  tutGemsOnSave(nk, userId, cur ? cur.value.state : null, s); // Klejnoty za kroki samouczka (też przed portfelem)
   shopIntoSave(nk, userId, s, now, pass);
   // Kolejka badań nie dłuższa niż wykupione miejsca (lista kupionych jest na serwerze i trafiła do zapisu wyżej).
   if ((s.tech.q ?? []).length > techSlots(s)) throw err('Zapis odrzucony: kolejka badań dłuższa niż wykupione miejsca.', INVALID);

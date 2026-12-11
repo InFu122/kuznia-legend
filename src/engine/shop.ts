@@ -2,7 +2,7 @@
 // (server/src/shop.ts) — z serwerem Klejnoty, limity, przepustkę i wzmocnienia prowadzi serwer, a gra tylko je pokazuje.
 // Bez serwera (artefakt, gra w przeglądarce) wszystko dzieje się tutaj.
 import {
-  AD, AD_BUFFS, DAILY_GIFT, DUNGEONS, DUNG_ORDER, GEM_PACKS, GEM_SHOP, DIVINE_ORE, PASS, oreCap, PASS_LEVELS, SEASON_NAMES, STARTER_EXTRA, speedupGems, adUpCut,
+  AD, AD_BUFFS, DAILY_GIFT, FREE_SPEEDUP, DUNGEONS, DUNG_ORDER, GEM_PACKS, GEM_SHOP, DIVINE_ORE, PASS, oreCap, PASS_LEVELS, SEASON_NAMES, STARTER_EXTRA, speedupGems, adUpCut,
   adMax, type AdKind, type FrameId, type SkinId,
   type BuffId, type GemItemId, type PassItem,
 } from '../data';
@@ -294,12 +294,18 @@ export function speedupCost(s: GameState, what: 'forge' | 'tech'): number {
   return s.tech.cur ? speedupGems(s.tech.cur.left, 'tech') : 0;
 }
 
+/** Czy to przyspieszenie jest za darmo: pierwsze na koncie, przy ulepszeniu kuźni najwyżej do FREE_SPEEDUP.maxLvl. */
+export const speedupFree = (s: GameState, what: 'forge' | 'tech') =>
+  what === 'forge' && s.forge.up > 0 && s.forge.up <= FREE_SPEEDUP.maxLvl && !s.shop.once.includes(FREE_SPEEDUP.key);
+
 /** Przyspieszenie bez serwera: kończy ulepszenie kuźni albo badanie (dokończy je następny krok gry). */
 export function speedupLocal(ctx: Ctx, what: 'forge' | 'tech'): boolean {
   const s = ctx.s;
   const cost = speedupCost(s, what);
-  if (!cost || s.gems < cost) return false;
-  s.gems -= cost;
+  if (!cost) return false;
+  if (speedupFree(s, what)) s.shop = { ...s.shop, once: [...s.shop.once, FREE_SPEEDUP.key] };
+  else if (s.gems < cost) return false;
+  else s.gems -= cost;
   if (what === 'forge') s.forge.left = 0;
   else if (s.tech.cur) s.tech.cur = { ...s.tech.cur, left: 0 };
   ctx.dirty = true;

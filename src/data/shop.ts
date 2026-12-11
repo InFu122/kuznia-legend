@@ -44,6 +44,12 @@ export const SPEEDUP_MIN_PER_GEM = { forge: 1, tech: 1 } as const;
 export const speedupGems = (ms: number, what: 'forge' | 'tech' = 'forge') =>
   (ms > 0 ? Math.max(1, Math.ceil(ms / 60000 / SPEEDUP_MIN_PER_GEM[what])) : 0);
 
+/**
+ * Pierwsze przyspieszenie ulepszenia kuźni za darmo (samouczek): raz na konto, przy ulepszeniu najwyżej do poziomu `maxLvl`
+ * (żeby nie odkładać go na wielogodzinne ulepszenie). Zużyte jest na liście `once` (shop/iap) pod kluczem `key`.
+ */
+export const FREE_SPEEDUP = { key: 'przyspieszenie-gratis', maxLvl: 3 } as const;
+
 /** Darmowy prezent dnia w sklepie: złoto za 100 fal i 30 sztuk najlepszej rudy. */
 export const DAILY_GIFT = { goldWaves: 500, ore: 30 };
 

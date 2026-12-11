@@ -1,7 +1,8 @@
 // Samouczek: łańcuch kroków z pierwszych 15 minut gry. Każdy krok sprawdza stan gry i daje małą nagrodę.
-import { SLOT_ORDER, TUTORIAL } from '../data';
+import { SLOT_ORDER, TUTORIAL, type TutStep } from '../data';
 import { toast, type Ctx } from './context';
 import { grant } from './reward';
+import { speedupFree } from './shop';
 import type { GameState, Reward } from './types';
 
 /** Czy krok samouczka jest już wykonany. */
@@ -10,7 +11,8 @@ export function stepDone(s: GameState, id: string): boolean {
     case 'smelt1': return s.stats.smelted >= 1;
     case 'equip1': return !!s.eq.bron;
     case 'smelt3': return s.stats.smelted >= 3;
-    case 'upgrade': return s.forge.lvl >= 2 || s.forge.up >= 2;
+    // Ulepszenie musi się skończyć: w trakcie krok pokazuje darmowe przyspieszenie (tutView).
+    case 'upgrade': return s.forge.lvl >= 2;
     case 'stage5': return s.bestG >= 4;
     case 'skill': return Object.keys(s.skills.lv).length > 0;
     case 'boss1': return s.cleared[0];
@@ -21,12 +23,12 @@ export function stepDone(s: GameState, id: string): boolean {
   }
 }
 
-/** Nagrody za kroki (1. ruda: Żelazo). */
+/** Nagrody za kroki (1. ruda: Żelazo). Klejnoty dopisuje do portfela serwer przy zapisie (tutGemsOnSave), raz na konto. */
 export const TUT_REWARDS: Record<string, Reward> = {
   smelt1: { ores: { 1: 3 } },
   equip1: { gold: 50 },
   smelt3: { ores: { 1: 3 } },
-  upgrade: { gold: 100 },
+  upgrade: { gold: 100, gems: 10 },
   stage5: { ores: { 1: 5 } },
   skill: { scrolls: 1 },
   boss1: { books: 2 },
@@ -35,13 +37,29 @@ export const TUT_REWARDS: Record<string, Reward> = {
 
 export const tutStep = (s: GameState) => (s.tut < TUTORIAL.length ? TUTORIAL[s.tut] : null);
 
+/** Tekst podpowiedzi przy darmowym przyspieszeniu (krok „Ulepsz kuźnię” w trakcie ulepszenia). */
+export const FREE_SPEEDUP_TIP = 'Ulepszenia kuźni i badania możesz dokończyć od razu za Klejnoty. Pierwsze przyspieszenie masz za darmo.';
+
+/**
+ * Krok samouczka tak, jak go widać teraz: „Ulepsz kuźnię” w trakcie ulepszenia wskazuje darmowe przyspieszenie,
+ * a gdy go już nie ma, tylko pasek postępu (bez dłoni).
+ */
+export function tutView(s: GameState, step: TutStep): TutStep {
+  if (step.id !== 'upgrade' || !s.forge.up) return step;
+  return speedupFree(s, 'forge')
+    ? { ...step, t: 'Dokończ od razu', d: FREE_SPEEDUP_TIP, target: '.speedup.gems .btn' }
+    : { ...step, d: 'Kuźnia się ulepsza, w tym czasie możesz dalej kuć.', target: '.forgeup .fu-run', act: 'look' };
+}
+
 /** Przesuwa samouczek o wykonane kroki. Zwraca true, gdy coś się zmieniło. */
 export function tutTick(ctx: Ctx): boolean {
   const s = ctx.s;
   const done: string[] = [];
+  let gotGems = 0;
   while (s.tut < TUTORIAL.length && stepDone(s, TUTORIAL[s.tut].id)) {
     const step = TUTORIAL[s.tut];
     grant(ctx, TUT_REWARDS[step.id] ?? {});
+    gotGems += TUT_REWARDS[step.id]?.gems ?? 0;
     s.tut++;
     done.push(step.t);
   }
@@ -49,7 +67,8 @@ export function tutTick(ctx: Ctx): boolean {
   ctx.emit({ t: 'sfx', k: 'claim' });
   // Kilka kroków naraz (np. bohater sam doszedł do 5. etapu) — jeden komunikat zamiast stosu.
   const list = done.length > 1 ? `${done.slice(0, -1).join(', ')} i ${done[done.length - 1]}` : done[0];
-  toast(ctx, s.tut >= TUTORIAL.length ? `Zrobione: ${list}. Samouczek ukończony! Codzienne zadania są w Menu → Zadania.` : `Zrobione: ${list}`, 'good');
+  toast(ctx, s.tut >= TUTORIAL.length ? `Zrobione: ${list}. Samouczek ukończony! Codzienne zadania są w Menu → Zadania.`
+    : gotGems ? `Zrobione: ${list}. +${gotGems} Klejnotów!` : `Zrobione: ${list}`, 'good');
   ctx.dirty = true;
   return true;
 }

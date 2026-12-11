@@ -12,7 +12,7 @@ import { dungeonBgUrl, resUrl } from '../../art/render';
 import type { Game } from '../../engine/game';
 import type { Reward } from '../../engine/types';
 import {
-  addReward, adUpInfo, gemItemBlock, gemItemLeft, gemItemOpen, gemItemReward, giftReward, passItemsReward, passLevel, passUnclaimed, packReward, passXp, seasonOf, speedupCost,
+  addReward, adUpInfo, gemItemBlock, gemItemLeft, gemItemOpen, gemItemReward, giftReward, passItemsReward, passLevel, passUnclaimed, packReward, passXp, seasonOf, speedupCost, speedupFree,
 } from '../../engine/shop';
 import { clanLife } from '../../save/clanlife';
 import { flushSave, getLink, type ServerLink, type ShopResp } from '../../save/server';
@@ -166,19 +166,23 @@ export function SpeedupButton({ game, what, onShop }: { game: Game; what: 'forge
   const [sure, setSure] = useState(false);
   const cost = speedupCost(game.s, what);
   if (!cost) return null;
-  const lack = game.s.gems < cost;
+  const free = speedupFree(game.s, what); // pierwsze przyspieszenie (samouczek): bez Klejnotów i bez „Na pewno?”
+  const lack = !free && game.s.gems < cost;
+  const shop = game.unlocked('sklep'); // przed 3. poziomem kuźni Sklepu jeszcze nie ma, więc nie ma dokąd odesłać
   const go = () => {
-    if (lack) { (onShop ?? (() => game.openModal({ kind: 'shop', tab: 'klejnoty' })))(); return; }
-    if (!sure) { setSure(true); setTimeout(() => setSure(false), 4000); return; }
+    if (lack) { if (shop) (onShop ?? (() => game.openModal({ kind: 'shop', tab: 'klejnoty' })))(); return; }
+    if (!free && !sure) { setSure(true); setTimeout(() => setSure(false), 4000); return; }
     setSure(false);
     // Najpierw zapis: serwer liczy cenę i czas z zapisanego stanu, więc musi znać to samo ulepszenie co gra.
     const key = what === 'forge' ? game.s.forge.up : game.s.tech.cur?.id;
     void a.act(() => game.speedup(what), async l => { await flushSave(); return l.speedup(what, key); }, what === 'forge' ? 'Ulepszenie kuźni gotowe!' : 'Badanie gotowe!');
   };
   return (
-    <div class="speedup">
-      <button class={`btn small${sure ? ' primary' : ''}`} disabled={a.busy} onClick={go}>
-        {lack ? <>Potrzeba <GemIco size={14} /> {fmt(cost)} · kup Klejnoty</> : sure ? <>Na pewno? <GemIco size={14} /> {fmt(cost)}</> : <>Dokończ teraz · <GemIco size={14} /> {fmt(cost)}</>}
+    <div class={`speedup gems${free ? ' free' : ''}`}>
+      <button class={`btn small${sure || free ? ' primary' : ''}`} disabled={a.busy || (lack && !shop)} onClick={go}>
+        {free ? <>Dokończ teraz · <s><GemIco size={14} /> {fmt(cost)}</s> za darmo</>
+          : lack ? <>Potrzeba <GemIco size={14} /> {fmt(cost)}{shop ? ' · kup Klejnoty' : ''}</>
+          : sure ? <>Na pewno? <GemIco size={14} /> {fmt(cost)}</> : <>Dokończ teraz · <GemIco size={14} /> {fmt(cost)}</>}
       </button>
       <Note msg={a.msg} />
     </div>
