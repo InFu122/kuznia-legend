@@ -24,7 +24,7 @@ export class ServerError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-/** Wygląd gracza widoczny dla innych: strój, ramka i styl nicku (starszy serwer: bez `ns`). */
+/** Wygląd gracza widoczny dla innych: peleryna (sk), ramka i styl nicku (starszy serwer: bez `ns`). */
 export interface LookPub { sk?: string; fr?: string; ns?: string }
 export interface RankRow extends LookPub { id?: string; rank: number; name: string; score: number; sub: number; land: string; me: boolean }
 export interface Ranking { board: string; title: string; records: RankRow[]; mine: RankRow | null }

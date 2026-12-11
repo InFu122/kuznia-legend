@@ -774,6 +774,11 @@ a.linkbtn{display:inline-block}
 .duel-box{position:relative; border-radius:12px; padding:8px 10px 10px; background:radial-gradient(120% 90% at 50% 120%, rgba(255,141,79,.18), transparent 60%), #140f0c; border:1px solid var(--rivet)}
 .stage.duel{height:122px}
 .actor .sprite.flip{transform:scaleX(-1)}
+/* bohater w pelerynie poza walką: pasek 6 klatek animowany w CSS (powiew i oddech) */
+span.csheet{display:inline-block; position:relative; overflow:hidden; vertical-align:bottom}
+span.csheet > i{position:absolute; inset:0; background-repeat:no-repeat; background-size:600% 100%; image-rendering:pixelated; animation:csheet 1.02s steps(6, jump-none) infinite}
+@keyframes csheet{from{background-position:0 0} to{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){ span.csheet > i{animation:none} }
 .actor.foe.pvp .sprite{width:96px; height:96px; animation:none; transform:scaleX(-1)}
 .actor.foe.pvp.ghost .sprite{opacity:.75; filter:hue-rotate(180deg) saturate(.6)}
 .actor.hero.fighting .sprite{animation:heroAtk .6s ease-out infinite}
@@ -1038,7 +1043,15 @@ a.linkbtn{display:inline-block}
 @keyframes nk-frost{0%,100%{filter:drop-shadow(0 0 2px #5ab8ff) drop-shadow(0 1px 0 #0a2a40)} 50%{filter:drop-shadow(0 0 7px #9ae0ff) drop-shadow(0 1px 0 #0a2a40)}}
 .nick.n-zorza{background-image:linear-gradient(90deg,#5ae0a0,#5ac8ff,#b070ff,#ff7ac8,#5ae0a0); background-size:300% 100%; animation:nk-aur 5s linear infinite; filter:drop-shadow(0 1px 0 #10202a)}
 @keyframes nk-aur{to{background-position:-300% 0}}
-@media (prefers-reduced-motion:reduce){ .avatar .afr, .nick[class*=" n-"]{animation:none} }
+.nick.n-runiczny{background-image:linear-gradient(100deg,#7a808e 0%,#9aa0ae 38%,#7ae8ff 46%,#e8ffff 50%,#7ae8ff 54%,#9aa0ae 62%,#7a808e 100%); background-size:260% 100%;
+  animation:nk-rune 3.2s ease-in-out infinite; filter:drop-shadow(0 -1px 0 #2a2e38) drop-shadow(0 1px 0 #c8ccd8)}
+@keyframes nk-rune{0%{background-position:130% 0} 60%,100%{background-position:-130% 0}}
+.nick.n-krolewski{background-image:linear-gradient(180deg,#fff8d0 0%,#ffd25a 45%,#c8922a 100%); animation:nk-royal 2.6s ease-in-out infinite}
+.nick.n-krolewski::before{content:''; display:inline-block; width:1.05em; height:.68em; margin-right:.25em; vertical-align:.08em;
+  background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAHCAYAAADebrddAAAAYElEQVR4XmNggIL/H3f8J8RmBCn4fykKrpBRbxkjiA+jYQaA+EwwDtxUqEZkA+AasAniAiwnD1xgMN9hwHDS4wJcTZPYVYa6V9pwPkye8cQkLbi7CAEmi7xrYE8SAiB1AKAbMVWV37zsAAAAAElFTkSuQmCC) center/contain no-repeat; image-rendering:pixelated; animation:nk-crown 2.6s ease-in-out infinite}
+@keyframes nk-royal{0%,100%{filter:drop-shadow(0 1px 0 #4a2a08) drop-shadow(0 0 3px rgba(242,193,78,.35))} 50%{filter:drop-shadow(0 1px 0 #4a2a08) drop-shadow(0 0 8px rgba(255,210,90,.75))}}
+@keyframes nk-crown{0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){ .avatar .afr, .nick[class*=" n-"], .nick.n-krolewski::before{animation:none} }
 .smith-head{display:flex; align-items:center; gap:12px}
 .smith-head .linkbtn{padding:0; margin-top:2px; font-size:12px}
 .avbtn{background:none; border:0; padding:0; cursor:pointer; border-radius:28%}
@@ -1050,7 +1063,11 @@ a.linkbtn{display:inline-block}
 .lookgrid li b{font-size:12px; line-height:1.2}
 .lookgrid li small{font-size:10.5px; color:var(--ash); line-height:1.25}
 .lookgrid li.on small{color:var(--straw)}
-.lk-hero{width:72px; height:72px; image-rendering:pixelated}
+.lk-hero{display:block; width:72px; height:72px; image-rendering:pixelated; margin:0 auto}
+.lk-hero .sprite{width:100%; height:100%; display:block; image-rendering:pixelated}
+.lk-hero.sm{width:72px; height:72px}
+.lk-hero.big{width:110px; height:110px; margin-top:-8px}
+.lk-shop.capes{grid-template-columns:repeat(2, minmax(0,1fr))}
 .lookgrid.frames li button, .lk-shop li button{padding-top:12px}
 .lookgrid li.shop small{color:var(--straw); display:inline-flex; align-items:center; gap:3px}
 .lookgrid li.on button{border-color:var(--straw)}
@@ -1171,6 +1188,10 @@ a.linkbtn{display:inline-block}
 .forge-banner .fb-txt{flex:1; min-width:0}
 .forge-banner .h{font-size:20px; text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .forge-banner .info{align-self:flex-start}
+.ak-banner{min-height:118px; align-items:flex-end}
+.ak-banner::before{background-image:linear-gradient(90deg, rgba(14,10,7,.82), rgba(14,10,7,.35) 50%, rgba(14,10,7,.05)), linear-gradient(0deg, rgba(14,10,7,.75), transparent 55%), var(--bg); background-position:center 70%}
+.ak-banner .h{font-size:24px}
+.ak-banner .bookbal{position:absolute; top:10px; right:12px; background:rgba(14,10,7,.72); backdrop-filter:blur(2px)}
 /* Karta ulepszenia kuźni: warsztat (półka ze sztabami, kowadło, miech, piec) w tle */
 .card.forgeup{position:relative; isolation:isolate; overflow:hidden}
 .card.forgeup::before{content:""; position:absolute; inset:0; z-index:-1; image-rendering:pixelated; background-size:cover; background-position:right 75%;
@@ -2508,6 +2529,9 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .evh-done{color:var(--straw); font-weight:700}
 .ev-grand{display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; padding:12px 12px 12px 14px; border-radius:16px; border:1px solid color-mix(in srgb, var(--r6) 55%, var(--rivet)); background:radial-gradient(circle at 12% 50%, rgba(255,216,74,.2), transparent 45%), linear-gradient(140deg, #34281a, #221a13 65%)}
 .evg-av{position:relative; isolation:isolate; display:grid; place-items:center; width:82px; height:82px}
+.evg-hero{display:block; width:84px; height:84px}
+.evg-hero .sprite{width:100%; height:100%; display:block}
+.evg-fr{position:absolute; right:-6px; bottom:-2px}
 .evg-main{display:flex; flex-direction:column; gap:6px; min-width:0}
 .evg-main .eyebrow{color:#e8cf8e}
 .evg-t{font-family:var(--f-display); font-size:19px; font-weight:500; line-height:1.1; color:#ffe08a}

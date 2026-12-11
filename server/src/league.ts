@@ -81,7 +81,7 @@ function settle(nk: nkruntime.Nakama, ctx: nkruntime.Context, userId: string, no
   if (pay.tokens) walletAdd(nk, userId, TOKENS, pay.tokens, `liga: tydzień ${me.last?.week ?? ''}`);
   if (pay.gems) walletAdd(nk, userId, 'gems', pay.gems, `liga: sezon ${me.lastSeason?.n ?? ''}`);
   if (pay.up > 0) {
-    // Awans: ramki lig do nowej włącznie, od Diamentu III strój Mistrza Areny.
+    // Awans: ramki lig do nowej włącznie, od Diamentu III Płaszcz Mistrza Areny.
     const frames = [...new Set(LEAGUE_FRAMES.slice(0, pay.up + 1))];
     try {
       pushRewards(nk, userId, [{ why: `Awans do ligi ${LEAGUES[pay.up].n}`, r: { frames, skins: pay.up >= MASTER_SKIN_TIER ? ['mistrz'] : undefined } }]);

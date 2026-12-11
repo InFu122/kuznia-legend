@@ -1,9 +1,9 @@
-// Wygląd: odblokowane stroje, ramki i style nicku oraz wybór (tylko ozdoby).
+// Wygląd: odblokowane peleryny (pole `skin` — dawne stroje), ramki i style nicku oraz wybór (tylko ozdoby).
 import { FRAMES, LOOK_SHOP, NICKS, SKINS, lookKey, lookWare, type FrameId, type LookWare, type NickId, type SkinId } from '../data';
 import type { Ctx } from './context';
 import type { GameState } from './types';
 
-/** Dopisuje zdobyte stroje i ramki (bez powtórzeń, tylko znane). Zwraca, czy coś przybyło. */
+/** Dopisuje zdobyte peleryny i ramki (bez powtórzeń, tylko znane). Zwraca, czy coś przybyło. */
 export function unlockLook(s: GameState, skins: readonly string[] = [], frames: readonly string[] = []): boolean {
   const l = s.look;
   const ns = skins.filter((x): x is SkinId => x in SKINS && !l.skins.includes(x as SkinId));
@@ -46,19 +46,23 @@ export const lookOwned = (s: GameState, w: LookWare): boolean => (s.shop.once ??
 export function syncShopLook(s: GameState, strip = true): boolean {
   const l = s.look;
   const bought = (kind: LookWare['kind'], id: string) => (s.shop.once ?? []).includes(lookKey(kind, id));
+  const skins = l.skins.filter(id => !strip || !SKINS[id].gems || bought('cape', id));
   const frames = l.frames.filter(id => !strip || !FRAMES[id].gems || bought('frame', id));
   const nicks = l.nicks.filter(id => !strip || !NICKS[id].gems || bought('nick', id));
   for (const w of LOOK_SHOP) {
     if (!lookOwned(s, w)) continue;
+    if (w.kind === 'cape' && !skins.includes(w.id as SkinId)) skins.push(w.id as SkinId);
     if (w.kind === 'frame' && !frames.includes(w.id as FrameId)) frames.push(w.id as FrameId);
     if (w.kind === 'nick' && !nicks.includes(w.id as NickId)) nicks.push(w.id as NickId);
   }
+  const skin = skins.includes(l.skin) ? l.skin : 'zwykly';
   const frame = frames.includes(l.frame) ? l.frame : 'prosta';
   const nick = nicks.includes(l.nick) ? l.nick : 'zwykly';
-  const same = frames.length === l.frames.length && frames.every((x, i) => x === l.frames[i])
+  const same = skins.length === l.skins.length && skins.every((x, i) => x === l.skins[i]) && skin === l.skin
+    && frames.length === l.frames.length && frames.every((x, i) => x === l.frames[i])
     && nicks.length === l.nicks.length && nicks.every((x, i) => x === l.nicks[i]) && frame === l.frame && nick === l.nick;
   if (same) return false;
-  s.look = { ...l, frames, nicks, frame, nick };
+  s.look = { ...l, skins, frames, nicks, skin, frame, nick };
   return true;
 }
 
@@ -71,6 +75,13 @@ export function lookBlock(s: GameState, key: string): string | null {
   return null;
 }
 
+/** Załóż towar zakładki Wygląd (już kupiony). */
+export function wearLook(ctx: Ctx, w: LookWare): boolean {
+  return w.kind === 'cape' ? setSkin(ctx, w.id as SkinId) : w.kind === 'frame' ? setFrame(ctx, w.id as FrameId) : setNick(ctx, w.id as NickId);
+}
+/** Czy towar jest założony. */
+export const lookWorn = (s: GameState, w: LookWare): boolean => (w.kind === 'cape' ? s.look.skin : w.kind === 'frame' ? s.look.frame : s.look.nick) === w.id;
+
 /** Zakup za Klejnoty w grze bez serwera (z serwerem kupuje serwer, look_buy). Kupione od razu się zakłada. */
 export function buyLook(ctx: Ctx, key: string): boolean {
   const s = ctx.s;
@@ -79,12 +90,12 @@ export function buyLook(ctx: Ctx, key: string): boolean {
   s.gems -= w.gems;
   s.shop = { ...s.shop, once: [...(s.shop.once ?? []), w.key] };
   syncShopLook(s);
-  s.look = w.kind === 'frame' ? { ...s.look, frame: w.id as FrameId } : { ...s.look, nick: w.id as NickId };
+  s.look = w.kind === 'cape' ? { ...s.look, skin: w.id as SkinId } : w.kind === 'frame' ? { ...s.look, frame: w.id as FrameId } : { ...s.look, nick: w.id as NickId };
   ctx.dirty = true;
   return true;
 }
 
-/** Znany strój albo zwykły (dane od serwera, np. przeciwnik na arenie). */
+/** Znana peleryna albo żadna (dane od serwera, np. przeciwnik na arenie). */
 export const skinOr = (x: unknown): SkinId => (typeof x === 'string' && x in SKINS ? x as SkinId : 'zwykly');
 export const frameOr = (x: unknown): FrameId => (typeof x === 'string' && x in FRAMES ? x as FrameId : 'prosta');
 export const nickOr = (x: unknown): NickId => (typeof x === 'string' && x in NICKS ? x as NickId : 'zwykly');

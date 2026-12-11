@@ -1,7 +1,7 @@
 // Nagrody i zasoby jako ikonki z liczbą i nazwą — wszędzie, gdzie gra wymienia złoto, rudy, Księgi, Klejnoty itd.
 import type { ComponentChildren } from 'preact';
 import { DIVINE_ORE, ELEM, FRAMES, ORES, RAR, SETS, SKINS, type FrameId } from '../data';
-import { avatarUrl, elemUrl, oreUrl, resUrl, setOreUrl } from '../art/render';
+import { capeUrl, elemUrl, oreUrl, resUrl, setOreUrl } from '../art/render';
 import type { ElemKey, Reward, SetId } from '../engine/types';
 import { Avatar } from './Avatar';
 import { Px } from './Px';
@@ -36,7 +36,7 @@ export function rewardChips(r: Reward): RewardChip[] {
   if (r.seals) add('seals', resUrl('pieczec'), r.seals, pl(r.seals, 'Pieczęć', 'Pieczęcie', 'Pieczęci') + ' Legendy', 'Pieczęcie Legendy');
   if (r.coins) add('coins', resUrl('moneta'), r.coins, pl(r.coins, 'Moneta klanowa', 'Monety klanowe', 'Monet klanowych'), 'Monety klanowe');
   if (r.gems) add('gems', resUrl('klejnot'), r.gems, pl(r.gems, 'Klejnot', 'Klejnoty', 'Klejnotów'), 'Klejnoty', 'gem');
-  for (const k of r.skins ?? []) out.push({ key: 'skin' + k, ic: avatarUrl(k), n: '', w: `strój „${SKINS[k].n}”`, nm: `strój „${SKINS[k].n}”`, t: `Strój „${SKINS[k].n}”`, cls: 'look' });
+  for (const k of r.skins ?? []) out.push({ key: 'skin' + k, ic: capeUrl(k), n: '', w: `peleryna „${SKINS[k].n}”`, nm: `peleryna „${SKINS[k].n}”`, t: `Peleryna „${SKINS[k].n}”`, cls: 'look' });
   for (const k of r.frames ?? []) out.push({ key: 'frame' + k, frame: k, n: '', w: `ramka „${FRAMES[k].n}”`, nm: `ramka „${FRAMES[k].n}”`, t: `Ramka „${FRAMES[k].n}”`, cls: 'look' });
   return out;
 }

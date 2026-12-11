@@ -1,4 +1,4 @@
-import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type NickId, type SkinId, type OfferId } from '../data';
+import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type LookWare, type NickId, type SkinId, type OfferId } from '../data';
 import { DEFAULT_NAME, NAME_MAX, tidyName } from './nick';
 import { applyClanHelp, applyClanHelpTech, buyClanShop, takeServerRewards, type ServerReward } from './clan';
 import { challengeBoss, goLand } from './combat';
@@ -26,7 +26,7 @@ import {
   type PassTrack, type ShopState,
 } from './shop';
 import { claimEvent, dungName, eventUnclaimed, tickEvent } from './events';
-import { buyLook, setFrame, setNick, setSkin, syncShopLook } from './cosmetics';
+import { buyLook, setFrame, setNick, setSkin, syncShopLook, wearLook } from './cosmetics';
 import type { DungId, ElemKey, EventTrack, GameEvent, GameState, Item, ModalData, MountId, PetId, Reward, SetId, SkillId, SlotId, TechId } from './types';
 import { locale } from '../i18n/core';
 import { activeOffers, buyOfferLocal, checkOffers } from './offers';
@@ -429,6 +429,8 @@ export class Game {
   setSkin(id: SkinId): boolean { return this.done(setSkin(this.ctx, id)); }
   setFrame(id: FrameId): boolean { return this.done(setFrame(this.ctx, id)); }
   setNick(id: NickId): boolean { return this.done(setNick(this.ctx, id)); }
+  /** Załóż kupiony towar zakładki Wygląd (peleryna, ramka albo styl nicku). */
+  wearLook(w: LookWare): boolean { return this.done(wearLook(this.ctx, w)); }
   /** Ramka albo styl nicku za Klejnoty — w grze bez serwera (z serwerem kupuje je serwer, look_buy). */
   buyLook(key: string): boolean {
     return this.done(buyLook(this.ctx, key)); // efekt zakupu pokazuje okno zakupu

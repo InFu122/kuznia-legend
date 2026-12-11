@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FRAMES, FRAME_IDS, LOOK_SHOP, NICKS, NICK_IDS, lookKey } from '../src/data';
+import { FRAMES, FRAME_IDS, LOOK_SHOP, NICKS, NICK_IDS, SKINS, SKIN_IDS, lookKey } from '../src/data';
+import { CAPE_ART, CAPE_FRAMES } from '../src/art/capes-data';
+import { heroFrames, heroPixels } from '../src/art/actors';
 import { FRAME_SHEETS } from '../src/art/frames-data';
 import { lookBlock, lookOwned, nickOr, syncShopLook } from '../src/engine/cosmetics';
 import { migrate, newState } from '../src/engine/state';
@@ -9,10 +11,11 @@ import { T0, makeGame } from './helpers';
 describe('wygląd ze sklepu: animowane ramki i style nicku', () => {
   it('towary: unikalne klucze, ceny w Klejnotach, każda animowana ramka ma arkusz klatek', () => {
     expect(new Set(LOOK_SHOP.map(w => w.key)).size).toBe(LOOK_SHOP.length);
-    expect(LOOK_SHOP.length).toBe(7);
+    expect(LOOK_SHOP.length).toBe(16);
     for (const w of LOOK_SHOP) expect(w.gems).toBeGreaterThan(0);
     for (const id of FRAME_IDS) if (FRAMES[id].anim) expect(FRAME_SHEETS[id]).toMatch(/^data:image\/png;base64,/);
-    expect(NICK_IDS.filter(id => NICKS[id].gems)).toEqual(['zloty', 'zar', 'szron', 'zorza']);
+    expect(NICK_IDS.filter(id => NICKS[id].gems)).toEqual(['zloty', 'zar', 'szron', 'zorza', 'runiczny', 'krolewski']);
+    expect(SKIN_IDS.filter(id => SKINS[id].gems)).toEqual(['krolewski', 'gwiezdny', 'lodowy', 'zorza']);
   });
 
   it('nowa gra i stary zapis: zwykły styl nicku', () => {
@@ -83,6 +86,36 @@ describe('wygląd ze sklepu: animowane ramki i style nicku', () => {
     expect(s.look.frame).toBe('krolewska');
     expect(s.look.nick).toBe('zar');
     expect(s.look.frames).toContain('krolewska');
+  });
+
+  it('peleryny: każda poza „Bez peleryny” ma 6 klatek grafiki, a bohater w pelerynie 6 klatek (oddech w 3..5)', () => {
+    for (const id of SKIN_IDS) {
+      if (id === 'zwykly') { expect(CAPE_ART[id]).toBeUndefined(); expect(heroFrames(id)).toBe(2); continue; }
+      const A = CAPE_ART[id]!;
+      expect(A.cape.length).toBe(CAPE_FRAMES);
+      for (const f of A.cape) expect(f.length).toBe(A.w * A.h);
+      for (const f of A.fx) expect(f.length).toBe(A.w * A.h);
+      expect(heroFrames(id)).toBe(6);
+    }
+    // peleryna widać za plecami (lewa strona postaci) i powiewa: klatki się różnią
+    const opaqueLeft = (px: Uint8ClampedArray) => { let n = 0; for (let y = 20; y < 46; y++) for (let x = 0; x < 8; x++) if (px[(y * 48 + x) * 4 + 3]) n++; return n; };
+    expect(opaqueLeft(heroPixels({}, "krolewski", 0))).toBeGreaterThan(40);
+    expect(opaqueLeft(heroPixels({}, 'zwykly', 0))).toBe(0);
+    expect(Array.from(heroPixels({}, 'gwiezdny', 0))).not.toEqual(Array.from(heroPixels({}, 'gwiezdny', 2)));
+  });
+
+  it('peleryna ze sklepu: zakup bez serwera zakłada ją, a zapis bez zakupu ją traci', () => {
+    const { g, s } = makeGame();
+    s.gems = 700;
+    expect(g.buyLook(lookKey('cape', 'gwiezdny'))).toBe(true);
+    expect(s.look.skins).toContain('gwiezdny');
+    expect(s.look.skin).toBe('gwiezdny');
+    expect(s.gems).toBe(0);
+    const t = newState(T0);
+    t.look = { ...t.look, skins: ['zwykly', 'ognisty', 'lodowy'], skin: 'lodowy' };
+    syncShopLook(t);
+    expect(t.look.skins).toEqual(['zwykly', 'ognisty']); // Płaszcz Feniksa jest z wydarzenia, zostaje
+    expect(t.look.skin).toBe('zwykly');
   });
 
   it('kontrola zapisu na serwerze: znany styl nicku przechodzi, nieznany nie', () => {

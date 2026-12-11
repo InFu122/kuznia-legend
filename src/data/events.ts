@@ -14,7 +14,7 @@ export interface EventDef {
   foes: string[];       // wrogowie lochu
   boss: string;         // boss ostatniego piętra
   type: FoeType;
-  skin: SkinId;         // strój za ostatni próg
+  skin: SkinId;         // peleryna za ostatni próg
   frame: FrameId;       // ramka za ostatni próg
   /** Punkty za: wytop, wroga, bossa krainy, klucz w lochu, piętro Wieży. */
   w: { sm: number; k: number; b: number; keys: number; tw: number };
@@ -52,7 +52,7 @@ export const EVENT = {
 /** Najwięcej punktów za jedno przejście lochu sezonowego. */
 export const EVENT_RUN_MAX = Array.from({ length: EVENT.FLOORS }, (_, i) => EVENT.FLOOR_PTS + EVENT.FLOOR_STEP * (i + 1)).reduce((a, b) => a + b, 0);
 
-/** Progi nagród wydarzenia (rosnąco). Ostatni daje też strój i ramkę wydarzenia (Kodeks → Wygląd). */
+/** Progi nagród wydarzenia (rosnąco). Ostatni daje też pelerynę i ramkę wydarzenia (Kodeks → Wygląd). */
 export const EVENT_MILESTONES: { pts: number; r: PassItem[] }[] = [
   { pts: 100, r: [{ k: 'gold', n: 100 }] },
   { pts: 250, r: [{ k: 'ore', n: 60 }] },

@@ -55,7 +55,7 @@ export function rewardText(r: Reward): string {
   if (r.seals) out.push(`${fmt(r.seals)} × Pieczęć Legendy`);
   if (r.coins) out.push(coins(r.coins));
   if (r.gems) out.push(gemsText(r.gems));
-  for (const k of r.skins ?? []) out.push(`strój „${SKINS[k].n}”`);
+  for (const k of r.skins ?? []) out.push(`peleryna „${SKINS[k].n}”`);
   for (const k of r.frames ?? []) out.push(`ramka „${FRAMES[k].n}”`);
   return out.length ? out.join(' · ') : 'nic';
 }

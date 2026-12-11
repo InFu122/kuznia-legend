@@ -31,8 +31,7 @@ export const rewardTier = (chips: RewardChip[]): Tier => chips.reduce<Tier>((t, 
 
 const ChipIcon = ({ c, size }: { c: RewardChip; size: number }) =>
   c.frame ? <Avatar frame={c.frame} size={size + 4} />
-    : c.cls === 'look' && c.key.startsWith('skin') ? <Avatar skin={c.key.slice(4)} size={size + 4} />
-      : <Px src={c.ic!} size={size} />;
+    : <Px src={c.ic!} size={c.cls === 'look' ? size + 4 : size} />;
 
 export type CardState = 'got' | 'ready' | 'lock' | 'open' | 'locked';
 

@@ -1,7 +1,8 @@
-// Wygląd bohatera: stroje (kolory i płaszcz), ramki awatara i style nicku. Wyłącznie ozdoby.
-// Animowane ramki i style nicku są w sklepie (zakładka Wygląd); niekupione prowadzą do sklepu.
+// Wygląd bohatera: peleryny, ramki awatara i style nicku. Wyłącznie ozdoby.
+// Część peleryn, animowane ramki i style nicku są w sklepie (zakładka Wygląd); niekupione prowadzą do sklepu.
 import { FRAMES, FRAME_IDS, NICKS, NICK_IDS, SKINS, SKIN_IDS } from '../../data';
-import { heroUrl, resUrl } from '../../art/render';
+import { resUrl } from '../../art/render';
+import { HeroSprite } from '../Arena';
 import type { Game } from '../../engine/game';
 import { Avatar } from '../Avatar';
 import { Nick } from '../Nick';
@@ -15,21 +16,22 @@ export function LookView({ game, close }: { game: Game; close: () => void }) {
   return (
     <>
       <div class="row">
-        <div><div class="eyebrow">Wygląd</div><div class="h">Stroje, ramki i nick</div></div>
+        <div><div class="eyebrow">Wygląd</div><div class="h">Peleryny, ramki i nick</div></div>
         <Avatar skin={l.skin} frame={l.frame} size={48} />
       </div>
-      <p class="sub">Tylko ozdoby, nie zmieniają statystyk. Strój to kolory bohatera i płaszcz (spod ekwipunku widać głównie płaszcz). Strój, ramkę i styl nicku widzą inni gracze na arenie, w rankingach, w klanie i na czacie.</p>
-      <div class="eyebrow" style={{ marginTop: '6px' }}>Stroje ({l.skins.length}/{SKIN_IDS.length})</div>
-      <ul class="lookgrid">
+      <p class="sub">Tylko ozdoby, nie zmieniają statystyk. Pelerynę widać w walce, a pelerynę, ramkę i styl nicku widzą też inni gracze na arenie, w rankingach, w klanie i na czacie.</p>
+      <div class="eyebrow" style={{ marginTop: '6px' }}>Peleryny ({l.skins.length}/{SKIN_IDS.length})</div>
+      <ul class="lookgrid capes">
         {SKIN_IDS.map(id => {
           const have = l.skins.includes(id);
           const on = l.skin === id;
+          const gems = SKINS[id].gems;
           return (
-            <li key={id} class={`${have ? '' : 'lock'}${on ? ' on' : ''}`}>
-              <button disabled={!have || on} onClick={() => game.setSkin(id)} aria-pressed={on}>
-                <img class="lk-hero" src={heroUrl({}, id)} alt="" draggable={false} />
+            <li key={id} class={`${have ? '' : gems ? 'shop' : 'lock'}${on ? ' on' : ''}`}>
+              <button disabled={on || (!have && !gems)} onClick={() => (have ? game.setSkin(id) : toShop())} aria-pressed={on}>
+                <span class="lk-hero"><HeroSprite eq={{}} skin={id} /></span>
                 <b>{SKINS[id].n}</b>
-                <small>{on ? 'założony' : have ? 'załóż' : SKINS[id].src}</small>
+                <small>{on ? 'założona' : have ? 'załóż' : gems ? price(gems) : SKINS[id].src}</small>
               </button>
             </li>
           );

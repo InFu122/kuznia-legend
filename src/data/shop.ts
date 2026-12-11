@@ -90,7 +90,7 @@ export const SEASON_NAMES = ['Żar Kuźni', 'Szron Gór', 'Burza Przełęczy', '
 
 /** Nagroda przepustki: rodzaj i ilość (złoto liczone w falach z najdalszego etapu, ruda — najlepsza wytapiana, `divine` — Boska Ruda). */
 export type PassKind = 'gold' | 'ore' | 'divine' | 'books' | 'stones' | 'scrolls' | 'gems' | 'egg' | 'saddles' | 'seals' | 'skin' | 'frame';
-/** `id` — strój albo ramka (dla rodzaju `skin` / `frame`). */
+/** `id` — peleryna albo ramka (dla rodzaju `skin` / `frame`). */
 export interface PassItem { k: PassKind; n: number; id?: string }
 export interface PassLevel { free: PassItem[]; prem: PassItem[] }
 

@@ -1,4 +1,4 @@
-// Awatar gracza: głowa bohatera w stroju w ramce (ramki i stroje: src/data/cosmetics.ts).
+// Awatar gracza: głowa bohatera w ramce (ramki: src/data/cosmetics.ts).
 // Animowana ramka to arkusz klatek pixel artu na wierzchu: pierścień mieści się w polu awatara, ozdoby (ogień, korona,
 // klejnoty) wystają poza nie najwyżej o 1/6 rozmiaru.
 import { FRAMES } from '../data';

@@ -2,8 +2,9 @@
 // Moduł czysty (bez DOM): zwraca piksele RGBA, a render.ts robi z nich obrazki.
 import { CLAN_BOSS_LOOK, COMPANION_LOOK, FOE_BY_TYPE, FOE_LOOK, FOE_TEMPLATES, HERO_BODY, HERO_H, HERO_LAYERS, HERO_W } from './actors-data';
 import { METALS, tierOf } from './items';
-import { SKINS, type SkinId } from '../data/cosmetics';
-import { ACTOR_ALPH, actorPalette, ramp6, rgba, shade, sprite, unrle, type Palette } from './pixel';
+import { type SkinId } from '../data/cosmetics';
+import { CAPE_ALPH, CAPE_ART, CAPE_FRAMES } from './capes-data';
+import { ACTOR_ALPH, actorPalette, rgba, shade, sprite, unrle, type Palette } from './pixel';
 
 export { HERO_H, HERO_W };
 
@@ -71,12 +72,32 @@ export function gearPalette(ore: number): Palette {
   return pal;
 }
 
-/** Ciało w kolorach stroju (z płaszczem, jeśli strój go ma). Zwraca paletę ciała. */
-function body(px: Uint8ClampedArray, skin: SkinId): Palette {
-  const S = SKINS[skin] ?? SKINS.zwykly;
-  const p = S.pal;
-  const pal = actorPalette({ ...HERO_BODY, ...(p.E ? { q: p.E } : {}), ...(p.I ? { r: p.I } : {}), ...(p.Q ? { s: p.Q } : {}), ...(p.U ? { t: p.U } : {}) });
-  if (S.cape) { const c = ramp6(S.cape[1]); layer(px, 'cape', Object.fromEntries(c.map((v, t) => [ACTOR_ALPH[t], v]))); }
+/** Ile klatek ma bohater w tej pelerynie: 6 (powiew; oddech w 3..5) albo 2 bez peleryny (oddech w nieparzystych). */
+export const heroFrames = (skin: SkinId = 'zwykly'): number => (CAPE_ART[skin] ? CAPE_FRAMES : 2);
+const breathing = (skin: SkinId, frame: number) => (CAPE_ART[skin] ? frame % CAPE_FRAMES >= CAPE_FRAMES / 2 : frame % 2 === 1);
+
+/** Warstwa peleryny (`fx`: efekty — tylko na puste piksele, bo idą po obrysie). */
+function capeLayer(px: Uint8ClampedArray, skin: SkinId, frame: number, fx = false) {
+  const A = CAPE_ART[skin];
+  if (!A) return;
+  const src = (fx ? A.fx : A.cape)[frame % CAPE_FRAMES];
+  if (!src) return;
+  for (let j = 0; j < A.h; j++) for (let i = 0; i < A.w; i++) {
+    const ch = src[j * A.w + i];
+    if (ch === '.') continue;
+    const X = A.x + i, Y = A.y + j;
+    if (X < 0 || Y < 0 || X >= HERO_W || Y >= HERO_H) continue;
+    const o = (Y * HERO_W + X) * 4;
+    if (fx && px[o + 3]) continue;
+    const k = CAPE_ALPH.indexOf(ch) * 6;
+    px[o] = parseInt(A.pal.slice(k, k + 2), 16); px[o + 1] = parseInt(A.pal.slice(k + 2, k + 4), 16); px[o + 2] = parseInt(A.pal.slice(k + 4, k + 6), 16); px[o + 3] = 255;
+  }
+}
+
+/** Ciało kowala z peleryną (za plecami). Zwraca paletę ciała. */
+function body(px: Uint8ClampedArray, skin: SkinId, frame = 0): Palette {
+  const pal = actorPalette({ ...HERO_BODY });
+  capeLayer(px, skin, frame);
   layer(px, 'base', pal);
   return pal;
 }
@@ -87,10 +108,13 @@ function breathe(px: Uint8ClampedArray, W: number) {
   px.fill(0, 0, W * 4);
 }
 
-/** Bohater 48×48: ciało, zbroja, pas, buty, rękawice, amulet, hełm, broń w dłoni. Patrzy w prawo. `frame` 0/1 — oddech. */
+/**
+ * Bohater 48×48: peleryna, ciało, zbroja, pas, buty, rękawice, amulet, hełm, broń w dłoni. Patrzy w prawo.
+ * `frame`: bez peleryny 0/1 (oddech), z peleryną 0..5 (powiew, oddech w 3..5) — zob. heroFrames.
+ */
 export function heroPixels(g: HeroGear, skin: SkinId = 'zwykly', frame = 0): Uint8ClampedArray {
   const px = new Uint8ClampedArray(HERO_W * HERO_H * 4);
-  const pal = body(px, skin);
+  const pal = body(px, skin, frame);
   const gear = (slot: 'helm' | 'zbroja' | 'buty' | 'pas' | 'bron', prefix: string = slot) => {
     const it = g[slot];
     if (!it) return;
@@ -106,13 +130,29 @@ export function heroPixels(g: HeroGear, skin: SkinId = 'zwykly', frame = 0): Uin
   gear('bron');
   if (gl) layer(px, `rekawiceF:${glKind}:${tierOf(gl.ore)}`, gearPalette(gl.ore));
   else layer(px, 'hand', pal);
-  if (frame % 2) breathe(px, HERO_W);
+  if (breathing(skin, frame)) breathe(px, HERO_W);
   outline(px, HERO_W, HERO_H);
+  capeLayer(px, skin, frame, true);
   return px;
 }
 
+/** Sama peleryna (klatka 1, z obrysem) na kwadracie dopasowanym do zajętego prostokąta — ikonka nagrody. */
+export function capePixels(skin: SkinId): { px: Uint8ClampedArray; w: number; h: number } | null {
+  const A = CAPE_ART[skin];
+  if (!A) return null;
+  const full = new Uint8ClampedArray(HERO_W * HERO_H * 4);
+  capeLayer(full, skin, 1);
+  outline(full, HERO_W, HERO_H);
+  capeLayer(full, skin, 1, true);
+  const x0 = Math.max(0, A.x - 1), y0 = Math.max(0, A.y - 1), w = Math.min(HERO_W - x0, A.w + 2), h = Math.min(HERO_H - y0, A.h + 2);
+  const n = Math.max(w, h), dx = Math.floor((n - w) / 2), dy = Math.floor((n - h) / 2);
+  const px = new Uint8ClampedArray(n * n * 4);
+  for (let y = 0; y < h; y++) px.set(full.subarray(((y0 + y) * HERO_W + x0) * 4, ((y0 + y) * HERO_W + x0 + w) * 4), ((y + dy) * n + dx) * 4);
+  return { px, w: n, h: n };
+}
+
 export const AVATAR = 22;
-/** Awatar 22×22: głowa i ramiona bohatera w stroju (bez ekwipunku). */
+/** Awatar 22×22: głowa i ramiona bohatera (bez ekwipunku). */
 export function avatarPixels(skin: SkinId = 'zwykly'): Uint8ClampedArray {
   const px = new Uint8ClampedArray(HERO_W * HERO_H * 4);
   body(px, skin);

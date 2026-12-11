@@ -70,7 +70,11 @@ export type Layer =
   | { k: 'anvil'; x: number; base: number; c: string; hot?: string }
   | { k: 'tools'; x: number; y: number; c: string; n: number }
   | { k: 'bellows'; x: number; base: number; c: string }
-  | { k: 'shelf'; x: number; y: number; w: number; c: string; bars: string[] };
+  | { k: 'shelf'; x: number; y: number; w: number; c: string; bars: string[] }
+  | { k: 'books'; x: number; y: number; w: number; h: number; c: string; spines: string[] }
+  | { k: 'window'; x: number; y: number; w: number; h: number; c: string; sky: string; moon?: string }
+  | { k: 'lectern'; x: number; base: number; c: string; glow: string }
+  | { k: 'candles'; x: number; base: number; n: number; c: string; fire: string };
 
 export interface Scene {
   sky: string[];                                       // kolory nieba od góry do horyzontu
@@ -90,6 +94,7 @@ function noise1(rng: () => number, freq: number): (x: number) => number {
 }
 
 function drawLayer(b: Buf, L: Layer, rng: () => number): void {
+  if (L.k === 'books' || L.k === 'window' || L.k === 'lectern' || L.k === 'candles') { drawStudy(b, L, rng); return; }
   switch (L.k) {
     case 'mountains': {
       // Szczyty jak w klasycznym pixel arcie: trójkąty z jasnym zboczem z lewej i ciemnym z prawej, czapy śniegu.
@@ -445,6 +450,78 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
   }
 }
 
+/* Akademia: regały z księgami, łukowe okno z księżycem, pulpit z otwartą świecącą księgą, świece. */
+function drawStudy(b: Buf, L: Layer, rng: () => number): void {
+  switch (L.k) {
+    case 'books': {
+      // Regał: rama z desek i półki pełne grzbietów ksiąg różnej wysokości; czasem księga leży albo stoi pochylona.
+      const c = hex(L.c), lit = lift(c, 0.18), dark = lift(c, -0.35);
+      b.rect(L.x, L.y, L.w, L.h, dark);
+      b.rect(L.x - 1, L.y - 2, L.w + 2, 3, lit);
+      b.rect(L.x, L.y, 2, L.h, c); b.rect(L.x + L.w - 2, L.y, 2, L.h, c);
+      const rows = Math.max(1, Math.floor((L.h - 2) / 12));
+      for (let r = 0; r < rows; r++) {
+        const sy = L.y + 2 + (r + 1) * 12;
+        b.rect(L.x, sy, L.w, 2, lit); b.rect(L.x, sy + 2, L.w, 1, lift(c, -0.2));
+        let x = L.x + 2;
+        while (x < L.x + L.w - 3) {
+          const w = 2 + Math.floor(rng() * 2), h = 7 + Math.floor(rng() * 4);
+          if (x + w > L.x + L.w - 2) break;
+          if (rng() < 0.08) { x += 2; continue; } // szczelina
+          const bc = hex(L.spines[Math.floor(rng() * L.spines.length)]);
+          b.rect(x, sy - h, w, h, bc); b.rect(x, sy - h, 1, h, lift(bc, 0.25));
+          if (h > 8) b.rect(x, sy - h + 2, w, 1, lift(bc, 0.5)); // złocony pasek
+          x += w;
+        }
+      }
+      break;
+    }
+    case 'window': {
+      // Łukowe okno: kamienna obudowa, nocne niebo z księżycem i gwiazdami, szprosy, smuga światła na podłogę.
+      const c = hex(L.c), lit = lift(c, 0.2), sky = hex(L.sky), r = Math.floor(L.w / 2);
+      const inside = (i: number, j: number) => { const top = j < r ? r - Math.sqrt(Math.max(0, r * r - (i - r + 0.5) ** 2)) : 0; return j >= top; };
+      for (let j = -3; j < L.h + 3; j++) for (let i = -3; i < L.w + 3; i++) {
+        const ii = Math.max(0, Math.min(L.w - 1, i)), jj = Math.max(0, j);
+        if (inside(ii, jj) || inside(Math.max(0, Math.min(L.w - 1, i + (i < 0 ? 3 : 0))), j + 3)) b.set(L.x + i, L.y + j, i < 0 || j < 2 ? lit : c);
+      }
+      for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) if (inside(i, j)) b.set(L.x + i, L.y + j, lift(sky, -0.1 + (j / L.h) * 0.25 - dith(i, j) * 0.06));
+      for (let k = 0; k < 10; k++) { const i = Math.floor(rng() * L.w), j = Math.floor(rng() * L.h * 0.8); if (inside(i, j)) b.set(L.x + i, L.y + j, [230, 236, 255], 0.9); }
+      if (L.moon) { const m = hex(L.moon); b.disc(L.x + Math.floor(L.w * 0.66), L.y + Math.floor(L.h * 0.3), 4, m); b.disc(L.x + Math.floor(L.w * 0.66) + 2, L.y + Math.floor(L.h * 0.3) - 1, 3, lift(sky, -0.1)); b.disc(L.x + Math.floor(L.w * 0.66), L.y + Math.floor(L.h * 0.3), 9, m, 0.12); }
+      b.rect(L.x + r - 1, L.y + 2, 2, L.h - 2, c); b.rect(L.x, L.y + Math.floor(L.h * 0.55), L.w, 2, c); // szprosy
+      b.rect(L.x - 4, L.y + L.h, L.w + 8, 3, lit); // parapet
+      for (let j = 0; j < 30; j++) for (let i = 0; i < L.w + j; i++) b.set(L.x - j * 0.4 + i, L.y + L.h + 3 + j, [200, 214, 255], 0.035);
+      break;
+    }
+    case 'lectern': {
+      // Pulpit z otwartą księgą: księga świeci, nad nią unoszą się runy.
+      const c = hex(L.c), lit = lift(c, 0.2), dark = lift(c, -0.3), g = hex(L.glow);
+      b.rect(L.x - 2, L.base - 22, 4, 22, c); b.rect(L.x - 2, L.base - 22, 1, 22, lit);
+      b.rect(L.x - 7, L.base - 2, 14, 2, dark); b.rect(L.x - 6, L.base - 3, 12, 1, c);
+      for (let i = 0; i < 20; i++) b.rect(L.x - 10 + i, L.base - 26 + Math.floor(Math.abs(i - 10) / 4), 1, 4, i < 10 ? lit : c); // skośny blat
+      for (let i = 0; i < 18; i++) {                                    // otwarta księga
+        const y = L.base - 30 + Math.floor(Math.abs(i - 9) / 3);
+        b.rect(L.x - 9 + i, y, 1, 3, i === 9 ? lift(g, -0.3) : [244, 232, 200]);
+        if (i % 3 === 1 && i !== 9) b.set(L.x - 9 + i, y + 1, lift(g, -0.2));
+      }
+      for (const [k, m] of [[16, 0.1], [11, 0.14], [7, 0.2], [4, 0.28]] as const) b.disc(L.x, L.base - 32, k, g, m);
+      const runes = [[-8, -44], [6, -48], [-1, -54], [11, -40], [-12, -38]];
+      for (const [dx, dy] of runes) { b.set(L.x + dx, L.base + dy, lift(g, 0.5)); b.set(L.x + dx + 1, L.base + dy + 1, g); b.set(L.x + dx - 1, L.base + dy + 1, g); b.set(L.x + dx, L.base + dy + 2, lift(g, 0.3)); }
+      break;
+    }
+    case 'candles': {
+      // Świece różnej wysokości, z płomieniem i małą poświatą.
+      const c = hex(L.c), fire = hex(L.fire);
+      for (let t = 0; t < L.n; t++) {
+        const x = L.x + t * 4, h = 4 + ((t * 7) % 5);
+        b.rect(x, L.base - h, 2, h, c); b.set(x, L.base - h, lift(c, 0.3));
+        b.set(x, L.base - h - 1, fire); b.set(x, L.base - h - 2, lift(fire, 0.5)); b.set(x + 1, L.base - h - 1, lift(fire, -0.2));
+        b.disc(x, L.base - h - 2, 3, lift(fire, 0.2), 0.16);
+      }
+      break;
+    }
+  }
+}
+
 /** Rysuje scenę do bufora RGBA (bez DOM — test i narzędzia też z tego korzystają). */
 export function renderScene(sc: Scene): Uint8ClampedArray {
   const rng = mulberry32(sc.seed);
@@ -700,6 +777,22 @@ export const DUNGEON_SCENES: Record<string, Scene> = {
   labirynt: { seed: 57, sky: ['#1a1410', '#3a2e22', '#5a4a36'], skyH: 60, layers: [{ k: 'castle', base: 64, c: '#2a2218', x: 10, w: 60 }, { k: 'castle', base: 64, c: '#2a2218', x: 90, w: 60 }, { k: 'arch', base: 82, c: '#1c160f', x: 62, w: 36, h: 40, glow: '#ff9a4a' }, { k: 'ground', y: 82, c: '#3a2e20', c2: '#1e170f' }] },
   zbrojownia: { seed: 58, sky: ['#000000'], layers: [{ k: 'cave', c: '#1e1e24', c2: '#121216', lamps: '#ffc070' }, { k: 'pillars', base: 84, c: '#2a2a32', n: 4, h: 40 }, { k: 'ground', y: 84, c: '#26262c', c2: '#141418' }], fx: [{ k: 'ash', c: '#8a8a9a', n: 20 }] },
   krypta: { seed: 59, sky: ['#000000'], layers: [{ k: 'cave', c: '#14181e', c2: '#0a0c10' }, { k: 'arch', base: 84, c: '#1c2028', x: 54, w: 52, h: 50, glow: '#e8d080' }, { k: 'graves', base: 84, c: '#22262e', n: 6 }, { k: 'ground', y: 86, c: '#1a1e24', c2: '#0c0e12' }], fx: [{ k: 'spores', c: '#f0e0a0', n: 12 }] },
+  // akademia (tło nagłówka zakładki Nauka): biblioteka nocą, księga na pulpicie świeci, runy się unoszą
+  akademia: {
+    seed: 81, sky: ['#000000'],
+    layers: [
+      { k: 'cave', c: '#231a24', c2: '#120c14' },
+      { k: 'books', x: 3, y: 16, w: 40, h: 70, c: '#5a3a26', spines: ['#8a2a2a', '#2a4a7a', '#3a6a3a', '#7a5a2a', '#5a2a6a', '#a8782a', '#2a5a5a'] },
+      { k: 'window', x: 96, y: 12, w: 26, h: 44, c: '#3a3040', sky: '#1a2450', moon: '#e8ecff' },
+      { k: 'books', x: 130, y: 20, w: 30, h: 66, c: '#5a3a26', spines: ['#8a2a2a', '#2a4a7a', '#3a6a3a', '#7a5a2a', '#5a2a6a', '#a8782a'] },
+      { k: 'ground', y: 85, c: '#3a2a22', c2: '#1e1612' },
+      { k: 'lectern', x: 70, base: 86, c: '#6a4428', glow: '#6ad8ff' },
+      { k: 'candles', x: 48, base: 86, n: 3, c: '#e8dcc0', fire: '#ffb04a' },
+      { k: 'candles', x: 86, base: 86, n: 2, c: '#e8dcc0', fire: '#ffb04a' },
+      { k: 'glow', x: 70, y: 52, r: 26, c: '#4ab8ff', a: 0.08 },
+    ],
+    fx: [{ k: 'spores', c: '#8ae8ff', n: 16 }],
+  },
   // kuźnia (tło okna wytopu na zakładce Kuźnia)
   ulepszenie: {
     seed: 77, sky: ['#000000'],

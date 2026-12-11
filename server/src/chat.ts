@@ -1,7 +1,7 @@
 // Czat na żywo (WebSocket Nakamy): pokój globalny i kanał klanu. Serwer przepuszcza tylko te kanały,
 // filtruje wulgaryzmy, pilnuje trybu wolnego i podpisuje wiadomości nickiem gracza.
 // Wiadomość to JSON: { k: 'msg' | 'sys' | 'drop' | 'ann', t: tekst, n: nick, it?: przedmiot }; wiadomość gracza ma też
-// jego wygląd z zapisu: sk (strój), fr (ramka), ns (styl nicku).
+// jego wygląd z zapisu: sk (peleryna), fr (ramka), ns (styl nicku).
 import { B, R, RAR, rGe } from '../../src/data';
 import { frameOr, nickOr, skinOr } from '../../src/engine/cosmetics';
 import { itemName } from '../../src/engine/formulas';

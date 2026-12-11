@@ -1,4 +1,4 @@
-// Okno wydarzenia: licznik, główna nagroda (strój i ramka), tor progów, jak zdobywać punkty i loch sezonowy.
+// Okno wydarzenia: licznik, główna nagroda (peleryna i ramka), tor progów, jak zdobywać punkty i loch sezonowy.
 import { useState } from 'preact/hooks';
 import { EVENT, EVENT_MILESTONES, FRAMES, SKINS } from '../../data';
 import { dungeonBgUrl, resUrl } from '../../art/render';
@@ -8,6 +8,7 @@ import { fmt, tfmt } from '../format';
 import { Px } from '../Px';
 import { rewardChips } from '../RewardIcons';
 import { Avatar } from '../Avatar';
+import { HeroSprite } from '../Arena';
 import type { Reward } from '../../engine/types';
 import { ClaimReveal, RewardCard, Track, TrackHead, rewardTier } from './Track';
 
@@ -51,7 +52,10 @@ export function EventView({ game, close, onDung }: { game: Game; close: () => vo
       </section>
 
       <section class="ev-grand">
-        <div class="evg-av" aria-hidden="true"><Avatar skin={ev.def.skin} frame={ev.def.frame} size={70} /></div>
+        <div class="evg-av" aria-hidden="true">
+          <span class="evg-hero"><HeroSprite eq={{}} skin={ev.def.skin} /></span>
+          <span class="evg-fr"><Avatar frame={ev.def.frame} size={30} /></span>
+        </div>
         <div class="evg-main">
           <span class="eyebrow">Główna nagroda · {fmt(EVENT_MILESTONES[last].pts)}</span>
           <b class="evg-t">{SKINS[ev.def.skin].n} i ramka „{FRAMES[ev.def.frame].n}”</b>

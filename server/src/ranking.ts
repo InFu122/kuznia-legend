@@ -60,7 +60,7 @@ export function rpcRanking(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk
   const limit = Math.max(1, Math.min(50, Number(req.limit) || 20));
   const top = nk.leaderboardRecordsList(id, [], limit);
   const own = ownRecord(nk, id, userId);
-  // Strój, ramka i styl nicku z bohatera areny (zapisywany przy każdym zapisie gry) — metadanych rankingu Nakama nie zmienia bez zmiany wyniku.
+  // Peleryna, ramka i styl nicku z bohatera areny (zapisywany przy każdym zapisie gry) — metadanych rankingu Nakama nie zmienia bez zmiany wyniku.
   const heroes = readHeroes(nk, [...new Set([...(top.records || []).map(r => r.ownerId), userId])]);
   const row = (r: nkruntime.LeaderboardRecord) => ({
     id: r.ownerId, rank: r.rank, name: (r.metadata && r.metadata.name) || r.username, score: r.score, sub: r.subscore,

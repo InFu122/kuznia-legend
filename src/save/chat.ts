@@ -23,7 +23,7 @@ export interface DropCard { name: string; r: number; slot: SlotId; kind?: string
 export interface ChatMsg {
   id: string; ch: ChatCh; uid: string; n: string; t: string;
   k: 'msg' | 'sys' | 'drop' | 'ann' | 'ask'; it?: DropCard; time: number;
-  /** Wygląd autora wiadomości (strój, ramka, styl nicku), podpisany przez serwer; starsze wiadomości: brak. */
+  /** Wygląd autora wiadomości (peleryna, ramka, styl nicku), podpisany przez serwer; starsze wiadomości: brak. */
   sk?: string; fr?: string; ns?: string;
   /** Wiadomość gracza albo jego własna prośba w klanie (prośby wysyła serwer, autora zna pole `by`). */
   mine: boolean;

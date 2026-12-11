@@ -4,8 +4,9 @@
 // Reklamy: w aplikacji na Androida — prawdziwa reklama z nagrodą (AdMob, ads.ts); w przeglądarce — reklama testowa (odliczanie).
 // Pakiety Klejnotów: w aplikacji z Google Play — płatność Google (billing.ts); serwer w trybie testowym — bez płatności.
 import { useEffect, useState } from 'preact/hooks';
-import { AD, AD_BUFFS, FRAMES, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, LOOK_SHOP, NICKS, PASS, PASS_LEVELS, TECH_QUEUE, TECH_SLOT_GEMS, TECH_SLOT_IDS, lookWare, type BuffId, type FrameId, type GemItemId, type LookWare, type NickId } from '../../data';
-import { lookOwned } from '../../engine/cosmetics';
+import { AD, AD_BUFFS, FRAMES, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, LOOK_SHOP, NICKS, PASS, PASS_LEVELS, SKINS, TECH_QUEUE, TECH_SLOT_GEMS, TECH_SLOT_IDS, lookWare, type BuffId, type FrameId, type GemItemId, type LookWare, type NickId, type SkinId } from '../../data';
+import { lookOwned, lookWorn } from '../../engine/cosmetics';
+import { HeroSprite } from '../Arena';
 import { techSlotNext, techSlots } from '../../engine/tech';
 import { dungeonBgUrl, resUrl } from '../../art/render';
 import type { Game } from '../../engine/game';
@@ -411,9 +412,9 @@ function LookTabView({ game, goGems }: { game: Game; goGems: () => void }) {
   const frame = w?.kind === 'frame' ? w.id : l.frame;
   const nick = w?.kind === 'nick' ? w.id : l.nick;
   const name = s.name || 'Kowal';
-  const wear = (x: LookWare) => (x.kind === 'frame' ? game.setFrame(x.id as FrameId) : game.setNick(x.id as NickId));
-  const worn = (x: LookWare) => (x.kind === 'frame' ? l.frame === x.id : l.nick === x.id);
-  const title = (x: LookWare) => (x.kind === 'frame' ? FRAMES[x.id as FrameId].n : NICKS[x.id as NickId].n);
+  const wear = (x: LookWare) => game.wearLook(x);
+  const worn = (x: LookWare) => lookWorn(s, x);
+  const title = lookTitle;
   const buy = (x: LookWare) => {
     if (s.gems < x.gems) { goGems(); return; }
     resume = { tab: 'wyglad', pick: x.key };
@@ -424,7 +425,8 @@ function LookTabView({ game, goGems }: { game: Game; goGems: () => void }) {
     return (
       <li key={x.key} class={`${pick === x.key ? 'pick' : ''}${worn(x) ? ' on' : ''}`}>
         <button onClick={() => setPick(x.key)} aria-pressed={pick === x.key}>
-          {x.kind === 'frame' ? <Avatar skin={l.skin} frame={x.id} size={46} /> : <Nick name={name} ns={x.id} class="lk-nick" />}
+          {x.kind === 'cape' ? <span class="lk-hero sm"><HeroSprite eq={{}} skin={x.id} /></span>
+            : x.kind === 'frame' ? <Avatar skin={l.skin} frame={x.id} size={46} /> : <Nick name={name} ns={x.id} class="lk-nick" />}
           <b>{title(x)}</b>
           <small>{worn(x) ? 'założone' : have ? 'masz' : <><GemIco size={12} /> {fmt(x.gems)}</>}</small>
         </button>
@@ -435,32 +437,37 @@ function LookTabView({ game, goGems }: { game: Game; goGems: () => void }) {
     <>
       <section class="lk-stage">
         <div class="lk-show">
-          <Avatar skin={l.skin} frame={frame} size={72} />
+          {w?.kind === 'cape' ? <span class="lk-hero big"><HeroSprite eq={s.eq} skin={w.id} /></span> : <Avatar skin={l.skin} frame={frame} size={72} />}
           <Nick name={name} ns={nick} class="lk-name" />
         </div>
         {w ? (
           <div class="lk-pick">
             <b>{title(w)}</b>
-            <small>{w.kind === 'frame' ? 'Animowana ramka awatara' : NICKS[w.id as NickId].d}</small>
+            <small>{lookDesc(w)}</small>
             {lookOwned(s, w)
               ? <button class="btn small" disabled={worn(w)} onClick={() => wear(w)}>{worn(w) ? 'Założone' : 'Załóż'}</button>
               : <button class="btn small primary" disabled={a.busy} onClick={() => buy(w)}>{s.gems < w.gems ? <>Brakuje <GemIco size={14} /> {fmt(w.gems - s.gems)}</> : <>Kup za <GemIco size={14} /> {fmt(w.gems)}</>}</button>}
           </div>
-        ) : <p class="sub lk-pick">Tak widzą cię inni gracze. Dotknij ramki albo stylu, żeby przymierzyć.</p>}
+        ) : <p class="sub lk-pick">Tak widzą cię inni gracze. Dotknij peleryny, ramki albo stylu, żeby przymierzyć.</p>}
       </section>
       <Note msg={a.msg} />
+      <div class="eyebrow" style={{ marginTop: '6px' }}>Peleryny</div>
+      <ul class="lookgrid lk-shop capes">{LOOK_SHOP.filter(x => x.kind === 'cape').map(card)}</ul>
       <div class="eyebrow" style={{ marginTop: '6px' }}>Animowane ramki</div>
       <ul class="lookgrid lk-shop">{LOOK_SHOP.filter(x => x.kind === 'frame').map(card)}</ul>
       <div class="eyebrow" style={{ marginTop: '6px' }}>Style nicku</div>
       <ul class="lookgrid lk-shop nicks">{LOOK_SHOP.filter(x => x.kind === 'nick').map(card)}</ul>
-      <p class="sub">Tylko wygląd, bez wpływu na statystyki. Zakup jest na zawsze. Ramkę i styl nicku widać w rankingach, na arenie, w klanie i na czacie. Zmienisz je też w oknie Wygląd (dotknij awatara w Kodeksie).</p>
+      <p class="sub">Tylko wygląd, bez wpływu na statystyki. Zakup jest na zawsze. Pelerynę widać w walce, na arenie i w profilu, a ramkę i styl nicku w rankingach, na arenie, w klanie i na czacie. Zmienisz je też w oknie Wygląd (dotknij awatara w panelu Bohatera).</p>
     </>
   );
 }
 
 /** Kolor blasku towaru (efekt zakupu, okno potwierdzenia). */
-const LOOK_GLOW: Record<string, string> = { zloty: '#ffd25a', zar: '#ff8a2a', szron: '#7ad8ff', zorza: '#c88aff' };
-const lookGlow = (w: LookWare) => (w.kind === 'frame' ? FRAMES[w.id as FrameId].glow ?? '#f2c14e' : LOOK_GLOW[w.id] ?? '#f2c14e');
+const NICK_GLOW: Record<string, string> = { zloty: '#ffd25a', zar: '#ff8a2a', szron: '#7ad8ff', zorza: '#c88aff', runiczny: '#7ae8ff', krolewski: '#ffd25a' };
+const CAPE_GLOW: Record<string, string> = { krolewski: '#e8506a', gwiezdny: '#9aa8ff', lodowy: '#9ae0ff', zorza: '#5ae0c8', ognisty: '#ff8a2a', upiorny: '#b070ff' };
+const lookGlow = (w: LookWare) => (w.kind === 'frame' ? FRAMES[w.id as FrameId].glow : w.kind === 'cape' ? CAPE_GLOW[w.id] : NICK_GLOW[w.id]) ?? '#f2c14e';
+const lookTitle = (w: LookWare) => (w.kind === 'cape' ? SKINS[w.id as SkinId].n : w.kind === 'frame' ? FRAMES[w.id as FrameId].n : NICKS[w.id as NickId].n);
+const lookDesc = (w: LookWare) => (w.kind === 'cape' ? `Peleryna: ${SKINS[w.id as SkinId].d}` : w.kind === 'frame' ? 'Animowana ramka awatara' : NICKS[w.id as NickId].d);
 
 /**
  * Okno zakupu ramki albo stylu nicku (jak zakup miejsca w kolejce badań): podgląd na awatarze gracza, co daje, cena
@@ -473,29 +480,32 @@ export function LookBuyView({ game, wkey, close }: { game: Game; wkey: string; c
   const s = game.s;
   if (!w) return <><p class="sub">Nie ma takiego towaru.</p><div class="result-actions"><button class="btn primary" onClick={close}>Zamknij</button></div></>;
   const frame = w.kind === 'frame';
-  const n = frame ? FRAMES[w.id as FrameId].n : NICKS[w.id as NickId].n;
+  const cape = w.kind === 'cape';
+  const n = lookTitle(w);
   const name = s.name || 'Kowal';
   const glow = lookGlow(w);
+  // Podgląd na graczu: peleryna na bohaterze w jego ekwipunku, ramka na awatarze, styl na nicku.
   const show = (size: number) => (
     <>
-      <Avatar skin={s.look.skin} frame={frame ? w.id : s.look.frame} size={size} />
-      <Nick name={name} ns={frame ? s.look.nick : w.id} class="lkb-name" />
+      {cape ? <span class="lk-hero" style={{ width: size * 1.3 + 'px', height: size * 1.3 + 'px' }}><HeroSprite eq={s.eq} skin={w.id} /></span>
+        : <Avatar skin={s.look.skin} frame={frame ? w.id : s.look.frame} size={size} />}
+      <Nick name={name} ns={w.kind === 'nick' ? w.id : s.look.nick} class="lkb-name" />
     </>
   );
   if (got) {
     return (
       <div class="dec draw revealed r6 lk-got" style={{ '--rc': glow } as Record<string, string>}>
-        <div class="eyebrow">{frame ? 'Nowa ramka!' : 'Nowy styl nicku!'}</div>
+        <div class="eyebrow">{cape ? 'Nowa peleryna!' : frame ? 'Nowa ramka!' : 'Nowy styl nicku!'}</div>
         <div class="dec-drop lk-drop" aria-hidden="true">
           <span class="dec-burst" />
           <span class="lk-glow" />
           {Array.from({ length: 18 }, (_, i) => <i key={i} class="lk-spark" style={{ '--i': i, '--a': `${i * 20 + (i % 2) * 9}deg` } as Record<string, string | number>} />)}
           {Array.from({ length: 10 }, (_, i) => <i key={'t' + i} class="lk-mote" style={{ '--i': i } as Record<string, number>} />)}
-          <div class={`lk-pop${frame ? '' : ' nick'}`}>{show(frame ? 104 : 72)}</div>
+          <div class={`lk-pop${w.kind === 'nick' ? ' nick' : ''}`}>{show(w.kind === 'nick' ? 72 : cape ? 110 : 104)}</div>
         </div>
         <div class="dec-title">
           <div class="dec-name">{n}</div>
-          <p class="sub lk-got-t">Założone! Tak widzą cię teraz inni gracze: w rankingach, na arenie, w klanie i na czacie.</p>
+          <p class="sub lk-got-t">{cape ? 'Założona! Peleryna powiewa w każdej walce, a inni widzą ją na arenie i w twoim profilu.' : 'Założone! Tak widzą cię teraz inni gracze: w rankingach, na arenie, w klanie i na czacie.'}</p>
         </div>
         <button class="btn primary" onClick={close}>Super!</button>
       </div>
@@ -505,7 +515,7 @@ export function LookBuyView({ game, wkey, close }: { game: Game; wkey: string; c
   const lack = s.gems < w.gems;
   const buy = () => void a.act(() => game.buyLook(w.key), l => l.lookBuy(w.key), '').then(() => {
     if (!lookOwned(game.s, w)) return;
-    if (frame) game.setFrame(w.id as FrameId); else game.setNick(w.id as NickId); // z serwerem zakup tylko odblokowuje
+    game.wearLook(w); // z serwerem zakup tylko odblokowuje
     setGot(true);
     play('jump', 6);
     void buzz(6, game.s.opts.vibe !== false);
@@ -515,12 +525,12 @@ export function LookBuyView({ game, wkey, close }: { game: Game; wkey: string; c
       <div class="lkb-art" style={{ '--rc': glow } as Record<string, string>} aria-hidden="true">{show(80)}</div>
       <div class="eyebrow">Sklep · Wygląd</div>
       <div class="h">{n}</div>
-      <p class="sub">{frame ? 'Animowana ramka awatara.' : `Styl nicku: ${NICKS[w.id as NickId].d}.`} Tak zobaczą cię inni gracze w rankingach, na arenie, w klanie i na czacie.</p>
+      <p class="sub">{cape ? `Peleryna: ${SKINS[w.id as SkinId].d}. Powiewa w każdej walce, a inni widzą ją na arenie i w twoim profilu.` : `${frame ? 'Animowana ramka awatara.' : `Styl nicku: ${NICKS[w.id as NickId].d}.`} Tak zobaczą cię inni gracze w rankingach, na arenie, w klanie i na czacie.`}</p>
       <OfflineNote what="Zakup za Klejnoty zadziała, gdy gra się połączy." />
       <ul class="tslot-list">
         <li>Zakup na zawsze, dla tego konta</li>
         <li>Tylko wygląd, bez wpływu na statystyki</li>
-        <li>Od razu założony, zmienisz go w oknie Wygląd</li>
+        <li>{cape ? 'Od razu założona, zmienisz ją w oknie Wygląd' : 'Od razu założony, zmienisz go w oknie Wygląd'}</li>
       </ul>
       <p class="tslot-have">Masz <GemIco size={16} /> {fmt(s.gems)}{!lack && !have && <> · po zakupie <GemIco size={16} /> {fmt(s.gems - w.gems)}</>}</p>
       <Note msg={a.msg} />
@@ -589,7 +599,7 @@ function PassTabView({ game, goGems }: { game: Game; goGems: () => void }) {
 
       {!p.prem && (
         <section class="ps-offer2">
-          <span class="pso2-av" aria-hidden="true"><Avatar skin="szkarlat" frame="przepustka" size={44} /></span>
+          <span class="pso2-av" aria-hidden="true"><Avatar frame="przepustka" size={44} /></span>
           <div class="pso2-main">
             <b>Złota ścieżka</b>
             <small>{waiting > 0 ? <>od razu <b>{waiting}</b> {waiting === 1 ? 'nagroda' : waiting < 5 ? 'nagrody' : 'nagród'} · </> : null}druga nagroda na każdym poziomie · <span class="nowrap">zwraca <GemIco size={11} /> {fmt(total.gems ?? 0)}</span></small>
@@ -600,7 +610,7 @@ function PassTabView({ game, goGems }: { game: Game; goGems: () => void }) {
             <ul class="pso-show">
               {show.map(c => (
                 <li key={c.key} class={`t-${rewardTier([c])}`} title={c.t}>
-                  {c.frame ? <Avatar frame={c.frame} size={28} /> : c.key.startsWith('skin') ? <Avatar skin={c.key.slice(4)} size={28} /> : <Px src={c.ic!} size={24} />}
+                  {c.frame ? <Avatar frame={c.frame} size={28} /> : <Px src={c.ic!} size={c.key.startsWith('skin') ? 28 : 24} />}
                   {c.n && c.n !== '1' && <b>{c.n}</b>}
                 </li>
               ))}

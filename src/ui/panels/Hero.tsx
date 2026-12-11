@@ -115,7 +115,7 @@ function Equipment({ game, onItem }: { game: Game; onItem: (it: Item) => void })
           <div>
             <div class="eyebrow">Bohater</div>
             <div class="hh-name">
-              <button class="hh-av" onClick={() => game.openModal({ kind: 'look' })} aria-label="Wygląd: stroje, ramki i nick"><Avatar skin={s.look.skin} frame={s.look.frame} size={38} /></button>
+              <button class="hh-av" onClick={() => game.openModal({ kind: 'look' })} aria-label="Wygląd: peleryny, ramki i nick"><Avatar skin={s.look.skin} frame={s.look.frame} size={38} /></button>
               <div class="h"><Nick name={s.name} ns={s.look.nick} /></div>
             </div>
             <p class="sub">{smithTitle(s.smith.fame).n} · najdalej: {landDef(s.maxLand).n}</p>

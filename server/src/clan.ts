@@ -214,7 +214,7 @@ export function rpcClanInfo(ctx: nkruntime.Context, _logger: nkruntime.Logger, n
   const ids = list.map(u => u.user.userId);
   const power: Record<string, number> = {};
   for (const r of nk.leaderboardRecordsList('moc', ids, ids.length).ownerRecords || []) power[r.ownerId] = r.score;
-  // Wygląd członków (strój, ramka, styl nicku) z bohatera areny — zapisywany przy każdym zapisie gry.
+  // Wygląd członków (peleryna, ramka, styl nicku) z bohatera areny — zapisywany przy każdym zapisie gry.
   const look: Record<string, { sk?: string; fr?: string; ns?: string }> = {};
   for (const o of ids.length ? nk.storageRead(ids.map(id => ({ collection: 'arena', key: 'hero', userId: id }))) : []) look[o.userId] = o.value as { sk?: string; fr?: string; ns?: string };
   const people = list.map(u => ({

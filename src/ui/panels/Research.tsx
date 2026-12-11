@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { TECH, TECH_BRANCHES, TECH_IDS, TECH_QUEUE, TECH_UNLOCK_FORGE, type TechBranch } from '../../data';
-import { resUrl, techUrl } from '../../art/render';
+import { dungeonBgUrl, resUrl, techUrl } from '../../art/render';
 import { Costs, Px } from '../Px';
 import type { Game } from '../../engine/game';
 import {
@@ -152,8 +152,8 @@ export function ResearchPanel({ game }: { game: Game }) {
   return (
     <>
       <section class="card ak-desk">
-        <div class="row">
-          <div>
+        <div class="forge-banner ak-banner" style={{ '--bg': `url(${dungeonBgUrl('akademia')})` } as Record<string, string>}>
+          <div class="fb-txt">
             <div class="eyebrow">Nauka</div>
             <div class="h">Akademia Kowalska</div>
           </div>

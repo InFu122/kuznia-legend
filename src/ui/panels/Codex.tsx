@@ -471,7 +471,7 @@ function SmithCard({ game, save, onRanking }: { game: Game; save: SaveInfo; onRa
   return (
     <section class="card">
       <div class="smith-head">
-        <button class="avbtn" onClick={() => game.openModal({ kind: 'look' })} aria-label="Wygląd: stroje, ramki i nick"><Avatar skin={s.look.skin} frame={s.look.frame} size={52} /></button>
+        <button class="avbtn" onClick={() => game.openModal({ kind: 'look' })} aria-label="Wygląd: peleryny, ramki i nick"><Avatar skin={s.look.skin} frame={s.look.frame} size={52} /></button>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div class="eyebrow">Piętno Kowala</div>
           <div class="h">{t.n} <Nick name={s.name} ns={s.look.nick} /></div>

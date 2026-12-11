@@ -47,7 +47,7 @@ export interface Reward {
   seals?: number;
   coins?: number;                           // Monety klanowe
   gems?: number;                            // Klejnoty (z serwerem — tylko przez portfel serwera)
-  skins?: SkinId[];                         // stroje bohatera do odblokowania
+  skins?: SkinId[];                         // peleryny do odblokowania (pole jak dawne stroje)
   frames?: FrameId[];                       // ramki awatara do odblokowania
 }
 
@@ -183,7 +183,7 @@ export interface GameState {
   buffs: Partial<Record<BuffId, number>>;              // wzmocnienia z reklam: do kiedy działają (ms)
   pass: PassTrack | null;                              // Przepustka Kowala (z serwerem: kopia stanu serwera)
   event: EventTrack | null;                            // wydarzenie co 2 tygodnie (liczy gra)
-  look: { skin: SkinId; frame: FrameId; nick: NickId; skins: SkinId[]; frames: FrameId[]; nicks: NickId[] }; // wygląd: wybrany strój, ramka i styl nicku, zdobyte
+  look: { skin: SkinId; frame: FrameId; nick: NickId; skins: SkinId[]; frames: FrameId[]; nicks: NickId[] }; // wygląd: wybrana peleryna (skin), ramka i styl nicku, zdobyte
   boost: { lvl: number; ms: number };                  // przyspieszenie Klejnotami już wliczone do ulepszenia kuźni na poziom `lvl`
   runes: Partial<Record<SlotId, number>>;              // poziomy run slotów (0–30)
   codex: string[];                                     // Kolekcja Kowala: odkryte modele „rodzaj|ruda”

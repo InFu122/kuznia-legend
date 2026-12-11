@@ -2,9 +2,9 @@ import { dungScene, eventIcon, eventOf, eventReached } from '../engine/events';
 import { skinOr } from '../engine/cosmetics';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AD, AD_BUFFS, BUFF_IDS, ORES, SETS, SKILLS, SLOT_ORDER, TUTORIAL, type BuffId, actName, landDef, rRank } from '../data';
-import { companionUrl, dungeonBgUrl, elemUrl, foeSize, foeUrl, frameAt, heroUrl, itemUrl, landBgUrl, oreUrl, resUrl, setOreUrl, skillUrl } from '../art/render';
+import { companionUrl, dungeonBgUrl, elemUrl, foeSize, foeUrl, frameAt, heroSheetUrl, heroUrl, itemUrl, landBgUrl, oreUrl, resUrl, setOreUrl, skillUrl } from '../art/render';
 import { passLevel, passUnclaimed } from '../engine/shop';
-import { foeTemplate } from '../art/actors';
+import { foeTemplate, heroFrames } from '../art/actors';
 import { Px } from './Px';
 import { bossWaiting } from '../engine/combat';
 import type { Game } from '../engine/game';
@@ -38,9 +38,21 @@ function LootChip({ d }: { d: LootDrop }) {
 export const bestRarity = (eq: Record<string, Item | null>) => Object.values(eq).reduce((m, it) => (it && rRank(it.r) > rRank(m) ? it.r : m), -1);
 
 /** Bohater w pixel arcie, ubrany w to, co ma założone. `frame` 0/1 — klatka oddechu (pole walki podaje ją z zegara). */
-export function HeroSprite({ eq, flip = false, skin, frame = 0 }: { eq: Record<string, Item | null | { kind: string; ore: number }>; flip?: boolean; skin?: string; frame?: number }) {
-  return <img class={`sprite${flip ? ' flip' : ''}`} src={heroUrl(eq as Record<string, Item | null>, skinOr(skin), frame)} alt="" draggable={false} />;
+/**
+ * Bohater w ekwipunku i pelerynie. Z `frame` — klatka z zegara walki; bez niej peleryna powiewa sama (pasek klatek
+ * animowany w CSS), a bohater bez peleryny stoi w klatce 0.
+ */
+export function HeroSprite({ eq, flip = false, skin, frame }: { eq: Record<string, Item | null | { kind: string; ore: number }>; flip?: boolean; skin?: string; frame?: number }) {
+  const sk = skinOr(skin);
+  const g = eq as Record<string, Item | null>;
+  if (frame === undefined && heroFrames(sk) > 2) {
+    return <span class={`sprite csheet${flip ? ' flip' : ''}`} aria-hidden="true"><i style={{ backgroundImage: `url(${heroSheetUrl(g, sk)})` }} /></span>;
+  }
+  return <img class={`sprite${flip ? ' flip' : ''}`} src={heroUrl(g, sk, frame ?? 0)} alt="" draggable={false} />;
 }
+
+/** Klatka bohatera z zegara walki: peleryna powiewa co 170 ms (6 klatek), bez niej oddech co 520 ms. */
+export const heroFrameAt = (t: number, skin?: string) => (heroFrames(skinOr(skin)) > 2 ? Math.floor(t / 170) % heroFrames(skinOr(skin)) : frameAt(t, 520));
 
 /** Latający i unoszący się wrogowie machają skrzydłami szybciej niż reszta przestępuje z nogi na nogę. */
 const FAST = new Set(['ptak', 'feniks', 'harpia', 'gryf', 'gryf_boss', 'chochlik', 'wywerna']);
@@ -226,7 +238,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: {
         <div class={`actor hero${best >= 2 ? ' r' + best : ''}${hp <= 0 ? ' dead' : ''}`} ref={heroRef}>
           {/* Wierzchowiec stoi obok bohatera, z lewej (rusza się razem z nim), chowaniec u jego stóp skacze na wroga przy ataku. */}
           {mount && <span class="comp-mount" aria-hidden="true"><img class="px" src={companionUrl(mount, hp > 0 ? frameAt(tnow + 140, 600) : 0)} width={104} height={104} alt="" draggable={false} /></span>}
-          <HeroSprite eq={s.eq} skin={s.look.skin} frame={hp > 0 ? frameAt(tnow, 520) : 0} />
+          <HeroSprite eq={s.eq} skin={s.look.skin} frame={hp > 0 ? heroFrameAt(tnow, s.look.skin) : 0} />
           {pet && <div class="comp-pet" ref={petRef}><img class="px" src={companionUrl(pet, frameAt(tnow + 300, 420))} width={56} height={56} alt="" aria-hidden="true" draggable={false} /></div>}
         </div>
         {shown && (
