@@ -38,6 +38,7 @@ import { CompUpgrade, mountTraitText, petAwakenText, petTraitText } from './pane
 import { MissionsView } from './panels/Missions';
 import { AdOfferView, LookBuyView, ShopView, TechSlotView } from './panels/Shop';
 import { EGG_REVEAL_MS, EGG_STAGES, EggOpen, GATE_OPEN_MS, GateOpen } from './DrawAnim';
+import { RateView } from './RateView';
 import { Reforge } from './Reforge';
 import { RankingView } from './panels/Ranking';
 import { ArenaView } from './panels/Pvp';
@@ -345,6 +346,8 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
       return <ShopView game={game} initial={m.tab} close={close} />;
     case 'techSlot':
       return <TechSlotView game={game} close={close} />;
+    case 'rate':
+      return <RateView game={game} close={close} />;
     case 'lookBuy':
       return <LookBuyView game={game} wkey={m.key} close={close} />;
     case 'adOffer':

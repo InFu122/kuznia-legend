@@ -307,6 +307,7 @@ export type ModalData =
   | { kind: 'shop'; tab?: 'sklep' | 'wyglad' | 'przepustka' | 'klejnoty' }
   /** Zakup kolejnego miejsca w kolejce badań za Klejnoty. */
   | { kind: 'techSlot' }
+  | { kind: 'rate' }                                   // prośba o opinię w Google Play (ui/rate.ts)
   | { kind: 'lookBuy'; key: string }                   // potwierdzenie zakupu ramki albo stylu nicku i efekt zakupu
   | { kind: 'adOffer'; what: BuffId | 'gems' }
   | { kind: 'menu' }

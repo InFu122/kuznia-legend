@@ -41,6 +41,7 @@ import { initHistoryBack, initNative, notifyOn, notifyState } from './native';
 import { runBack } from './back';
 import { PowerSave } from './PowerSave';
 import { queueModal } from './modalQueue';
+import { rateDue } from './rate';
 import { forgeTodo, heroAny } from './todo';
 import { ArenaPanel } from './panels/Pvp';
 import { AdventureBanners } from './panels/Adventure';import { scrollToTop, setTabAutoScroll } from './tabScroll';
@@ -85,7 +86,11 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
       else if (e.t === 'sfx') play(e.k, e.r);
       else if (e.t === 'drop') play(e.rare ? 'dropRare' : 'drop');
     });
-    const id = setInterval(() => force(x => x + 1), 250);
+    const id = setInterval(() => {
+      // Prośba o opinię: po wejściu do kolejnego aktu, gdy żadne okno nie jest otwarte (zasady: ui/rate.ts).
+      if (!queue.current.length && rateDue(game.s.maxLand)) queue.current.push({ kind: 'rate' });
+      force(x => x + 1);
+    }, 250);
     const offPwa = onPwa(() => force(x => x + 1));
     const offStore = onStoreUpdate(() => force(x => x + 1));
     // Aplikacja na telefon: powiadomienia i „wstecz” (zamyka okno; okna z decyzją zostają, bez okna — gra chowa się).

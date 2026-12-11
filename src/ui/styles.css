@@ -2101,6 +2101,31 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .do-r{font:800 20px var(--f-display); transition:color .2s}
 .do-hint{color:var(--ash); font-size:12px}
 .draw.revealed .dec-ico{animation:doPop .55s cubic-bezier(.2,1.6,.4,1) both}
+/* prośba o opinię w Google Play */
+.rate{display:flex; flex-direction:column; gap:8px}
+.rate-art{position:relative; isolation:isolate; overflow:hidden; height:170px; margin:-2px 0 6px; border-radius:14px; border:1px solid var(--rivet); display:grid; place-items:end center}
+.rate-art::before{content:""; position:absolute; inset:0; z-index:-2; background-image:linear-gradient(0deg, rgba(14,10,7,.75), transparent 60%), var(--bg); background-size:cover; background-position:center 75%; image-rendering:pixelated}
+.rate-glow{position:absolute; z-index:-1; left:50%; bottom:-30px; width:220px; height:180px; margin-left:-110px; border-radius:50%; background:radial-gradient(circle, rgba(255,170,70,.45), transparent 65%); animation:buyGlow 1.8s ease-in-out infinite alternate}
+.rate-ember{position:absolute; bottom:-6px; left:calc(8% + var(--i) * 7.5%); width:4px; height:4px; background:#ffb04a; box-shadow:0 0 6px #ff8a2a; opacity:0; animation:lkMote 2.8s ease-in calc(var(--i) * 230ms) infinite}
+.rate-art.scroll{place-items:center}
+.ra-scroll{position:relative; width:184px; height:136px; margin-top:4px; animation:raFloat2 3s ease-in-out infinite}
+.ra-scroll > img:first-child{width:100%; height:100%; image-rendering:pixelated; filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
+@keyframes raFloat2{0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)}}
+.ra-line{position:absolute; left:36px; top:calc(40px + var(--i) * 16px); height:4px; width:0; background:#6a4a2a; animation:raLine 4.8s steps(16) infinite; animation-delay:calc(var(--i) * .9s)}
+.ra-line:nth-child(odd){--w:104px} .ra-line:nth-child(even){--w:88px}
+.ra-line:nth-of-type(4){--w:56px}
+@keyframes raLine{0%{width:0} 18%,92%{width:var(--w)} 100%{width:var(--w); opacity:0}}
+.ra-quill{position:absolute; width:56px; height:56px; image-rendering:pixelated; left:34px; top:-12px; transform-origin:0 100%; animation:raQuill 4.8s linear infinite; filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+@keyframes raQuill{
+  0%{transform:translate(0,0)} 3.6%{transform:translate(26px,-3px)} 7.2%{transform:translate(52px,0)} 10.8%{transform:translate(78px,-3px)} 16%{transform:translate(104px,0)}
+  18.75%{transform:translate(0,16px)} 22%{transform:translate(30px,13px)} 26%{transform:translate(60px,16px)} 34.75%{transform:translate(88px,16px)}
+  37.5%{transform:translate(0,32px)} 41%{transform:translate(34px,29px)} 45%{transform:translate(70px,32px)} 53.5%{transform:translate(104px,32px)}
+  56.25%{transform:translate(0,48px)} 62%{transform:translate(28px,45px)} 72%{transform:translate(56px,48px)}
+  80%{transform:translate(120px,0) rotate(-10deg)} 100%{transform:translate(0,0)}}
+.rate-ember.blue{background:#8ae8ff; box-shadow:0 0 6px #4ab8ff}
+.rate .h{font-size:24px}
+.rate-btns{display:flex; flex-direction:column; gap:8px; margin-top:4px}
+.rate-btns .btn{width:100%}
 /* jajo: ląduje, kołysze się, pęka (z pęknięć bije światło), rozpada się na pół, wyskakuje chowaniec */
 .hatch{position:relative; display:grid; place-items:center; width:220px; height:200px}
 .eggo .do-glow{opacity:.35; transition:opacity .3s} .eggo.st2 .do-glow{opacity:.6} .eggo.st3 .do-glow{opacity:.8} .eggo.st4 .do-glow, .eggo.st5 .do-glow{opacity:1}

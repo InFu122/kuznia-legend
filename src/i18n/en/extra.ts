@@ -417,4 +417,7 @@ export const extra: Dict = {
   'Jajo': 'Egg',
   'się wykluło!': 'has hatched!',
   'Coś puka w skorupkę. Odbierz, żeby zobaczyć, kto się wykluł.': 'Something is knocking on the shell. Collect it to see who hatched.',
+  'Podziel się opinią': 'Share your feedback',
+  'Twoja opinia w Google Play pomaga rozwijać Kuźnię Legend i trafić do nowych graczy. Napisz, co ci się podoba, a co warto poprawić. Czytamy każdą opinię.': 'Your review on Google Play helps Legend Forge grow and reach new players. Tell us what you like and what could be better. We read every review.',
+  'Oceń w Google Play': 'Rate on Google Play',
 };
