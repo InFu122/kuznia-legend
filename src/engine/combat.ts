@@ -1,4 +1,4 @@
-import { ABYSS_FROM, B, DEF_MAX, DIVINE_ORE, LANDS, MOUNTS_UNLOCK_LAND, ORES, PETS_UNLOCK_LAND, SETS, SKILLS, SKILLS_UNLOCK_G, isAbyss, isRareOre, oreShares, setOfLand, skillValue, landDef } from '../data';
+import { ABYSS_FROM, B, DEF_MAX, DIVINE_ORE, LANDS, MOUNTS_UNLOCK_LAND, ORES, PETS_UNLOCK_LAND, SETS, SKILLS, SKILLS_UNLOCK_G, TUTORIAL, isAbyss, isRareOre, oreShares, setOfLand, skillValue, landDef } from '../data';
 import { shortNum } from './num';
 import { buffMult } from './shop';
 import { toast, type Ctx } from './context';
@@ -273,7 +273,7 @@ function onEnemyDown(ctx: Ctx, e: Enemy): void {
   s.bestG = Math.max(s.bestG, curG(s));
   if (before < SKILLS_UNLOCK_G && s.bestG >= SKILLS_UNLOCK_G) {
     s.scrolls += B.SCROLLS_START;
-    toast(ctx, `Odblokowano umiejętności: masz ${B.SCROLLS_START} Zwoje zaklęć (zakładka Bohater)`, 'good');
+    if (s.tut >= TUTORIAL.length) toast(ctx, `Odblokowano umiejętności: masz ${B.SCROLLS_START} Zwoje zaklęć (zakładka Bohater)`, 'good');
   }
   b.enemy = null;
   b.pause = 320;
@@ -371,6 +371,7 @@ function onHeroDown(ctx: Ctx, e: Enemy): void {
   if (e.boss) {
     toast(ctx, `${e.name} był za silny. Wzmocnij ekwipunek i spróbuj ponownie.`, 'bad');
     ctx.emit({ t: 'sfx', k: 'lose' });
+    b.bossLost = s.cur.land;
     if (s.cleared[s.cur.land]) { s.cur.stage = 1; s.cur.wave = 1; }
   } else {
     s.cur.wave = 1;

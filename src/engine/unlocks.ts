@@ -1,5 +1,5 @@
 // Odblokowywanie funkcji (FEATURES): czy funkcja jest już dostępna, co trzeba zrobić i ogłoszenie nowej funkcji.
-import { FEATURES, FEATURE_IDS, landDef, type FeatureId } from '../data';
+import { FEATURES, FEATURE_IDS, TUTORIAL, landDef, type FeatureId } from '../data';
 import type { Ctx } from './context';
 import type { GameState } from './types';
 
@@ -45,10 +45,17 @@ export function checkUnlocks(ctx: Ctx): FeatureId[] {
   s.unl.push(...fresh);
   for (const id of fresh) if (!s.unlNew.includes(id)) s.unlNew.push(id);
   ctx.dirty = true;
+  // W samouczku bez ogłoszeń: okna i ich wskazówki wchodziły w środek kroków i odciągały gracza w inne miejsca.
+  // Funkcja ma znaczek „nowe”, a całą listę pokazuje okno na koniec samouczka (tutDone).
+  if (s.tut < TUTORIAL.length) return fresh;
   ctx.emit({ t: 'modal', m: { kind: 'unlocked', ids: fresh } });
   ctx.emit({ t: 'sfx', k: 'claim' });
   return fresh;
 }
+
+/** Funkcje odblokowane w czasie samouczka (do okna na jego koniec): bez tych, których uczy sam samouczek. */
+export const tutUnlocks = (s: GameState, net: boolean): FeatureId[] =>
+  featuresFor(net).filter(id => id !== 'bohater' && id !== 'umiejetnosci' && isUnlocked(s, id));
 
 /** Gracz zobaczył nową funkcję (otworzył zakładkę) — znika znaczek „nowe”. */
 export function seenFeature(s: GameState, ids: FeatureId[]): boolean {

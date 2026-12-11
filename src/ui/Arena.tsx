@@ -7,6 +7,7 @@ import { passLevel, passUnclaimed } from '../engine/shop';
 import { foeTemplate, heroFrames } from '../art/actors';
 import { Px } from './Px';
 import { bossWaiting } from '../engine/combat';
+import { heroWaits } from '../engine/tutorial';
 import type { Game } from '../engine/game';
 import type { Enemy, Item, LootDrop } from '../engine/types';
 import { buffIcon } from './buffs';
@@ -196,6 +197,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: {
   const waiting = bossWaiting(game.ctx);
   const st = game.stats;
   const hp = Math.max(0, b.heroHp);
+  const idle = heroWaits(s); // samouczek: bohater czeka na pierwszą broń i jeszcze nie walczy
   const label = dung ? runLabel(dung) : e?.boss ? 'Boss' : waiting ? 'Boss czeka' : `Fala ${s.cur.wave}/5`;
 
   const bg = dung ? dungeonBgUrl(dungScene(dung.id, game.ctx.now())) : landBgUrl(s.cur.land);
@@ -234,11 +236,12 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: {
         </div>
       )}
       <div class={`stage${e?.boss ? ' boss' : ''}${side ? ' has-side' : ''}${mount ? ' with-mount' : ''}${pet ? ' with-pet' : ''}`}>
-        <div class={`st-tag${e?.boss ? ' boss' : ''}`}>{label}</div>
+        {!idle && <div class={`st-tag${e?.boss ? ' boss' : ''}`}>{label}</div>}
         <div class={`actor hero${best >= 2 ? ' r' + best : ''}${hp <= 0 ? ' dead' : ''}`} ref={heroRef}>
           {/* Wierzchowiec stoi obok bohatera, z lewej (rusza się razem z nim), chowaniec u jego stóp skacze na wroga przy ataku. */}
           {mount && <span class="comp-mount" aria-hidden="true"><img class="px" src={companionUrl(mount, hp > 0 ? frameAt(tnow + 140, 600) : 0)} width={104} height={104} alt="" draggable={false} /></span>}
           <HeroSprite eq={s.eq} skin={s.look.skin} frame={hp > 0 ? heroFrameAt(tnow, s.look.skin) : 0} />
+          {idle && <span class="hero-say" role="status">Potrzebuję broni!</span>}
           {pet && <div class="comp-pet" ref={petRef}><img class="px" src={companionUrl(pet, frameAt(tnow + 300, 420))} width={56} height={56} alt="" aria-hidden="true" draggable={false} /></div>}
         </div>
         {shown && (

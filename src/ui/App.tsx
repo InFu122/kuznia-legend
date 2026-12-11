@@ -253,13 +253,14 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     const gear = gearHint(s);
     const waiting = step.id === 'boss1' && bossWaiting(game.ctx);
     if (tab !== step.tab) {
-      if (tab !== featTab) {
-        mark = { key: `${step.id}:tab`, target: reachTarget(step.tab), title: step.t, text: reachText(step.tab) };
-        navHint = true;
-      }
-    } else if (gear && !waiting) {
-      // Zamiast czekać na bohatera: kuj dalej, póki są puste miejsca i ruda.
-      mark = { key: `${step.id}:gear`, target: '.dock-go', title: 'Wypełnij ekwipunek',
+      // Poza zakładką kroku zawsze droga z powrotem (gracz nie może zostać bez wskazówki).
+      mark = { key: `${step.id}:tab`, target: reachTarget(step.tab), title: step.t, text: reachText(step.tab) };
+      navHint = true;
+    } else if (gear && (!waiting || game.b.bossLost === s.cur.land)) {
+      // Zamiast czekać na bohatera: kuj dalej, póki są puste miejsca i ruda. Po przegranej z bossem też najpierw to,
+      // zamiast od razu wskazywać „Wyzwij” (gracz przegrywałby w kółko z połową ekwipunku).
+      const lost = waiting && game.b.bossLost === s.cur.land;
+      mark = { key: `${step.id}:gear`, target: '.dock-go', title: lost ? 'Wzmocnij się przed bossem' : 'Wypełnij ekwipunek',
         text: `Bohater nosi ${gear.worn}/8 przedmiotów, a masz ${fmt(gear.ore)} × ${ORES[s.oreSel].n}. Kuj dalej, każdy nowy przedmiot to więcej Mocy na bossa.` };
     } else if (step.id === 'boss1') {
       // Przycisk bossa jest dopiero na 10. etapie — wcześniej tylko obwódka paska etapów, bez dłoni.
@@ -311,7 +312,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
           </button>
           <div class="hud-chip moc" title="Moc bohatera"><Px src={resUrl('moc')} size={20} /><b>{fmtShort(game.stats.power)}</b></div>
         </header>
-        <GoalStrip game={game} step={step} onShow={showStep} onMissions={t => headBtn('zadania', () => open({ kind: 'missions', tab: t }))()} />
+        <GoalStrip game={game} step={step} hint={!coachOn} onShow={showStep} onMissions={t => headBtn('zadania', () => open({ kind: 'missions', tab: t }))()} />
         <Arena game={game} onTab={t => goTab(t, true)} onInfo={land => open({ kind: 'landinfo', land })} onAd={what => open({ kind: 'adOffer', what })} onPass={() => open({ kind: 'shop', tab: 'przepustka' })} onEvent={() => open({ kind: 'event' })} onOffer={id => open({ kind: 'offer', id, top: true })} />
         <main class="panel" ref={panelRef}>
           {nav === 'przygoda' && <AdventureBanners game={game} onEvent={() => open({ kind: 'event' })} onPass={() => open({ kind: 'shop', tab: 'przepustka' })} />}

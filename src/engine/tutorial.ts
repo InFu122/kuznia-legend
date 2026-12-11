@@ -1,6 +1,6 @@
 // Samouczek: łańcuch kroków z pierwszych 15 minut gry. Każdy krok sprawdza stan gry i daje małą nagrodę.
 import { SLOT_ORDER, TUTORIAL, type TutStep } from '../data';
-import { toast, type Ctx } from './context';
+import type { Ctx } from './context';
 import { grant } from './reward';
 import { speedupFree } from './shop';
 import type { GameState, Reward } from './types';
@@ -38,7 +38,7 @@ export const TUT_REWARDS: Record<string, Reward> = {
 export const tutStep = (s: GameState) => (s.tut < TUTORIAL.length ? TUTORIAL[s.tut] : null);
 
 /** Tekst podpowiedzi przy darmowym przyspieszeniu (krok „Ulepsz kuźnię” w trakcie ulepszenia). */
-export const FREE_SPEEDUP_TIP = 'Ulepszenia kuźni i badania możesz dokończyć od razu za Klejnoty. Pierwsze przyspieszenie masz za darmo.';
+export const FREE_SPEEDUP_TIP = 'Ulepszenie możesz dokończyć od razu. Pierwsze przyspieszenie masz za darmo, potem kosztuje Klejnoty.';
 
 /**
  * Krok samouczka tak, jak go widać teraz: „Ulepsz kuźnię” w trakcie ulepszenia wskazuje darmowe przyspieszenie,
@@ -51,24 +51,28 @@ export function tutView(s: GameState, step: TutStep): TutStep {
     : { ...step, d: 'Kuźnia się ulepsza, w tym czasie możesz dalej kuć.', target: '.forgeup .fu-run', act: 'look' };
 }
 
+/**
+ * Na starcie samouczka bohater czeka w kuźni na pierwszą broń: nie walczy, więc nie ginie, zanim gracz cokolwiek wykuje.
+ * Walka rusza po założeniu broni (krok „Załóż broń”).
+ */
+export const heroWaits = (s: GameState) => s.tut < TUTORIAL.length && !s.eq.bron;
+
 /** Przesuwa samouczek o wykonane kroki. Zwraca true, gdy coś się zmieniło. */
 export function tutTick(ctx: Ctx): boolean {
   const s = ctx.s;
-  const done: string[] = [];
-  let gotGems = 0;
+  let done = 0;
   while (s.tut < TUTORIAL.length && stepDone(s, TUTORIAL[s.tut].id)) {
-    const step = TUTORIAL[s.tut];
-    grant(ctx, TUT_REWARDS[step.id] ?? {});
-    gotGems += TUT_REWARDS[step.id]?.gems ?? 0;
+    // Pierwszy loch kończy się po wyjściu z niego: okno końca samouczka nie zasłania walki w lochu.
+    if (TUTORIAL[s.tut].id === 'dung1' && ctx.b.mode === 'dung') break;
+    grant(ctx, TUT_REWARDS[TUTORIAL[s.tut].id] ?? {});
     s.tut++;
-    done.push(step.t);
+    done++;
   }
-  if (!done.length) return false;
+  if (!done) return false;
+  // Wykonany krok i nagrodę pokazuje karta Ścieżki kowala nad areną (bez komunikatów, które zasłaniały ekran),
+  // a koniec samouczka okno z podsumowaniem: nagroda i wszystko, co odblokowało się po drodze.
   ctx.emit({ t: 'sfx', k: 'claim' });
-  // Kilka kroków naraz (np. bohater sam doszedł do 5. etapu) — jeden komunikat zamiast stosu.
-  const list = done.length > 1 ? `${done.slice(0, -1).join(', ')} i ${done[done.length - 1]}` : done[0];
-  toast(ctx, s.tut >= TUTORIAL.length ? `Zrobione: ${list}. Samouczek ukończony! Codzienne zadania są w Menu → Zadania.`
-    : gotGems ? `Zrobione: ${list}. +${gotGems} Klejnotów!` : `Zrobione: ${list}`, 'good');
+  if (s.tut >= TUTORIAL.length) ctx.emit({ t: 'modal', m: { kind: 'tutDone' } });
   ctx.dirty = true;
   return true;
 }

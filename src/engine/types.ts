@@ -235,6 +235,8 @@ export interface Battle {
   fx: Fx;
   /** Kraina, w której bohater padł na 1. etapie (nie ma gdzie się cofnąć) — ekran walki proponuje łatwiejszą krainę. */
   stuck?: number;
+  /** Kraina, której boss właśnie pokonał bohatera (samouczek: najpierw wzmocnij ekwipunek, potem znowu wyzwij). */
+  bossLost?: number;
 }
 
 export interface Stats {
@@ -278,6 +280,8 @@ export interface OfflineReport {
 
 export type ModalData =
   | { kind: 'intro' }
+  /** Koniec samouczka: nagroda i lista funkcji odblokowanych po drodze. */
+  | { kind: 'tutDone' }
   | { kind: 'unlocked'; ids: FeatureId[] }
   | { kind: 'locked'; id: FeatureId }
   | { kind: 'boss'; land: number; gold: number; n: number; books: number; uniq: number; extra: Reward }

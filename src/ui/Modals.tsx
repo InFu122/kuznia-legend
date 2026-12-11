@@ -13,8 +13,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
 import { toast } from '../engine/context';
 import { canOpenNotifySettings, enableNotify, notifyState, onComeBack, openNotifySettings, type NotifyState } from './native';
-import { unlockProgress, unlockWhen } from '../engine/unlocks';
-import { tutStep } from '../engine/tutorial';
+import { tutUnlocks, unlockProgress, unlockWhen } from '../engine/unlocks';
+import { TUT_REWARDS, tutStep } from '../engine/tutorial';
 import { DEFAULT_NAME, NAME_MAX, nickFormatProblem, suggestNick, tidyName } from '../engine/nick';
 import { ServerError, getLink } from '../save/server';
 import { onBack } from './back';
@@ -159,6 +159,32 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
     }
     case 'intro':
       return <IntroView game={game} close={close} />;
+    case 'tutDone': {
+      // Koniec Ścieżki kowala: chwila radości (nagroda) i wszystko, co odblokowało się po drodze, w jednym miejscu.
+      const ids = tutUnlocks(s, game.net);
+      const zad = ids.includes('zadania');
+      return (
+        <>
+          <div class="tut-done-burst" aria-hidden="true"><span class="tdb-ring" /><Px src={resUrl('puchar')} size={56} /></div>
+          <div class="eyebrow">Ścieżka kowala ukończona</div>
+          <div class="h">Jesteś kowalem!</div>
+          <p class="sub">Znasz już pętlę gry: walka daje rudę, z rudy kujesz ekwipunek, a złoto ulepsza kuźnię. Dalej grasz po swojemu.</p>
+          <RewardTiles r={TUT_REWARDS.dung1} />
+          {ids.length > 0 && (
+            <>
+              <div class="eyebrow tdb-sub">Odblokowane po drodze</div>
+              <ul class="unl-list">
+                {ids.map(id => <li key={id}><Px src={featureIcon(id)} size={28} /><div><b>{FEATURES[id].n}</b><p>{FEATURES[id].d}</p></div></li>)}
+              </ul>
+            </>
+          )}
+          <div class="result-actions">
+            <button class="btn primary" onClick={() => { close(); if (zad) onFeature?.('zadania'); }}>{zad ? 'Pokaż: Zadania' : 'Do dzieła'}</button>
+            {zad && <button class="btn" onClick={close}>Później</button>}
+          </div>
+        </>
+      );
+    }
     case 'boss': {
       const L = landDef(m.land);
       const next = landDef(m.land + 1);
@@ -899,11 +925,14 @@ function IntroView({ game, close }: { game: Game; close: () => void }) {
     <>
       <div class="eyebrow">Spalona Wioska</div>
       <div class="h">Kuźnia Legend</div>
-      <p class="sub">Z kuźni zostały zgliszcza. Stary mistrz wciska ci w dłonie swój młot i worek rudy: „Teraz ty jesteś kowalem. Bohater wyrusza o świcie, nie pozwól mu iść z gołymi rękami”.</p>
-      <ul class="list">
-        <li>Bohater walczy sam. Ty przetapiasz rudy, które wypadają z wrogów, na coraz lepszy ekwipunek.</li>
-        <li>Na początku masz kuźnię i walkę, reszta odblokowuje się po kolei.</li>
-      </ul>
+      <p class="sub">Z kuźni zostały zgliszcza. Stary mistrz daje ci młot i worek rudy: „Teraz ty jesteś kowalem. Nie puść bohatera z gołymi rękami”.</p>
+      {/* Pętla gry na obrazkach: tego uczy cały samouczek. */}
+      <ol class="intro-loop" aria-label="Pętla gry: bohater walczy, wrogowie zostawiają rudę, z rudy kujesz ekwipunek, a lepszy ekwipunek to silniejszy bohater">
+        <li><Px src={resUrl('moc')} size={30} /><span>Bohater walczy</span></li>
+        <li><Px src={oreUrl(1)} size={30} /><span>Wrogowie zostawiają rudę</span></li>
+        <li><Px src={resUrl('kowadlo')} size={30} /><span>Ty kujesz ekwipunek</span></li>
+        <li><Px src={itemUrl('bron', 1, 2)} size={30} /><span>Bohater jest silniejszy</span></li>
+      </ol>
       <form class="field intro-name" onSubmit={go}>
         <label for="intro-nick">Jak się nazywasz, kowalu?</label>
         <div class="chat-in">

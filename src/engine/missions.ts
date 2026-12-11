@@ -1,10 +1,11 @@
 // Misje dzienne i tygodniowe oraz kalendarz logowania.
-import { DAILY_BOOKS, DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, LOGIN_GOLD_WAVES, LOGIN_WEEK_GEMS, MISSION_GOLD_WAVES, MISSIONS, SETS, SET_FORGE_LVL, SET_IDS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
+import { DAILY_BOOKS, DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, LOGIN_GOLD_WAVES, LOGIN_WEEK_GEMS, MISSION_GOLD_WAVES, MISSIONS, SETS, SET_FORGE_LVL, SET_IDS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
 import { drawSkill, petsUnlocked, skillsUnlocked } from './companions';
 import { toast, type Ctx } from './context';
 import { goldWaveOf, todayStr } from './formulas';
 import { grant } from './reward';
 import { shuffle } from './rng';
+import { isUnlocked } from './unlocks';
 import { bestOre } from './shop';
 import { techBlock } from './tech';
 import type { GameState, Mission, MissionKind, Reward, SetId, SkillId } from './types';
@@ -66,7 +67,8 @@ export function track(ctx: Ctx, kind: MissionKind, n = 1): void {
   for (const m of [...ctx.s.missions.daily, ...ctx.s.missions.weekly]) {
     if (m.kind !== kind || m.n >= m.goal) continue;
     m.n = Math.min(m.goal, m.n + n);
-    if (m.n >= m.goal) toast(ctx, `Misja wykonana: ${missionText(m.kind, m.goal)}. Odbierz nagrodę w Zadaniach`, 'good');
+    // Komunikat dopiero, gdy Zadania są otwarte i po samouczku (wcześniej odsyłał do zamkniętej funkcji).
+    if (m.n >= m.goal && ctx.s.tut >= TUTORIAL.length && isUnlocked(ctx.s, 'zadania')) toast(ctx, `Misja wykonana: ${missionText(m.kind, m.goal)}. Odbierz nagrodę w Zadaniach`, 'good');
   }
 }
 

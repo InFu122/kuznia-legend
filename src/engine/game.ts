@@ -6,7 +6,7 @@ import { toast, type Ctx } from './context';
 import { dungContinue, dungEnd, dungKeys, dungTick, dungTier, dungUnlocked, labChoose, startDungeon } from './dungeon';
 import { claimHatch, equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
 import { canClaimLogin, claimChest, claimLogin, claimMission, claimWeekChest, claimable, ensureMissions } from './missions';
-import { tutTick } from './tutorial';
+import { heroWaits, tutTick } from './tutorial';
 import { autoHandle, autoTarget, autoTargets, canSmelt, equip, refine, sell, smelt, startUpgrade, tickForge, upgradeCost, upgradeTime, refineTo } from './forge';
 import { itemName, type AwStat } from './formulas';
 import { setAwakening } from './legend';
@@ -114,7 +114,7 @@ export class Game {
       if (ctx.b.autoT <= 0) { ctx.b.autoT = this.autoInterval(); this.autoStep(); }
     }
     if (ctx.b.mode === 'dung') dungTick(ctx, ms);
-    stepCombat(ctx, ms);
+    if (!heroWaits(ctx.s)) stepCombat(ctx, ms); // samouczek: bohater czeka na pierwszą broń
     this.shopTick(realMs);
   }
 

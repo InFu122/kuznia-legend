@@ -1,12 +1,15 @@
 // Pasek „Cel” nad areną (samouczek, a potem najbliższe zadanie) i wyskakujący czat nad dolnym paskiem.
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { TUTORIAL, missionText, type TutStep } from '../data';
 import type { Game } from '../engine/game';
-import type { Mission } from '../engine/types';
+import { TUT_REWARDS } from '../engine/tutorial';
+import type { GameState, Mission } from '../engine/types';
 import { getChat, type ChatMsg } from '../save/chat';
 import { resUrl } from '../art/render';
 import { Px } from './Px';
 import { TabIcon } from './icons';
 import { fmt } from './format';
+import { RewardIcons } from './RewardIcons';
 
 /** Zadanie do pokazania: niedokończone, najbliżej celu (najpierw dzienne). */
 function pickMission(ms: Mission[]): Mission | null {
@@ -19,25 +22,64 @@ function pickMission(ms: Mission[]): Mission | null {
   return best;
 }
 
-export function GoalStrip({ game, step, onShow, onMissions }: {
-  game: Game; step: TutStep | null; onShow: () => void; onMissions: (tab?: 'login') => void;
+/** Ikona kroku na karcie Ścieżki kowala. */
+const STEP_ICON: Record<string, string> = {
+  smelt1: 'kowadlo', equip1: 'moc', smelt3: 'kowadlo', upgrade: 'iskra', stage5: 'swieca', skill: 'zwoj', boss1: 'puchar', dung1: 'klucz',
+};
+/** Jak długo karta pokazuje „Zrobione” z nagrodą po wykonanym kroku (ms). */
+const DONE_MS = 2200;
+
+/**
+ * Karta Ścieżki kowala (samouczek): pasek kroków, bieżący krok i jego nagroda. Polecenie jest w dymku przy przycisku,
+ * więc karta powtarza je tylko wtedy, gdy dymka nie widać (ukryty albo zasłonięty oknem). Po wykonanym kroku karta
+ * na chwilę pokazuje „Zrobione” i zdobytą nagrodę (zamiast komunikatu u góry ekranu).
+ */
+function TutCard({ s, step, hint, onShow }: { s: GameState; step: TutStep; hint: boolean; onShow: () => void }) {
+  const prev = useRef(s.tut);
+  const [done, setDone] = useState<{ from: number; to: number } | null>(null);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = s.tut;
+    if (s.tut <= from) return;
+    setDone({ from, to: s.tut });
+    const id = setTimeout(() => setDone(null), DONE_MS);
+    return () => clearTimeout(id);
+  }, [s.tut]);
+  const n = TUTORIAL.length;
+  const got = done ? TUTORIAL.slice(done.from, done.to) : [];
+  return (
+    <button class={`goal tutq${done ? ' done' : ''}`} onClick={onShow}
+      aria-label={`Ścieżka kowala, krok ${s.tut + 1} z ${n}: ${step.t}. ${step.d} Pokaż, gdzie nacisnąć`}>
+      <span class="tq-top">
+        <small>Ścieżka kowala</small>
+        <span class="tq-seg" aria-hidden="true">
+          {TUTORIAL.map((_, i) => <i key={i} class={i < s.tut ? (done && i >= done.from ? 'ok new' : 'ok') : i === s.tut ? 'now' : ''} />)}
+        </span>
+        <small class="tq-n">{s.tut + 1}/{n}</small>
+      </span>
+      {done ? (
+        <span class="tq-row" key={`d${done.to}`}>
+          <span class="tq-check" aria-hidden="true">✓</span>
+          <span class="tq-main"><small>Zrobione</small><b>{got.map(g => g.t).join(' · ')}</b></span>
+          <span class="tq-rew got">{got.map(g => <RewardIcons key={g.id} r={TUT_REWARDS[g.id] ?? {}} size={16} />)}</span>
+        </span>
+      ) : (
+        <span class="tq-row" key={`s${s.tut}`}>
+          <span class="tq-ic"><Px src={resUrl(STEP_ICON[step.id] ?? 'swieca')} size={26} /></span>
+          <span class="tq-main"><b>{step.t}</b>{hint && <span class="tq-d">{step.d}</span>}</span>
+          <span class="tq-rew"><small>Nagroda</small><RewardIcons r={TUT_REWARDS[step.id] ?? {}} size={16} /></span>
+        </span>
+      )}
+      {!done && hint && <span class="tq-go">Pokaż</span>}
+    </button>
+  );
+}
+
+export function GoalStrip({ game, step, hint, onShow, onMissions }: {
+  game: Game; step: TutStep | null; hint: boolean; onShow: () => void; onMissions: (tab?: 'login') => void;
 }) {
   const s = game.s;
-  if (step) {
-    const done = s.tut / TUTORIAL.length;
-    return (
-      <button class="goal tut" onClick={onShow} aria-label={`Samouczek: ${step.t}. ${step.d} Pokaż, gdzie nacisnąć`}>
-        <Px src={resUrl('swieca')} size={26} />
-        <span class="goal-main">
-          <small>Samouczek {s.tut + 1}/{TUTORIAL.length}</small>
-          <b>{step.t}</b>
-          <span class="goal-d">{step.d}</span>
-          <span class="goal-bar"><i style={{ width: done * 100 + '%' }} /></span>
-        </span>
-        <span class="goal-go">Pokaż</span>
-      </button>
-    );
-  }
+  if (step) return <TutCard s={s} step={step} hint={hint} onShow={onShow} />;
   if (!game.unlocked('zadania')) return null;
   const n = game.claimable();
   if (n > 0 || game.canClaimLogin()) {

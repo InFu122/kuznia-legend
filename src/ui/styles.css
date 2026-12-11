@@ -1477,6 +1477,52 @@ span.csheet > i{position:absolute; inset:0; background-repeat:no-repeat; backgro
 .goal{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:9px 12px; border-radius:14px; cursor:pointer; color:var(--frost);
   background:linear-gradient(90deg, rgba(231,190,98,.10), transparent 70%), var(--plate); border:1px solid var(--rivet); border-left:3px solid var(--straw)}
 .goal.tut{border-color:var(--straw); border-left-width:3px}
+.goal.tutq{flex-direction:column; align-items:stretch; gap:6px; padding:8px 12px 10px; border-left-width:1px; border-color:color-mix(in srgb, var(--straw) 55%, var(--rivet));
+  background:linear-gradient(180deg, rgba(231,190,98,.12), transparent 80%), var(--plate); position:relative; overflow:hidden}
+.tq-top{display:flex; align-items:center; gap:8px}
+.tq-top small{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--straw); font-weight:700; flex:none}
+.tq-top .tq-n{color:var(--ash); letter-spacing:.04em; font-variant-numeric:tabular-nums}
+.tq-seg{flex:1; display:flex; gap:3px}
+.tq-seg i{flex:1; height:6px; border-radius:3px; background:#3a2f25}
+.tq-seg i.ok{background:var(--straw)}
+.tq-seg i.ok.new{animation:tqFill .7s ease-out}
+.tq-seg i.now{background:#3a2f25; box-shadow:inset 0 0 0 1.5px var(--straw); animation:tqNow 1.4s ease-in-out infinite}
+@keyframes tqFill{0%{transform:scaleY(1); background:#fff6d8; box-shadow:0 0 10px #ffd877}60%{transform:scaleY(1.7)}100%{transform:scaleY(1)}}
+@keyframes tqNow{50%{box-shadow:inset 0 0 0 1.5px var(--straw), 0 0 6px rgba(231,190,98,.6)}}
+.tq-row{display:flex; align-items:center; gap:10px; animation:tqIn .35s ease-out}
+@keyframes tqIn{from{opacity:0; transform:translateY(6px)}}
+.tq-ic{flex:none; width:38px; height:38px; display:grid; place-items:center; border-radius:10px; background:#2a2119; box-shadow:inset 0 0 0 1px var(--rivet)}
+.tq-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.tq-main b{font-size:15.5px; line-height:1.2}
+.tq-main small{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--good); font-weight:700}
+.tq-d{font-size:13px; color:#d9cbb8; line-height:1.3; margin-top:2px}
+.tq-rew{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-size:13px; font-weight:700}
+.tq-rew small{font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ash); font-weight:600}
+.tq-rew.got{flex-direction:row; gap:6px; color:var(--good); animation:tqPop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tqPop{from{transform:scale(.4); opacity:0}}
+.tq-check{flex:none; width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:var(--good); color:#0d2412; font-weight:900; font-size:20px;
+  animation:tqPop .5s cubic-bezier(.2,1.6,.4,1)}
+.goal.tutq.done{border-color:color-mix(in srgb, var(--good) 60%, var(--rivet)); background:linear-gradient(180deg, rgba(109,197,123,.16), transparent 85%), var(--plate)}
+.goal.tutq.done::after{content:''; position:absolute; inset:0; background:linear-gradient(100deg, transparent 30%, rgba(255,246,216,.22) 50%, transparent 70%); animation:tqShine 1s ease-out forwards; pointer-events:none}
+@keyframes tqShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.tq-go{align-self:flex-end; padding:5px 12px; border-radius:9px; background:var(--straw); color:var(--straw-ink); font-weight:700; font-size:12.5px; margin-top:-2px}
+/* Samouczek: bohater czeka w kuźni na pierwszą broń */
+.hero-say{position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-30%); white-space:nowrap; padding:6px 10px; border-radius:12px; background:#fff4e0; color:#2a1a0e;
+  font-weight:700; font-size:13px; box-shadow:0 2px 0 #2a1a0e, 0 0 0 2px #2a1a0e; animation:saybob 1.6s ease-in-out infinite; z-index:3}
+.hero-say::after{content:''; position:absolute; left:26%; top:100%; border:7px solid transparent; border-top-color:#fff4e0; filter:drop-shadow(0 2px 0 #2a1a0e)}
+@keyframes saybob{50%{transform:translateX(-30%) translateY(-3px)}}
+/* Koniec samouczka */
+.tut-done-burst{position:relative; display:grid; place-items:center; height:92px; margin-bottom:4px}
+.tdb-ring{position:absolute; width:86px; height:86px; border-radius:50%; background:radial-gradient(circle, rgba(255,216,119,.55), rgba(231,190,98,.12) 55%, transparent 70%); animation:tdbPulse 1.8s ease-in-out infinite}
+@keyframes tdbPulse{50%{transform:scale(1.15); opacity:.75}}
+.tut-done-burst .px{position:relative; animation:tqPop .7s cubic-bezier(.2,1.6,.4,1)}
+.tdb-sub{margin-top:12px}
+/* Wstęp: pętla gry na obrazkach */
+.intro-loop{list-style:none; margin:12px 0 4px; padding:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; counter-reset:none}
+.intro-loop li{position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center; font-size:11.5px; line-height:1.2; color:#d9cbb8;
+  padding:8px 4px; border-radius:10px; background:#2a2119; box-shadow:inset 0 0 0 1px var(--rivet)}
+.intro-loop li:not(:last-child)::after{content:'›'; position:absolute; right:-8px; top:18px; color:var(--straw); font-weight:900; font-size:16px; z-index:1}
+.intro-loop li:last-child{box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--straw) 60%, var(--rivet))}
 .goal.ready{border-left-color:var(--good); background:linear-gradient(90deg, rgba(109,197,123,.14), transparent 70%), var(--plate)}
 .goal .px{flex:none}
 .goal-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}

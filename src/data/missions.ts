@@ -70,16 +70,19 @@ export interface TutStep {
   act?: 'tap' | 'look';       // „look” — bez dłoni i przyciemnienia (czekanie na postęp)
 }
 
-/** Pierwsze 15 minut według dokumentu projektowego: wytop, walka, ulepszenie kuźni, umiejętność, boss. */
+/**
+ * Pierwsze 15 minut: pętla gry po kolei (wytop → ekwipunek → walka i ruda → ulepszenie kuźni), potem umiejętność, boss i loch.
+ * Jeden krok to jedna czynność; tekst w dymku krótki (gracze nie czytają długich), resztę mówi sama gra.
+ */
 export const TUTORIAL: TutStep[] = [
-  { id: 'smelt1', t: 'Pierwszy wytop', d: 'Przetop Żelazo od starego mistrza. Pierwszy wytop to zawsze broń.', tab: 'kuznia', target: '.btn-forge' },
-  { id: 'equip1', t: 'Załóż broń', d: 'Porównaj Moc i załóż nowy przedmiot, bohater od razu zacznie bić mocniej.', tab: 'kuznia', target: ['.result-actions .btn', '.dock-go.decide'] },
-  { id: 'smelt3', t: 'Kuj dalej', d: 'Przetop jeszcze dwie rudy. Trzeci wytop na pewno przeskoczy rzadkość wyżej.', tab: 'kuznia', target: '.btn-forge' },
-  { id: 'upgrade', t: 'Ulepsz kuźnię', d: 'Ulepsz kuźnię do 2. poziomu za 150 złota z walki. Ulepszenie trwa 30 sekund i podnosi szanse na przeskok.', tab: 'kuznia', target: '.upgrade-btn' },
-  { id: 'stage5', t: 'Naprzód', d: 'Bohater walczy sam, każda fala to złoto, a czasem ruda. Dojdź do 5. etapu Spalonej Wioski: tam odblokujesz umiejętności.', tab: 'kuznia', target: '.arena .track', act: 'look' },
-  { id: 'skill', t: 'Pierwsza umiejętność', d: 'Otwórz Zwój zaklęć: Bohater → Umiejętności.', tab: 'bohater', target: ['.btn-scroll', '[data-sub="skills"]'] },
-  { id: 'boss1', t: 'Boss Spalonej Wioski', d: 'Na 10. etapie wyzwij Herszta Bandytów. Jeśli przegrasz, wzmocnij ekwipunek i wróć.', tab: 'kuznia', target: ['.arena-actions .btn', '.arena .track'] },
-  { id: 'dung1', t: 'Pierwszy loch', d: 'Wejdź do Skarbca Złota w zakładce Lochy.', tab: 'lochy', target: ['.di-go', '.dungrow'] },
+  { id: 'smelt1', t: 'Wykuj broń', d: 'Bohater czeka na broń. Dotknij Wytop, a ruda zamieni się w przedmiot.', tab: 'kuznia', target: '.btn-forge' },
+  { id: 'equip1', t: 'Załóż broń', d: 'Więcej Mocy to silniejszy bohater. Załóż miecz, a bohater ruszy do walki.', tab: 'kuznia', target: ['.result-actions .btn', '.dock-go.decide'] },
+  { id: 'smelt3', t: 'Kuj dalej', d: 'Pokonani wrogowie zostawiają rudę. Przetop ją na kolejne części ekwipunku.', tab: 'kuznia', target: '.btn-forge' },
+  { id: 'upgrade', t: 'Ulepsz kuźnię', d: 'Za złoto z walki ulepszysz kuźnię. Lepsza kuźnia to rzadsze przedmioty.', tab: 'kuznia', target: '.upgrade-btn' },
+  { id: 'stage5', t: 'Naprzód', d: 'Bohater walczy sam. Na 5. etapie odblokujesz umiejętności.', tab: 'kuznia', target: '.arena .track', act: 'look' },
+  { id: 'skill', t: 'Pierwsza umiejętność', d: 'Otwórz Zwój zaklęć, a bohater nauczy się zaklęcia.', tab: 'bohater', target: ['.btn-scroll', '[data-sub="skills"]'] },
+  { id: 'boss1', t: 'Boss krainy', d: 'Na 10. etapie czeka Herszt Bandytów. Wyzwij go!', tab: 'kuznia', target: ['.arena-actions .btn', '.arena .track'] },
+  { id: 'dung1', t: 'Pierwszy loch', d: 'Lochy dają złoto i rudy. Wejdź do Skarbca Złota.', tab: 'lochy', target: ['.di-go', '.dungrow'] },
 ];
 
 /** Tekst misji z celem. */

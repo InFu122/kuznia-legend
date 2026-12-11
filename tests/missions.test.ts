@@ -175,8 +175,8 @@ describe('samouczek', () => {
     expect(speedupFree(s, 'tech')).toBe(false);
   });
 
-  it('krok „Pierwszy loch” kończy dopiero wejście do lochu, nie obejrzenie zakładki', () => {
-    const { g, s, ctx } = makeGame(1, undefined, { tutorial: true });
+  it('krok „Pierwszy loch” kończy wejście do lochu (nie obejrzenie zakładki), a okno końca czeka na wyjście z lochu', () => {
+    const { g, s, ctx, events } = makeGame(1, undefined, { tutorial: true });
     s.tut = TUTORIAL.findIndex(t => t.id === 'dung1');
     s.cleared[0] = true; s.maxLand = 1;
     dungKeys(ctx, 'skarbiec');        // zakładka Lochy odświeża klucze i dzień lochu
@@ -184,18 +184,54 @@ describe('samouczek', () => {
     expect(s.tut).toBe(TUTORIAL.length - 1);
     expect(g.startDung('skarbiec')).toBe(true);
     g.tick(16);
+    expect(s.tut).toBe(TUTORIAL.length - 1); // w lochu: okno nie zasłania walki
+    simulate(g, 60000);                       // Skarbiec trwa 30 s
+    expect(ctx.b.mode).toBe('camp');
     expect(s.tut).toBe(TUTORIAL.length);
+    expect(events.some(e => e.t === 'modal' && e.m.kind === 'tutDone')).toBe(true);
   });
 
-  it('kilka kroków naraz to jeden komunikat', () => {
+  it('kilka kroków naraz: nagrody bez komunikatów (pokazuje je karta Ścieżki kowala)', () => {
     const { g, s, events } = makeGame(1, undefined, { tutorial: true });
     s.stats.smelted = 3;
     s.forge.lvl = 2; s.bestG = 4;
     s.tut = TUTORIAL.findIndex(t => t.id === 'smelt3');
+    const gems = s.gems;
     g.tick(16);
     expect(s.tut).toBe(TUTORIAL.findIndex(t => t.id === 'stage5') + 1);
-    const done = events.flatMap(e => (e.t === 'toast' && e.msg.startsWith('Zrobione') ? [e.msg] : []));
-    expect(done).toEqual(['Zrobione: Kuj dalej, Ulepsz kuźnię i Naprzód. +10 Klejnotów!']);
+    expect(s.gems).toBe(gems + 10);
+    expect(events.some(e => e.t === 'toast' && e.msg.startsWith('Zrobione'))).toBe(false);
+    expect(events.some(e => e.t === 'modal')).toBe(false);
+  });
+
+  it('koniec samouczka: okno z podsumowaniem', () => {
+    const { g, s, events } = makeGame(1, undefined, { tutorial: true });
+    s.tut = TUTORIAL.length - 1;
+    s.stats.keys = 1;
+    g.tick(16);
+    expect(s.tut).toBe(TUTORIAL.length);
+    expect(events.some(e => e.t === 'modal' && e.m.kind === 'tutDone')).toBe(true);
+  });
+
+  it('bohater czeka na pierwszą broń: bez walki (i bez śmierci), dopóki jej nie założy', () => {
+    const { g, s, ctx } = makeGame(1, undefined, { tutorial: true });
+    simulate(g, 60000);
+    expect(ctx.b.enemy).toBeNull();
+    expect(s.stats.kills).toBe(0);
+    g.smeltManual(); g.tick(16); g.equipPending(); g.tick(16);
+    expect(s.eq.bron).toBeTruthy();
+    simulate(g, 2000);
+    expect(ctx.b.enemy).not.toBeNull();
+  });
+
+  it('w samouczku nowe funkcje odblokowują się bez okien, a komunikaty misji czekają na Zadania', () => {
+    const { g, s, events } = makeGame(1, undefined, { tutorial: true });
+    s.forge.lvl = 3; s.bestG = 4;
+    simulate(g, 1000);
+    expect(s.unl).toEqual(expect.arrayContaining(['bohater', 'zadania', 'sklep', 'umiejetnosci']));
+    expect(s.unlNew).toEqual(expect.arrayContaining(['zadania', 'sklep']));
+    expect(events.some(e => e.t === 'modal' && e.m.kind === 'unlocked')).toBe(false);
+    expect(events.some(e => e.t === 'toast' && /Misja wykonana|Odblokowano umiejętności/.test(e.msg))).toBe(false);
   });
 
   it('podpowiada wypełnienie ekwipunku, gdy bohater ma puste miejsca, a w kuźni jest ruda', () => {
