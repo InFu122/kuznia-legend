@@ -35,7 +35,7 @@ export function upcoming(game: Game): { id: number; at: number; title: string; b
       ? { id: 2, at: (s.tech.cur.left + q.reduce((a, e) => a + e.ms, 0)) / sp, title: 'Badania ukończone', body: 'Kolejka badań w Akademii jest pusta. Czas na kolejne badania.' }
       : { id: 2, at: s.tech.cur.left / sp, title: 'Badanie ukończone', body: `${TECH[s.tech.cur.id].n} ma teraz ${(s.tech.lv[s.tech.cur.id] ?? 0) + 1}. poziom. Akademia czeka na kolejne badanie.` });
   }
-  if (s.hatch && s.hatch.left > 0) out.push({ id: 3, at: s.hatch.left / sp, title: 'Jajo się wykluło', body: 'Nowy chowaniec jest w zakładce Bohater.' });
+  if (s.hatch && s.hatch.left > 0) out.push({ id: 3, at: s.hatch.left / sp, title: 'Jajo się wykluło', body: 'Odbierz chowańca w zakładce Bohater, Chowaniec.' });
   const cap = offlineCapMs(s);
   out.push({ id: 4, at: cap, title: 'Łupy za nieobecność są pełne', body: `Bohater zebrał limit łupów w krainie ${landDef(s.cur.land).n}. Odbierzesz je po powrocie do gry.` });
   // Prezent dnia w sklepie: nowy jest od północy UTC (w Polsce 1:00 albo 2:00), ale przypomnienie dopiero rano, o 9:00

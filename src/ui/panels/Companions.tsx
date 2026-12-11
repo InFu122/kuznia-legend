@@ -6,7 +6,7 @@ import {
   COMPANION_MAX, DRAW_ODDS, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS, RAR,
   SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, capTrait, companionMult, mountTraitValue, petAtkPct, petAwakenValue, petAwakened, petTrait2Value, petTraitValue,
 } from '../../data';
-import { mountsUnlocked, petsUnlocked, skillNeed, skillsUnlocked, upgradeCost } from '../../engine/companions';
+import { hatchReady, mountsUnlocked, petsUnlocked, skillNeed, skillsUnlocked, upgradeCost } from '../../engine/companions';
 import type { Game } from '../../engine/game';
 import { mountBonus, petTrait, techMods } from '../../engine/mods';
 import type { MountId, PetId } from '../../engine/types';
@@ -209,6 +209,7 @@ export function PetsView({ game }: { game: Game }) {
     );
   }
   const h = s.hatch;
+  const ready = hatchReady(s);
   const owned = PET_IDS.filter(id => s.pets[id]);
   const t = petTrait(s);
   const sel = s.petSel && s.pets[s.petSel] ? s.petSel : null;
@@ -218,12 +219,18 @@ export function PetsView({ game }: { game: Game }) {
         <Banner bg={dungeonBgUrl('leza')} icon={<Px src={resUrl('jajo2')} size={32} />} eyebrow="Chowańce" cls="fb-i" title="Inkubator">
           <div class="fb-side"><InfoBtn corner onClick={info} label="Jak działają chowańce" /><StoneChip n={s.stones} /></div>
         </Banner>
-        <div class={`incub${h ? ` on r${h.r}` : ''}`}>
+        <div class={`incub${h ? ` on r${h.r}` : ''}${ready ? ' ready' : ''}`}>
           <div class="incub-nest" aria-hidden="true">
             {h ? <Px src={resUrl('jajo' + Math.min(4, h.r))} size={56} cls="incub-egg" /> : <span class="incub-empty" />}
           </div>
           <div class="cmain">
-            {h ? (
+            {h && ready ? (
+              <>
+                <b>Jajo <span class={`rt${h.r}`}>{RAR[h.r].n}</span> się wykluło!</b>
+                <small class="muted">Coś puka w skorupkę. Odbierz, żeby zobaczyć, kto się wykluł.</small>
+                <button class="btn primary small incub-claim" onClick={() => game.claimHatch()}>Odbierz</button>
+              </>
+            ) : h ? (
               <>
                 <b>Wykluwa się jajo <span class={`rt${h.r}`}>{RAR[h.r].n}</span></b>
                 <div class="bar" style={{ marginTop: '6px' }}><i style={{ width: Math.max(0, (1 - h.left / h.total) * 100) + '%' }} /></div>

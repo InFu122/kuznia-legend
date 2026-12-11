@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HATCH_MS, dupeStones, MOUNTS, PETS, SEAL_FAME, SKILLS, SKILL_IDS, STARS_MAX, levelCost } from '../src/data';
-import { openSaddle, openScroll, skillNeed, startHatch, tickHatch } from '../src/engine/companions';
+import { claimHatch, hatchReady, openSaddle, openScroll, skillNeed, startHatch, tickHatch } from '../src/engine/companions';
 import { equip, smelt } from '../src/engine/forge';
 import { allMods } from '../src/engine/mods';
 import { applyOffline } from '../src/engine/offline';
@@ -61,15 +61,22 @@ describe('umiejętności', () => {
 });
 
 describe('chowańce', () => {
-  it('jajo wykluwa się po czasie i chowaniec sam staje do walki', () => {
+  it('jajo wykluwa się po czasie, czeka na odbiór, a odebrany chowaniec sam staje do walki', () => {
     const { ctx, s } = makeGame();
     s.eggs[2] = 1;
     expect(startHatch(ctx, 2)).toBe(false); // przed aktem II
     s.maxLand = 4;
     expect(startHatch(ctx, 2)).toBe(true);
     expect(startHatch(ctx, 2)).toBe(false); // jedno jajo naraz
-    expect(tickHatch(ctx, HATCH_MS[2] - 1, true)).toBeNull();
-    const id = tickHatch(ctx, 1, true)!;
+    expect(tickHatch(ctx, HATCH_MS[2] - 1, true)).toBe(false);
+    expect(claimHatch(ctx)).toBeNull();                 // jeszcze się wykluwa
+    expect(tickHatch(ctx, 1, true)).toBe(true);
+    expect(hatchReady(s)).toBe(true);
+    expect(Object.keys(s.pets)).toEqual([]);            // czeka na odbiór
+    expect(tickHatch(ctx, 5000, true)).toBe(false);     // wyklute zostaje wyklute
+    expect(startHatch(ctx, 2)).toBe(false);             // Inkubator zajęty, dopóki gracz nie odbierze
+    const id = claimHatch(ctx)!.id;
+    expect(s.hatch).toBeNull();
     expect(PETS[id].r).toBe(2);
     expect(s.petSel).toBe(id);
     expect(s.pets[id]).toEqual({ lvl: 1, stars: 0 });
@@ -86,12 +93,14 @@ describe('chowańce', () => {
     expect(events.some(e => e.t === 'float' && e.cls === 'pet')).toBe(true);
   });
 
-  it('jaja wykluwają się też poza grą', () => {
+  it('jaja wykluwają się też poza grą i czekają na odbiór', () => {
     const { ctx, s } = makeGame();
     s.maxLand = 4; s.eggs[0] = 1;
     startHatch(ctx, 0);
     const r = applyOffline(ctx, 2 * 3600 * 1000)!;
-    expect(r.hatched).not.toBeNull();
+    expect(r.hatched).toBe(true);
+    expect(hatchReady(s)).toBe(true);
+    expect(claimHatch(ctx)).not.toBeNull();
     expect(s.hatch).toBeNull();
   });
 });

@@ -106,20 +106,34 @@ export function startHatch(ctx: Ctx, r: number): boolean {
   return true;
 }
 
-/** Odlicza wykluwanie. Zwraca chowańca, który się wykluł. */
-export function tickHatch(ctx: Ctx, ms: number, quiet = false): PetId | null {
+/** Jajo w Inkubatorze już się wykluło i czeka, aż gracz odbierze chowańca (zakładka Chowaniec). */
+export const hatchReady = (s: GameState): boolean => !!s.hatch && s.hatch.left <= 0;
+
+/**
+ * Odlicza wykluwanie. Wyklute jajo zostaje w Inkubatorze (left = 0), aż gracz je odbierze — wtedy losuje się
+ * chowaniec i gra pokazuje animację wykluwania. Zwraca true, gdy jajo właśnie się wykluło.
+ */
+export function tickHatch(ctx: Ctx, ms: number, quiet = false): boolean {
   const h = ctx.s.hatch;
-  if (!h) return null;
-  h.left -= ms;
-  if (h.left > 0) return null;
-  ctx.s.hatch = null;
+  if (!h || h.left <= 0) return false;
+  h.left = Math.max(0, h.left - ms);
+  if (h.left > 0) return false;
+  ctx.dirty = true;
+  if (!quiet) toast(ctx, 'Jajo się wykluło! Odbierz chowańca w zakładce Chowaniec.', 'good');
+  return true;
+}
+
+/** Odbiór wyklutego jaja: losuje chowańca tej rzadkości i dodaje go do kolekcji (albo gwiazdkę). */
+export function claimHatch(ctx: Ctx): DrawResult<PetId> | null {
+  const s = ctx.s, h = s.hatch;
+  if (!h || h.left > 0) return null;
+  s.hatch = null;
   const id = pick(ctx.rng, PET_IDS.filter(k => PETS[k].r === h.r));
-  const res = grant(ctx, ctx.s.pets, id, PETS[id].r);
-  if (!ctx.s.petSel) ctx.s.petSel = id;
+  const res = grant(ctx, s.pets, id, PETS[id].r);
+  if (!s.petSel) s.petSel = id;
   invalidate(ctx);
   ctx.dirty = true;
-  if (!quiet) ctx.emit({ t: 'modal', m: { kind: 'draw', what: 'pet', ...res } });
-  return id;
+  return res;
 }
 
 export function selectPet(ctx: Ctx, id: PetId | null): boolean {

@@ -37,6 +37,7 @@ import { OddsBar } from './panels/Forge';
 import { CompUpgrade, mountTraitText, petAwakenText, petTraitText } from './panels/Companions';
 import { MissionsView } from './panels/Missions';
 import { AdOfferView, LookBuyView, ShopView, TechSlotView } from './panels/Shop';
+import { EGG_REVEAL_MS, EGG_STAGES, EggOpen, GATE_OPEN_MS, GateOpen } from './DrawAnim';
 import { Reforge } from './Reforge';
 import { RankingView } from './panels/Ranking';
 import { ArenaView } from './panels/Pvp';
@@ -257,7 +258,7 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
             <li><Px src={resUrl('moc')} size={22} /><span><b>+{fmt(r.fame)}</b> Sławy Czynów dla każdego założonego przedmiotu</span></li>
             {r.forgeUp > 0 && <li class="hl"><Px src={resUrl('kowadlo')} size={22} /><span>Kuźnia osiągnęła <b>poziom {r.forgeUp}</b>!</span></li>}
             {r.tech && <li class="hl"><Px src={techUrl(r.tech)} size={22} /><span>Zbadano: <b>{TECH[r.tech].n}</b> (poziom {s.tech.lv[r.tech] ?? 1})</span></li>}
-            {r.hatched && <li class="hl"><Px src={resUrl('jajo2')} size={22} /><span>Z jaja wykluł się chowaniec: <b>{PETS[r.hatched].n}</b></span></li>}
+            {r.hatched && <li class="hl"><Px src={resUrl('jajo2')} size={22} /><span>Jajo się wykluło: <b>odbierz chowańca</b> w zakładce Bohater, Chowaniec</span></li>}
             {r.capped && (
               <li><Px src={resUrl('czas')} size={22} /><span>Łupy liczą się najwyżej za <b>{tfmt(r.ms)}</b> nieobecności (kuźnia i badania biegną cały czas).
                 {techLvl(s, 'e_noc') < TECH.e_noc.max ? <> Wydłużysz limit badaniem <b>{TECH.e_noc.n}</b> w Akademii, do {tfmt(B.OFFLINE_CAP_MS + TECH.e_noc.per * TECH.e_noc.max * 60000)}.</> : null}</span></li>
@@ -497,21 +498,37 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
   const calmFx = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [phase, setPhase] = useState<'open' | 'reveal'>(calmFx ? 'reveal' : 'open');
   const [step, setStep] = useState(m.what === 'pet' ? r : 0);
+  const [stage, setStage] = useState(0); // jajo: etap pękania; brama: 1 = drzwi się otwierają
   useEffect(() => {
     if (phase !== 'open') return;
-    let k = m.what === 'pet' ? r : 0;
-    let t: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      setStep(k);
-      play('strike', k);
-      if (k >= r) { t = setTimeout(() => setPhase('reveal'), m.what === 'pet' ? 700 : 480); return; }
-      k++;
-      t = setTimeout(tick, 400);
-    };
-    t = setTimeout(tick, 380);
-    return () => clearTimeout(t);
+    const ts: ReturnType<typeof setTimeout>[] = [];
+    if (m.what === 'pet') {
+      // Jajo: ląduje, kołysze się, pęka trzy razy i rozpada się na pół
+      EGG_STAGES.forEach((at, i) => ts.push(setTimeout(() => { setStage(i); if (i >= 2) play('strike', i === 5 ? r : Math.min(r, i - 2)); }, at)));
+      ts.push(setTimeout(() => setPhase('reveal'), EGG_REVEAL_MS));
+    } else {
+      // Siodło i zwój: losowanie rzadkości krok po kroku; brama stajni na końcu się otwiera
+      let k = 0;
+      const tick = () => {
+        setStep(k);
+        play('strike', k);
+        if (k >= r) {
+          if (m.what === 'mount') {
+            ts.push(setTimeout(() => { setStage(1); play('strike', 4); }, 520));
+            ts.push(setTimeout(() => setPhase('reveal'), 520 + GATE_OPEN_MS));
+          } else ts.push(setTimeout(() => setPhase('reveal'), 480));
+          return;
+        }
+        k++;
+        ts.push(setTimeout(tick, 420));
+      };
+      ts.push(setTimeout(tick, 380));
+    }
+    return () => ts.forEach(clearTimeout);
   }, [phase]);
   useEffect(() => { if (phase === 'reveal') { play('jump', r); void buzz(r, game.s.opts.vibe !== false); } }, [phase]);
+  if (phase === 'open' && m.what === 'pet') return <EggOpen r={r} id={m.id} stage={stage} onSkip={() => setPhase('reveal')} />;
+  if (phase === 'open' && m.what === 'mount') return <GateOpen step={step} r={r} id={m.id} open={stage >= 1} onSkip={() => setPhase('reveal')} />;
   if (phase === 'open') {
     const openIc = m.what === 'skill' ? resUrl('zwoj') : m.what === 'mount' ? resUrl('siodlo') : resUrl('jajo' + Math.min(4, r));
     return (
@@ -549,11 +566,13 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
     }
   }
   return (
-    <div class={`dec draw revealed r${r}`}>
+    <div class={`dec draw revealed r${r}${m.what === 'skill' ? '' : ' big comp'}`}>
       <div class="eyebrow">{head}</div>
       <div class="dec-drop" aria-hidden="true">
         <span class="dec-burst" />
-        <Px src={icon} size={m.what === 'skill' ? 72 : 96} cls={`dec-ico${m.what === 'skill' ? '' : ' flip'}`} />
+        {m.what !== 'skill' && Array.from({ length: 16 }, (_, i) => <i key={i} class="lk-spark" style={{ '--i': i, '--a': `${i * 22.5 + (i % 2) * 9}deg` } as Record<string, string | number>} />)}
+        {m.what !== 'skill' && Array.from({ length: 8 }, (_, i) => <i key={'m' + i} class="lk-mote" style={{ '--i': i } as Record<string, number>} />)}
+        <Px src={icon} size={m.what === 'skill' ? 72 : 128} cls={`dec-ico${m.what === 'skill' ? '' : ' flip'}`} />
       </div>
       <div class="dec-title">
         <div class="dec-name">{def.n}</div>
