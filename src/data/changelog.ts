@@ -20,6 +20,47 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-11',
+    date: '11 grudnia 2026',
+    add: [
+      'Peleryny zamiast strojów: animowane, falują na wietrze i widać je w walce. Jeśli miałeś strój, masz teraz pasującą pelerynę.',
+      'Nowe peleryny w nagrodach wydarzeń: Płaszcz Feniksa (Festiwal Kuźni) i Płaszcz Widma (Noc Upiorów). W sklepie w zakładce Wygląd: Płaszcz Królewski, Gwiezdny, Lodowy i Płaszcz Zorzy.',
+      'Nowe ramki awatara (Smocza, Burzowa, Gwiaździsta) i style nicku (Runiczny, Królewski z koroną).',
+      'Animacja losowania: jajo pęka i wyskakuje chowaniec, a z otwartej bramy stajni wychodzi wierzchowiec.',
+      'Samouczek pokazuje, jak dokończyć ulepszenie kuźni od razu. Pierwsze przyspieszenie jest za darmo, a za ulepszenie kuźni dostajesz 10 Klejnotów.',
+    ],
+    change: [
+      'Wyklute jajo czeka w Inkubatorze na przycisk Odbierz.',
+      'Panel Bohatera pokazuje Twój awatar z ramką i nick w wybranym stylu. Dotknij awatara, żeby zmienić wygląd.',
+      'Akademia ma nowe tło: biblioteka nocą.',
+      'Po pewnym czasie gry pojawi się prośba o opinię w Google Play. Możesz ją zawsze pominąć.',
+    ],
+    fix: [
+      'Kupiona ramka i styl nicku od razu się zakładają.',
+      'Przycisk przyspieszenia nie odsyła już do Sklepu, zanim się on odblokuje.',
+    ],
+    en: {
+      date: 'December 11, 2026',
+      add: [
+        'Capes replace outfits: animated, flowing in the wind and visible in battle. If you had an outfit, you now have a matching cape.',
+        'New capes as event rewards: Phoenix Cloak (Forge Festival) and Wraith Cloak (Night of Wraiths). In the Look tab of the shop: Royal, Starry, Frost and Aurora Cloaks.',
+        'New avatar frames (Dragon, Storm, Starry) and name styles (Runic, Royal with a crown).',
+        'Draw animations: the egg cracks and a pet pops out, and a mount walks out of the opening stable gate.',
+        'The tutorial shows how to finish a forge upgrade instantly. Your first speed-up is free, and the forge upgrade step gives 10 Gems.',
+      ],
+      change: [
+        'A hatched egg waits in the Incubator for you to tap Claim.',
+        'The Hero panel shows your framed avatar and styled name. Tap the avatar to change your look.',
+        'The Academy has a new background: a library at night.',
+        'After some playtime you will be asked for a review on Google Play. You can always skip it.',
+      ],
+      fix: [
+        'A bought frame or name style is put on right away.',
+        'The speed-up button no longer sends you to the Shop before it unlocks.',
+      ],
+    },
+  },
+  {
     id: '2026-12-10',
     date: '10 grudnia 2026',
     add: [
