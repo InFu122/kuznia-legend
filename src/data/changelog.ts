@@ -20,6 +20,37 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-13',
+    date: '13 grudnia 2026',
+    add: [
+      'Nowy samouczek „Ścieżka kowala”: krok po kroku, bez zasypywania nowymi funkcjami. Na końcu ceremonia „Jesteś kowalem!” z nagrodą.',
+      'Okno „Skąd wziąć złoto?”: dotknij złota u góry ekranu albo przycisku pod ulepszeniem, gdy brakuje złota. Widać w nim, ile dają Skarbiec, prezent dnia, zadania i inne źródła, a „Pokaż” prowadzi prosto na miejsce. Złotą passę obejrzysz od razu w tym oknie.',
+      'Prezent na powrót: po 3 dniach przerwy czekają złoto, ruda, Księgi Wiedzy i Zwoje.',
+      'Polecany klan: gdy klan się odblokuje, gra podpowie aktywny klan, do którego dołączysz jednym dotknięciem.',
+    ],
+    change: [
+      'Nowe okno „Witaj z powrotem”: łupy za nieobecność, wydarzenia i limit nagród offline w jednym miejscu.',
+      'Odbiór nagrody dziennej ma animację, a 7. dzień pokazuje też złoto. Kalendarz pokazuje nagrody na kolejne dni.',
+      'Gdy kraina jest za trudna, bohater zatrzymuje się etap niżej i zbiera siły, zamiast ginąć w kółko. „Spróbuj teraz” wraca od razu.',
+      'Przypomnienia w telefonie o nagrodzie dnia i o prezencie na powrót (gdy masz włączone powiadomienia).',
+    ],
+    en: {
+      date: 'December 13, 2026',
+      add: [
+        'New tutorial, Smith\'s Path: step by step, without a flood of new features. It ends with the "You are a smith now!" ceremony and a reward.',
+        '"Where to get gold?" window: tap your gold at the top of the screen, or the button under an upgrade when you are short of gold. It shows how much the Gold Vault, the Daily Gift, quests and other sources give, and "Show" takes you straight there. You can watch the Golden Streak ad right in this window.',
+        'Welcome-back gift: after a 3-day break, gold, ore, Tomes of Knowledge and Scrolls are waiting for you.',
+        'Suggested clan: once clans unlock, the game suggests an active clan you can join with one tap.',
+      ],
+      change: [
+        'New welcome-back window: offline loot, events and the offline reward limit in one place.',
+        'Claiming the daily reward is animated, and day 7 now shows gold too. The calendar shows rewards for the coming days.',
+        'When a land is too hard, the hero stops a stage lower and regroups instead of dying over and over. "Try now" goes back right away.',
+        'Phone reminders for the daily reward and the welcome-back gift (if notifications are on).',
+      ],
+    },
+  },
+  {
     id: '2026-12-11',
     date: '11 grudnia 2026',
     add: [
