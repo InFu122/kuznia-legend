@@ -9,6 +9,20 @@ type Mod = typeof import('@capawesome/capacitor-app-update');
 /** Co ile sprawdzać przy otwartej grze i po powrocie do niej. */
 const CHECK_MS = 30 * 60_000;
 const RESUME_MS = 60_000;
+/**
+ * Zapamiętana odpowiedź „jest nowsza wersja” dla tej kompilacji gry: przy następnym uruchomieniu (np. z powiadomienia)
+ * ekran aktualizacji jest od razu, bez czekania na Google Play. Nowa kompilacja ma inne __BUILD_ID__, więc po aktualizacji
+ * zapis sam przestaje pasować.
+ */
+const SEEN_KEY = 'kuznia-legend-update-seen';
+
+const seenGet = () => { try { return localStorage.getItem(SEEN_KEY) === __BUILD_ID__; } catch { return false; } };
+const seenSet = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(SEEN_KEY, __BUILD_ID__);
+    else localStorage.removeItem(SEEN_KEY);
+  } catch { /* bez pamięci — sprawdzimy w Google Play */ }
+};
 
 let mod: Mod | null = null;
 let available = false;
@@ -34,6 +48,7 @@ export async function checkStoreUpdate(): Promise<boolean | null> {
     const now = r.updateAvailability === m.AppUpdateAvailability.UPDATE_AVAILABLE
       || r.updateAvailability === m.AppUpdateAvailability.UPDATE_IN_PROGRESS;
     immediate = !!r.immediateUpdateAllowed;
+    seenSet(now);
     if (now !== available) { available = now; notify(); }
     return now;
   } catch {
@@ -66,11 +81,17 @@ export async function nativeVersion(): Promise<{ name: string; code: string } | 
   }
 }
 
-export function initStoreUpdate(): void {
-  if (!isNative()) return;
-  void checkStoreUpdate();
+/**
+ * Start: od razu pyta Google Play (równolegle z wczytywaniem zapisu i łączeniem z serwerem). Zwraca pierwsze sprawdzenie —
+ * main.tsx trzyma na nie ekran ładowania (bootWait), żeby gracz na starej wersji nie zaczął grać przed ekranem aktualizacji.
+ */
+export function initStoreUpdate(): Promise<unknown> {
+  if (!isNative()) return Promise.resolve();
+  if (seenGet()) { available = true; notify(); }
+  const first = checkStoreUpdate();
   setInterval(() => void checkStoreUpdate(), CHECK_MS);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && Date.now() - lastCheck >= RESUME_MS) void checkStoreUpdate();
   });
+  return first;
 }

@@ -6,7 +6,7 @@ import { companionUrl, dungeonBgUrl, elemUrl, foeSize, foeUrl, frameAt, heroShee
 import { passLevel, passUnclaimed } from '../engine/shop';
 import { foeTemplate, heroFrames } from '../art/actors';
 import { Px } from './Px';
-import { bossWaiting } from '../engine/combat';
+import { bossWaiting, holdLoud } from '../engine/combat';
 import { heroWaits } from '../engine/tutorial';
 import { recPowerAt } from '../engine/formulas';
 import type { Game } from '../engine/game';
@@ -274,7 +274,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: {
           <div class="hpnum">{e ? `${fmt(Math.max(0, e.hp))} / ${fmt(e.max)}` : '\u00a0'}</div>
         </div>
       </div>
-      {!dung && b.hold && (
+      {!dung && b.hold && holdLoud(s) && (
         <div class="stuck-bar hold">
           <p>
             <b>Bohater zbiera siły.</b>{' '}

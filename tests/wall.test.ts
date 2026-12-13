@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { B } from '../src/data';
 import { makeGame } from './helpers';
 import { stats } from '../src/engine/stats';
+import { holdLoud } from '../src/engine/combat';
 import type { Game } from '../src/engine/game';
 
 function at(land: number, stage: number) {
@@ -54,6 +55,22 @@ describe('ściana', () => {
     fight(g, false);
     expect(ctx.b.hold).toBeUndefined();
     expect(s.cur.land).toBe(2);
+  });
+
+  it('pasek „Bohater zbiera siły” tylko dla nowych graczy: pierwsze 3 ściany w I akcie, potem po cichu', () => {
+    const { g, s, ctx } = at(2, 5);
+    const toasts: string[] = [];
+    g.on(e => { if (e.t === 'toast') toasts.push(e.msg); });
+    for (let n = 1; n <= B.HOLD_LOUD_TIMES + 1; n++) {
+      fight(g, true); clearStage(g); fight(g, true);  // dwie śmierci na 5. etapie = ściana
+      expect(ctx.b.hold).toBeDefined();
+      expect(s.opts.holdN).toBe(n);
+      expect(holdLoud(s)).toBe(n <= B.HOLD_LOUD_TIMES);
+      g.releaseHold(); ctx.b.wall = undefined; clearStage(g);
+    }
+    expect(toasts.filter(x => x.includes('zbiera siły'))).toHaveLength(B.HOLD_LOUD_TIMES);
+    const late = at(B.HOLD_LOUD_LANDS, 5).s;          // po I akcie od razu po cichu
+    expect(holdLoud(late)).toBe(false);
   });
 
   it('wybór krainy przez gracza kończy zbieranie sił', () => {

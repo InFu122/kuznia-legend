@@ -588,4 +588,7 @@ export const extra: Dict = {
   'Na zmianę cechy brakuje': 'Missing for the trait change',
   'Na datek brakuje': 'Missing for the donation',
   'Skąd złoto? ›': 'Get gold ›',
+  'Sprawdzanie wersji gry…': 'Checking game version…',
+  'Bohater padł. Cofasz się o jeden etap.': 'Your hero fell. You go back one stage.',
+  'Kraina {0} jest jeszcze za trudna. Bohater wraca do krainy {1}.': '{0} is still too hard. The hero returns to {1}.',
 };

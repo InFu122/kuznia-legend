@@ -4,6 +4,21 @@ const START = performance.now();
 /** Najkrócej tyle widać ekran ładowania — żeby nie mignął. */
 const MIN_MS = 900;
 let finished = false;
+let closing = false;
+/** Na co ekran ładowania jeszcze czeka przed zniknięciem (np. odpowiedź Google Play o nowej wersji). */
+let gate: Promise<unknown> = Promise.resolve();
+let gateOpen = true;
+
+/**
+ * Ekran ładowania nie zniknie, dopóki `p` się nie rozstrzygnie — najdłużej do `capMs` od startu strony.
+ * Dzięki temu gra na starej wersji od razu pokazuje ekran aktualizacji, zamiast dać chwilę pograć.
+ */
+export function bootWait(p: Promise<unknown>, capMs: number): void {
+  const left = capMs - (performance.now() - START);
+  if (left <= 0) return;
+  gateOpen = false;
+  gate = Promise.race([p.catch(() => {}), new Promise(r => setTimeout(r, left))]).finally(() => { gateOpen = true; });
+}
 
 /** Krok startu: `p` — postęp w % (rośnie tylko do przodu), `text` — podpis pod paskiem. */
 export function bootStep(p: number, text?: string): void {
@@ -20,7 +35,13 @@ export function bootStep(p: number, text?: string): void {
 
 /** Koniec startu: pasek do pełna, ekran gaśnie i znika. Można wołać wiele razy. */
 export function bootDone(): void {
-  if (finished) return;
+  if (finished || closing) return;
+  closing = true;
+  if (!gateOpen) bootStep(96, 'Sprawdzanie wersji gry…');
+  void gate.then(finish);
+}
+
+function finish(): void {
   bootStep(100, 'Gotowe!');
   finished = true;
   const el = document.getElementById('boot');

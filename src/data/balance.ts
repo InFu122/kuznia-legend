@@ -118,6 +118,8 @@ export const B = {
   AUTO_FORGE_LVL: 5,
   HOLD_AFTER_DEATHS: 2,          // ściana: po tylu śmierciach na tym samym etapie bohater zostaje etap niżej (albo wraca do poprzedniej krainy)
   HOLD_RELEASE: 1.1,             // …i rusza dalej sam, gdy jego Moc wzrośnie o 10%
+  HOLD_LOUD_TIMES: 3,            // pasek „Bohater zbiera siły” i dłuższy komunikat: najwyżej przy tylu pierwszych ścianach…
+  HOLD_LOUD_LANDS: 4,            // …i tylko w I akcie (do pokonania 4. krainy); potem bohater zbiera siły po cichu
   REFINE_FORGE_LVL: 5,
   RUNE_FORGE_LVL: 10,           // runy slotów
   RUNE_MAX: 50,                 // po 5 poziomów na każdą z 10 rud (ORE_ORDER), od Miedzi do Boskiej Rudy

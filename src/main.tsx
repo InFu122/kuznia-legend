@@ -14,7 +14,7 @@ import { initPwa } from './ui/pwa';
 import { initStoreUpdate } from './ui/storeupdate';
 import { recoverPurchases } from './ui/billing';
 import { gemsText } from './ui/texts';
-import { bootDone, bootStep } from './ui/boot';
+import { bootDone, bootStep, bootWait } from './ui/boot';
 import { watchErrors } from './ui/report';
 import { initLang } from './i18n/lang';
 import { addNames } from './i18n/core';
@@ -38,6 +38,9 @@ function why(e: unknown): string {
   if (e instanceof DOMException && e.name === 'AbortError') return 'serwer nie odpowiedział w 10 sekund';
   return 'brak połączenia z serwerem (' + (e instanceof Error ? e.message : String(e)) + ')';
 }
+
+/** Najdłużej tyle od startu strony ekran ładowania czeka na odpowiedź Google Play o nowej wersji. */
+const STORE_CHECK_MAX_MS = 5000;
 
 function boot(hotData?: { s?: string }) {
   bootStep(45, 'Wczytywanie zapisu…');
@@ -285,7 +288,9 @@ function boot(hotData?: { s?: string }) {
   save.flush = persist;
   setFlush(persist);
   initPwa();
-  initStoreUpdate();
+  // Ekran ładowania czeka na odpowiedź Google Play o nowej wersji (najdłużej 5 s od startu), żeby gracz
+  // na starej wersji nie zaczął grać, zanim zobaczy ekran aktualizacji (np. po wejściu z powiadomienia).
+  bootWait(initStoreUpdate(), STORE_CHECK_MAX_MS);
   watchErrors(game);
   window.claude?.hot?.snapshot?.(() => ({ s: JSON.stringify(game.s) }));
 }

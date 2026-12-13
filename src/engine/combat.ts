@@ -389,7 +389,9 @@ function onHeroDown(ctx: Ctx, e: Enemy): void {
       s.cur.stage--;
       if (wall) {
         b.hold = { g: g0, pow };
-        toast(ctx, `Bohater zbiera siły na etapie ${s.cur.stage}. Ruszy dalej sam, gdy będzie silniejszy.`, 'bad');
+        s.opts.holdN = (s.opts.holdN ?? 0) + 1;
+        if (holdLoud(s)) toast(ctx, `Bohater zbiera siły na etapie ${s.cur.stage}. Ruszy dalej sam, gdy będzie silniejszy.`, 'bad');
+        else toast(ctx, 'Bohater padł. Cofasz się o jeden etap.', 'bad');
       } else toast(ctx, 'Bohater padł. Cofasz się o jeden etap. Wykuj lepszy sprzęt.', 'bad');
     } else if (s.cur.land > 0) {
       if (wall) {
@@ -398,7 +400,10 @@ function onHeroDown(ctx: Ctx, e: Enemy): void {
         s.cur = { land: back - 1, stage: B.STAGES_PER_LAND - 1, wave: 1 };
         b.stuck = undefined;
         b.hold = { g: g0, pow, back };
-        toast(ctx, `Kraina ${landDef(back).n} jest jeszcze za trudna. Bohater wraca do krainy ${landDef(back - 1).n} i zbiera siły.`, 'bad');
+        s.opts.holdN = (s.opts.holdN ?? 0) + 1;
+        toast(ctx, holdLoud(s)
+          ? `Kraina ${landDef(back).n} jest jeszcze za trudna. Bohater wraca do krainy ${landDef(back - 1).n} i zbiera siły.`
+          : `Kraina ${landDef(back).n} jest jeszcze za trudna. Bohater wraca do krainy ${landDef(back - 1).n}.`, 'bad');
       } else {
         // 1. etap: nie ma gdzie się cofnąć — ekran walki pokaże przycisk powrotu do poprzedniej krainy.
         b.stuck = s.cur.land;
@@ -418,6 +423,12 @@ function onHeroDown(ctx: Ctx, e: Enemy): void {
  * Koniec zbierania sił: bohater rusza dalej (albo wraca do krainy, z której się wycofał).
  * `auto` — sam, bo urósł w Moc; inaczej gracz dotknął „Spróbuj teraz”.
  */
+/**
+ * Pasek „Bohater zbiera siły” na polu walki i dłuższy komunikat — tylko dla nowych graczy (I akt, pierwsze ściany),
+ * żeby poznali mechanikę. Potem bohater zbiera siły po cichu: pasek zabierał miejsce i drażnił.
+ */
+export const holdLoud = (s: Ctx['s']): boolean => s.maxLand < B.HOLD_LOUD_LANDS && (s.opts.holdN ?? 0) <= B.HOLD_LOUD_TIMES;
+
 export function releaseHold(ctx: Ctx, auto = false): void {
   const { s, b } = ctx;
   const h = b.hold;
