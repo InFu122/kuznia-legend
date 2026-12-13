@@ -3961,3 +3961,90 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .offnote .btn{flex:none}
 .net-pill .off-ic{width:14px; height:14px; flex:none}
 .net-pill.offline{display:inline-flex; align-items:center; gap:5px; padding:4px 10px}
+
+/* ---------- „Skąd wziąć złoto?”: pasek złota, link przy ulepszeniu i okno ze źródłami ---------- */
+.hud-chip.gold{padding-right:7px}
+.hud-chip.gold .hud-i{display:grid; place-items:center; flex:none; width:17px; height:17px; border-radius:50%; border:1.5px solid color-mix(in srgb, var(--straw) 70%, transparent);
+  color:var(--straw); font:italic 800 11px/1 Georgia, serif}
+.fu-lack-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; flex-wrap:wrap}
+.fu-lack-row .fu-lack{margin:0; text-align:left}
+.gold-how{display:inline-flex; align-items:center; gap:5px; padding:5px 10px 5px 7px; border-radius:999px; font-size:12.5px; font-weight:700; color:var(--straw);
+  background:color-mix(in srgb, var(--straw) 13%, var(--plate)); border:1px solid color-mix(in srgb, var(--straw) 55%, var(--rivet));
+  animation:goldHowIn .35s cubic-bezier(.2,.9,.3,1.3) both, goldHowGlow 2.8s ease-in-out .6s infinite}
+.gold-how i{font-style:normal; font-size:15px; line-height:1; margin-left:1px}
+@keyframes goldHowIn{from{opacity:0; transform:translateY(4px) scale(.92)} to{opacity:1; transform:none}}
+@keyframes goldHowGlow{0%,70%,100%{box-shadow:0 0 0 0 transparent} 80%{box-shadow:0 0 0 3px color-mix(in srgb, var(--straw) 28%, transparent), 0 0 14px -2px var(--straw)}}
+.ak-node .btn.ak-gold{display:flex; flex-direction:column; align-items:center; line-height:1.15; color:#ff9d8f; border-color:color-mix(in srgb, #ff8a7a 45%, var(--rivet))}
+.ak-node .btn.ak-gold small{font-size:10.5px; color:var(--straw); font-weight:700}
+
+.gh-head{text-align:center; padding-top:2px}
+.gh-coin{position:relative; display:inline-grid; place-items:center; width:70px; height:70px; border-radius:50%;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--straw) 32%, transparent), transparent); animation:ghBob 2.4s ease-in-out .5s infinite}
+.gh-coin > .px{animation:ghPop .5s cubic-bezier(.2,.9,.3,1.45) both; filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+.gh-spark{position:absolute; width:8px; height:8px; background:#fff1bf; opacity:0;
+  clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation:ghSpark 1.8s ease-in-out infinite}
+.gh-spark.a{top:6px; left:9px} .gh-spark.b{top:16px; right:5px; animation-delay:.6s} .gh-spark.c{bottom:9px; left:16px; animation-delay:1.2s}
+.gh-need{margin:10px 0 2px; padding:10px 12px; border-radius:12px; background:var(--plate-2); border:1px solid var(--rivet); text-align:left; animation:ghIn .3s ease-out .1s both}
+.gh-need-t{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px}
+.gh-need-t b{display:inline-flex; align-items:center; gap:4px; color:#ff8a7a; font-size:16px; font-variant-numeric:tabular-nums}
+.gh-need .bar{margin:7px 0 4px}
+.gh-need small{font-size:11.5px; color:var(--ash)}
+.gh-need.ok{text-align:center; color:var(--good)}
+.gh-sec{margin-top:12px}
+.gh-list{list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:6px}
+.gh-list:empty{display:none}
+.gh-row{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:12px; background:var(--plate-2); border:1px solid var(--rivet);
+  animation:ghIn .32s ease-out both; animation-delay:calc(var(--i, 0) * 45ms)}
+.gh-row.st-ready{border-color:var(--straw); box-shadow:0 0 14px -7px var(--straw)}
+.gh-row.st-info{background:transparent; border-style:dashed}
+.gh-row.st-done, .gh-row.st-locked{opacity:.6; padding-block:7px}
+.gh-row.st-locked .gh-ic{filter:grayscale(1) brightness(.75)}
+.gh-list.later .gh-main p{display:none}
+.gh-ic{flex:none; position:relative; width:44px; height:44px; border-radius:10px; display:grid; place-items:center; background:#1c1611; border:1px solid var(--rivet)}
+.gh-ic.scene{background-image:linear-gradient(rgba(14,10,7,.1), rgba(14,10,7,.55)), var(--bg); background-size:cover; background-position:center 70%; image-rendering:pixelated}
+.gh-x2{position:absolute; right:-5px; bottom:-5px; padding:0 3px; border-radius:6px; font:normal 800 10px/14px var(--f-ui); color:var(--straw-ink); background:var(--straw)}
+.gh-main{flex:1; min-width:0}
+.gh-n{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.gh-n b{font-size:14.5px; color:var(--frost)}
+.gh-badge{font-style:normal; font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; padding:1px 6px; border-radius:999px; white-space:nowrap}
+.gh-badge.ready{background:var(--straw); color:var(--straw-ink); animation:ghPulse 1.6s ease-in-out infinite}
+.gh-badge.best{color:var(--good); background:color-mix(in srgb, var(--good) 16%, var(--plate)); border:1px solid color-mix(in srgb, var(--good) 50%, var(--rivet))}
+.gh-main p{margin:2px 0 0; font-size:12px; line-height:1.3; color:var(--ash)}
+.gh-st{display:flex; align-items:center; gap:4px; margin-top:3px; font-size:11.5px; color:var(--frost); opacity:.85}
+.gh-st .lock-ic{width:12px; height:12px; flex:none}
+.gh-tip{display:block; margin-top:4px; font-size:11.5px; font-weight:700; color:var(--good)}
+.gh-side{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:6px}
+.gh-amt{display:flex; flex-direction:column; align-items:flex-end; line-height:1.1}
+.gh-amt-v{display:inline-flex; align-items:center; gap:3px}
+.gh-amt b{color:var(--straw); font-size:15px; font-variant-numeric:tabular-nums}
+.gh-amt small{font-size:10.5px; color:var(--ash); white-space:nowrap}
+.gh-amt.gh-tag b{font-size:16px}
+.gh-amt.off b{color:var(--ash)}
+.gh-side .btn i{font-style:normal; margin-left:4px}
+@keyframes ghIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@keyframes ghBob{50%{transform:translateY(-3px)}}
+@keyframes ghPop{from{opacity:0; transform:scale(.4) rotate(-25deg)} to{opacity:1; transform:none}}
+@keyframes ghSpark{0%,100%{opacity:0; transform:scale(.3)} 50%{opacity:1; transform:scale(1) rotate(45deg)}}
+@keyframes ghPulse{50%{box-shadow:0 0 0 3px color-mix(in srgb, var(--straw) 30%, transparent)}}
+@media (max-width:380px){ .gh-main p{font-size:11.5px} .gh-ic{width:40px; height:40px} }
+@media (prefers-reduced-motion: reduce){ .gold-how, .gh-coin, .gh-coin > .px, .gh-spark, .gh-need, .gh-row, .gh-badge.ready{animation:none !important} .gh-spark{display:none} }
+/* Złota passa na górze okna złota i „Skąd wziąć złoto?” przy innych wydatkach */
+.gh-ad{position:relative; margin-top:12px; padding:12px; border-radius:14px; overflow:hidden; text-align:left;
+  background:linear-gradient(135deg, color-mix(in srgb, var(--straw) 22%, var(--plate-2)), var(--plate-2) 60%); border:1.5px solid var(--straw);
+  box-shadow:0 0 18px -6px var(--straw); animation:ghIn .32s ease-out .05s both}
+.gh-ad::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(105deg, transparent 35%, rgba(255,240,200,.16) 50%, transparent 65%);
+  transform:translateX(-100%); animation:ghShine 3.2s ease-in-out 1s infinite}
+.gh-ad.on{border-color:var(--good); box-shadow:0 0 18px -6px var(--good)}
+.gh-ad-row{display:flex; align-items:center; gap:12px}
+.gh-ad-ic{position:relative; flex:none; display:grid; place-items:center; width:52px; height:52px; border-radius:12px; background:#1c1611; border:1px solid var(--rivet)}
+.gh-ad-ic em{position:absolute; right:-6px; bottom:-6px; padding:1px 5px; border-radius:7px; font:normal 800 13px/16px var(--f-ui); color:var(--straw-ink); background:var(--straw); animation:ghPulse 1.6s ease-in-out infinite}
+.gh-ad-t b{display:block; font-size:15.5px; color:var(--straw)}
+.gh-ad.on .gh-ad-t b{color:var(--good)}
+.gh-ad-t p{margin:3px 0 0; font-size:12.5px; line-height:1.3; color:var(--frost); opacity:.85}
+.gh-ad-go{display:flex; align-items:center; justify-content:center; gap:7px; width:100%; margin-top:10px}
+.gh-ad-go small{font-size:11px; font-weight:600; opacity:.75; margin-left:4px}
+@keyframes ghShine{0%{transform:translateX(-100%)} 40%,100%{transform:translateX(100%)}}
+.ak-node .btn.rup-gold, .btn.rup-gold{display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.1; border-color:color-mix(in srgb, var(--straw) 50%, var(--rivet))}
+.btn.rup-gold small{font-size:10px; color:var(--straw); font-weight:700; white-space:nowrap}
+.gold-lack-line{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px; font-size:12.5px; color:#ff8a7a}
+@media (prefers-reduced-motion: reduce){ .gh-ad, .gh-ad::after, .gh-ad-ic em{animation:none !important} .gh-ad::after{display:none} }

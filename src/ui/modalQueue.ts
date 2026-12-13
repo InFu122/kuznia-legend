@@ -14,8 +14,8 @@ export function queueModal(q: ModalData[], m: ModalData): void {
     if (i >= 0) { if (!m.top) return; q.splice(i, 1); }
   }
   // Wynik zakupu i potwierdzenie zakupu wyglądu od razu na wierzchu, nad otwartym sklepem; po zamknięciu gracz wraca do sklepu.
-  // Tak samo nagroda 7. dnia (losowanie Zwoju) nad otwartym kalendarzem w Zadaniach.
-  if (m.kind === 'purchase' || m.kind === 'lookBuy' || (m.kind === 'offer' && m.top) || (m.kind === 'draw' && m.gift)) { q.unshift(m); return; }
+  // Tak samo nagroda 7. dnia (losowanie Zwoju) nad otwartym kalendarzem w Zadaniach i okno „Skąd wziąć złoto?” (otwiera je gracz).
+  if (m.kind === 'purchase' || m.kind === 'lookBuy' || m.kind === 'gold' || (m.kind === 'offer' && m.top) || (m.kind === 'draw' && m.gift)) { q.unshift(m); return; }
   if (m.kind === 'offline') {
     const i = q.findIndex(x => x.kind === 'offline');
     if (i >= 0) { q[i] = m; return; }

@@ -11,6 +11,8 @@ import { sztolniaOre } from '../engine/dungeon';
 import { OfferView, offerIcon } from './Offer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
+import { GoldHelpView } from './GoldHelp';
+import type { GoldSrcId } from './goldSources';
 import { toast } from '../engine/context';
 import { canOpenNotifySettings, enableNotify, notifyState, onComeBack, openNotifySettings, type NotifyState } from './native';
 import { unlockProgress, unlockWhen } from '../engine/unlocks';
@@ -109,9 +111,11 @@ export function ModalShell({ locked, onClose, children, cls = '', name }: { lock
 const Close = ({ onClose, label }: { onClose: () => void; label: string }) => <button class="btn primary" onClick={onClose}>{label}</button>;
 
 
-export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; game: Game; close: () => void; goTab?: (t: Tab) => void; onFeature?: (id: FeatureId) => void }): JSX.Element {
+export function ModalView({ m, game, close, goTab, onFeature, onGuide }: { m: ModalData; game: Game; close: () => void; goTab?: (t: Tab) => void; onFeature?: (id: FeatureId) => void; onGuide?: (id: GoldSrcId) => void }): JSX.Element {
   const s = game.s;
   switch (m.kind) {
+    case 'gold':
+      return <GoldHelpView game={game} need={m.need} what={m.what} close={close} onGuide={id => onGuide?.(id)} />;
     case 'unlocked': {
       // „Pokaż” prowadzi tam, dokąd i tak prowadzi samouczek (np. Lochy, nie Krainy), żeby wskazówki się nie kłóciły.
       const st = tutStep(s);

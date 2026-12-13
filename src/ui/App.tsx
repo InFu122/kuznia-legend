@@ -13,7 +13,8 @@ import { ADVENTURE, NAVS, NAV_OF, VIEW_NAME, reachText, reachTarget, type Nav } 
 import { ForgeDock } from './Dock';
 import { ChatPop, GoalStrip } from './Goal';
 import { menuTodo } from './Menu';
-import { Coach, type CoachMark } from './Coach';
+import { Coach, findTarget, type CoachMark } from './Coach';
+import { guideDest, guideModalKind, guideSteps, type GoldSrcId } from './goldSources';
 import { ClanPanel } from './panels/Clan';
 import { CodexPanel } from './panels/Codex';
 import { resUrl } from '../art/render';
@@ -52,7 +53,9 @@ const LOCKED = new Set<ModalData['kind']>(['dungChoice', 'labChoice', 'decide', 
 /** Okna, przy których auto-wytop i walka idą dalej (nie czekają na decyzję gracza). */
 /** Przerwa między prośbą o Google a przypomnieniem o powiadomieniach. */
 const NOTIFY_ASK_GAP_MS = 3 * 60000;
-const NOT_BUSY = new Set<ModalData['kind']>(['chat', 'ranking', 'arena', 'menu', 'ores']);
+const NOT_BUSY = new Set<ModalData['kind']>(['chat', 'ranking', 'arena', 'menu', 'ores', 'gold']);
+/** Okna, które „Pokaż” przy źródle złota zamyka, prowadząc gracza na miejsce (zwykłe okna, a nie nagrody czy decyzje). */
+const GUIDE_CLOSES = new Set<ModalData['kind']>(['gold', 'item', 'menu', 'shop', 'missions', 'ranking', 'info', 'ores', 'dunginfo', 'landinfo', 'techSlot', 'look', 'event', 'chat', 'arena']);
 
 /** Widoki odblokowywane z postępem (kłódka). */
 const TAB_FEATURE: Partial<Record<Tab, FeatureId>> = { bohater: 'bohater', nauka: 'nauka', krainy: 'krainy', lochy: 'lochy', arena: 'arena', klan: 'klan' };
@@ -139,6 +142,8 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   const [coachOff, setCoachOff] = useState('');
   /** Wskazówka po ogłoszeniu nowej funkcji („Pokaż”). */
   const [feat, setFeat] = useState<FeatureId | null>(null);
+  /** „Pokaż” w oknie „Skąd wziąć złoto?”: gra prowadzi do źródła złota i wskazuje przycisk palcem (jak samouczek). */
+  const [guide, setGuide] = useState<GoldSrcId | null>(null);
   /** Zakładka, w której gracz właśnie obejrzał nową funkcję — póki w niej jest, samouczek nie ciągnie go gdzie indziej. */
   const [featTab, setFeatTab] = useState<Tab | null>(null);
   useEffect(() => { if (featTab && tab !== featTab) setFeatTab(null); }, [tab]);
@@ -194,6 +199,25 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     setTab(t);
     if (scroll) panelRef.current?.scrollIntoView?.({ behavior: 'smooth' });
   };
+  /** „Pokaż” przy źródle złota: zamyka okno, otwiera miejsce (zakładkę albo okno) i włącza wskazówkę palcem. */
+  const startGuide = (id: GoldSrcId) => {
+    // Zamyka okno złota i okna, z których gracz do niego przyszedł (np. przedmiot z przekuwaniem), ale nie nagrody w kolejce.
+    while (queue.current[0] && GUIDE_CLOSES.has(queue.current[0].kind)) queue.current.shift();
+    force(x => x + 1);
+    setGuide(id);
+    setFeat(null);
+    const d = guideDest(id);
+    if (d.tab) goTab(d.tab, true);
+    if (d.modal) open(d.modal);
+  };
+  // Prowadzenie się kończy, gdy gracz zamknie okno docelowe (Sklep, Zadania) albo wyjdzie z zakładki docelowej.
+  const modalKind = modal?.kind ?? null;
+  useEffect(() => {
+    if (!guide) return;
+    const mk = guideModalKind(guide);
+    const d = guideDest(guide);
+    if (mk ? modalKind !== mk : !!d.tab && tab !== d.tab && !modalKind) setGuide(null);
+  }, [tab, modalKind]);
   /** Krainy · Lochy · Arena: po przełączeniu pasek zakładek jedzie na górę ekranu — widać go i treść od początku. */
   const advSegRef = useRef<HTMLDivElement>(null);
   const pickAdv = (t: Tab) => {
@@ -243,7 +267,13 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   // `navHint` — wskazówka, jak dojść do miejsca (może świecić też nad otwartym Menu).
   let mark: (CoachMark & { key: string }) | null = null;
   let navHint = false;
-  if (feat) {
+  /** Bieżący krok prowadzenia do źródła złota (pierwszy pasujący, którego cel widać). */
+  let gstep: ReturnType<typeof guideSteps>[number] | null = null;
+  if (guide) {
+    const steps = guideSteps(guide, game);
+    gstep = steps.find(x => x.when(tab, modal) && !!findTarget(x.target)) ?? null;
+    if (gstep) mark = { key: `g:${guide}:${steps.indexOf(gstep)}`, target: gstep.target, title: gstep.title, text: gstep.text, act: gstep.act };
+  } else if (feat) {
     const F = FEATURES[feat];
     const where = F.at.inTab;
     if (where && tab !== where) {
@@ -279,9 +309,11 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     } else mark = { key: step === raw ? step.id : `${step.id}:run`, target: step.target, title: step.t, text: step.d, act: step.act };
   }
   // Nad oknami wskazówka tylko w Menu (droga do funkcji) i przy decyzji o pierwszej broni (krok „Załóż broń”).
-  const coachOn = !!mark && (!modal || (modal.kind === 'menu' && navHint) || (!feat && modal.kind === 'decide' && step?.id === 'equip1'));
-  const hideCoach = () => { if (feat) setFeat(null); else if (step) setCoachOff(step.id); };
+  // Prowadzenie do źródła złota świeci także nad oknem, do którego prowadzi (Sklep, Zadania, okno lochu).
+  const coachOn = !!mark && (!!gstep || !modal || (modal.kind === 'menu' && navHint) || (!feat && modal.kind === 'decide' && step?.id === 'equip1'));
+  const hideCoach = () => { if (guide) setGuide(null); else if (feat) setFeat(null); else if (step) setCoachOff(step.id); };
   const tapCoach = () => {
+    if (guide) { if (gstep?.final) setGuide(null); return; }
     if (!feat || mark?.key !== `f:${feat}`) return;
     const F = FEATURES[feat];
     setFeat(null);
@@ -293,7 +325,9 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
       {/* Na Kuźni od poziomu domieszek nad przyciskiem rudy wystaje „dobudówka” — treść i dymek czatu robią jej miejsce. */}
       <div class={`app${elTab ? ' el-tab' : ''}`}>
         <header class="hud">
-          <div class="hud-chip gold" title="Złoto"><Px src={resUrl('zloto')} size={22} /><b>{fmtShort(s.gold)}</b></div>
+          <button class="hud-chip gold" data-btn="zloto" onClick={() => open({ kind: 'gold' })} aria-label={`Złoto: ${fmt(s.gold)}. Skąd wziąć złoto`}>
+            <Px src={resUrl('zloto')} size={22} /><b>{fmtShort(s.gold)}</b><i class="hud-i" aria-hidden="true">i</i>
+          </button>
           <button class={`hud-chip gems${game.unlocked('sklep') ? '' : ' locked'}`} data-btn="sklep" onClick={headBtn('sklep', () => open({ kind: 'shop', tab: 'klejnoty' }))}
             aria-label={game.unlocked('sklep') ? `Klejnoty: ${fmt(s.gems)}. Kup w sklepie` : `Klejnoty: ${fmt(s.gems)}. Sklep zablokowany`}>
             <Px src={resUrl('klejnot')} size={22} /><b>{fmtShort(s.gems)}</b>
@@ -346,7 +380,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
               <span class="vh-t">{VIEW_NAME[tab]}</span>
             </div>
           )}
-          {tab === 'kuznia' && <ForgePanel game={game} onInfo={k => open({ kind: 'info', k })} onFound={() => open({ kind: 'found' })} onMix={what => open({ kind: 'mix', what })} onDecide={() => open({ kind: 'decide' })} onPick={() => open({ kind: 'ores' })} />}
+          {tab === 'kuznia' && <ForgePanel game={game} onGold={need => open({ kind: 'gold', need, what: 'kuznia' })} onInfo={k => open({ kind: 'info', k })} onFound={() => open({ kind: 'found' })} onMix={what => open({ kind: 'mix', what })} onDecide={() => open({ kind: 'decide' })} onPick={() => open({ kind: 'ores' })} />}
           {tab === 'bohater' && <HeroPanel game={game} onItem={item => open({ kind: 'item', item })} />}
           {tab === 'nauka' && <ResearchPanel game={game} />}
           {tab === 'krainy' && <LandsPanel game={game} onInfo={land => open({ kind: 'landinfo', land })} />}
@@ -392,7 +426,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
       </div>
       {modal && (
         <ModalShell name={modal.kind} locked={LOCKED.has(modal.kind)} onClose={close} cls={modal.kind === 'menu' || modal.kind === 'auto' || modal.kind === 'music' ? 'sheet' : modal.kind === 'ores' ? 'sheet ores-sheet' : ''}>
-          <ModalView m={modal} game={game} close={close} goTab={t => goTab(t)} onFeature={id => setFeat(id)} />
+          <ModalView m={modal} game={game} close={close} goTab={t => goTab(t)} onFeature={id => setFeat(id)} onGuide={startGuide} />
         </ModalShell>
       )}
       {profile !== undefined && (

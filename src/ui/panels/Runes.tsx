@@ -33,6 +33,14 @@ function RuneUp({ game, sl }: { game: Game; sl: SlotId }) {
   const L = runeLvl(s, sl);
   const block = runeBlock(s, sl);
   const nxt = L < B.RUNE_MAX && s.eq[sl] ? runeGain(s, sl, true) : null;
+  if (block === 'za mało złota') {
+    const c = runePay(s, L + 1);
+    return (
+      <button class="btn small rup rup-gold" onClick={() => game.openModal({ kind: 'gold', need: c.gold, what: 'runa' })} aria-label="Za mało złota. Skąd wziąć złoto">
+        <Px src={resUrl('zloto')} size={16} /><small>Skąd złoto? ›</small>
+      </button>
+    );
+  }
   return (
     <button class="btn small primary rup" disabled={!!block} title={block ?? undefined} onClick={() => game.upgradeRune(sl)}
       aria-label={L >= B.RUNE_MAX ? 'Maksymalny poziom' : `Ulepsz runę: ${SLOTS[sl].n}${nxt ? `, +${fmt(nxt.power)} Mocy` : ''}`}>

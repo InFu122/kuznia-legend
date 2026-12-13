@@ -51,7 +51,7 @@ function applyResp(game: Game, r: ShopResp): void {
 }
 
 /** Akcja sklepu: bez serwera — silnik gry, z serwerem — RPC. Zwraca komunikat dla gracza. */
-function useShopAct(game: Game) {
+export function useShopAct(game: Game) {
   const a = useAction();
   const run = (local: () => boolean, remote: (l: ServerLink) => Promise<ShopResp>, done: string, fail = 'Nie udało się.') => a.run(async () => {
     if (!game.net) return local() ? done : fail;
@@ -336,7 +336,7 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
     const used = sh.ads[k] ?? 0;
     const until = k === 'gems' ? 0 : s.buffs[k] ?? 0;
     return (
-      <li key={k}>
+      <li key={k} data-ad={k}>
         <span class="adoffer small" aria-hidden="true">{k === 'gems' ? <GemIco size={22} /> : <><Px src={buffIcon(game, k)} size={22} /><b>×{AD_BUFFS[k].mult}</b></>}</span>
         <div class="cmain">
           <div class="cname">{k === 'gems' ? <Res r={{ gems: AD.GEMS }} /> : AD_BUFFS[k].n}</div>
@@ -368,7 +368,7 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
           const r = gemItemReward(s, id);
           const rnd = RANDOM.includes(id as OddsWhat) ? (id as OddsWhat) : null;
           return (
-            <li key={id} class={left <= 0 ? 'out' : ''}>
+            <li key={id} class={left <= 0 ? 'out' : ''} data-gem={id}>
               <Px src={resUrl(ITEM_ICON[id])} size={28} />
               <b>{it.n}</b>
               <small>{id === 'klucze' ? it.d : <RewardIcons r={r} size={14} />}</small>

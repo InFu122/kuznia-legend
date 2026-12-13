@@ -12,6 +12,7 @@ import { fmt } from './format';
 import { Px } from './Px';
 import { resUrl } from '../art/render';
 import { dec } from '../i18n/core';
+import { GoldHowBtn } from './GoldHelp';
 
 const num = (v: number) => dec(String(v));
 
@@ -51,8 +52,15 @@ export function AwakenChoice({ game, slot, onDone }: { game: Game; slot: SlotId;
           </button>
         ))}
       </div>
-      <button class="btn primary wide" disabled={(!first && pick === cur) || lack}
-        onClick={() => { if (game.setAwakening(slot, pick) || pick === cur) onDone?.(); }}>{label}</button>
+      {lack ? (
+        <>
+          <button class="btn wide" disabled>{label}</button>
+          <div class="gold-lack-line"><span>Brakuje {fmt(cost - s.gold)} złota.</span><GoldHowBtn game={game} need={cost} what="cecha" /></div>
+        </>
+      ) : (
+        <button class="btn primary wide" disabled={!first && pick === cur}
+          onClick={() => { if (game.setAwakening(slot, pick) || pick === cur) onDone?.(); }}>{label}</button>
+      )}
     </div>
   );
 }

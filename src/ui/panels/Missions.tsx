@@ -171,7 +171,7 @@ function LoginView({ game }: { game: Game }) {
         })}
       </div>
       {got && <ClaimReveal r={got.r} title={`Nagroda ${got.day}. dnia!`} onClose={() => setGot(null)} />}
-      <button class="btn primary" disabled={!can} onClick={claim}>{can ? `Odbierz nagrodę dnia ${today + 1}` : 'Następna nagroda jutro'}</button>
+      <button class="btn primary" data-login-claim disabled={!can} onClick={claim}>{can ? `Odbierz nagrodę dnia ${today + 1}` : 'Następna nagroda jutro'}</button>
     </>
   );
 }

@@ -153,8 +153,8 @@ function UpgradeGains({ o, from, to, rel }: { o: number; from: number; to: numbe
   );
 }
 
-export function ForgePanel({ game, onInfo, onFound, onMix, onDecide, onPick }: {
-  game: Game; onInfo: (k: 'forge' | 'level') => void; onFound: () => void; onMix: (what: 'el' | 'set') => void; onDecide: () => void; onPick: () => void;
+export function ForgePanel({ game, onInfo, onFound, onMix, onDecide, onPick, onGold }: {
+  game: Game; onGold: (need: number) => void; onInfo: (k: 'forge' | 'level') => void; onFound: () => void; onMix: (what: 'el' | 'set') => void; onDecide: () => void; onPick: () => void;
 }) {
   const s = game.s;
   const f = s.forge;
@@ -197,7 +197,12 @@ export function ForgePanel({ game, onInfo, onFound, onMix, onDecide, onPick }: {
             <Costs items={[[resUrl('zloto'), fmt(cost)], [resUrl('czas'), tfmt(game.upgradeTime())]]} cls={s.gold < cost ? 'lack-0' : ''} />
             <button class="btn primary upgrade-btn" disabled={s.gold < cost} onClick={() => game.upgrade()}>Ulepsz</button>
           </div>
-          {s.gold < cost && <small class="fu-lack">Brakuje {fmt(cost - s.gold)} złota</small>}
+          {s.gold < cost && (
+            <div class="fu-lack-row">
+              <small class="fu-lack">Brakuje {fmt(cost - s.gold)} złota</small>
+              <button class="gold-how" onClick={() => onGold(cost)}><Px src={resUrl('zloto')} size={16} />Skąd wziąć złoto?<i aria-hidden="true">›</i></button>
+            </div>
+          )}
         </section>
       ) : (
         <section class="card forgeup has-info" style={{ '--bg': `url(${dungeonBgUrl('ulepszenie')})` } as Record<string, string>}>

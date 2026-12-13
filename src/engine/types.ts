@@ -294,6 +294,8 @@ export type ModalData =
   /** Polecany klan (raz, po odblokowaniu klanu): dołączenie jednym dotknięciem. */
   | { kind: 'clanSuggest'; clan: { id: string; name: string; tag: string; desc: string; members: number; max: number; active: number; emb?: ClanEmb | null } }
   | { kind: 'unlocked'; ids: FeatureId[] }
+  /** „Skąd wziąć złoto?”: źródła złota; `need` — ile kosztuje to, na co brakuje (kuźnia, badanie). */
+  | { kind: 'gold'; need?: number; what?: 'kuznia' | 'badanie' | 'runa' | 'przekucie' | 'cecha' | 'datek' }
   | { kind: 'locked'; id: FeatureId }
   | { kind: 'boss'; land: number; gold: number; n: number; books: number; uniq: number; extra: Reward }
   | { kind: 'awaken'; item: Item }

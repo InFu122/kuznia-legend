@@ -19,6 +19,7 @@ import { coins } from '../texts';
 import { Res, RewardIcons } from '../RewardIcons';
 import { StrikeResult, StrikeStage, bumpRecord, overtaken, useStrike, type StrikeFoe } from './Strike';
 import { locale } from '../../i18n/core';
+import { GoldHowBtn } from '../GoldHelp';
 
 /** Nagrody z ataku, które pokazuje karta wyniku ataku (bez dymków). */
 export const STRIKE_QUIET = (why: string) => /^(Atak na|Łup z ataku|Cios ostateczny)/.test(why);
@@ -109,6 +110,7 @@ export function ClanForgeTab({ game }: { game: Game }) {
           <span class="cb-go-t">{d.left.don > 0 ? (s.gold < cost ? 'Za mało złota' : 'Wpłać') : 'Na dziś wpłacone'}</span>
           <span class="cb-pips" aria-label={`wpłacono ${CLAN.DONATE_PER_DAY - d.left.don} z ${CLAN.DONATE_PER_DAY}`}>{pips.map((x, i) => <i key={i} class={x ? '' : 'on'} />)}</span>
         </button>
+        {d.left.don > 0 && s.gold < cost && <div class="gold-lack-line"><span>Brakuje {fmt(cost - s.gold)} złota.</span><GoldHowBtn game={game} need={cost} what="datek" /></div>}
         <Note msg={a.msg} />
       </section>
       <section class="card">

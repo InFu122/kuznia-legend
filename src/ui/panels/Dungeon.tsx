@@ -146,7 +146,7 @@ function DungRow({ game, id, onInfo }: { game: Game; id: DungId; onInfo: (id: Du
   const [rn, ric] = reward(game, id);
   const n = dungName(id, game.ctx.now());
   return (
-    <button class={`dungrow${here ? ' cur' : ''}${spent ? ' spent' : ''}${id === 'sezon' ? ' event' : ''}`} onClick={() => onInfo(id)}
+    <button class={`dungrow${here ? ' cur' : ''}${spent ? ' spent' : ''}${id === 'sezon' ? ' event' : ''}`} data-dung={id} onClick={() => onInfo(id)}
       style={{ '--bg': `url(${dungeonBgUrl(dungScene(id, game.ctx.now()))})` } as Record<string, string>} aria-label={`${n}: nagroda ${rn}`}>
       <span class="dr-foe"><Guardian game={game} id={id} /></span>
       <span class="dr-main">

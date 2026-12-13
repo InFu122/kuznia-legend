@@ -15,6 +15,7 @@ import { Px } from './Px';
 import { play } from './sound';
 import { Note, errText } from './panels/ClanLife';
 import { dec } from '../i18n/core';
+import { GoldHowBtn } from './GoldHelp';
 
 type Sub = Item['subs'][number];
 type Phase = { k: 'list' } | { k: 'ask'; i: number } | { k: 'spin'; i: number; item: Item | null } | { k: 'pick'; i: number; item: Item };
@@ -208,7 +209,10 @@ export function Reforge({ game, it }: { game: Game; it: Item }) {
           </li>
         ))}
       </ul>
-      <Note msg={msg || (block && block.startsWith('za mało') ? `Brakuje: ${block.replace('za mało: ', '').replace('za mało ', '')}.` : '')} />
+      <Note msg={msg || (block && block.startsWith('za mało') && block !== 'za mało złota' ? `Brakuje: ${block.replace('za mało: ', '').replace('za mało ', '')}.` : '')} />
+      {!msg && block === 'za mało złota' && (
+        <div class="gold-lack-line"><span>Brakuje {fmt(c.gold - s.gold)} złota.</span><GoldHowBtn game={game} need={c.gold} what="przekucie" /></div>
+      )}
     </div>
   );
 }

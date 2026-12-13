@@ -44,7 +44,7 @@ function AkNode({ game, id }: { game: Game; id: TechId }) {
   const [done, all] = T.mastery ? branchBaseDone(s, T.branch) : [0, 0];
   const slot = techSlotNext(s);
   return (
-    <li class={`ak-node ${st}${cur ? ' busy' : ''}${T.mastery ? ' mastery' : ''}`}>
+    <li class={`ak-node ${st}${cur ? ' busy' : ''}${T.mastery ? ' mastery' : ''}`} data-tech={id}>
       <span class="ak-ic">
         <Px src={techUrl(id)} size={32} />
         {tierNow > 0 && <em class="ak-tier" aria-hidden="true">{ROMAN[tierNow]}</em>}
@@ -74,6 +74,11 @@ function AkNode({ game, id }: { game: Game; id: TechId }) {
         // Kolejka pełna, a da się dokupić miejsce: okno zakupu (cena dopiero tam, żeby nie wyglądała na opłatę za to badanie).
         <button class="btn small ak-full" onClick={() => game.openModal({ kind: 'techSlot' })} aria-label="Kolejka pełna, zobacz więcej miejsc w kolejce">
           Kolejka pełna<small>Więcej miejsc ›</small>
+        </button>
+      ) : block === 'gold' ? (
+        // Za mało złota: zamiast martwego przycisku — okno „Skąd wziąć złoto?”.
+        <button class="btn small ak-gold" onClick={() => game.openModal({ kind: 'gold', need: c.gold, what: 'badanie' })} aria-label="Za mało złota. Skąd wziąć złoto">
+          Za mało złota<small>Skąd wziąć? ›</small>
         </button>
       ) : st === 'can' || st === 'lack' ? (
         <button class={`btn small${!block && !s.tech.cur ? ' primary' : ''}`} disabled={!!block} onClick={() => game.research(id)}>
@@ -167,7 +172,7 @@ export function ResearchPanel({ game }: { game: Game }) {
           {TECH_BRANCHES.map(b => {
             const can = [...branchIds(b.id), masteryOf(b.id)].some(id => !techBlock(s, id));
             return (
-              <button key={b.id} role="tab" aria-selected={b.id === br} class={`ak-tab${b.id === br ? ' on' : ''}${can ? ' can' : ''}`} style={{ '--tc': BR_COL[b.id] }} onClick={() => setBr(b.id)}>
+              <button key={b.id} role="tab" data-br={b.id} aria-selected={b.id === br} class={`ak-tab${b.id === br ? ' on' : ''}${can ? ' can' : ''}`} style={{ '--tc': BR_COL[b.id] }} onClick={() => setBr(b.id)}>
                 <Px src={techUrl(branchIds(b.id)[0])} size={24} />
                 <span>{b.n}</span>
                 <small>{branchPct(s, b.id)}%</small>
