@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import {
   B, DIVINE_ORE, GEM_PACKS, OFFERS, ELEM, ELEM_KEYS, EVENT, SET_IDS, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, MOUNTS, ORES, PETS, RAR, SEAL_FAME, SETS, SET_FORGE_LVL,
-  MOUNTS_UNLOCK_LAND, PETS_UNLOCK_LAND, SKILLS, SKILL_MAX, STARS_MAX, TECH, TECH_UNLOCK_FORGE, FORGE_UNLOCKS, FEATURES, ORE_ORDER, rAt, rRank, type FeatureId, type OfferId, isRareOre, oreShares, setOfLand, landDef, LEGEND, ABYSS_FROM, actName, isAbyss, abyssCircle, QUAL, QUAL_UNIQ_IV } from '../data';
+  MOUNTS_UNLOCK_LAND, PETS_UNLOCK_LAND, SKILLS, SKILL_MAX, STARS_MAX, TECH_UNLOCK_FORGE, FORGE_UNLOCKS, FEATURES, ORE_ORDER, rAt, rRank, type FeatureId, type OfferId, isRareOre, oreShares, setOfLand, landDef, LEGEND, ABYSS_FROM, actName, isAbyss, abyssCircle, QUAL, QUAL_UNIQ_IV } from '../data';
 import type { MountId, PetId, SkillId } from '../engine/types';
 import { ForgeLevelInfo, MountsInfo, PetsInfo, RuneInfo, SkillsInfo } from './panels/InfoSheets';
 import { Component } from 'preact';
@@ -13,25 +13,24 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
 import { toast } from '../engine/context';
 import { canOpenNotifySettings, enableNotify, notifyState, onComeBack, openNotifySettings, type NotifyState } from './native';
-import { tutUnlocks, unlockProgress, unlockWhen } from '../engine/unlocks';
-import { TUT_REWARDS, tutStep } from '../engine/tutorial';
+import { unlockProgress, unlockWhen } from '../engine/unlocks';
+import { tutStep } from '../engine/tutorial';
 import { DEFAULT_NAME, NAME_MAX, nickFormatProblem, suggestNick, tidyName } from '../engine/nick';
 import { ServerError, getLink } from '../save/server';
 import { onBack } from './back';
-import { baseName, dist, gOf, goldWaveOf, itemName, oreNominal, recPower } from '../engine/formulas';
+import { baseName, dist, gOf, goldWaveOf, oreNominal, recPower } from '../engine/formulas';
 import { allMods } from '../engine/mods';
 import type { Game } from '../engine/game';
-import { techLvl, techMods } from '../engine/mods';
-import type { ModalData, Reward } from '../engine/types';
+import { techMods } from '../engine/mods';
+import type { ModalData } from '../engine/types';
 import { dungName, eventOf, evText } from '../engine/events';
 import { ItemCard } from './ItemCard';
 import { DecisionView } from './Decision';
 import { Px } from './Px';
 import { companionUrl, elemUrl, itemUrl, landBgUrl, oreUrl, resUrl, setOreUrl, skillUrl, techUrl } from '../art/render';
-import { HeroSprite } from './Arena';
 import { RewardIcons, RewardTiles } from './RewardIcons';
 import { hasProof } from '../engine/verify';
-import { f1, fmt, pct, pctS, tfmt } from './format';
+import { f1, fmt, pct, pctS } from './format';
 import { booksShort, pl } from './texts';
 import { OddsBar } from './panels/Forge';
 import { CompUpgrade, mountTraitText, petAwakenText, petTraitText } from './panels/Companions';
@@ -47,7 +46,7 @@ import { LookView } from './panels/Look';
 import { DungInfoView } from './panels/Dungeon';
 import { FeedbackView } from './panels/Feedback';
 import { ChatView } from './panels/Chat';
-import { openClanTab } from './panels/ClanUi';
+import { ClanEmblem, openClanTab } from './panels/ClanUi';
 import { MenuView } from './Menu';
 import { AutoSheet, OrePicker } from './Dock';
 import { MusicSheet } from './MusicSheet';
@@ -58,6 +57,10 @@ import { GoogleAskView, GoogleRestore } from './GoogleLink';
 import { googleAvailable } from '../save/google';
 import { buzz } from './haptics';
 import { play } from './sound';
+import { featureIcon } from './featureIcon';
+import { TutDoneView } from './TutDone';
+import { WelcomeView } from './Welcome';
+import { flyReward } from './Celebrate';
 import type { Tab } from './icons';
 
 /**
@@ -105,12 +108,6 @@ export function ModalShell({ locked, onClose, children, cls = '', name }: { lock
 
 const Close = ({ onClose, label }: { onClose: () => void; label: string }) => <button class="btn primary" onClick={onClose}>{label}</button>;
 
-/** Ikona funkcji w oknie z kłódką i w ogłoszeniu. */
-const FEATURE_ICON: Record<FeatureId, string> = {
-  bohater: 'moc', zadania: 'trofeum', nauka: 'ksiega', sklep: 'klejnot', auto: 'kowadlo', umiejetnosci: 'zwoj', krainy: 'swieca',
-  lochy: 'klucz', klan: 'moneta', czat: 'pieczec', runy: 'runa', arena: 'puchar', chowance: 'jajo2', wierzchowce: 'siodlo',
-};
-const featureIcon = (id: FeatureId) => resUrl(FEATURE_ICON[id]);
 
 export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; game: Game; close: () => void; goTab?: (t: Tab) => void; onFeature?: (id: FeatureId) => void }): JSX.Element {
   const s = game.s;
@@ -159,32 +156,10 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
     }
     case 'intro':
       return <IntroView game={game} close={close} />;
-    case 'tutDone': {
-      // Koniec Ścieżki kowala: chwila radości (nagroda) i wszystko, co odblokowało się po drodze, w jednym miejscu.
-      const ids = tutUnlocks(s, game.net);
-      const zad = ids.includes('zadania');
-      return (
-        <>
-          <div class="tut-done-burst" aria-hidden="true"><span class="tdb-ring" /><Px src={resUrl('puchar')} size={56} /></div>
-          <div class="eyebrow">Ścieżka kowala ukończona</div>
-          <div class="h">Jesteś kowalem!</div>
-          <p class="sub">Znasz już pętlę gry: walka daje rudę, z rudy kujesz ekwipunek, a złoto ulepsza kuźnię. Dalej grasz po swojemu.</p>
-          <RewardTiles r={TUT_REWARDS.dung1} />
-          {ids.length > 0 && (
-            <>
-              <div class="eyebrow tdb-sub">Odblokowane po drodze</div>
-              <ul class="unl-list">
-                {ids.map(id => <li key={id}><Px src={featureIcon(id)} size={28} /><div><b>{FEATURES[id].n}</b><p>{FEATURES[id].d}</p></div></li>)}
-              </ul>
-            </>
-          )}
-          <div class="result-actions">
-            <button class="btn primary" onClick={() => { close(); if (zad) onFeature?.('zadania'); }}>{zad ? 'Pokaż: Zadania' : 'Do dzieła'}</button>
-            {zad && <button class="btn" onClick={close}>Później</button>}
-          </div>
-        </>
-      );
-    }
+    case 'clanSuggest':
+      return <ClanSuggestView game={game} clan={m.clan} close={close} goTab={goTab} />;
+    case 'tutDone':
+      return <TutDoneView game={game} close={close} onFeature={onFeature} />;
     case 'boss': {
       const L = landDef(m.land);
       const next = landDef(m.land + 1);
@@ -263,52 +238,8 @@ export function ModalView({ m, game, close, goTab, onFeature }: { m: ModalData; 
         </>
       );
     }
-    case 'offline': {
-      const r = m.report;
-      const L = landDef(r.land);
-      const ores: Record<number, number> = {};
-      (r.ores ?? []).forEach((n, o) => { if (n > 0) ores[o] = n; });
-      const got: Reward = { gold: r.gold, ores, books: r.books, els: r.el && L.el ? { [L.el]: r.el } : undefined };
-      return (
-        <>
-          <div class="wb-head" style={{ '--bg': `url(${landBgUrl(r.land)})` } as Record<string, string>}>
-            <div class="wb-hero" aria-hidden="true"><HeroSprite eq={s.eq} skin={s.look.skin} /></div>
-            <div class="wb-txt">
-              <div class="eyebrow"><Px src={resUrl('czas')} size={14} /> Poza grą {tfmt(r.away ?? r.ms)}{r.capped ? ` · łupy za ${tfmt(r.ms)}` : ''}</div>
-              <div class="h">Witaj z powrotem!</div>
-              <p class="sub">Bohater walczył w krainie <b>{L.n}</b> (wydajność {Math.round(B.OFFLINE_EFFICIENCY * 100)}%, ruda {Math.round(B.OFFLINE_EFFICIENCY * B.OFFLINE_ORE * 100)}% zwykłego dropu).</p>
-            </div>
-          </div>
-          <div class="eyebrow">Łup z nocnej zmiany</div>
-          <RewardTiles r={got} />
-          <ul class="wb-extra">
-            <li><Px src={resUrl('moc')} size={22} /><span><b>+{fmt(r.fame)}</b> Sławy Czynów dla każdego założonego przedmiotu</span></li>
-            {r.forgeUp > 0 && <li class="hl"><Px src={resUrl('kowadlo')} size={22} /><span>Kuźnia osiągnęła <b>poziom {r.forgeUp}</b>!</span></li>}
-            {r.tech && <li class="hl"><Px src={techUrl(r.tech)} size={22} /><span>Zbadano: <b>{TECH[r.tech].n}</b> (poziom {s.tech.lv[r.tech] ?? 1})</span></li>}
-            {r.hatched && <li class="hl"><Px src={resUrl('jajo2')} size={22} /><span>Jajo się wykluło: <b>odbierz chowańca</b> w zakładce Bohater, Chowaniec</span></li>}
-            {r.capped && (
-              <li><Px src={resUrl('czas')} size={22} /><span>Łupy liczą się najwyżej za <b>{tfmt(r.ms)}</b> nieobecności (kuźnia i badania biegną cały czas).
-                {techLvl(s, 'e_noc') < TECH.e_noc.max ? <> Wydłużysz limit badaniem <b>{TECH.e_noc.n}</b> w Akademii, do {tfmt(B.OFFLINE_CAP_MS + TECH.e_noc.per * TECH.e_noc.max * 60000)}.</> : null}</span></li>
-            )}
-          </ul>
-          {r.chestCount > 0 && (
-            <>
-              <div class="eyebrow">Skrzynia nocnej zmiany · {r.chestCount} wytopów</div>
-              <ul class="wb-chest">
-                {r.chest.map(x => (
-                  <li key={x.item.id} class={`rt${x.item.r}`}>
-                    <span class={`gi r${x.item.r}`}><Px src={itemUrl(x.item.kind, x.item.ore, x.item.r)} size={22} /></span>
-                    <span>{itemName(x.item)} · {RAR[x.item.r].n}</span>
-                    <small>{x.stop ? 'czeka na decyzję' : x.equipped ? 'założony' : 'sprzedany'}</small>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          <Close onClose={close} label="Do kuźni" />
-        </>
-      );
-    }
+    case 'offline':
+      return <WelcomeView game={game} r={m.report} close={close} goTab={goTab} />;
     case 'item': {
       const curIt = s.eq[m.item.slot];
       const worn = !!curIt && (curIt === m.item || (curIt.id > 0 && curIt.id === m.item.id));
@@ -528,6 +459,7 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
   const [phase, setPhase] = useState<'open' | 'reveal'>(calmFx ? 'reveal' : 'open');
   const [step, setStep] = useState(m.what === 'pet' ? r : 0);
   const [stage, setStage] = useState(0); // jajo: etap pękania; brama: 1 = drzwi się otwierają
+  const giftBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (phase !== 'open') return;
     const ts: ReturnType<typeof setTimeout>[] = [];
@@ -562,7 +494,7 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
     const openIc = m.what === 'skill' ? resUrl('zwoj') : m.what === 'mount' ? resUrl('siodlo') : resUrl('jajo' + Math.min(4, r));
     return (
       <div class={`dec draw opening rs${Math.min(4, step)}`} onClick={() => setPhase('reveal')}>
-        <div class="eyebrow">{m.what === 'skill' ? 'Zwój zaklęć' : m.what === 'mount' ? 'Siodło' : 'Jajo się wykluwa'}</div>
+        <div class="eyebrow">{m.gift ? `Nagroda ${m.gift.day}. dnia` : m.what === 'skill' ? 'Zwój zaklęć' : m.what === 'mount' ? 'Siodło' : 'Jajo się wykluwa'}</div>
         <div class="draw-open" aria-hidden="true"><span class="do-rays" /><span class="do-glow" /><Px src={openIc} size={96} cls="do-ic" /></div>
         <div class={`do-r rt${Math.min(4, step)}`}>{m.what === 'pet' ? 'Coś się rusza…' : `${RAR[step].n}${step >= r ? '!' : '…'}`}</div>
         <small class="do-hint">dotknij, aby odsłonić</small>
@@ -571,7 +503,7 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
   }
   const icon = m.what === 'skill' ? skillUrl(m.id) : companionUrl(m.id); // nowy towarzysz: jego portret
   const from = m.from ?? 0, to = m.to ?? 0;
-  const head = m.what === 'pet' ? 'Jajo się wykluło' : m.what === 'skill' ? 'Zwój zaklęć' : 'Siodło';
+  const head = m.gift ? `Nagroda ${m.gift.day}. dnia kalendarza` : m.what === 'pet' ? 'Jajo się wykluło' : m.what === 'skill' ? 'Zwój zaklęć' : 'Siodło';
   const what = m.what === 'skill' ? 'Umiejętność' : m.what === 'pet' ? 'Chowaniec' : 'Wierzchowiec';
   const stars = (n: number, hl = -1) => Array.from({ length: STARS_MAX }, (_, i) => <i key={i} class={`${i < n ? 'on' : ''}${i === hl ? ' new' : ''}`}>★</i>);
   let change: JSX.Element;
@@ -621,7 +553,15 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
       })()}
       {m.what === 'pet' && <p class="sub draw-eff">{petTraitText(m.id as PetId, 1, 0)}</p>}
       {m.what === 'mount' && <p class="sub draw-eff">Bazowo: +{MOUNTS[m.id as MountId].dmg}% obrażeń, +{MOUNTS[m.id as MountId].hp}% zdrowia · {mountTraitText(m.id as MountId, 1, 0)}</p>}
-      <Close onClose={close} label="Dalej" />
+      {m.gift && (
+        <div class="draw-gift">
+          <div class="eyebrow">A do tego</div>
+          <RewardTiles r={m.gift.reward} count delay={250} />
+        </div>
+      )}
+      {m.gift
+        ? <button ref={giftBtn} class="btn primary tdc-go" onClick={() => { void flyReward(giftBtn.current, m.gift!.reward); setTimeout(close, 450); }}>Odbierz</button>
+        : <Close onClose={close} label="Dalej" />}
     </div>
   );
 }
@@ -899,6 +839,45 @@ function MixView({ game, what, close }: { game: Game; what: 'el' | 'set'; close:
  * zajęty albo niedozwolony — komunikat w oknie. Bez serwera (albo zanim powstało konto) imię zostaje w grze,
  * a pierwszy zapis na serwerze zajmie je, jeśli jest wolne.
  */
+/** Polecany klan: dołączenie jednym dotknięciem albo lista innych klanów. */
+function ClanSuggestView({ game, clan: c, close, goTab }: { game: Game; clan: Extract<ModalData, { kind: 'clanSuggest' }>['clan']; close: () => void; goTab?: (t: Tab) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const join = async () => {
+    setBusy(true); setMsg('');
+    try {
+      const r = await getLink()!.clanJoin(c.id);
+      close();
+      goTab?.('klan');
+      toast(game.ctx, r.joined ? `Dołączono do klanu ${c.name}.` : `Wysłano prośbę o przyjęcie do klanu ${c.name}.`, 'good');
+    } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); setBusy(false); }
+  };
+  return (
+    <>
+      <div class="eyebrow">Klan dla ciebie</div>
+      <div class="h">Dołącz do klanu</div>
+      <p class="sub">W klanie kowale pomagają sobie w ulepszeniach kuźni, biją razem bossa i dzielą się premiami Wspólnej Kuźni.</p>
+      <div class="csug">
+        <ClanEmblem id={c.id} tag={c.tag} emb={c.emb} size={64} />
+        <div class="csug-main">
+          <div class="cname">{c.name} <span class="ctag">[{c.tag}]</span></div>
+          <div class="csug-meta">
+            <span>Członkowie: <b>{c.members}/{c.max}</b></span>
+            {c.active > 0 && <span class="csug-act">Aktywni w tym tygodniu: <b>{c.active}</b></span>}
+          </div>
+          {c.desc && <p class="csug-desc">{c.desc}</p>}
+        </div>
+      </div>
+      {msg && <p class="sub bad" role="status">{msg}</p>}
+      <div class="result-actions">
+        <button class="btn primary" disabled={busy} onClick={join}>{busy ? 'Chwila…' : 'Dołącz'}</button>
+        <button class="btn" disabled={busy} onClick={() => { close(); goTab?.('klan'); }}>Inne klany</button>
+      </div>
+      <button class="linkbtn csug-later" onClick={close}>Nie teraz</button>
+    </>
+  );
+}
+
 function IntroView({ game, close }: { game: Game; close: () => void }) {
   const [v, setV] = useState(() => (game.s.name !== DEFAULT_NAME ? game.s.name : suggestNick()));
   const [msg, setMsg] = useState('');

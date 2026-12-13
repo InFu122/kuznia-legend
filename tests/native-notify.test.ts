@@ -58,6 +58,20 @@ describe('Powiadomienia telefonu', () => {
     for (const n of ns) expect(n.title + n.body).not.toMatch(/—/);
   });
 
+  it('po samouczku: kalendarz po dobie i prezent na powrót po 3 dniach', async () => {
+    const { upcoming } = await import('../src/ui/native');
+    const { newState } = await import('../src/engine/state');
+    const { TUTORIAL, B } = await import('../src/data');
+    const st = newState(Date.now());
+    st.tut = TUTORIAL.length; st.login = { last: '', idx: 2 };
+    const ns = upcoming({ s: st, unlocked: (id: string) => id === 'zadania' } as never);
+    const cal = ns.find(n => n.id === 6)!, back = ns.find(n => n.id === 7)!;
+    expect(cal.at).toBe(24 * 3600000);
+    expect(cal.body).toBe('Dzień 3 kalendarza czeka na odbiór w Zadaniach.');
+    expect(back.at).toBe(B.COMEBACK_MS);
+    for (const n of ns) expect(n.title + n.body).not.toMatch(/—/);
+  });
+
   it('prezent dnia: przypomnienie rano o 9:00, a gdy dzisiejszy odebrany — następnego dnia', async () => {
     const { upcoming } = await import('../src/ui/native');
     const { newState } = await import('../src/engine/state');

@@ -59,3 +59,13 @@ describe('raport „Witaj z powrotem” w silniku', () => {
     }
   });
 });
+
+describe('nagroda 7. dnia', () => {
+  it('losowanie Zwoju z nagrodą dnia idzie na wierzch, nad otwarte Zadania', () => {
+    const q: ModalData[] = [{ kind: 'missions' } as ModalData];
+    queueModal(q, { kind: 'draw', what: 'skill', id: 'kula', dupe: false, gift: { day: 7, reward: { gold: 6000 } } });
+    expect(q[0].kind).toBe('draw');
+    queueModal(q, { kind: 'draw', what: 'skill', id: 'kula', dupe: false });
+    expect(q[q.length - 1].kind).toBe('draw'); // zwykły Zwój: na koniec kolejki
+  });
+});

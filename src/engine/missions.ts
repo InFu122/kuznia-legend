@@ -1,6 +1,6 @@
 // Misje dzienne i tygodniowe oraz kalendarz logowania.
 import { DAILY_BOOKS, DAILY_COUNT, DUNG_UNLOCK, EQUIP_MISSION_MAX_FORGE, LOGIN_DAYS, LOGIN_GOLD_WAVES, LOGIN_WEEK_GEMS, MISSION_GOLD_WAVES, MISSIONS, SETS, SET_FORGE_LVL, SET_IDS, SKILLS, TECH_IDS, TECH_UNLOCK_FORGE, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT, missionText, landDef } from '../data';
-import { drawSkill, petsUnlocked, skillsUnlocked } from './companions';
+import { drawSkill, petsUnlocked, skillsUnlocked, type DrawResult } from './companions';
 import { toast, type Ctx } from './context';
 import { goldWaveOf, todayStr } from './formulas';
 import { grant } from './reward';
@@ -176,7 +176,7 @@ export function loginItem(s: GameState, idx: number): Reward {
   }
 }
 
-export function claimLogin(ctx: Ctx): { idx: number; reward: Reward; skill: { id: SkillId; dupe: boolean } | null } | null {
+export function claimLogin(ctx: Ctx): { idx: number; reward: Reward; skill: DrawResult<SkillId> | null } | null {
   const s = ctx.s;
   if (!canClaimLogin(ctx)) return null;
   const idx = s.login.idx % LOGIN_DAYS.length;
@@ -186,7 +186,7 @@ export function claimLogin(ctx: Ctx): { idx: number; reward: Reward; skill: { id
   s.login = { last: todayStr(ctx.now()), idx: (idx + 1) % LOGIN_DAYS.length };
   s.stats.days = (s.stats.days || 0) + 1;
   ctx.emit({ t: 'sfx', k: idx === 6 ? 'rare' : 'claim', r: 3 });
-  if (skill) toast(ctx, `Epicka umiejętność: ${SKILLS[skill.id].n}${skill.dupe ? ' (kopia)' : ''}`, 'good');
+  // Epicką umiejętność 7. dnia pokazuje okno losowania Zwoju (Game.claimLogin), bez osobnego komunikatu.
   ctx.dirty = true;
   return { idx, reward, skill };
 }

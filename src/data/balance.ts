@@ -116,6 +116,8 @@ export const B = {
   UPGRADE_COST_MULT_HI: 1.04,   // …dalej ×1,04 na poziom
   UPGRADE_COST_SOFT: 30,
   AUTO_FORGE_LVL: 5,
+  HOLD_AFTER_DEATHS: 2,          // ściana: po tylu śmierciach na tym samym etapie bohater zostaje etap niżej (albo wraca do poprzedniej krainy)
+  HOLD_RELEASE: 1.1,             // …i rusza dalej sam, gdy jego Moc wzrośnie o 10%
   REFINE_FORGE_LVL: 5,
   RUNE_FORGE_LVL: 10,           // runy slotów
   RUNE_MAX: 50,                 // po 5 poziomów na każdą z 10 rud (ORE_ORDER), od Miedzi do Boskiej Rudy
@@ -147,6 +149,11 @@ export const B = {
   CHAT_SLOW_CLAN_MS: 1000,
   FAME_BOSS: 50,
   FAME_DUNGEON: 30,
+  COMEBACK_MS: 3 * 24 * 3600 * 1000, // prezent na powrót po co najmniej 3 dniach poza grą (po samouczku)
+  COMEBACK_GOLD_WAVES: 800,      // …złoto jak za 800 fal
+  COMEBACK_ORE: 40,              // …najlepsza ruda gracza
+  COMEBACK_BOOKS: 3,
+  COMEBACK_SCROLLS: 2,           // gdy umiejętności są już odblokowane
   OFFLINE_CAP_MS: 1 * 3600 * 1000, // łupy za nieobecność: 1 h, dłużej z badaniem Nocna zmiana (do 4 h) i premią klanu (+30 min)
   OFFLINE_EFFICIENCY: 0.5,
   OFFLINE_ORE: 0.35,            // ruda za nieobecność: 35% tego, co dałyby fale offline (złoto bez zmian)

@@ -263,10 +263,14 @@ function onEnemyDown(ctx: Ctx, e: Enemy): void {
   track(ctx, 'wave');
   b.heroHp = Math.min(b.heroMax, b.heroHp + B.WAVE_HEAL * b.heroMax);
   b.stuck = undefined; // fala pokonana — bohater daje sobie radę
+  if (b.hold && stats(ctx).power >= b.hold.pow * B.HOLD_RELEASE) releaseHold(ctx, true);
   s.cur.wave++;
   if (s.cur.wave > B.WAVES_PER_STAGE) {
     s.cur.wave = 1;
-    if (s.cur.stage < B.STAGES_PER_LAND) s.cur.stage++;
+    // Zbieranie sił: bez wejścia na etap, na którym bohater ginął (w poprzedniej krainie krąży jak zwykle).
+    const held = !!b.hold && b.hold.back === undefined && gOf(s.cur.land, s.cur.stage + 1) >= b.hold.g;
+    if (s.cur.stage < B.STAGES_PER_LAND && !held) s.cur.stage++;
+    if (b.wall && curG(s) > b.wall.g) b.wall = undefined;
   }
   if (s.cur.land === s.maxLand && !s.cleared[s.cur.land]) s.frontStage = Math.max(s.frontStage, s.cur.stage);
   const before = s.bestG;
@@ -374,14 +378,32 @@ function onHeroDown(ctx: Ctx, e: Enemy): void {
     b.bossLost = s.cur.land;
     if (s.cleared[s.cur.land]) { s.cur.stage = 1; s.cur.wave = 1; }
   } else {
+    // Ściana: kolejna śmierć na tym samym etapie — bohater zbiera siły (etap niżej albo poprzednia kraina)
+    // zamiast ginąć w kółko co kilkadziesiąt sekund. Rusza sam, gdy będzie silniejszy (releaseHold).
+    const g0 = curG(s);
+    b.wall = b.wall?.g === g0 ? { g: g0, n: b.wall.n + 1 } : { g: g0, n: 1 };
+    const wall = b.wall.n >= B.HOLD_AFTER_DEATHS;
+    const pow = stats(ctx).power;
     s.cur.wave = 1;
     if (s.cur.stage > 1) {
       s.cur.stage--;
-      toast(ctx, 'Bohater padł. Cofasz się o jeden etap. Wykuj lepszy sprzęt.', 'bad');
+      if (wall) {
+        b.hold = { g: g0, pow };
+        toast(ctx, `Bohater zbiera siły na etapie ${s.cur.stage}. Ruszy dalej sam, gdy będzie silniejszy.`, 'bad');
+      } else toast(ctx, 'Bohater padł. Cofasz się o jeden etap. Wykuj lepszy sprzęt.', 'bad');
     } else if (s.cur.land > 0) {
-      // 1. etap: nie ma gdzie się cofnąć — ekran walki pokaże przycisk powrotu do poprzedniej krainy.
-      b.stuck = s.cur.land;
-      toast(ctx, 'Bohater padł. Ta kraina jest jeszcze za trudna: wróć do łatwiejszej albo wykuj lepszy sprzęt.', 'bad');
+      if (wall) {
+        // 1. etap nowej krainy: powrót do poprzedniej (pokonanej), tam zbiera łupy, póki nie urośnie.
+        const back = s.cur.land;
+        s.cur = { land: back - 1, stage: B.STAGES_PER_LAND - 1, wave: 1 };
+        b.stuck = undefined;
+        b.hold = { g: g0, pow, back };
+        toast(ctx, `Kraina ${landDef(back).n} jest jeszcze za trudna. Bohater wraca do krainy ${landDef(back - 1).n} i zbiera siły.`, 'bad');
+      } else {
+        // 1. etap: nie ma gdzie się cofnąć — ekran walki pokaże przycisk powrotu do poprzedniej krainy.
+        b.stuck = s.cur.land;
+        toast(ctx, 'Bohater padł. Ta kraina jest jeszcze za trudna: wróć do łatwiejszej albo wykuj lepszy sprzęt.', 'bad');
+      }
     } else {
       toast(ctx, 'Bohater padł. Wykuj lepszy sprzęt.', 'bad');
     }
@@ -392,6 +414,26 @@ function onHeroDown(ctx: Ctx, e: Enemy): void {
   ctx.dirty = true;
 }
 
+/**
+ * Koniec zbierania sił: bohater rusza dalej (albo wraca do krainy, z której się wycofał).
+ * `auto` — sam, bo urósł w Moc; inaczej gracz dotknął „Spróbuj teraz”.
+ */
+export function releaseHold(ctx: Ctx, auto = false): void {
+  const { s, b } = ctx;
+  const h = b.hold;
+  if (!h) return;
+  b.hold = undefined;
+  b.wall = undefined;
+  if (h.back !== undefined && b.mode === 'camp') {
+    s.cur = { land: h.back, stage: h.back === s.maxLand && !s.cleared[h.back] ? s.frontStage : 1, wave: 1 };
+    b.enemy = null;
+    b.pause = 200;
+  }
+  ctx.dirty = true;
+  toast(ctx, auto ? (h.back !== undefined ? `Bohater jest silniejszy i wraca do krainy ${landDef(h.back).n}.` : 'Bohater jest silniejszy i rusza dalej.')
+    : h.back !== undefined ? `Bohater wraca do krainy ${landDef(h.back).n}.` : 'Bohater rusza dalej.', 'good');
+}
+
 /** Przeniesienie bohatera do innej odblokowanej krainy. */
 export function goLand(ctx: Ctx, i: number): boolean {
   const { s, b } = ctx;
@@ -400,6 +442,8 @@ export function goLand(ctx: Ctx, i: number): boolean {
   const front = i === s.maxLand && !s.cleared[i];
   s.cur = { land: i, stage: front ? s.frontStage : 1, wave: 1 };
   b.stuck = undefined;
+  b.hold = undefined; // gracz sam wybrał krainę
+  b.wall = undefined;
   b.enemy = null;
   b.pause = 200;
   b.heroHp = b.heroMax;

@@ -2,7 +2,7 @@
 // Powiadomienia planuje sam telefon, gdy gra schodzi w tło — serwer nie jest do tego potrzebny:
 // koniec ulepszenia kuźni, koniec badania, wyklucie jaja, limit nagród za nieobecność i (rano) prezent dnia w sklepie. W ustawieniach: stan zgody
 // telefonu i próbne powiadomienie.
-import { TECH, landDef } from '../data';
+import { B, LOGIN_DAYS, TECH, TUTORIAL, landDef } from '../data';
 import type { Game } from '../engine/game';
 import { offlineCapMs } from '../engine/offline';
 import { utcDay } from '../engine/shop';
@@ -47,6 +47,11 @@ export function upcoming(game: Game): { id: number; at: number; title: string; b
     if (t.getTime() <= now + 60000) t.setDate(t.getDate() + 1);
     if (s.shop?.gift && s.shop.gift === utcDay(t.getTime())) t.setDate(t.getDate() + 1);
     out.push({ id: 5, at: t.getTime() - now, title: 'Prezent w sklepie', body: 'Darmowy prezent dnia czeka w sklepie: złoto i ruda.' });
+  }
+  // Po samouczku: przypomnienie o kalendarzu po dobie i o prezencie na powrót po 3 dniach (jedno i drugie raz na przerwę).
+  if (s.tut >= TUTORIAL.length) {
+    if (game.unlocked('zadania')) out.push({ id: 6, at: 24 * 3600000 / sp, title: 'Kalendarz logowania', body: `Dzień ${(s.login.idx % LOGIN_DAYS.length) + 1} kalendarza czeka na odbiór w Zadaniach.` });
+    out.push({ id: 7, at: B.COMEBACK_MS / sp, title: 'Prezent na powrót', body: 'Bohater czeka na kowala. Po powrocie odbierzesz prezent: złoto, rudę i Księgi Wiedzy.' });
   }
   return out.filter(n => n.at > 30000);
 }

@@ -11,6 +11,7 @@ import { achCount } from '../../engine/achievements';
 import { skillsUnlocked } from '../../engine/companions';
 import { AchievementsView } from './Achievements';
 import { ChestIcon } from './ClanUi';
+import { ClaimReveal } from './Track';
 
 type Tab = 'daily' | 'weekly' | 'login' | 'ach';
 const TABS: [Tab, string][] = [['daily', 'Dzienne'], ['weekly', 'Tygodniowe'], ['login', 'Logowanie'], ['ach', 'Osiągnięcia']];
@@ -120,6 +121,10 @@ export function MissionsView({ game, initial, close }: { game: Game; initial?: T
 }
 
 function LoginView({ game }: { game: Game }) {
+  // Odbiór jak w przepustce: okno z promieniami i kafelkami nagrody dnia, „Super!” wysyła ją do liczników.
+  // 7. dzień ma własne okno (losowanie Zwoju z epicką umiejętnością).
+  const [got, setGot] = useState<{ day: number; r: Reward } | null>(null);
+  const claim = () => { const r = game.claimLogin(); if (r && !r.skill) setGot({ day: r.idx + 1, r: r.reward }); };
   const s = game.s;
   const can = canClaimLogin(game.ctx);
   const today = s.login.idx;
@@ -165,7 +170,8 @@ function LoginView({ game }: { game: Game }) {
           );
         })}
       </div>
-      <button class="btn primary" disabled={!can} onClick={() => game.claimLogin()}>{can ? `Odbierz nagrodę dnia ${today + 1}` : 'Następna nagroda jutro'}</button>
+      {got && <ClaimReveal r={got.r} title={`Nagroda ${got.day}. dnia!`} onClose={() => setGot(null)} />}
+      <button class="btn primary" disabled={!can} onClick={claim}>{can ? `Odbierz nagrodę dnia ${today + 1}` : 'Następna nagroda jutro'}</button>
     </>
   );
 }

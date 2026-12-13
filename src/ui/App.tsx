@@ -23,7 +23,7 @@ import { ForgePanel } from './panels/Forge';
 import { HeroPanel } from './panels/Hero';
 import { LandsPanel } from './panels/Lands';
 import { ResearchPanel } from './panels/Research';
-import { B, FEATURES, FEATURE_IDS, ORES, logList, type FeatureId } from '../data';
+import { B, FEATURES, FEATURE_IDS, ORES, TUTORIAL, logList, type FeatureId } from '../data';
 import { getLang } from '../i18n/core';
 import { gearHint, tutStep, tutView } from '../engine/tutorial';
 import { bossWaiting } from '../engine/combat';
@@ -76,6 +76,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   useEffect(() => onProfile(id => setProfile(id)), []);
   setTabAutoScroll(game.s.opts.scroll !== false); // ustawienie gracza (Kodeks → Ustawienia → Ekran)
   const queue = useRef<ModalData[]>([]);
+  const clanAsking = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -89,6 +90,15 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     const id = setInterval(() => {
       // Prośba o opinię: po wejściu do kolejnego aktu, gdy żadne okno nie jest otwarte (zasady: ui/rate.ts).
       if (!queue.current.length && rateDue(game.s.maxLand)) queue.current.push({ kind: 'rate' });
+      // Polecany klan: raz, po samouczku i drugim bossie, gdy gracz nie ma klanu (serwer wybiera otwarty, aktywny klan).
+      const s = game.s;
+      if (!queue.current.length && !clanAsking.current && game.net && s.tut >= TUTORIAL.length && game.unlocked('klan') && !s.clanLvl && s.maxLand >= 2 && !s.opts.cAsk) {
+        clanAsking.current = true;
+        void getLink()?.clanSuggest(getLang()).then(r => {
+          game.setClanAsked();
+          if (r.clan) { queue.current.push({ kind: 'clanSuggest', clan: r.clan }); force(x => x + 1); }
+        }).catch(() => { clanAsking.current = false; });
+      }
       force(x => x + 1);
     }, 250);
     const offPwa = onPwa(() => force(x => x + 1));

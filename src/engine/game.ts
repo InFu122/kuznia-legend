@@ -1,7 +1,7 @@
 import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type LookWare, type NickId, type SkinId, type OfferId } from '../data';
 import { DEFAULT_NAME, NAME_MAX, tidyName } from './nick';
 import { applyClanHelp, applyClanHelpTech, buyClanShop, takeServerRewards, type ServerReward } from './clan';
-import { challengeBoss, goLand } from './combat';
+import { challengeBoss, goLand, releaseHold } from './combat';
 import { toast, type Ctx } from './context';
 import { dungContinue, dungEnd, dungKeys, dungTick, dungTier, dungUnlocked, labChoose, startDungeon } from './dungeon';
 import { claimHatch, equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
@@ -384,6 +384,8 @@ export class Game {
   }
   challengeBoss(): void { challengeBoss(this.ctx); this.changed(); }
   goLand(i: number): void { goLand(this.ctx, i); this.changed(); }
+  /** Gracz: „Spróbuj teraz” — koniec zbierania sił przed ścianą. */
+  releaseHold(): void { releaseHold(this.ctx); this.changed(); }
   /* ---------- umiejętności, chowańce, wierzchowce ---------- */
 
   openScroll() { const r = openScroll(this.ctx); if (r) this.dispatch({ t: 'modal', m: { kind: 'draw', what: 'skill', ...r } }); this.changed(); return r; }
@@ -425,7 +427,13 @@ export class Game {
   claimMission(scope: 'daily' | 'weekly', i: number) { const r = claimMission(this.ctx, scope, i); this.changed(); return r; }
   claimChest() { const r = claimChest(this.ctx); this.changed(); return r; }
   claimWeekChest() { const r = claimWeekChest(this.ctx); this.changed(); return r; }
-  claimLogin() { const r = claimLogin(this.ctx); this.changed(); return r; }
+  claimLogin() {
+    const r = claimLogin(this.ctx);
+    // 7. dzień: epicka umiejętność odsłania się jak przy otwieraniu Zwoju, a pod nią nagroda dnia.
+    if (r?.skill) this.dispatch({ t: 'modal', m: { kind: 'draw', what: 'skill', ...r.skill, gift: { day: r.idx + 1, reward: r.reward } } });
+    this.changed();
+    return r;
+  }
   claimable(): number { return claimable(this.ctx) + achCount(this.s); }
   claimAch(id: AchId): Reward | null { return this.done(claimAch(this.ctx, id)); }
   setSkin(id: SkinId): boolean { return this.done(setSkin(this.ctx, id)); }
@@ -455,6 +463,8 @@ export class Game {
   setScroll(on: boolean) { this.s.opts = { ...this.s.opts, scroll: on }; this.ctx.dirty = true; this.changed(); }
   /** „Nie pokazuj ponownie” w oknie Co nowego: id wpisu albo '' (pokaż przy następnym włączeniu). */
   /** Prośba o połączenie z Google była już pokazana (raz na konto). */
+  /** Gra już raz zaproponowała klan (okno clanSuggest). */
+  setClanAsked() { this.s.opts = { ...this.s.opts, cAsk: true }; this.ctx.dirty = true; this.changed(); }
   setNotifyAsked() { this.s.opts = { ...this.s.opts, nAsk: true }; this.ctx.dirty = true; this.changed(); }
   setGoogleAsked() { this.s.opts = { ...this.s.opts, gAsk: true }; this.ctx.dirty = true; this.changed(); }
   setLogSeen(id: string) { this.s.opts = { ...this.s.opts, logSeen: id }; this.ctx.dirty = true; this.changed(); }

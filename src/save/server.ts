@@ -302,6 +302,8 @@ export class ServerLink {
 
   clanInfo(): Promise<ClanInfo> { return this.rpc('clan_info', {}); }
   clanList(q = ''): Promise<{ clans: ClanSummary[]; power: number }> { return this.rpc('clan_list', { q }); }
+  /** Polecany klan dla gracza bez klanu (albo null, gdy nie ma otwartego z miejscem). */
+  clanSuggest(lang: string): Promise<{ clan: (ClanSummary & { active: number }) | null }> { return this.rpc('clan_suggest', { lang }); }
   clanCreate(c: { name: string; tag: string; desc: string; mode: ClanMode; minPower: number; lang: string; emb?: ClanEmb }): Promise<{ id: string }> { return this.rpc('clan_create', c); }
   clanJoin(id: string): Promise<{ joined?: boolean; requested?: boolean }> { return this.rpc('clan_join', { id }); }
   clanLeave(cancel?: string): Promise<{ ok: boolean }> { return this.rpc('clan_leave', cancel ? { cancel } : {}); }

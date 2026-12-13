@@ -188,3 +188,25 @@ describe('Samouczek na serwerze: darmowe przyspieszenie i Klejnoty za krok', () 
     expect(g.tutGemsOnSave(b.nk, 'p2', st(8), st(8))).toBe(0); // samouczek ukończony przed zmianą: bez Klejnotów
   });
 });
+
+describe('Polecany klan', () => {
+  const ctx = { userId: 'p1', username: 'p1', env: {} };
+  it('bez klanu: najlepszy otwarty klan z miejscem w języku gracza; bez otwartych: null', () => {
+    const { nk } = makeNk();
+    const groups = [
+      { id: 'g1', name: 'Pełni', edgeCount: 30, maxCount: 30, langTag: 'pl', description: '', metadata: { tag: 'PEL', mode: 'open' } },
+      { id: 'g2', name: 'Zamknięci', edgeCount: 10, maxCount: 30, langTag: 'pl', description: '', metadata: { tag: 'ZAM', mode: 'closed' } },
+      { id: 'g3', name: 'Angole', edgeCount: 20, maxCount: 30, langTag: 'en', description: '', metadata: { tag: 'ENG', mode: 'open' } },
+      { id: 'g4', name: 'Bractwo', edgeCount: 5, maxCount: 30, langTag: 'pl', description: 'Kujemy razem', metadata: { tag: 'BRA', mode: 'open' } },
+    ];
+    const n = nk as unknown as Record<string, unknown>;
+    n.groupsList = () => ({ groups });
+    n.userGroupsList = () => ({ userGroups: [] });
+    const r = JSON.parse(g.rpcClanSuggest(ctx, log, nk, JSON.stringify({ lang: 'pl' }))) as { clan: { id: string; desc: string } | null };
+    expect(r.clan?.id).toBe('g4');
+    const r2 = JSON.parse(g.rpcClanSuggest(ctx, log, nk, JSON.stringify({ lang: 'en' }))) as { clan: { id: string } | null };
+    expect(r2.clan?.id).toBe('g3');
+    n.groupsList = () => ({ groups: groups.slice(0, 2) });
+    expect(JSON.parse(g.rpcClanSuggest(ctx, log, nk, '{}')).clan).toBeNull();
+  });
+});

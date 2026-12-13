@@ -8,6 +8,7 @@ import { Avatar } from '../Avatar';
 import { LockIcon } from '../icons';
 import { Px } from '../Px';
 import { RewardTiles, rewardChips, type RewardChip } from '../RewardIcons';
+import { flyReward } from '../Celebrate';
 
 /** Tło sezonu (scena lochu pasująca do nazwy sezonu). */
 const SEASON_BG = ['kuznia', 'ev_lowy', 'wieza', 'krypta', 'ev_kuznia', 'ev_upiory'];
@@ -98,15 +99,27 @@ export function TrackHead({ title, done, total, part, todo }: { title: string; d
   );
 }
 
-/** Okno „Odebrano!”: promienie, tytuł i kafelki nagród wyskakujące po kolei. */
+/**
+ * Okno „Odebrano!”: promienie, tytuł i kafelki nagród wyskakujące po kolei (liczby odliczają w górę).
+ * „Super!” wysyła złoto, Klejnoty i rudę do liczników na górze ekranu.
+ */
 export function ClaimReveal({ r, title = 'Nagrody odebrane!', onClose }: { r: Reward; title?: string; onClose: () => void }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const done = useRef(false);
+  const go = () => {
+    if (done.current) return;
+    done.current = true;
+    void flyReward(btn.current, r);
+    setTimeout(onClose, 400);
+  };
   return (
-    <div class="claimfx" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+    <div class="claimfx" role="dialog" aria-modal="true" aria-label={title} onClick={go}>
       <div class="cfx-box" onClick={e => e.stopPropagation()}>
         <div class="cfx-rays" aria-hidden="true" />
+        {Array.from({ length: 14 }, (_, i) => <i key={i} class="lk-spark cfx-sp" style={{ '--a': `${i * (360 / 14)}deg` } as Record<string, string>} />)}
         <div class="cfx-t">{title}</div>
-        <RewardTiles r={r} />
-        <button class="btn primary" onClick={onClose}>Super!</button>
+        <RewardTiles r={r} count delay={150} />
+        <button ref={btn} class="btn primary" onClick={go}>Super!</button>
       </div>
     </div>
   );

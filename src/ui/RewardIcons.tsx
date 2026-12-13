@@ -6,24 +6,17 @@ import type { ElemKey, Reward, SetId } from '../engine/types';
 import { Avatar } from './Avatar';
 import { Px } from './Px';
 import { pl } from './texts';
-import { kUnit, units } from '../engine/num';
-import { dec, locale } from '../i18n/core';
+import { short } from './short';
+import { CountUp } from './Celebrate';
 
-/** Krótka liczba na ikonkę: 950, 12 tys., 1,2 mln. */
-export function short(n: number): string {
-  const v = Math.round(n);
-  const d = (x: number) => dec(x >= 100 ? Math.round(x).toString() : (Math.round(x * 10) / 10).toString());
-  for (const [u, nm] of units()) if (u <= 1e9 && v >= u) return d(v / u) + nm;
-  if (v >= 1e4) return d(v / 1e3) + kUnit();
-  return v.toLocaleString(locale());
-}
+export { short } from './short';
 
 /** Pozycja nagrody: ikona, liczba, słowo po liczbie (`w`), nazwa na kafelek (`nm`) i pełny opis (`t`). */
-export interface RewardChip { key: string; ic?: string; n: string; w: string; nm: string; t: string; frame?: FrameId; cls?: string }
+export interface RewardChip { key: string; ic?: string; n: string; v?: number; w: string; nm: string; t: string; frame?: FrameId; cls?: string }
 
 export function rewardChips(r: Reward): RewardChip[] {
   const out: RewardChip[] = [];
-  const add = (key: string, ic: string, v: number, w: string, nm: string, cls?: string) => out.push({ key, ic, n: short(v), w, nm, t: `${short(v)} ${w}`, cls });
+  const add = (key: string, ic: string, v: number, w: string, nm: string, cls?: string) => out.push({ key, ic, n: short(v), v, w, nm, t: `${short(v)} ${w}`, cls });
   if (r.gold) add('gold', resUrl('zloto'), r.gold, 'złota', 'złoto', 'gold');
   for (const [k, v] of Object.entries(r.ores ?? {})) if (v) add('o' + k, oreUrl(Number(k)), v, '× ' + ORES[Number(k)].n, ORES[Number(k)].n, Number(k) === DIVINE_ORE ? 'rt6' : undefined);
   for (const [k, v] of Object.entries(r.els ?? {})) if (v) add('e' + k, elemUrl(k), v, '× ' + ELEM[k as ElemKey].n, ELEM[k as ElemKey].n);
@@ -66,14 +59,15 @@ export const Tokens = ({ n, size = 16 }: { n: number; size?: number }) => (
 );
 
 /** Kafelki nagród (ekran powrotu do gry): duża ikona, liczba i nazwa, pojawiają się po kolei. */
-export function RewardTiles({ r }: { r: Reward }) {
+export function RewardTiles({ r, count = false, delay = 0 }: { r: Reward; count?: boolean; delay?: number }) {
+  // count: liczby odliczają od zera, kafelek po kafelku (okna z łupem i nagrodami)
   const chips = rewardChips(r);
   return (
     <ul class="rwtiles">
       {chips.map((c, i) => (
         <li key={c.key} class={c.cls ?? ''} style={{ '--i': i } as Record<string, number>}>
           {c.frame ? <Avatar frame={c.frame} size={36} /> : <Px src={c.ic!} size={32} />}
-          {c.n && <b>{c.n}</b>}
+          {c.n && <b>{count && c.v !== undefined ? <CountUp to={c.v} ms={800} delay={delay + i * 90 + 150} /> : c.n}</b>}
           <small>{c.nm}</small>
         </li>
       ))}

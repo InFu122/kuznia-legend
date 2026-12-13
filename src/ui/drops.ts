@@ -22,6 +22,7 @@ export function flyOre(from: Element | null, ore: number, n: number, rare: boole
   const a = from.getBoundingClientRect();
   const b = to.getBoundingClientRect();
   if (a.bottom < 0 || a.top > window.innerHeight) { pulse(to); return; } // arena przewinięta poza ekran
+  if (document.querySelector('.modal')) { pulse(to); return; } // okno na wierzchu: ruda nie przelatuje nad nim
   const x0 = a.left + a.width / 2, y0 = a.top + a.height * 0.55;
   const dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 3 - y0;
   for (let i = 0; i < Math.min(3, n) && flying < MAX_FLYING; i++) {

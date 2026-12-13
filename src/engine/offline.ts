@@ -1,17 +1,30 @@
-import { B, oreShares, landDef, rCmp } from '../data';
+import { B, TUTORIAL, oreShares, landDef, rCmp } from '../data';
 import type { Ctx } from './context';
 import { autoHandle, canSmelt, smelt, tickForge } from './forge';
 import { curG, goldWaveOf } from './formulas';
 import { checkLegend } from './legend';
 import { allMods } from './mods';
-import { buffMultSpan } from './shop';
+import { bestOre, buffMultSpan } from './shop';
+import { grant } from './reward';
+import { skillsUnlocked } from './companions';
 import { invalidate } from './stats';
 import { tickResearch } from './tech';
 import { tickHatch } from './companions';
-import type { OfflineReport } from './types';
+import type { GameState, OfflineReport, Reward } from './types';
 
 /** Limit łupów za nieobecność: 1 h plus Nocna zmiana (badanie) i premia klanu. */
 export const offlineCapMs = (s: Parameters<typeof allMods>[0]) => B.OFFLINE_CAP_MS + allMods(s).offlineMin * 60000;
+
+/** Prezent na powrót: po co najmniej 3 dniach poza grą (po samouczku), żeby powrót coś dawał od razu. */
+export function comebackReward(s: GameState, away: number): Reward | null {
+  if (away < B.COMEBACK_MS || s.tut < TUTORIAL.length) return null;
+  return {
+    gold: goldWaveOf(s) * B.COMEBACK_GOLD_WAVES,
+    ores: { [bestOre(s)]: B.COMEBACK_ORE },
+    books: B.COMEBACK_BOOKS,
+    ...(skillsUnlocked(s) ? { scrolls: B.COMEBACK_SCROLLS } : {}),
+  };
+}
 
 /**
  * Nagrody za czas poza grą: do limitu (offlineCapMs) walki w obecnej krainie z wydajnością 50%
@@ -71,10 +84,14 @@ export function applyOffline(ctx: Ctx, ms: number): OfflineReport | null {
     }
     chest.sort((a, b) => Number(!!b.stop) - Number(!!a.stop) || rCmp(b.item.r, a.item.r));
   }
+  // Prezent na powrót po długiej przerwie: dodany od razu, okno podsumowania go pokazuje.
+  const comeback = comebackReward(s, ms);
+  if (comeback) grant(ctx, comeback);
   invalidate(ctx);
   ctx.dirty = true;
   return {
     ms: t, away: ms, capped: ms > t, land: s.cur.land, gold, ores, el, books, fame,
     forgeUp: s.forge.lvl > before ? s.forge.lvl : 0, tech: researched, hatched, chest: chest.slice(0, 3), chestCount,
+    ...(comeback ? { comeback } : {}),
   };
 }

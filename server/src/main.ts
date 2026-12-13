@@ -6,7 +6,7 @@ import { SAVE_VERSION } from '../../src/engine/state';
 import { rpcArenaFight, rpcArenaList } from './arena';
 import { rpcArenaLeague, rpcArenaShopBuy } from './league';
 import { chatBlock, chatJoin, chatSend, rpcChatDrop, rpcChatReport } from './chat';
-import { blockGroupApi, rpcClanCreate, rpcClanInfo, rpcClanJoin, rpcClanLeave, rpcClanList, rpcClanManage, rpcClanSettings } from './clan';
+import { blockGroupApi, rpcClanCreate, rpcClanInfo, rpcClanJoin, rpcClanLeave, rpcClanList, rpcClanManage, rpcClanSettings, rpcClanSuggest } from './clan';
 import { rpcClanBossAttack, rpcClanDonate, rpcClanHelp, rpcClanHelpAsk, rpcClanOreAsk, rpcClanOreGive, rpcClanSync, rpcClanWeekClaim } from './clanlife';
 import { SYSTEM_USER, signSecret, testSpeed } from './common';
 import { rpcFeedback, rpcFeedbackList } from './feedback';
@@ -58,6 +58,7 @@ function InitModule(_ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
   initializer.registerRpc('arena_shop_buy', rpcArenaShopBuy);
   initializer.registerRpc('name_set', rpcNameSet);
   initializer.registerRpc('clan_list', rpcClanList);
+  initializer.registerRpc('clan_suggest', rpcClanSuggest);
   initializer.registerRpc('clan_create', rpcClanCreate);
   initializer.registerRpc('clan_join', rpcClanJoin);
   initializer.registerRpc('clan_leave', rpcClanLeave);

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { shortNum } from '../src/engine/num';
 import { fmt } from '../src/ui/format';
-import { makeGame, simulate } from './helpers';
+import { makeGame } from './helpers';
 
 describe('Duże liczby', () => {
   it('trzy cyfry znaczące z jednostką, bilion i biliard', () => {
@@ -29,9 +29,14 @@ describe('Za trudna kraina', () => {
     return t;
   }
 
+  /** Symuluje do pierwszej śmierci (po drugiej bohater sam wraca do poprzedniej krainy, zob. tests/wall.test.ts). */
+  function untilDeath(g: ReturnType<typeof makeGame>['g'], events: ReturnType<typeof makeGame>['events']) {
+    for (let t = 0; t < 120_000 && !events.some(e => e.t === 'toast' && /padł/.test((e as { msg: string }).msg)); t += 50) g.tick(50);
+  }
+
   it('śmierć na 1. etapie: prawdziwy komunikat i propozycja powrotu', () => {
     const { g, s, events } = stuckGame();
-    simulate(g, 120_000);
+    untilDeath(g, events);
     expect(g.b.stuck).toBe(5);
     expect(s.cur.land).toBe(5);
     expect(s.cur.stage).toBe(1);
@@ -41,8 +46,8 @@ describe('Za trudna kraina', () => {
   });
 
   it('powrót do poprzedniej krainy kasuje propozycję', () => {
-    const { g, s } = stuckGame();
-    simulate(g, 120_000);
+    const { g, s, events } = stuckGame();
+    untilDeath(g, events);
     g.goLand(s.cur.land - 1);
     expect(s.cur.land).toBe(4);
     expect(g.b.stuck).toBeUndefined();

@@ -1,6 +1,6 @@
 // Typy stanu gry. Silnik nie używa DOM ani zegara przeglądarki, więc da się go
 // później uruchomić także na serwerze (Nakama, środowisko TypeScript).
-import type { ClanShopId } from '../data/clan';
+import type { ClanEmb, ClanShopId } from '../data/clan';
 import type { AdKind, BuffId, GemItemId } from '../data/shop';
 import type { AchId } from '../data/achievements';
 import type { FrameId, NickId, SkinId } from '../data/cosmetics';
@@ -164,7 +164,7 @@ export interface GameState {
   tut: number;                                         // krok samouczka (TUTORIAL.length = ukończony)
   unl: string[];                                       // odblokowane funkcje, które gra już ogłosiła (FeatureId)
   unlNew: string[];                                    // nowe funkcje ze znaczkiem „nowe” do pierwszego otwarcia
-  opts: { sound: boolean; vol: number; music: boolean; mvol: number; notify: boolean; vibe?: boolean; awake?: boolean; dim?: boolean; scroll?: boolean; track?: string | null; logSeen?: string; gAsk?: boolean; nAsk?: boolean };
+  opts: { sound: boolean; vol: number; music: boolean; mvol: number; notify: boolean; vibe?: boolean; awake?: boolean; dim?: boolean; scroll?: boolean; track?: string | null; logSeen?: string; gAsk?: boolean; nAsk?: boolean; cAsk?: boolean };
   // vibe: wibracje przy rzadkich wytopach; awake: ekran nie gaśnie w czasie gry; dim: po minucie bez dotyku gra się przyciemnia (brak = włączone); track: wybrany utwór (brak/null = automatycznie); logSeen: wpis „Co nowego”, którego gracz nie chce już oglądać; gAsk: gra już raz poprosiła o połączenie z Google; nAsk: gra już raz przypomniała o powiadomieniach (po pierwszej krainie)
   stats: { smelted: number; jumps: number; kills: number; bosses: number; keys: number; bestR: number; leg: number; missions: number; days: number }; // keys: klucze zużyte w lochach (dzień lochów w wojnie klanów); leg: wytopy Legendarne+; missions: odebrane zadania; days: odebrane prezenty za logowanie
   sx: number;                                          // numer następnego wytopu z ziarnem serwera (nie cofa się przy resecie)
@@ -235,6 +235,13 @@ export interface Battle {
   fx: Fx;
   /** Kraina, w której bohater padł na 1. etapie (nie ma gdzie się cofnąć) — ekran walki proponuje łatwiejszą krainę. */
   stuck?: number;
+  /** Ostatnia śmierć na etapie (indeks g) i ile razy z rzędu — do wykrywania ściany. */
+  wall?: { g: number; n: number };
+  /**
+   * Ściana: bohater zbiera siły zamiast ginąć w kółko. Nie wchodzi na etap `g` (albo wrócił z krainy `back`
+   * do poprzedniej) i rusza sam, gdy Moc przekroczy `pow` × HOLD_RELEASE.
+   */
+  hold?: { g: number; pow: number; back?: number };
   /** Kraina, której boss właśnie pokonał bohatera (samouczek: najpierw wzmocnij ekwipunek, potem znowu wyzwij). */
   bossLost?: number;
 }
@@ -276,12 +283,16 @@ export interface OfflineReport {
   /** ms — czas, za który naliczono łupy (najwyżej limit); away — cały czas nieobecności. */
   ms: number; away?: number; capped: boolean; land: number; gold: number; ores: number[]; el: number; books: number;
   fame: number; forgeUp: number; tech: TechId | null; hatched: boolean; chest: { item: Item; equipped: boolean; stop?: boolean }[]; chestCount: number;
+  /** Prezent na powrót po długiej nieobecności (już dodany). */
+  comeback?: Reward;
 }
 
 export type ModalData =
   | { kind: 'intro' }
   /** Koniec samouczka: nagroda i lista funkcji odblokowanych po drodze. */
   | { kind: 'tutDone' }
+  /** Polecany klan (raz, po odblokowaniu klanu): dołączenie jednym dotknięciem. */
+  | { kind: 'clanSuggest'; clan: { id: string; name: string; tag: string; desc: string; members: number; max: number; active: number; emb?: ClanEmb | null } }
   | { kind: 'unlocked'; ids: FeatureId[] }
   | { kind: 'locked'; id: FeatureId }
   | { kind: 'boss'; land: number; gold: number; n: number; books: number; uniq: number; extra: Reward }
@@ -302,7 +313,9 @@ export type ModalData =
   | { kind: 'ranking'; board?: 'moc' | 'wieza' | 'postep' | 'arena' | 'klany' }
   | { kind: 'arena' }
   | { kind: 'chat'; ch?: 'global' | 'clan' }
-  | { kind: 'draw'; what: 'skill' | 'mount' | 'pet'; id: string; dupe: boolean; from?: number; to?: number; cards?: number; need?: number; stones?: number; books?: number }
+  | { kind: 'draw'; what: 'skill' | 'mount' | 'pet'; id: string; dupe: boolean; from?: number; to?: number; cards?: number; need?: number; stones?: number; books?: number;
+      /** Nagroda 7. dnia kalendarza: losowanie Zwoju z epicką umiejętnością, a po odsłonięciu złoto i Klejnoty dnia. */
+      gift?: { day: number; reward: Reward } }
   /** `again` — ta sama nieobecność była już podsumowana (np. nowszy zapis z serwera policzył ją od nowa). */
   | { kind: 'offline'; report: OfflineReport; again?: boolean }
   | { kind: 'item'; item: Item }

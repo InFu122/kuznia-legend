@@ -8,6 +8,7 @@ import { foeTemplate, heroFrames } from '../art/actors';
 import { Px } from './Px';
 import { bossWaiting } from '../engine/combat';
 import { heroWaits } from '../engine/tutorial';
+import { recPowerAt } from '../engine/formulas';
 import type { Game } from '../engine/game';
 import type { Enemy, Item, LootDrop } from '../engine/types';
 import { buffIcon } from './buffs';
@@ -273,7 +274,17 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: {
           <div class="hpnum">{e ? `${fmt(Math.max(0, e.hp))} / ${fmt(e.max)}` : '\u00a0'}</div>
         </div>
       </div>
-      {!dung && b.stuck === s.cur.land && s.cur.land > 0 && s.cur.stage === 1 && (
+      {!dung && b.hold && (
+        <div class="stuck-bar hold">
+          <p>
+            <b>Bohater zbiera siły.</b>{' '}
+            {b.hold.back !== undefined ? `Kraina ${landDef(b.hold.back).n} jest jeszcze za trudna.` : `Etap ${(b.hold.g % 10) + 1} jest jeszcze za trudny.`}{' '}
+            {`Moc ${fmt(st.power)}, zalecana ${fmt(recPowerAt(b.hold.g))}. Ruszy sam, gdy będzie silniejszy.`}
+          </p>
+          <button class="sb-go" onClick={() => game.releaseHold()}>Spróbuj teraz ›</button>
+        </div>
+      )}
+      {!dung && !b.hold && b.stuck === s.cur.land && s.cur.land > 0 && s.cur.stage === 1 && (
         <div class="stuck-bar">
           <p><b>Za trudna kraina.</b> Bohater pada już na 1. etapie.</p>
           <button class="sb-go" onClick={() => game.goLand(s.cur.land - 1)}>Wróć do: {landDef(s.cur.land - 1).n} ›</button>

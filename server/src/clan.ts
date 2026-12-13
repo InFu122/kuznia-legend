@@ -7,6 +7,8 @@ import { INVALID, NOT_FOUND, PRECONDITION, SYSTEM_USER, err, parse, readSave, us
 import { censor, nameClean } from './filter';
 import { dropClanPower } from './clanrank';
 import { nameKey, nameOf } from './names';
+import { readState } from './clanlife';
+import { warClock } from './war';
 
 export type ClanMode = 'open' | 'request' | 'closed';
 export type Role = 'lider' | 'zastepca' | 'starszy' | 'czlonek' | 'prosba';
@@ -95,6 +97,36 @@ export function rpcClanList(ctx: nkruntime.Context, _logger: nkruntime.Logger, n
     clans: list.map(g => ({ ...clanSummary(g), pending: pending.includes(g.id) })).sort((a, b) => b.members - a.members),
     power: myPower(nk, userId),
   });
+}
+
+/**
+ * Polecany klan dla gracza bez klanu (podpowiedź po odblokowaniu klanu): otwarty (dołączenie jednym dotknięciem),
+ * z wolnym miejscem, bez progu Mocy ponad gracza. Najpierw klany w języku gracza, potem najwięcej aktywnych
+ * w tym tygodniu (punkty tygodnia) i świeża aktywność w dzienniku, na końcu liczba członków.
+ */
+export function rpcClanSuggest(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  const userId = userOf(ctx);
+  if (clanOf(nk, userId)) return JSON.stringify({ clan: null });
+  const req = parse(payload);
+  const lang = LANGS.includes(String(req.lang)) ? String(req.lang) : 'pl';
+  const power = myPower(nk, userId);
+  const open = (nk.groupsList(undefined, undefined, undefined, undefined, 100).groups || [])
+    .filter(g => { const m = meta(g); return m.mode === 'open' && g.edgeCount < g.maxCount && m.minPower <= power; })
+    .sort((a, b) => b.edgeCount - a.edgeCount)
+    .slice(0, 20);
+  if (!open.length) return JSON.stringify({ clan: null });
+  const week = warClock(nk, ctx, Date.now()).week;
+  const now = Date.now();
+  let best: { g: nkruntime.Group; score: number; active: number } | null = null;
+  for (const g of open) {
+    const st = readState(nk, g.id);
+    const active = st?.wk && st.wk.id === week ? Object.keys(st.wk.by).length : 0;
+    const last = st?.log.length ? st.log[st.log.length - 1].t : 0;
+    const langOk = (g.langTag || meta(g).lang) === lang;
+    const score = (langOk ? 10000 : 0) + active * 100 + (now - last < 3 * 86400000 ? 50 : 0) + g.edgeCount;
+    if (!best || score > best.score) best = { g, score, active };
+  }
+  return JSON.stringify({ clan: best ? { ...clanSummary(best.g), active: best.active } : null, power });
 }
 
 /** Zakłada klan: nazwa i skrót są unikalne, założyciel zostaje Przywódcą. */
