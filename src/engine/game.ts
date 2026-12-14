@@ -1,10 +1,10 @@
-import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type LookWare, type NickId, type SkinId, type OfferId } from '../data';
+import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type LookWare, type NickId, type SkinId, type OfferId, type StoneShopId } from '../data';
 import { DEFAULT_NAME, NAME_MAX, tidyName } from './nick';
 import { applyClanHelp, applyClanHelpTech, buyClanShop, takeServerRewards, type ServerReward } from './clan';
 import { challengeBoss, goLand, releaseHold } from './combat';
 import { toast, type Ctx } from './context';
 import { dungContinue, dungEnd, dungKeys, dungTick, dungTier, dungUnlocked, labChoose, startDungeon } from './dungeon';
-import { claimHatch, equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
+import { buyStoneItem, claimHatch, equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
 import { canClaimLogin, claimChest, claimLogin, claimMission, claimWeekChest, claimable, ensureMissions } from './missions';
 import { heroWaits, tutTick } from './tutorial';
 import { autoHandle, autoTarget, autoTargets, canSmelt, equip, refine, sell, smelt, startUpgrade, tickForge, upgradeCost, upgradeTime, refineTo } from './forge';
@@ -395,6 +395,13 @@ export class Game {
   openSaddle() { const r = openSaddle(this.ctx); if (r) this.dispatch({ t: 'modal', m: { kind: 'draw', what: 'mount', ...r } }); this.changed(); return r; }
   /** Odbiór wyklutego jaja: losowanie chowańca i animacja wykluwania. */
   claimHatch() { const r = claimHatch(this.ctx); if (r) this.dispatch({ t: 'modal', m: { kind: 'draw', what: 'pet', ...r } }); this.changed(); return r; }
+  /** Kramik za Kamienie: jajo albo siodło (Epickie i Legendarne siodło od razu się otwiera). */
+  buyStone(id: StoneShopId) {
+    const r = buyStoneItem(this.ctx, id);
+    if (r?.draw) this.dispatch({ t: 'modal', m: { kind: 'draw', what: 'mount', ...r.draw } });
+    this.changed();
+    return r;
+  }
   selectMount(id: MountId | null) { const ok = selectMount(this.ctx, id); this.changed(); return ok; }
   levelUp(kind: 'pet' | 'mount', id: PetId | MountId) { const ok = levelUp(this.ctx, kind, id); this.changed(); return ok; }
   /** Narzędzia dewelopera (Kodeks): przeskakiwanie etapów gry do testów. */

@@ -1,12 +1,12 @@
 // Umiejętności (Zwoje zaklęć), chowańce (Jaja i wykluwanie), wierzchowce (Siodła) i Pieczęcie Legendy.
 import {
   COMPANION_MAX, DRAW_ODDS, dupeStones, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS,
-  SEAL_FAME, SKILLS, SKILLS_UNLOCK_G, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX, STARS_MAX, levelCost,
+  SEAL_FAME, SKILLS, SKILLS_UNLOCK_G, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX, STARS_MAX, STONE_SHOP, levelCost, type StoneShopId,
 } from '../data';
 import { toast, type Ctx } from './context';
-import { baseName } from './formulas';
+import { baseName, todayStr } from './formulas';
 import { checkLegend } from './legend';
-import { track } from './missions';
+import { track, weekStr } from './missions';
 import { pick } from './rng';
 import { techMods } from './mods';
 import { fullStats, invalidate } from './stats';
@@ -150,7 +150,13 @@ export function openSaddle(ctx: Ctx): DrawResult<MountId> | null {
   const s = ctx.s;
   if (s.saddles < 1 || !mountsUnlocked(s)) return null;
   s.saddles--;
-  const r = drawRarity(ctx);
+  return drawMount(ctx, 0);
+}
+
+/** Losuje wierzchowca od rzadkości `min` (Siodło: 0, Epickie i Legendarne siodło z Kramiku: 3 i 4). */
+function drawMount(ctx: Ctx, min: number): DrawResult<MountId> {
+  const s = ctx.s;
+  const r = drawRarity(ctx, min);
   const id = pick(ctx.rng, MOUNT_IDS.filter(k => MOUNTS[k].r === r));
   const res = grant(ctx, s.mounts, id, MOUNTS[id].r);
   if (!s.mountSel) s.mountSel = id;
@@ -165,6 +171,39 @@ export function selectMount(ctx: Ctx, id: MountId | null): boolean {
   invalidate(ctx);
   ctx.dirty = true;
   return true;
+}
+
+/* ---------- Kramik za Kamienie ---------- */
+
+/** Okres zakupu towaru: dzień albo tydzień (czas lokalny). */
+export const stoneShopKey = (id: StoneShopId, now: number) => (STONE_SHOP[id].week ? weekStr(now) : todayStr(now));
+/** Czy towar jest już w Kramiku (chowańce albo wierzchowce odblokowane i dość daleka kraina). */
+export const stoneShopOpen = (s: GameState, id: StoneShopId) =>
+  (STONE_SHOP[id].kind === 'pet' ? petsUnlocked(s) : mountsUnlocked(s)) && s.maxLand >= STONE_SHOP[id].land;
+/** Czy towar kupiono już w tym okresie. */
+export const stoneShopBought = (s: GameState, id: StoneShopId, now: number) => s.stoneShop[id] === stoneShopKey(id, now);
+
+/** Dlaczego nie da się kupić towaru (albo null). */
+export function stoneShopBlock(s: GameState, id: StoneShopId, now: number): string | null {
+  if (!stoneShopOpen(s, id)) return 'jeszcze niedostępne';
+  if (stoneShopBought(s, id, now)) return STONE_SHOP[id].week ? 'w tym tygodniu kupione' : 'dziś kupione';
+  if (s.stones < STONE_SHOP[id].cost) return 'za mało Kamieni';
+  return null;
+}
+
+/**
+ * Zakup w Kramiku. Jajo trafia do jaj, zwykłe Siodło do Siodeł, a Epickie i Legendarne siodło otwiera się od razu
+ * (wynik losowania w `draw`).
+ */
+export function buyStoneItem(ctx: Ctx, id: StoneShopId): { draw?: DrawResult<MountId> } | null {
+  const s = ctx.s, it = STONE_SHOP[id];
+  if (stoneShopBlock(s, id, ctx.now())) return null;
+  s.stones -= it.cost;
+  s.stoneShop[id] = stoneShopKey(id, ctx.now());
+  ctx.dirty = true;
+  if (it.kind === 'pet') { s.eggs[it.r] = (s.eggs[it.r] ?? 0) + 1; return {}; }
+  if (it.r === 0) { s.saddles++; return {}; }
+  return { draw: drawMount(ctx, it.r) };
 }
 
 /* ---------- ulepszanie Kamieniami ---------- */

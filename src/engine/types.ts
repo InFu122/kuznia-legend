@@ -1,6 +1,7 @@
 // Typy stanu gry. Silnik nie używa DOM ani zegara przeglądarki, więc da się go
 // później uruchomić także na serwerze (Nakama, środowisko TypeScript).
 import type { ClanEmb, ClanShopId } from '../data/clan';
+import type { StoneShopId } from '../data/companions';
 import type { AdKind, BuffId, GemItemId } from '../data/shop';
 import type { AchId } from '../data/achievements';
 import type { FrameId, NickId, SkinId } from '../data/cosmetics';
@@ -155,6 +156,8 @@ export interface GameState {
   mounts: Partial<Record<MountId, Companion>>;
   mountSel: MountId | null;
   stones: number;                                      // Kamienie
+  /** Kramik za Kamienie: towar → dzień albo tydzień ostatniego zakupu (raz na okres). */
+  stoneShop: Partial<Record<StoneShopId, string>>;
   seals: number;                                       // Pieczęcie Legendy
   found: Item[];                                       // znaleziska ze Zbrojowni czekające na decyzję
   missions: { day: string; daily: Mission[]; chest: boolean; week: string; weekly: Mission[]; wchest?: boolean }; // wchest: skrzynia tygodniowa odebrana
@@ -334,6 +337,7 @@ export type ModalData =
   | { kind: 'auto' }
   | { kind: 'music' }
   | { kind: 'compUp'; what: 'pet' | 'mount'; id: string }
+  | { kind: 'stoneBuy'; id: StoneShopId }
   | { kind: 'changelog'; all?: boolean }
   | { kind: 'google' }
   /** `top` — otwarta przez gracza (na wierzch, nad sklepem); bez — pojawia się po kamieniu milowym, w kolejce. */

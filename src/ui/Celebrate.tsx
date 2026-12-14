@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { oreUrl, resUrl } from '../art/render';
 import type { Reward } from '../engine/types';
 import { chipPop, flash, flyImg } from './fx';
+import { tap } from './haptics';
 import { short } from './short';
 
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,8 +46,9 @@ export function flyReward(from: Element | null, r: Reward): Promise<void> {
     const chip = document.querySelector(sel);
     const to = rectOf(chip);
     if (!to) return;
-    const all = Array.from({ length: n }, (_, i) => flyImg(ic, spot(), to, 24, 560, i * 60));
-    legs.push(Promise.all(all).then(() => { flash(chip, 'fx-bump', 600); chipPop(chip, text, 'gold'); }));
+    // Każda moneta, która doleci, lekko stuka; licznik podskakuje z mocniejszym stuknięciem.
+    const all = Array.from({ length: n }, (_, i) => flyImg(ic, spot(), to, 24, 560, i * 60).then(() => void tap('light')));
+    legs.push(Promise.all(all).then(() => { flash(chip, 'fx-bump', 600); chipPop(chip, text, 'gold'); void tap('medium'); }));
   };
   if (r.gold) go('.hud-chip.gold', resUrl('zloto'), 7, `+${short(r.gold)}`);
   if (r.gems) go('.hud-chip.gems', resUrl('klejnot'), 4, `+${short(r.gems)}`);

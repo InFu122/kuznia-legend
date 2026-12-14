@@ -200,7 +200,7 @@ export const data3: Dict = {
   'Sakwa złota': 'Bag of Gold',
   'złoto za 300 fal z najdalszego etapu': 'gold for 300 waves from your farthest stage',
   'Kamienie ×30': 'Stones ×30',
-  'do gwiazdek chowańców i wierzchowców': 'for pet and mount stars',
+  'do poziomów chowańców i wierzchowców': 'for pet and mount levels',
   'wykluwa chowańca co najmniej rzadkiego': 'hatches a pet of at least Rare rarity',
   'Komplet kluczy': 'Key Set',
   'odnawia dzisiejsze klucze do wszystkich lochów': "refills today's keys for all dungeons",

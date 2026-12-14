@@ -46,6 +46,7 @@ import { rateDue } from './rate';
 import { forgeTodo, heroAny } from './todo';
 import { ArenaPanel } from './panels/Pvp';
 import { scrollToTop, setTabAutoScroll } from './tabScroll';
+import { setHaptics } from './haptics';
 
 
 /** Okna, których nie zamyka się obok ani „wstecz” — czekają na decyzję. */
@@ -262,6 +263,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   };
   const s = game.s;
   const mt = menuTodo(game);
+  setHaptics(s.opts.vibe !== false);
 
   // Wskazówka palcem: najpierw nowa funkcja (po „Pokaż” w ogłoszeniu), potem bieżący krok samouczka.
   // `navHint` — wskazówka, jak dojść do miejsca (może świecić też nad otwartym Menu).

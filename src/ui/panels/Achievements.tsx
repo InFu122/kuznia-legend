@@ -8,6 +8,8 @@ import { RewardIcons } from '../RewardIcons';
 import type { Game } from '../../engine/game';
 import { f1, fmt } from '../format';
 import { Px } from '../Px';
+import { ClaimReveal } from './Track';
+import type { Reward } from '../../engine/types';
 import { dec } from '../../i18n/core';
 
 export function AchievementsView({ game }: { game: Game }) {
@@ -17,6 +19,7 @@ export function AchievementsView({ game }: { game: Game }) {
   const done = ACH_IDS.reduce((n, id) => n + achClaimed(s, id), 0);
   const all = ACH_IDS.reduce((n, id) => n + ACHIEVEMENTS[id].tiers.length, 0);
   const fame = s.smith.fame;
+  const [got, setGot] = useState<Reward | null>(null);
   const title = smithTitle(fame);
   const next = nextSmithTitle(fame);
   return (
@@ -51,11 +54,12 @@ export function AchievementsView({ game }: { game: Game }) {
                 {!max && id !== 'rzadkosc' && <div class="bar thin"><i style={{ width: Math.min(100, (v / goal) * 100) + '%' }} /></div>}
                 {!max && <div class="ach-rew"><span class="tech-cost">Próg {roman(t + 1)}:</span><RewardIcons r={achReward(s, t)} size={16} /><span class="ach-fame">+{achFame(t)} Sławy</span></div>}
               </div>
-              {ready && <button class="btn small primary" onClick={() => game.claimAch(id)}>Odbierz</button>}
+              {ready && <button class="btn small primary" onClick={() => { const r = game.claimAch(id); if (r) setGot(r); }}>Odbierz</button>}
             </li>
           );
         })}
       </ul>
+      {got && <ClaimReveal r={got} title="Osiągnięcie odebrane!" onClose={() => setGot(null)} />}
     </>
   );
 }

@@ -3,7 +3,7 @@ import { LOGIN_DAYS, missionText } from '../../data';
 import type { Game } from '../../engine/game';
 import { canClaimLogin, chestReady, chestReward, loginGold, loginItem, missionReward, weekChestReady, weekChestReward } from '../../engine/missions';
 import type { Mission, MissionKind, Reward } from '../../engine/types';
-import { fmt, tfmt } from '../format';
+import { fmt, tfmt, untilReset } from '../format';
 import { RewardIcons, rewardChips, short } from '../RewardIcons';
 import { Px } from '../Px';
 import { resUrl, skillUrl, techUrl } from '../../art/render';
@@ -12,6 +12,7 @@ import { skillsUnlocked } from '../../engine/companions';
 import { AchievementsView } from './Achievements';
 import { ChestIcon } from './ClanUi';
 import { ClaimReveal } from './Track';
+import { tap } from '../haptics';
 
 type Tab = 'daily' | 'weekly' | 'login' | 'ach';
 const TABS: [Tab, string][] = [['daily', 'Dzienne'], ['weekly', 'Tygodniowe'], ['login', 'Logowanie'], ['ach', 'Osiągnięcia']];
@@ -67,13 +68,6 @@ function ChestCard({ title, list, ready, opened, reward, tier, epic, onOpen }: {
   );
 }
 
-/** Do północy (dzienne) albo do poniedziałku (tygodniowe), czas lokalny. */
-function untilReset(now: number, weekly: boolean): number {
-  const d = new Date(now);
-  const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
-  if (weekly) next.setDate(next.getDate() + ((8 - next.getDay()) % 7));
-  return next.getTime() - now;
-}
 
 export function MissionsView({ game, initial, close }: { game: Game; initial?: Tab; close: () => void }) {
   const ms = game.missions();
@@ -84,6 +78,9 @@ export function MissionsView({ game, initial, close }: { game: Game; initial?: T
   };
   // Bez wskazanej zakładki: pierwsza, w której jest coś do odebrania (inaczej „1 do odebrania” w Menu prowadzi w pustkę).
   const [tab, setTab] = useState<Tab>(() => initial ?? TABS.find(([id]) => dot(id))?.[0] ?? 'daily');
+  // Otwarta skrzynia: okno z wyskakującymi kafelkami nagród (jak kalendarz i przepustka).
+  const [chest, setChest] = useState<{ r: Reward; t: string } | null>(null);
+  const claim = (t: 'daily' | 'weekly', i: number) => { void tap('medium'); game.claimMission(t, i); };
   return (
     <>
       <div class="eyebrow">Zadania</div>
@@ -96,9 +93,9 @@ export function MissionsView({ game, initial, close }: { game: Game; initial?: T
       </div>
       {tab === 'daily' && (
         <>
-          <ChestCard title="Skrzynia za komplet" list={ms.daily} ready={chestReady(s)} opened={ms.chest} reward={chestReward(s)} tier={2} onOpen={() => game.claimChest()} />
+          <ChestCard title="Skrzynia za komplet" list={ms.daily} ready={chestReady(s)} opened={ms.chest} reward={chestReward(s)} tier={2} onOpen={() => { const r = game.claimChest(); if (r) setChest({ r, t: 'Skrzynia otwarta!' }); }} />
           <ul class="mlist">
-            {ms.daily.map((m, i) => <MissionRow key={m.kind} m={m} reward={missionReward(s, 'daily')} onClaim={() => game.claimMission('daily', i)} />)}
+            {ms.daily.map((m, i) => <MissionRow key={m.kind} m={m} reward={missionReward(s, 'daily')} onClaim={() => claim('daily', i)} />)}
           </ul>
           <p class="sub mreset"><Px src={resUrl('czas')} size={14} /> Nowe misje za {tfmt(untilReset(game.ctx.now(), false))}</p>
         </>
@@ -106,15 +103,16 @@ export function MissionsView({ game, initial, close }: { game: Game; initial?: T
       {tab === 'weekly' && (
         <>
           <ChestCard title="Skrzynia tygodnia" list={ms.weekly} ready={weekChestReady(s)} opened={!!ms.wchest} reward={weekChestReward(s)} tier={4}
-            epic={skillsUnlocked(s)} onOpen={() => game.claimWeekChest()} />
+            epic={skillsUnlocked(s)} onOpen={() => { const x = game.claimWeekChest(); if (x) setChest({ r: x.reward, t: 'Skrzynia tygodnia otwarta!' }); }} />
           <ul class="mlist">
-            {ms.weekly.map((m, i) => <MissionRow key={m.kind} m={m} reward={missionReward(s, 'weekly')} onClaim={() => game.claimMission('weekly', i)} />)}
+            {ms.weekly.map((m, i) => <MissionRow key={m.kind} m={m} reward={missionReward(s, 'weekly')} onClaim={() => claim('weekly', i)} />)}
           </ul>
           <p class="sub mreset"><Px src={resUrl('czas')} size={14} /> Nowe misje tygodniowe za {tfmt(untilReset(game.ctx.now(), true))}</p>
         </>
       )}
       {tab === 'login' && <LoginView game={game} />}
       {tab === 'ach' && <AchievementsView game={game} />}
+      {chest && <ClaimReveal r={chest.r} title={chest.t} onClose={() => setChest(null)} />}
       <button class="btn" onClick={close}>Zamknij</button>
     </>
   );

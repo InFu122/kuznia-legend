@@ -9,6 +9,7 @@ import { LockIcon } from '../icons';
 import { Px } from '../Px';
 import { RewardTiles, rewardChips, type RewardChip } from '../RewardIcons';
 import { flyReward } from '../Celebrate';
+import { tap } from '../haptics';
 
 /** Tło sezonu (scena lochu pasująca do nazwy sezonu). */
 const SEASON_BG = ['kuznia', 'ev_lowy', 'wieza', 'krypta', 'ev_kuznia', 'ev_upiory'];
@@ -106,6 +107,13 @@ export function TrackHead({ title, done, total, part, todo }: { title: string; d
 export function ClaimReveal({ r, title = 'Nagrody odebrane!', onClose }: { r: Reward; title?: string; onClose: () => void }) {
   const btn = useRef<HTMLButtonElement>(null);
   const done = useRef(false);
+  // Wibracja w rytm: mocne otwarcie, potem lekkie stuknięcie przy każdym wyskakującym kafelku.
+  useEffect(() => {
+    void tap('heavy');
+    const n = rewardChips(r).length;
+    const ts = Array.from({ length: n }, (_, i) => setTimeout(() => void tap(i === n - 1 ? 'success' : 'light'), 140 + i * 70));
+    return () => ts.forEach(clearTimeout);
+  }, []);
   const go = () => {
     if (done.current) return;
     done.current = true;

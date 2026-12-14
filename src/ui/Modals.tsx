@@ -35,7 +35,7 @@ import { hasProof } from '../engine/verify';
 import { f1, fmt, pct, pctS } from './format';
 import { booksShort, pl } from './texts';
 import { OddsBar } from './panels/Forge';
-import { CompUpgrade, mountTraitText, petAwakenText, petTraitText } from './panels/Companions';
+import { CompUpgrade, StoneBuyView, mountTraitText, petAwakenText, petTraitText } from './panels/Companions';
 import { MissionsView } from './panels/Missions';
 import { AdOfferView, LookBuyView, ShopView, TechSlotView } from './panels/Shop';
 import { EGG_REVEAL_MS, EGG_STAGES, EggOpen, GATE_OPEN_MS, GateOpen } from './DrawAnim';
@@ -57,7 +57,7 @@ import { AwakenBox, AwakenChoice } from './Awaken';
 import { skillFx } from './skillText';
 import { GoogleAskView, GoogleRestore } from './GoogleLink';
 import { googleAvailable } from '../save/google';
-import { buzz } from './haptics';
+import { buzz, tap, tapDraw } from './haptics';
 import { play } from './sound';
 import { featureIcon } from './featureIcon';
 import { TutDoneView } from './TutDone';
@@ -331,6 +331,8 @@ export function ModalView({ m, game, close, goTab, onFeature, onGuide }: { m: Mo
       return <MusicSheet game={game} />;
     case 'compUp':
       return <CompUpgrade game={game} what={m.what} id={m.id} close={close} />;
+    case 'stoneBuy':
+      return <StoneBuyView game={game} id={m.id} close={close} />;
     case 'changelog':
       return <ChangelogView game={game} all={m.all} close={close} />;
     case 'google':
@@ -469,7 +471,12 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
     const ts: ReturnType<typeof setTimeout>[] = [];
     if (m.what === 'pet') {
       // Jajo: ląduje, kołysze się, pęka trzy razy i rozpada się na pół
-      EGG_STAGES.forEach((at, i) => ts.push(setTimeout(() => { setStage(i); if (i >= 2) play('strike', i === 5 ? r : Math.min(r, i - 2)); }, at)));
+      // Wibracja w rytm: kołysanie lekko, pęknięcia coraz mocniej, rozpad jaja mocno.
+      EGG_STAGES.forEach((at, i) => ts.push(setTimeout(() => {
+        setStage(i);
+        if (i >= 2) play('strike', i === 5 ? r : Math.min(r, i - 2));
+        void tap(i === 5 ? 'heavy' : i >= 3 ? 'medium' : 'light');
+      }, at)));
       ts.push(setTimeout(() => setPhase('reveal'), EGG_REVEAL_MS));
     } else {
       // Siodło i zwój: losowanie rzadkości krok po kroku; brama stajni na końcu się otwiera
@@ -477,9 +484,11 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
       const tick = () => {
         setStep(k);
         play('strike', k);
+        // Każdy krok rzadkości stuka w telefon, coraz mocniej.
+        void tap(k >= 3 ? 'heavy' : k >= 1 ? 'medium' : 'light');
         if (k >= r) {
           if (m.what === 'mount') {
-            ts.push(setTimeout(() => { setStage(1); play('strike', 4); }, 520));
+            ts.push(setTimeout(() => { setStage(1); play('strike', 4); void tap('heavy'); }, 520));
             ts.push(setTimeout(() => setPhase('reveal'), 520 + GATE_OPEN_MS));
           } else ts.push(setTimeout(() => setPhase('reveal'), 480));
           return;
@@ -491,7 +500,7 @@ function DrawView({ game, m, close }: { game: Game; m: Extract<ModalData, { kind
     }
     return () => ts.forEach(clearTimeout);
   }, [phase]);
-  useEffect(() => { if (phase === 'reveal') { play('jump', r); void buzz(r, game.s.opts.vibe !== false); } }, [phase]);
+  useEffect(() => { if (phase === 'reveal') { play('jump', r); tapDraw(r); } }, [phase]);
   if (phase === 'open' && m.what === 'pet') return <EggOpen r={r} id={m.id} stage={stage} onSkip={() => setPhase('reveal')} />;
   if (phase === 'open' && m.what === 'mount') return <GateOpen step={step} r={r} id={m.id} open={stage >= 1} onSkip={() => setPhase('reveal')} />;
   if (phase === 'open') {

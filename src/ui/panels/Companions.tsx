@@ -3,16 +3,18 @@ import { Banner, IconEyebrow } from '../Banner';
 import { InfoBtn } from './Forge';
 import { Px } from '../Px';
 import {
-  COMPANION_MAX, DRAW_ODDS, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS, RAR,
-  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, capTrait, companionMult, mountTraitValue, petAtkPct, petAwakenValue, petAwakened, petTrait2Value, petTraitValue,
+  COMPANION_MAX, DRAW_ODDS, DUPE_STONES, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS, RAR,
+  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, STONE_SHOP, STONE_SHOP_IDS, capTrait, type StoneShopId, companionMult, mountTraitValue, petAtkPct, petAwakenValue, petAwakened, petTrait2Value, petTraitValue,
 } from '../../data';
-import { hatchReady, mountsUnlocked, petsUnlocked, skillNeed, skillsUnlocked, upgradeCost } from '../../engine/companions';
+import { hatchReady, mountsUnlocked, petsUnlocked, skillNeed, skillsUnlocked, stoneShopBlock, stoneShopBought, stoneShopOpen, upgradeCost } from '../../engine/companions';
 import type { Game } from '../../engine/game';
 import { mountBonus, petTrait, techMods } from '../../engine/mods';
 import type { MountId, PetId } from '../../engine/types';
-import { useState } from 'preact/hooks';
-import { f1, fmt, pct, tfmt } from '../format';
-import { buzz } from '../haptics';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { f1, fmt, pct, tfmt, untilReset } from '../format';
+import { buzz, buzzRank, tap } from '../haptics';
+import { chipPop, flash, flyImg, sparks } from '../fx';
+import { LockIcon } from '../icons';
 import { play } from '../sound';
 import { skillFx } from '../skillText';
 
@@ -199,6 +201,7 @@ function Collection({ ids, have, r, label }: { ids: string[]; have: (id: string)
 
 export function PetsView({ game }: { game: Game }) {
   const s = game.s;
+  const [tab, setTab] = useState<CompTab>('main');
   const info = () => game.openModal({ kind: 'info', k: 'pets' });
   if (!petsUnlocked(s)) {
     return (
@@ -213,8 +216,11 @@ export function PetsView({ game }: { game: Game }) {
   const owned = PET_IDS.filter(id => s.pets[id]);
   const t = petTrait(s);
   const sel = s.petSel && s.pets[s.petSel] ? s.petSel : null;
+  const seg = <CompSeg tab={tab} set={setTab} main="Chowańce" dot={!h && s.eggs.some(n => n > 0)} />;
+  if (tab === 'shop') return <>{seg}<StoneShop game={game} kind="pet" /></>;
   return (
     <>
+      {seg}
       <section class="card comphead">
         <Banner bg={dungeonBgUrl('leza')} icon={<Px src={resUrl('jajo2')} size={32} />} eyebrow="Chowańce" cls="fb-i" title="Inkubator">
           <div class="fb-side"><InfoBtn corner onClick={info} label="Jak działają chowańce" /><StoneChip n={s.stones} /></div>
@@ -239,7 +245,7 @@ export function PetsView({ game }: { game: Game }) {
             ) : (
               <>
                 <b>Inkubator jest pusty</b>
-                <small class="muted">Wybierz jajo poniżej. Jaja dają bossowie, Leża Bossów i Labirynt.</small>
+                <small class="muted">Wybierz jajo poniżej. Jaja dają bossowie, Leża Bossów, Labirynt i Sklep za Kamienie.</small>
               </>
             )}
           </div>
@@ -309,10 +315,211 @@ function PetRow({ game, id }: { game: Game; id: PetId }) {
   );
 }
 
+/* ---------- Sklep za Kamienie ---------- */
+
+type CompTab = 'main' | 'shop';
+/** Zakup potwierdzony w oknie: Sklep za Kamienie (gdy jest na ekranie) odgrywa animację i kupuje. */
+let stoneBuyGo: ((id: StoneShopId) => void) | null = null;
+
+/**
+ * Potwierdzenie zakupu w Sklepie za Kamienie (jak zakup miejsca w kolejce Akademii): co dostajesz, kto może
+ * wypaść, limit i ile Kamieni zostanie. „Kup” zamyka okno, a zakup z animacją dzieje się na kafelku sklepu.
+ */
+export function StoneBuyView({ game, id, close }: { game: Game; id: StoneShopId; close: () => void }) {
+  const s = game.s;
+  const it = STONE_SHOP[id];
+  const block = stoneShopBlock(s, id, game.ctx.now());
+  const pet = it.kind === 'pet';
+  const who: string[] = pet ? PET_IDS.filter(k => PETS[k].r === it.r) : it.r > 0 ? MOUNT_IDS.filter(k => MOUNTS[k].r >= it.r) : [];
+  const odds = DRAW_ODDS.map((p, r) => (r >= it.r ? p : 0));
+  const sum = odds.reduce((a, b) => a + b, 0);
+  const oddsLine = odds.map((p, r) => (p ? <span key={r} class={`rt${r}`}>{RAR[r].n} {Math.round((p / sum) * 100)}%</span> : null)).filter(Boolean);
+  const hatch = Math.round(HATCH_MS[it.r] * (1 - techMods(s).hatchTime / 100));
+  const confirm = () => {
+    if (block) return;
+    void tap('medium');
+    close();
+    if (stoneBuyGo) stoneBuyGo(id); else game.buyStone(id);
+  };
+  return (
+    <div class="tslot ssb">
+      <div class={`ssb-art r${it.r}`} aria-hidden="true">
+        <span class="ssb-rays" />
+        <Px src={shopIc(id)} size={64} />
+      </div>
+      <div class="eyebrow">Sklep za Kamienie</div>
+      <div class="h"><span class={`rt${it.r}`}>{it.n}</span></div>
+      <p class="sub">
+        {pet ? `Jajo trafi do twoich jaj. W Inkubatorze wykluwa się ${tfmt(hatch)}.`
+          : it.r === 0 ? 'Siodło trafi do twoich Siodeł. Otwierasz je w Stajni i losujesz wierzchowca.'
+          : 'Siodło otwiera się od razu po zakupie.'}
+      </p>
+      {who.length > 0 && (
+        <div class="ssb-who">
+          {who.map(k => {
+            const c = pet ? s.pets[k as PetId] : s.mounts[k as MountId];
+            const r = pet ? PETS[k as PetId].r : MOUNTS[k as MountId].r;
+            return (
+              <div key={k} class="ssb-c">
+                <CompPortrait id={k} r={r} size={40} locked={!c} />
+                <small class={`rt${r}`}>{pet ? PETS[k as PetId].n : MOUNTS[k as MountId].n}</small>
+                {c ? <Stars n={c.stars} /> : <em class="ssb-new">nowość</em>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <ul class="tslot-list">
+        {!pet && <li><span>Szanse: {oddsLine.map((x, i) => <span key={i}>{i > 0 && ' · '}{x}</span>)}</span></li>}
+        <li><span>Kopia daje gwiazdkę, przy komplecie {STARS_MAX}★ zamienia się w Kamienie{pet ? ` (${DUPE_STONES[it.r]})` : ''}</span></li>
+        <li><span>{it.week ? '1 na tydzień, kolejne w nowym tygodniu' : '1 dziennie, kolejne jutro'}</span></li>
+      </ul>
+      <p class="tslot-have"><Px src={resUrl('kamien')} size={16} /> Masz {fmt(s.stones)}{!block && <> · po zakupie {fmt(s.stones - it.cost)}</>}</p>
+      {block && <p class="sub ssb-block">{block === 'za mało Kamieni' ? `Brakuje ${fmt(it.cost - s.stones)} Kamieni.` : block}</p>}
+      <div class="result-actions">
+        <button class="btn" onClick={close}>Anuluj</button>
+        <button class="btn primary" disabled={!!block} onClick={confirm}>Kup za <Px src={resUrl('kamien')} size={16} /> {fmt(it.cost)}</button>
+      </div>
+    </div>
+  );
+}
+/** Czas w zaokrągleniu w górę do jednej jednostki (dni, godziny, minuty): krótko, żeby zmieścił się na kafelku. */
+const tround = (ms: number) => {
+  const H = 3600000;
+  return tfmt(ms >= 48 * H ? Math.ceil(ms / (24 * H)) * 24 * H : ms >= H ? Math.ceil(ms / H) * H : Math.ceil(ms / 60000) * 60000);
+};
+/** Zakładki nad Chowańcami i Wierzchowcami: towarzysze albo Sklep za Kamienie. Kropka: jajo czeka na Inkubator albo Siodło na otwarcie. */
+function CompSeg({ tab, set, main, dot }: { tab: CompTab; set: (t: CompTab) => void; main: string; dot: boolean }) {
+  return (
+    <div class="seg seg2 comp-seg" role="tablist">
+      <button role="tab" data-ctab="main" aria-selected={tab === 'main'} class={tab === 'main' ? 'on' : ''} onClick={() => set('main')}>
+        {main}{dot && tab !== 'main' && <span class="dot" aria-label="coś czeka" />}
+      </button>
+      <button role="tab" data-ctab="shop" aria-selected={tab === 'shop'} class={tab === 'shop' ? 'on' : ''} onClick={() => set('shop')}>
+        <Px src={resUrl('kamien')} size={14} /> Sklep za Kamienie
+      </button>
+    </div>
+  );
+}
+
+const shopIc = (id: StoneShopId) => (STONE_SHOP[id].kind === 'pet' ? resUrl('jajo' + STONE_SHOP[id].r) : resUrl('siodlo'));
+const calmFx = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const onScreen = (el: Element | null) => {
+  const r = el?.getBoundingClientRect();
+  return r && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight ? r : null;
+};
+
+/**
+ * Sklep za Kamienie pod Inkubatorem i Stajnią: jaja i siodła raz na dzień albo raz na tydzień.
+ * Zakup: Kamienie lecą z licznika do kafelka, kafelek rozbłyska, a jajo albo siodło leci na swoje miejsce
+ * (Epickie i Legendarne siodło od razu się otwiera). Telefon stuka w rytm.
+ */
+function StoneShop({ game, kind }: { game: Game; kind: 'pet' | 'mount' }) {
+  const s = game.s, now = game.ctx.now();
+  const ids = STONE_SHOP_IDS.filter(id => STONE_SHOP[id].kind === kind);
+  const [busy, setBusy] = useState<StoneShopId | null>(null);
+  const [hot, setHot] = useState<StoneShopId | null>(null);
+  const box = useRef<HTMLElement>(null);
+  // Po „Kup” w oknie potwierdzenia: animacja zakupu na kafelku (okno już się zamyka).
+  const buyRef = useRef<(id: StoneShopId) => void>(() => {});
+  useEffect(() => {
+    const go = (id: StoneShopId) => buyRef.current(id);
+    stoneBuyGo = go;
+    return () => { if (stoneBuyGo === go) stoneBuyGo = null; };
+  }, []);
+
+  const land = (id: StoneShopId, ic: Element | null) => {
+    const it = STONE_SHOP[id];
+    // Jajo albo Siodło leci na zakładkę „Chowańce” / „Wierzchowce” (tam czeka w Inkubatorze i Stajni).
+    const dest = document.querySelector('.comp-seg [data-ctab="main"]');
+    const done = () => {
+      flash(dest, 'fx-bump', 600);
+      chipPop(dest, '+1', 'up');
+      if (it.r >= 4) void buzzRank(6); else if (it.r >= 3) void buzzRank(4); else void tap('success');
+    };
+    const from = onScreen(ic), to = onScreen(dest);
+    if (!from || !to || calmFx()) { done(); return; }
+    void flyImg(shopIc(id), from, to, 44, 700, 180).then(done);
+  };
+
+  const buy = (id: StoneShopId, tile: HTMLElement | null) => {
+    if (busy || stoneShopBlock(game.s, id, game.ctx.now())) return;
+    const it = STONE_SHOP[id];
+    const chip = box.current?.querySelector('.sshop-h .reschip') ?? null;
+    const ic = tile?.querySelector('.ss-ic') ?? null;
+    void tap('medium');
+    const finish = () => {
+      setBusy(null);
+      const r = game.buyStone(id);
+      if (!r) return;
+      setHot(id);
+      setTimeout(() => setHot(h => (h === id ? null : h)), 900);
+      if (ic instanceof HTMLElement) sparks(ic, Math.max(1, it.r));
+      if (r.draw) return; // Epickie i Legendarne siodło: dalej animacja bramy stajni
+      void tap('heavy');
+      land(id, ic);
+    };
+    const from = onScreen(chip), to = onScreen(ic);
+    if (!from || !to || calmFx()) { finish(); return; }
+    setBusy(id);
+    flash(chip, 'fx-bump', 600);
+    chipPop(chip, `−${fmt(it.cost)}`, 'cost');
+    // Kamienie lecą z licznika do kafelka, każdy lekko stuka.
+    const n = it.cost >= 3000 ? 8 : it.cost >= 1000 ? 6 : 4;
+    const spot = () => new DOMRect(from.left + from.width / 2 - 14 + Math.random() * 28, from.top + from.height / 2 - 4 + Math.random() * 8, 1, 1);
+    const legs = Array.from({ length: n }, (_, i) => flyImg(resUrl('kamien'), spot(), to, 20, 460, i * 60).then(() => void tap('light')));
+    void Promise.all(legs).then(finish);
+  };
+  buyRef.current = id => setTimeout(() => buy(id, box.current?.querySelector(`.ss-tile[data-ss="${id}"]`) as HTMLElement | null), 160);
+
+  return (
+    <section class="card sshop" ref={box}>
+      <div class="sshop-h">
+        <div>
+          <IconEyebrow icon={<Px src={resUrl('kamien')} size={16} />}>Sklep za Kamienie</IconEyebrow>
+          <div class="sshop-sub">{kind === 'pet' ? 'Kamienie na poziomy albo na nowe jaja. Wybór należy do ciebie.' : 'Kamienie na poziomy albo na nowe siodła. Wybór należy do ciebie.'}</div>
+        </div>
+        <StoneChip n={s.stones} />
+      </div>
+      <div class="sshop-grid">
+        {ids.map(id => {
+          const it = STONE_SHOP[id];
+          const open = stoneShopOpen(s, id);
+          const got = stoneShopBought(s, id, now);
+          const lack = s.stones < it.cost;
+          const st = !open ? 'locked' : got ? 'got' : lack ? 'lack' : 'can';
+          return (
+            <div key={id} data-ss={id} class={`ss-tile ${st} r${it.r}${hot === id ? ' hot' : ''}`}>
+              <span class="ss-ic" aria-hidden="true">
+                <Px src={shopIc(id)} size={40} />
+                {got && <i class="ss-ok">✓</i>}
+                {!open && <i class="ss-lock"><LockIcon /></i>}
+              </span>
+              <b class={`ss-n rt${it.r}`}>{it.n}</b>
+              <small class="ss-d">{it.d}</small>
+              <span class="ss-per">{it.week ? '1 na tydzień' : '1 dziennie'}</span>
+              {!open ? <span class="ss-when">od krainy {it.land + 1}</span>
+                : got ? <span class="ss-when">nowe za {tround(untilReset(now, !!it.week))}</span>
+                : (
+                  <button class={`btn small${lack ? '' : ' primary'} ss-buy`} disabled={lack || !!busy}
+                    aria-label={`Kup: ${it.n} za ${fmt(it.cost)} Kamieni`}
+                    onClick={() => { void tap('light'); game.openModal({ kind: 'stoneBuy', id }); }}>
+                    <Px src={resUrl('kamien')} size={14} />{fmt(it.cost)}
+                  </button>
+                )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 /* ---------- wierzchowce ---------- */
 
 export function MountsView({ game }: { game: Game }) {
   const s = game.s;
+  const [tab, setTab] = useState<CompTab>('main');
   const info = () => game.openModal({ kind: 'info', k: 'mounts' });
   if (!mountsUnlocked(s)) {
     return (
@@ -325,8 +532,11 @@ export function MountsView({ game }: { game: Game }) {
   const owned = MOUNT_IDS.filter(id => s.mounts[id]);
   const mb = mountBonus(s);
   const sel = s.mountSel && s.mounts[s.mountSel] ? s.mountSel : null;
+  const seg = <CompSeg tab={tab} set={setTab} main="Wierzchowce" dot={s.saddles > 0} />;
+  if (tab === 'shop') return <>{seg}<StoneShop game={game} kind="mount" /></>;
   return (
     <>
+      {seg}
       <section class="card comphead stable">
         <Banner bg={landBgUrl(0)} icon={<Px src={resUrl('siodlo')} size={32} />} eyebrow="Wierzchowce" cls="fb-i" title="Stajnia">
           <div class="fb-side"><InfoBtn corner onClick={info} label="Jak działają wierzchowce" /><StoneChip n={s.stones} /></div>

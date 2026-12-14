@@ -40,7 +40,7 @@ export function newState(now: number): GameState {
     dungeons: newDungeons(), books: 0, uniq: {}, uniqSel: null, tech: { lv: {}, cur: null, q: [] },
     scrolls: 0, skills: { lv: {}, cards: {}, eq: Array(SKILL_SLOTS).fill(null) },
     eggs: [0, 0, 0, 0, 0], hatch: null, pets: {}, petSel: null,
-    saddles: 0, mounts: {}, mountSel: null, stones: 0, seals: 0, found: [],
+    saddles: 0, mounts: {}, mountSel: null, stones: 0, stoneShop: {}, seals: 0, found: [],
     missions: { day: '', daily: [], chest: false, week: '', weekly: [] }, login: { last: '', idx: 0 }, offers: {}, tut: 0, unl: [], unlNew: [],
     // Nowy gracz nie ogląda „Co nowego” (nie ma z czym porównać) — dopiero po następnej aktualizacji.
     opts: { sound: true, vol: 0.6, music: true, mvol: 0.5, notify: true, logSeen: LATEST_LOG },
@@ -186,6 +186,7 @@ export function migrate(raw: unknown, now: number): GameState {
   if (typeof out.clanLvl !== 'number' || !(out.clanLvl >= 0)) out.clanLvl = 0;
   if (typeof out.clanCoins !== 'number' || !(out.clanCoins >= 0)) out.clanCoins = 0;
   if (!isObj(out.clanShop) || !isObj(out.clanShop.n)) out.clanShop = fresh.clanShop;
+  if (!isObj(out.stoneShop)) out.stoneShop = {};
   if (!isObj(out.clanHelp) || typeof out.clanHelp.lvl !== 'number' || typeof out.clanHelp.n !== 'number') out.clanHelp = fresh.clanHelp;
   if (!isObj(out.clanHelpT) || typeof out.clanHelpT.tk !== 'string' || typeof out.clanHelpT.n !== 'number') out.clanHelpT = fresh.clanHelpT;
   if (!isObj(out.adUp) || typeof out.adUp.forge !== 'number' || typeof out.adUp.tech !== 'string') out.adUp = fresh.adUp;

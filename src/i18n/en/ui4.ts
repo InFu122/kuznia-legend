@@ -45,7 +45,7 @@ export const ui4: Dict = {
   'Wykluwa się jajo': 'An egg is hatching',
   'zostało {0}, wykluwa się także, gdy nie grasz': "{0} left; it hatches even when you're not playing",
   'Inkubator jest pusty': 'The incubator is empty',
-  'Wybierz jajo poniżej. Jaja dają bossowie, Leża Bossów i Labirynt.': "Choose an egg below. Eggs come from bosses, Bosses' Lairs and the Labyrinth.",
+  'Wybierz jajo poniżej. Jaja dają bossowie, Leża Bossów, Labirynt i Sklep za Kamienie.': "Choose an egg below. Eggs come from bosses, Bosses' Lairs, the Labyrinth and the Stone Shop.",
   'Wykluj': 'Hatch',
   'Walczy u twojego boku': 'Fights at your side',
   'Poziom {0} · atak {1} obrażeń bohatera co {2} s': "Level {0} · attacks for {1} of the hero's damage every {2}s",

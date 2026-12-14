@@ -124,6 +124,35 @@ export const SKILLS_UNLOCK_G = 4;   // 5. etap pierwszej krainy
 export const PETS_UNLOCK_LAND = 4;  // akt II
 export const MOUNTS_UNLOCK_LAND = 8; // akt III
 
+/* ---------- Kramik za Kamienie (grudzień 2026) ---------- */
+
+/**
+ * Jaja i siodła za Kamienie: dla gracza, który woli odłożyć Kamienie zamiast ulepszać obecnych towarzyszy.
+ * Każdy towar raz na dzień albo raz na tydzień. Ceny wyraźnie wyższe niż Kamienie z kopii przy komplecie gwiazdek
+ * (DUPE_STONES), więc kupowanie i odzyskiwanie się nie opłaca. Rzadkie jajo kosztuje mniej więcej tyle co jeden
+ * poziom chowańca w połowie gry: poziom teraz albo losowanie.
+ */
+export type StoneShopId = 'jajo2' | 'jajo3' | 'jajo4' | 'siodlo' | 'siodlo3' | 'siodlo4';
+export interface StoneShopDef {
+  n: string; d: string; kind: 'pet' | 'mount';
+  /** Jajo: rzadkość chowańca. Siodło: najniższa rzadkość losowania (0 — zwykłe Siodło do zapasu). */
+  r: number;
+  cost: number;
+  /** Raz na tydzień (bez tego raz na dzień). */
+  week?: boolean;
+  /** Od której krainy (indeks najdalszej krainy). */
+  land: number;
+}
+export const STONE_SHOP: Record<StoneShopId, StoneShopDef> = {
+  jajo2: { n: 'Rzadkie jajo', d: 'Rzadki chowaniec', kind: 'pet', r: 2, cost: 300, land: PETS_UNLOCK_LAND },
+  jajo3: { n: 'Epickie jajo', d: 'Epicki chowaniec', kind: 'pet', r: 3, cost: 1000, week: true, land: 8 },
+  jajo4: { n: 'Legendarne jajo', d: 'Legendarny chowaniec', kind: 'pet', r: 4, cost: 3000, week: true, land: 12 },
+  siodlo: { n: 'Siodło', d: 'trafia do Siodeł', kind: 'mount', r: 0, cost: 250, land: MOUNTS_UNLOCK_LAND },
+  siodlo3: { n: 'Epickie siodło', d: 'od razu: Epicki lub lepszy', kind: 'mount', r: 3, cost: 1000, week: true, land: 10 },
+  siodlo4: { n: 'Legendarne siodło', d: 'od razu: Legendarny', kind: 'mount', r: 4, cost: 3000, week: true, land: 12 },
+};
+export const STONE_SHOP_IDS = Object.keys(STONE_SHOP) as StoneShopId[];
+
 /** Wartość cechy wierzchowca na danym poziomie i z gwiazdkami. */
 export const mountTraitValue = (id: MountId, lvl: number, stars: number) => Math.round(MOUNTS[id].tv * companionMult(lvl, stars) * 10) / 10;
 

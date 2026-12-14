@@ -1,5 +1,6 @@
 // Efekty wizualne interfejsu wspólne dla kilku ekranów.
 import { R, rTier } from '../data';
+import { tap } from './haptics';
 
 /** Iskry spod młota w kolorze rzadkości wykutego przedmiotu — im rzadszy, tym więcej i dalej. */
 export function sparks(box: HTMLElement | null, r = 0) {
@@ -63,7 +64,7 @@ export function flash(el: Element | null, cls = 'fx-flash', ms = 700) {
 }
 
 /** Dymek „▲ +53” nad licznikiem w nagłówku. */
-export function chipPop(chip: Element | null, text: string, kind: 'up' | 'gold' = 'up') {
+export function chipPop(chip: Element | null, text: string, kind: 'up' | 'gold' | 'cost' = 'up') {
   if (!chip || calm()) return;
   const b = document.createElement('span');
   b.className = `chip-pop ${kind}`;
@@ -82,6 +83,7 @@ export function flyToSlot(icon: Element | null, src: string, slotIdx: number, de
   const chip = document.querySelector('.hud-chip.moc');
   const to = visibleRect(slot) ?? visibleRect(chip);
   const land = () => {
+    void tap('medium');
     flash(slot, 'fx-land', 900);
     flash(chip, 'fx-bump', 600);
     chipPop(chip, delta);
@@ -100,7 +102,7 @@ export function coinsToGold(btn: Element | null, coin: string, text: string): bo
   const n = 6;
   const done = Array.from({ length: n }, (_, i) => {
     const r = new DOMRect(from.left + from.width / 2 - 20 + Math.random() * 40, from.top + from.height / 2 - 8 + Math.random() * 16, 1, 1);
-    return flyImg(coin, r, to, 22, 520, i * 55);
+    return flyImg(coin, r, to, 22, 520, i * 55).then(() => void tap('light'));
   });
   void Promise.all(done).then(() => { flash(chip, 'fx-bump', 600); chipPop(chip, text, 'gold'); });
   return true;

@@ -29,7 +29,7 @@ export interface GemItem { n: string; d: string; cost: number; day: number; need
  */
 export const GEM_SHOP: Record<GemItemId, GemItem> = {
   zloto: { n: 'Sakwa złota', d: 'złoto za 300 fal z najdalszego etapu', cost: 40, day: 5 },
-  kamienie: { n: 'Kamienie ×30', d: 'do gwiazdek chowańców i wierzchowców', cost: 40, day: 1 },
+  kamienie: { n: 'Kamienie ×30', d: 'do poziomów chowańców i wierzchowców', cost: 40, day: 1 },
   siodlo: { n: 'Siodło', d: 'losuje wierzchowca', cost: 120, day: 1, need: 'mounts' },
   jajo: { n: 'Rzadkie jajo', d: 'wykluwa chowańca co najmniej rzadkiego', cost: 150, day: 1, need: 'pets' },
   klucze: { n: 'Komplet kluczy', d: 'odnawia dzisiejsze klucze do wszystkich lochów', cost: 80, day: 1, need: 'dungeons' },

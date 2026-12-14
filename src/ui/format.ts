@@ -31,3 +31,11 @@ export function tfmt(ms: number): string {
 }
 
 export const rarName = (r: number) => RAR[r].n;
+
+/** Do północy (dzienne) albo do poniedziałku (tygodniowe), czas lokalny. */
+export function untilReset(now: number, weekly: boolean): number {
+  const d = new Date(now);
+  const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  if (weekly) next.setDate(next.getDate() + ((8 - next.getDay()) % 7));
+  return next.getTime() - now;
+}
