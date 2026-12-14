@@ -45,7 +45,7 @@ import { queueModal } from './modalQueue';
 import { rateDue } from './rate';
 import { forgeTodo, heroAny } from './todo';
 import { ArenaPanel } from './panels/Pvp';
-import { AdventureBanners } from './panels/Adventure';import { scrollToTop, setTabAutoScroll } from './tabScroll';
+import { scrollToTop, setTabAutoScroll } from './tabScroll';
 
 
 /** Okna, których nie zamyka się obok ani „wstecz” — czekają na decyzję. */
@@ -326,7 +326,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
       <div class={`app${elTab ? ' el-tab' : ''}`}>
         <header class="hud">
           <button class="hud-chip gold" data-btn="zloto" onClick={() => open({ kind: 'gold' })} aria-label={`Złoto: ${fmt(s.gold)}. Skąd wziąć złoto`}>
-            <Px src={resUrl('zloto')} size={22} /><b>{fmtShort(s.gold)}</b><i class="hud-i" aria-hidden="true">i</i>
+            <Px src={resUrl('zloto')} size={22} /><b>{fmtShort(s.gold)}</b>
           </button>
           <button class={`hud-chip gems${game.unlocked('sklep') ? '' : ' locked'}`} data-btn="sklep" onClick={headBtn('sklep', () => open({ kind: 'shop', tab: 'klejnoty' }))}
             aria-label={game.unlocked('sklep') ? `Klejnoty: ${fmt(s.gems)}. Kup w sklepie` : `Klejnoty: ${fmt(s.gems)}. Sklep zablokowany`}>
@@ -359,7 +359,6 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
         <GoalStrip game={game} step={step} hint={!coachOn} onShow={showStep} onMissions={t => headBtn('zadania', () => open({ kind: 'missions', tab: t }))()} />
         <Arena game={game} onTab={t => goTab(t, true)} onInfo={land => open({ kind: 'landinfo', land })} onAd={what => open({ kind: 'adOffer', what })} onPass={() => open({ kind: 'shop', tab: 'przepustka' })} onEvent={() => open({ kind: 'event' })} onOffer={id => open({ kind: 'offer', id, top: true })} />
         <main class="panel" ref={panelRef}>
-          {nav === 'przygoda' && <AdventureBanners game={game} onEvent={() => open({ kind: 'event' })} onPass={() => open({ kind: 'shop', tab: 'przepustka' })} />}
           {nav === 'przygoda' && (
             <div ref={advSegRef} class={`seg ${ADVENTURE.length === 3 ? 'seg3' : 'seg2'} adv-seg`} role="tablist" aria-label="Przygoda">
               {ADVENTURE.map(t => {

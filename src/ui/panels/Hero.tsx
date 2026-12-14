@@ -133,7 +133,7 @@ function Equipment({ game, onItem }: { game: Game; onItem: (it: Item) => void })
         <Bonuses c={c} />
       </section>
       <section class="card">
-        <div class="row"><IconEyebrow icon={<Px src={resUrl('kowadlo')} size={16} />}>Ekwipunek</IconEyebrow>{s.seals > 0 && <span class="sub">Pieczęcie Legendy: {s.seals}</span>}</div>
+        <div class="row"><IconEyebrow icon={<Px src={resUrl('kowadlo')} size={16} />}>Ekwipunek</IconEyebrow></div>
         {/* Karta każdej części: nazwa miejsca, przedmiot w kolorze rzadkości, poziom i główna statystyka; kropki — progi legendy. */}
         <div class="eqcards" style={{ marginTop: '10px' }}>
           {SLOT_ORDER.map(slot => {

@@ -591,4 +591,9 @@ export const extra: Dict = {
   'Sprawdzanie wersji gry…': 'Checking game version…',
   'Bohater padł. Cofasz się o jeden etap.': 'Your hero fell. You go back one stage.',
   'Kraina {0} jest jeszcze za trudna. Bohater wraca do krainy {1}.': '{0} is still too hard. The hero returns to {1}.',
+  'Po pokonaniu: {0}': 'After defeating: {0}',
+  '{0}/{1} pokonane · tu walczysz': '{0}/{1} cleared · fighting here',
+  '{0}/{1} pokonane': '{0}/{1} cleared',
+  'Zwiń': 'Collapse',
+  'Po ostatniej krainie: kręgi bez dna i rudy z końca gry': 'After the last land: bottomless circles and endgame ores',
 };
