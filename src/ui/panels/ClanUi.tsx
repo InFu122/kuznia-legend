@@ -104,16 +104,50 @@ export function ClanToday({ d, onTab }: { d: ClanLife | null; onTab: (t: ClanTab
 /* ---------- zakładki z ikonami ---------- */
 
 const TAB_IC: Record<ClanTab, string> = { klan: 'tarcza', wojna: 'okrzyk', smok: 'oddech', boss: 'moc', kuznia: 'kowadlo', pomoc: 'czas', sklep: 'moneta' };
-export function ClanTabs({ tabs, tab, dots, setTab }: { tabs: [ClanTab, string][]; tab: ClanTab; dots: Partial<Record<ClanTab, boolean>>; setTab: (t: ClanTab) => void }) {
+/**
+ * Grupy zakładek klanu: 4 główne (Klan · Walki · Kuźnia · Sklep), a w grupach z kilkoma zakładkami — druga, mniejsza linia.
+ * Grudzień 2026: dawniej 7 zakładek w jednym rzędzie (ok. 50 px każda, napisy 10 px).
+ */
+export interface ClanGroup { id: string; n: string; ic: string; tabs: [ClanTab, string][] }
+export const CLAN_GROUPS: ClanGroup[] = [
+  { id: 'klan', n: 'Klan', ic: 'tarcza', tabs: [['klan', 'Klan']] },
+  { id: 'walki', n: 'Walki', ic: 'moc', tabs: [['boss', 'Boss'], ['smok', 'Smok'], ['wojna', 'Wojna']] },
+  { id: 'kuznia', n: 'Kuźnia', ic: 'kowadlo', tabs: [['kuznia', 'Wspólna Kuźnia'], ['pomoc', 'Pomoc']] },
+  { id: 'sklep', n: 'Sklep', ic: 'moneta', tabs: [['sklep', 'Sklep']] },
+];
+
+export function ClanTabs({ tab, dots, setTab }: { tab: ClanTab; dots: Partial<Record<ClanTab, boolean>>; setTab: (t: ClanTab) => void }) {
+  // Ostatnio otwarta zakładka w każdej grupie: „Walki” wraca tam, gdzie gracz był.
+  const [last, setLast] = useState<Record<string, ClanTab>>({});
+  const cur = CLAN_GROUPS.find(g => g.tabs.some(([t]) => t === tab)) ?? CLAN_GROUPS[0];
+  const go = (g: ClanGroup) => {
+    if (g.id === cur.id) return;
+    setTab(last[g.id] ?? g.tabs.find(([t]) => dots[t])?.[0] ?? g.tabs[0][0]);
+  };
+  const sub = (t: ClanTab) => { setLast({ ...last, [cur.id]: t }); setTab(t); };
   return (
-    <div class="ctabs" role="tablist" aria-label="Klan">
-      {tabs.map(([id, n]) => (
-        <button key={id} role="tab" aria-selected={tab === id} class={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
-          <Px src={icUrl(TAB_IC[id])} size={22} />
-          <span>{n}</span>
-          {dots[id] && <i class="tab-dot" aria-label="coś czeka" />}
-        </button>
-      ))}
+    <div class="cnav">
+      <div class="ctabs cmain" role="tablist" aria-label="Klan">
+        {CLAN_GROUPS.map(g => {
+          const n = g.tabs.filter(([t]) => dots[t]).length;
+          return (
+            <button key={g.id} role="tab" aria-selected={g.id === cur.id} class={g.id === cur.id ? 'on' : ''} onClick={() => go(g)}>
+              <Px src={icUrl(g.ic)} size={24} />
+              <span>{g.n}</span>
+              {n > 0 && (g.tabs.length > 1 ? <i class="tab-num" aria-label={`czeka: ${n}`}>{n}</i> : <i class="tab-dot" aria-label="coś czeka" />)}
+            </button>
+          );
+        })}
+      </div>
+      {cur.tabs.length > 1 && (
+        <div class={`csub n${cur.tabs.length}`} role="tablist" aria-label={cur.n}>
+          {cur.tabs.map(([t, n]) => (
+            <button key={t} role="tab" aria-selected={t === tab} class={t === tab ? 'on' : ''} onClick={() => sub(t)}>
+              <Px src={icUrl(TAB_IC[t])} size={16} />{n}{dots[t] && <i class="csub-dot" aria-label="coś czeka" />}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

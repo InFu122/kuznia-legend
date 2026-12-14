@@ -596,4 +596,5 @@ export const extra: Dict = {
   '{0}/{1} pokonane': '{0}/{1} cleared',
   'Zwiń': 'Collapse',
   'Po ostatniej krainie: kręgi bez dna i rudy z końca gry': 'After the last land: bottomless circles and endgame ores',
+  'czeka: {0}': 'waiting: {0}',
 };

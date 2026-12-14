@@ -317,8 +317,6 @@ function MyClan({ game, info, reload, openChat, onTab }: { game: Game; info: Cla
   );
 }
 
-const SUB: [ClanTab, string][] = [['klan', 'Klan'], ['wojna', 'Wojna'], ['smok', 'Smok'], ['boss', 'Boss'], ['kuznia', 'Kuźnia'], ['pomoc', 'Pomoc'], ['sklep', 'Sklep']];
-
 /** Zakładki klanu z kropką, gdy coś czeka (datek, atak, komuś można pomóc). */
 function ClanSeg({ tab, setTab }: { tab: ClanTab; setTab: (t: ClanTab) => void }) {
   const d = useClanLife();
@@ -326,7 +324,7 @@ function ClanSeg({ tab, setTab }: { tab: ClanTab; setTab: (t: ClanTab) => void }
     kuznia: d.left.don > 0, boss: d.left.atk > 0, pomoc: (d.helps ?? []).some(h => !h.done) || (d.ores ?? []).length > 0,
     wojna: (d.war?.atk ?? 0) > 0, smok: (d.raid?.left ?? 0) > 0,
   } : {};
-  return <ClanTabs tabs={SUB} tab={tab} dots={dot} setTab={setTab} />;
+  return <ClanTabs tab={tab} dots={dot} setTab={setTab} />;
 }
 
 export function ClanPanel({ game, online, openChat }: { game: Game; online: boolean; openChat: () => void }) {

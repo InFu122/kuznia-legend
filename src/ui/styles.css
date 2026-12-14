@@ -4026,3 +4026,21 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .af-lock{flex:none; color:var(--ash)}
 .act-fold.abyss .af-t b{color:#c9a7ff}
 @media (max-width:360px){ .af-strip i{width:24px} }
+/* Klan: 4 główne zakładki i druga linia w grupach (grudzień 2026) */
+.cnav{display:flex; flex-direction:column; gap:6px}
+.ctabs.cmain{grid-template-columns:repeat(4, minmax(0,1fr))}
+.ctabs.cmain button{gap:3px; padding:8px 0 7px; font-size:12.5px}
+.ctabs.cmain .tab-dot{right:calc(50% - 20px)}
+.ctabs .tab-num{position:absolute; top:3px; right:calc(50% - 24px); min-width:16px; height:16px; padding:0 4px; border-radius:999px; display:grid; place-items:center;
+  font:normal 800 10px/1 var(--f-ui); color:#fff; background:var(--blood); border:2px solid var(--plate)}
+.csub{display:grid; gap:4px; padding:3px; border-radius:11px; background:rgba(14,10,7,.45); border:1px solid var(--rivet); animation:csubIn .22s ease-out both}
+.csub.n2{grid-template-columns:repeat(2, minmax(0,1fr))} .csub.n3{grid-template-columns:repeat(3, minmax(0,1fr))}
+.csub button{position:relative; display:flex; align-items:center; justify-content:center; gap:5px; padding:7px 4px; border:0; border-radius:8px; background:none;
+  color:var(--ash); font-size:12.5px; font-weight:700; white-space:nowrap; min-width:0}
+.csub button .px{opacity:.75}
+.csub button.on{background:var(--straw); color:var(--straw-ink)}
+.csub button.on .px{opacity:1}
+.csub-dot{width:7px; height:7px; border-radius:50%; background:var(--blood); flex:none}
+.csub button.on .csub-dot{background:#7a1d12}
+@keyframes csubIn{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){ .csub{animation:none} }
