@@ -6,7 +6,8 @@ const config: CapacitorConfig = {
   appName: 'Kuźnia Legend',
   webDir: 'dist',
   backgroundColor: '#16120f',
-  android: { backgroundColor: '#16120f' },
+  // Tło WebView na telefonie czarne: między startem aplikacji a ekranem ładowania gry widać tylko czerń.
+  android: { backgroundColor: '#000000' },
   plugins: {
     LocalNotifications: { smallIcon: 'ic_stat_kuznia', iconColor: '#e7be62' },
     // Gra rysuje się pod paskami systemu (viewport-fit=cover) i sama dodaje odstępy z env(safe-area-inset-*).

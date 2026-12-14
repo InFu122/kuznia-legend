@@ -16,7 +16,13 @@
     </style>
 
 
+    <!-- Start gry: czarny ekran bez logo aplikacji, a zaraz po nim ekran ładowania gry (index.html).
+         Android 12+ zawsze pokazuje systemowy ekran startu, więc jest on czarny i pusty (przezroczysta ikona). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@android:color/black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:background">@android:color/black</item>
     </style>
 </resources>
