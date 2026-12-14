@@ -20,6 +20,49 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-15',
+    date: '15 grudnia 2026',
+    add: [
+      'Sklep za Kamienie w zakładkach Chowaniec i Wierzchowiec: jaja i siodła, aż po Legendarne, raz na dzień albo raz w tygodniu. Kamienie wydasz na poziomy albo na nowych towarzyszy.',
+      'Wibracje w rytm otwierania: zwoje, jaja, siodła, skrzynie i nagrody stukają w telefon, tym mocniej, im rzadszy łup. Wyłączysz je w Kodeksie (Wibracje).',
+    ],
+    change: [
+      'Złoto: Skarbiec daje trochę mniej, za to pierwsze pokonanie bossa, Wieża, Arena, przepustka i wydarzenia dają wyraźnie więcej. Każda aktywność pomaga w ulepszaniu kuźni.',
+      'Przygoda: krainy widać od razu pod walką, a pozostałe akty są zwinięte.',
+      'Klan: zamiast 7 małych zakładek są 4 większe (Klan, Walki, Kuźnia, Sklep). Walki i Kuźnia mają drugą linię, a liczba na zakładce mówi, ile czeka w środku.',
+      'Skrzynie zadań i osiągnięcia otwierają się w oknie z nagrodami.',
+      'Zbieranie sił przed trudną krainą: duży pasek tylko na początku gry, potem krótka informacja.',
+    ],
+    fix: [
+      'Po wejściu do gry z powiadomienia okno aktualizacji pojawia się od razu na starcie, a nie w trakcie gry.',
+      'Opis Kamieni w sklepie: podnoszą poziomy towarzyszy, a nie gwiazdki.',
+    ],
+    remove: [
+      'Kafelki i opis farmienia w Przygodzie (przepustka jest zawsze w Menu), „i” przy złocie i licznik Pieczęci Legendy w Ekwipunku.',
+    ],
+    en: {
+      date: 'December 15, 2026',
+      add: [
+        'Stone Shop in the Pet and Mount tabs: eggs and saddles, up to Legendary, once a day or once a week. Spend Stones on levels or on new companions.',
+        'Vibration in rhythm with openings: scrolls, eggs, saddles, chests and rewards tap your phone, harder for rarer loot. Turn it off in the Codex (Vibration).',
+      ],
+      change: [
+        'Gold: the Gold Vault gives a bit less, while first boss kills, the Tower, the Arena, the Pass and events give clearly more. Every activity helps you upgrade the forge.',
+        'Adventure: lands are visible right under the battle, and the other acts are folded.',
+        'Clan: 4 bigger tabs instead of 7 small ones (Clan, Fights, Forge, Shop). Fights and Forge have a second row, and the number on a tab shows how much is waiting inside.',
+        'Quest chests and achievements open in a reward window.',
+        'Regrouping before a hard land: the big bar only early in the game, then a short message.',
+      ],
+      fix: [
+        'After opening the game from a notification, the update window now shows right at start, not in the middle of play.',
+        'Stones description in the shop: they raise companion levels, not stars.',
+      ],
+      remove: [
+        'Tiles and the farming tip in Adventure (the Pass is always in the Menu), the "i" next to gold and the Legend Seal counter in Gear.',
+      ],
+    },
+  },
+  {
     id: '2026-12-13',
     date: '13 grudnia 2026',
     add: [
