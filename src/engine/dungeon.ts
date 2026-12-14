@@ -5,7 +5,8 @@ import { mountsUnlocked, petsUnlocked, skillsUnlocked } from './companions';
 import { addEventPts, eventFloorPts, eventOf, evText } from './events';
 import type { Ctx } from './context';
 import { Dstar, Hstar, early, goldWaveOf, legStage, recPowerAt, todayStr } from './formulas';
-import { addFound, rollSubs, upgradeCost } from './forge';
+import { addFound, rollSubs } from './forge';
+import { goldUnit } from './goldunit';
 import { addFame } from './legend';
 import { allMods } from './mods';
 import { ghostItem, takeGhost } from './armory';
@@ -183,7 +184,7 @@ const dungEggRarity = (maxLand: number) => Math.max(0, Math.min(4, Math.floor((m
  * następnego ulepszenia kuźni. Dzięki temu klucz jest wart mniej więcej 1/5–1/3 ulepszenia przez całą grę
  * (dawniej od 5. krainy dawał ok. 1% ulepszenia).
  */
-export const vaultUnit = (s: GameState) => Math.max(goldWaveOf(s), upgradeCost(s, Math.min(B.FORGE_MAX, s.forge.lvl + 1)) / B.VAULT_UPGRADE_DIV);
+export const vaultUnit = (s: GameState) => Math.max(goldWaveOf(s), goldUnit(s));
 
 /** Wróg w lochu pokonany. */
 export function dungFloor(ctx: Ctx): void {
@@ -209,7 +210,8 @@ export function dungFloor(ctx: Ctx): void {
     }
     case 'skarbiec': {
       d.kills++;
-      const g = Math.round(vaultUnit(s) * (3 + d.kills * 0.5) * gold);
+      // Każdy goblin wart więcej od poprzedniego, ale od 20. już tyle samo — silny bohater nie zamienia Skarbca w kopalnię złota.
+      const g = Math.round(vaultUnit(s) * (3 + Math.min(d.kills, B.VAULT_KILL_CAP) * 0.5) * B.VAULT_MULT * gold);
       add(d.loot, 'gold', g);
       ctx.emit({ t: 'float', side: 'foe', text: `+${g.toLocaleString(locale())} zł.`, cls: 'loot', force: true });
       s.dungeons.skarbiec.best = Math.max(s.dungeons.skarbiec.best, d.kills);
@@ -218,7 +220,7 @@ export function dungFloor(ctx: Ctx): void {
     }
     case 'wieza': {
       const [g] = dungDifficulty(ctx);
-      add(d.loot, 'gold', Math.round(goldWaveOf(s, g) * 3 * gold));
+      add(d.loot, 'gold', Math.round((goldWaveOf(s, g) * 3 + B.TOWER_FLOOR_U * goldUnit(s)) * gold));
       let text = `Piętro ${d.floor} zdobyte`;
       if (d.floor % 5 === 0) { const bk = towerBooks(d.floor); add(d.loot, 'books', bk); text += ` · +${bk} Ks.`; }
       if (d.floor % 10 === 0 && skillsUnlocked(s)) { add(d.loot, 'scrolls', 1); text += ' · Zwój'; }

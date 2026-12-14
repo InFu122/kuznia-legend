@@ -9,6 +9,7 @@ import { addFame } from './legend';
 import { pick, ri, rnd } from './rng';
 import { invalidate, stats } from './stats';
 import { grant } from './reward';
+import { goldUnit } from './goldunit';
 import { track } from './missions';
 import { newFx } from './state';
 import type { Enemy, Fx, LootDrop, Reward, Stats } from './types';
@@ -294,7 +295,8 @@ function bossWon(ctx: Ctx, e: Enemy): void {
   ctx.emit({ t: 'sfx', k: 'boss' });
   const first = !s.cleared[land];
   const mods = allMods(s);
-  const gold = Math.round(goldWaveOf(s, gOf(land, B.STAGES_PER_LAND)) * 10 * (1 + mods.goldPct / 100));
+  // Pierwsze pokonanie: do tego 15% kosztu następnego ulepszenia kuźni (jednostka ulepszenia).
+  const gold = Math.round((goldWaveOf(s, gOf(land, B.STAGES_PER_LAND)) * 10 + (first ? B.BOSS_FIRST_U * goldUnit(s) : 0)) * (1 + mods.goldPct / 100));
   const n = Math.round(ri(ctx.rng, 2, 4) * (1 + mods.bossLoot / 100)); // Bogate złoża: więcej rzadkiej rudy
   const books = first ? B.BOOKS_BOSS_FIRST + land : ctx.rng.next() < B.BOOKS_BOSS_CHANCE ? 1 : 0;
   const set = setOfLand(land);

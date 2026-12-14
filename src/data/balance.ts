@@ -176,6 +176,13 @@ export const B = {
   UNIQ_BOSS_CHANCE: 0.05,       // szansa na rudę unikalną przy kolejnych pokonaniach
   RAMP_DROP: 50,                // nowa ruda wchodzi stopniowo: tyle % wytopów o rzadkość niżej na poziomie kuźni, na którym się odblokowuje…
   RAMP_LEVELS: 5,               // …i mniej z każdym poziomem — po tylu poziomach już zawsze pełne minimum
+  BOSS_FIRST_U: 60,              // pierwsze pokonanie bossa krainy: + tyle jednostek ulepszenia (12% kosztu następnego ulepszenia)
+  TOWER_FLOOR_U: 4,              // Wieża Wyzwań: + tyle jednostek ulepszenia za każde zdobyte piętro (0,8%)
+  PASS_GOLD_U: 0.2,              // przepustka i progi wydarzeń: + 0,2 jednostki ulepszenia za każdą „falę” złota w nagrodzie
+  ARENA_WIN_U: 5,                // Arena: + tyle jednostek ulepszenia za wygraną (1%)…
+  ARENA_LOSS_U: 1,               // …i za przegraną
+  VAULT_KILL_CAP: 20,           // Skarbiec: goblin k wart (3 + 0,5·k) jednostek, ale k liczy się najwyżej do 20…
+  VAULT_MULT: 0.8,              // …razy tyle (grudzień 2026: −20%, część złota przeszła do aktywności)
   VAULT_UPGRADE_DIV: 500,       // Skarbiec Złota: goblin wart co najmniej 1/500 kosztu następnego ulepszenia kuźni (×(3 + 0,5k))
   GOLD_FORGE_AHEAD: 2,          // złoto liczone najwyżej jak dla kuźni o 2 poziomy wyższej niż gracza (choćby był dalej w kampanii)
   DIVINE_AURA: 3,               // Boska aura: +% obrażeń i zdrowia bohatera za każdy założony Boski przedmiot

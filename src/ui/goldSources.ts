@@ -1,8 +1,9 @@
 // „Skąd wziąć złoto?”: lista źródeł złota z tym, co gracz może zrobić teraz, i drogą do miejsca (jak w samouczku).
 // Liczby to szacunek z tych samych wzorów co w grze (fale złota z najdalszego etapu), żeby gracz widział, co się opłaca.
-import { AD_BUFFS, DUNGEONS, FEATURES, GEM_SHOP, TECH, type FeatureId } from '../data';
+import { AD_BUFFS, B, DUNGEONS, FEATURES, GEM_SHOP, TECH, type FeatureId } from '../data';
 import { dungUnlockText, vaultUnit } from '../engine/dungeon';
 import { goldWaveOf } from '../engine/formulas';
+import { goldUnit } from '../engine/goldunit';
 import type { Game } from '../engine/game';
 import { loginGold, missionReward } from '../engine/missions';
 import { allMods } from '../engine/mods';
@@ -49,13 +50,16 @@ const ORDER: Record<GoldState, number> = { ready: 0, go: 1, info: 2, done: 3, lo
 /** Średnia liczba goblinów w Skarbcu (30 s), gdy gracz nie ma jeszcze rekordu. */
 const VAULT_KILLS_GUESS = 12;
 
+/** Złoto za wygraną na Arenie (jak na serwerze, bez serii): 30 fal i część kosztu ulepszenia kuźni. */
+const arenaWin = (game: Game) => Math.round(goldWaveOf(game.s) * 30 + B.ARENA_WIN_U * goldUnit(game.s));
+
 /** Złoto z jednego klucza do Skarbca: goblin k wart (3 + 0,5k) jednostek; liczymy do rekordu gracza. */
 export function vaultPerKey(game: Game): number {
   const s = game.s;
   const kills = Math.max(6, s.dungeons.skarbiec?.best || VAULT_KILLS_GUESS);
   let units = 0;
-  for (let k = 1; k <= kills; k++) units += 3 + 0.5 * k;
-  return Math.round(vaultUnit(s) * units * (1 + allMods(s).goldPct / 100));
+  for (let k = 1; k <= kills; k++) units += 3 + 0.5 * Math.min(k, B.VAULT_KILL_CAP);
+  return Math.round(vaultUnit(s) * units * B.VAULT_MULT * (1 + allMods(s).goldPct / 100));
 }
 
 export function goldSources(game: Game): GoldSrc[] {
@@ -130,7 +134,7 @@ export function goldSources(game: Game): GoldSrc[] {
     const open = game.dungUnlocked('wieza');
     out.push({
       id: 'wieza', n: 'Wieża Wyzwań', d: 'Złoto z każdego zdobytego piętra, bez kluczy. Co 5 pięter Księgi Wiedzy.',
-      gold: Math.round(wave * 3 * (1 + allMods(s).goldPct / 100)), per: 'za piętro',
+      gold: Math.round((wave * 3 + B.TOWER_FLOOR_U * goldUnit(s)) * (1 + allMods(s).goldPct / 100)), per: 'za piętro',
       state: open ? 'go' : 'locked',
       status: open ? `następne piętro: ${s.dungeons.wieza.best + 1}` : `Odblokujesz ${dungUnlockText('wieza')}`,
       go: open,
@@ -141,7 +145,7 @@ export function goldSources(game: Game): GoldSrc[] {
     const open = game.unlocked('arena');
     out.push({
       id: 'arena', n: 'Arena', d: 'Złoto za każdą walkę, najwięcej za wygraną. Seria wygranych daje więcej.',
-      gold: wave * 30, per: 'za wygraną',
+      gold: arenaWin(game), per: 'za wygraną',
       state: open ? 'go' : 'locked',
       status: open ? '5 walk dziennie' : lockText(game, 'arena'),
       go: open,
@@ -237,7 +241,7 @@ export function guideSteps(id: GoldSrcId, game: Game): GuideStep[] {
     }
     case 'arena':
       return tabSteps('arena', 'Arena', [
-        { target: '.ao-go:not([disabled])', final: true, title: 'Walcz na Arenie', text: `Wygrana to ok. ${short(goldWaveOf(game.s) * 30)} złota i Żetony Areny.`, when: (t, m) => !m && t === 'arena' },
+        { target: '.ao-go:not([disabled])', final: true, title: 'Walcz na Arenie', text: `Wygrana to ok. ${short(arenaWin(game))} złota i Żetony Areny.`, when: (t, m) => !m && t === 'arena' },
       ]);
     case 'kupiec':
       return tabSteps('nauka', 'Badanie Kupiec', [

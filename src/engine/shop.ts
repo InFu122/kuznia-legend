@@ -2,13 +2,14 @@
 // (server/src/shop.ts) — z serwerem Klejnoty, limity, przepustkę i wzmocnienia prowadzi serwer, a gra tylko je pokazuje.
 // Bez serwera (artefakt, gra w przeglądarce) wszystko dzieje się tutaj.
 import {
-  AD, AD_BUFFS, DAILY_GIFT, FREE_SPEEDUP, DUNGEONS, DUNG_ORDER, GEM_PACKS, GEM_SHOP, DIVINE_ORE, PASS, oreCap, PASS_LEVELS, SEASON_NAMES, STARTER_EXTRA, speedupGems, adUpCut,
+  AD, AD_BUFFS, B, DAILY_GIFT, FREE_SPEEDUP, DUNGEONS, DUNG_ORDER, GEM_PACKS, GEM_SHOP, DIVINE_ORE, PASS, oreCap, PASS_LEVELS, SEASON_NAMES, STARTER_EXTRA, speedupGems, adUpCut,
   adMax, type AdKind, type FrameId, type SkinId,
   type BuffId, type GemItemId, type PassItem,
 } from '../data';
 import { mountsUnlocked, petsUnlocked, skillsUnlocked } from './companions';
 import { toast, type Ctx } from './context';
 import { goldWaveOf, todayStr } from './formulas';
+import { goldUnit } from './goldunit';
 import { upgradeTime } from './forge';
 import { techKey } from './mods';
 import { grant } from './reward';
@@ -46,7 +47,7 @@ export function passItemsReward(items: PassItem[], s: GameState): Reward {
   let r: Reward = {};
   for (const it of items) {
     switch (it.k) {
-      case 'gold': r = addReward(r, { gold: goldWaveOf(s) * it.n }); break;
+      case 'gold': r = addReward(r, { gold: Math.round(goldWaveOf(s) * it.n + goldUnit(s) * it.n * B.PASS_GOLD_U) }); break;
       case 'ore': r = addReward(r, { ores: { [bestOre(s)]: it.n } }); break;
       case 'divine': r = addReward(r, { ores: { [DIVINE_ORE]: it.n } }); break;
       case 'egg': r = addReward(r, { eggs: { [it.n]: 1 } }); break;

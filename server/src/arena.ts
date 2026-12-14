@@ -3,6 +3,7 @@
 import { ARENA_REVENGE, B, FAKE_PLAYERS, ORES, landDef, streakBonus } from '../../src/data';
 import { duel, eloDelta, fighterStats, scaleFighter, type Fighter } from '../../src/engine/duel';
 import { goldWave } from '../../src/engine/formulas';
+import { goldUnit } from '../../src/engine/goldunit';
 import { allMods } from '../../src/engine/mods';
 import { shuffle } from '../../src/engine/rng';
 import { computeStats, extraOf } from '../../src/engine/stats';
@@ -239,8 +240,10 @@ export function rpcArenaFight(ctx: nkruntime.Context, logger: nkruntime.Logger, 
     }
   }
 
-  // Nagroda w złocie: jak za kilkadziesiąt fal na najdalszym etapie kampanii.
-  const gold = Math.round(goldWave(goldStage(save && save.value.state)) * (res.win ? 30 : 8) * (1 + bonus.gold));
+  // Nagroda w złocie: kilkadziesiąt fal na najdalszym etapie kampanii plus część kosztu następnego ulepszenia kuźni.
+  const st = save && save.value.state;
+  const unit = st ? goldUnit(st) : 0;
+  const gold = Math.round((goldWave(goldStage(st)) * (res.win ? 30 : 8) + unit * (res.win ? B.ARENA_WIN_U : B.ARENA_LOSS_U)) * (1 + bonus.gold));
   me.left--;
   if (!rvId) me.opp = pickOpponents(nk, userId, next, hero);
   saveMe(nk, userId, me, version);
