@@ -20,6 +20,33 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-16',
+    date: '16 grudnia 2026',
+    add: [
+      'Okno potwierdzenia przy zakupach za Klejnoty, w sklepie Areny i w sklepie klanowym: widzisz, co dostajesz, szanse przy towarach losowych, limit i ile waluty zostanie.',
+    ],
+    change: [
+      'Podgląd bohatera: bohater na tle krainy, Moc, Kuźnia i najdalsza kraina w dużych kafelkach, przedmioty w kolorach rzadkości, a karta przedmiotu rozwija się pod nim.',
+      'Ranking, Arena i liga: strzałka przy graczu podpowiada, że po dotknięciu zobaczysz jego bohatera.',
+      'Wygląd: dotknięcie rzeczy, której nie masz, od razu otwiera okno zakupu z podglądem, a dotknięcie twojej od razu ją zakłada.',
+      'Szanse wytopu zmieniają się z poziomem kuźni płynnie. Dawniej np. Mithril między 22. a 23. poziomem nagle tracił szansę na Epicki, a potem powoli ją odzyskiwał.',
+      'Start gry: czarny ekran zamiast logo na szarym tle, a zaraz po nim ekran ładowania.',
+    ],
+    en: {
+      date: 'December 16, 2026',
+      add: [
+        'A confirmation window for purchases with Gems, in the Arena shop and in the clan shop: see what you get, the odds for random goods, the limit and how much currency is left.',
+      ],
+      change: [
+        'Hero preview: your hero against the land, Power, Forge and the farthest land in big tiles, items in rarity colors, and the item card opens right below it.',
+        'Rankings, Arena and League: an arrow next to a player shows that a tap opens their hero.',
+        'Look: tapping something you don\'t own opens the purchase window with a preview right away, and tapping yours puts it on.',
+        'Smelting odds change smoothly with the forge level. Before, e.g. Mithril between level 22 and 23 suddenly lost its Epic chance and then slowly regained it.',
+        'Game start: a black screen instead of the logo on grey, then the loading screen right away.',
+      ],
+    },
+  },
+  {
     id: '2026-12-15',
     date: '15 grudnia 2026',
     add: [
