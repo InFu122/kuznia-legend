@@ -71,6 +71,7 @@ export function LeagueTab({ lg, now }: { lg: LeagueState; now: number }) {
         <li class="up"><small>Awans</small><b>{canUp ? `top ${LEAGUE.PROMO}` : '—'}</b></li>
         <li class="down"><small>Spadek</small><b>{canDown ? `ostatnie ${LEAGUE.DEMO}` : '—'}</b></li>
       </ul>
+      {lg.rows?.some(r => r.id && !r.me) && <p class="rk-hint"><i aria-hidden="true">›</i>Dotknij gracza, żeby zobaczyć jego bohatera.</p>}
       {lg.rows ? (
         <ol class="lgtable ar-table" ref={el => {
           // Gdy twój wiersz jest poza widokiem tabeli — przewiń tak, żeby był w środku.
@@ -86,10 +87,13 @@ export function LeagueTab({ lg, now }: { lg: LeagueState; now: number }) {
             const mid = canUp && i === LEAGUE.PROMO ? <li key="h-mid" class="lg-div" aria-hidden="true">utrzymanie ligi</li> : null;
             const down = canDown && i === LEAGUE.GROUP - LEAGUE.DEMO ? <li key="h-down" class="lg-div down" aria-hidden="true">▼ spadek do ligi {LEAGUES[lg.tier - 1].n}</li> : null;
             return [head, mid, down, (
-              <li key={i} class={`${z}${r.me ? ' me' : ''}`}>
+              <li key={i} class={`${z}${r.me ? ' me' : ''}${r.id && !r.me ? ' prof' : ''}`} onClick={() => r.id && !r.me && showProfile(r.id)}>
                 <span class="pos num">{i + 1}</span>
-                <span class="nm">{r.id && !r.me ? <button class="linkbtn" translate={false} onClick={() => showProfile(r.id!)}>{r.n}</button> : r.me ? 'Ty' : r.n}{r.ghost && <small class="muted"> duch</small>}</span>
+                <span class="nm">{r.id && !r.me
+                  ? <button class="lg-who" translate={false} onClick={e => { e.stopPropagation(); showProfile(r.id!); }} aria-label={`Profil: ${r.n}`}>{r.n}</button>
+                  : r.me ? 'Ty' : r.n}{r.ghost && <small class="muted"> duch</small>}</span>
                 <span class="num">{fmt(r.pts)}</span>
+                <span class="lg-go">{r.id && !r.me && <i class="rk-go" aria-hidden="true">›</i>}</span>
               </li>
             )];
           })}

@@ -4146,3 +4146,13 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .pf-eqc .eqc-r{flex-wrap:wrap; column-gap:6px}
 .otable.rank td.rk-gocell{width:1%; padding-left:0; padding-right:4px; vertical-align:middle}
 .otable.rank td.oname, .otable.rank .rk-who{width:auto}
+/* Arena i liga: strzałka do profilu gracza (jak w rankingu) */
+.avbtn.av-prof{position:relative}
+.av-go{position:absolute; right:-5px; bottom:-5px; display:grid; place-items:center; width:19px; height:19px; border-radius:50%; background:var(--plate); border:1px solid var(--straw); color:var(--straw); font-style:normal; font-size:13px; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.ao-prof{background:none; border:0; padding:0; margin:0; color:inherit; font:inherit; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; cursor:pointer}
+.lgtable li{grid-template-columns:28px minmax(0,1fr) auto 22px}
+.lgtable li.prof{cursor:pointer}
+.lgtable li.prof:active{filter:brightness(1.15)}
+.lg-who{background:none; border:0; padding:0; color:var(--frost); font:inherit; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; cursor:pointer}
+.lg-go{display:grid; place-items:center}
+.lg-go .rk-go{width:20px; height:20px; font-size:13px}

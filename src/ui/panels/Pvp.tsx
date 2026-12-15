@@ -332,11 +332,17 @@ function Fights({ game, st, busy, attack, revenge, refresh, toShop, adBtn }: {
           const lose = eloDelta(st.rating, o.rating, false);
           return (
             <li key={o.id} class={`ar-opp ${dif.cls}`}>
-              <button class="avbtn" disabled={o.ghost} onClick={() => showProfile(o.id)} aria-label={`Profil: ${o.name}`}>
+              {/* Awatar i imię prawdziwego gracza prowadzą do jego profilu (strzałka w rogu awatara, jak w rankingu). */}
+              <button class="avbtn av-prof" disabled={o.ghost} onClick={() => showProfile(o.id)} aria-label={`Profil: ${o.name}`}>
                 <Avatar skin={o.ghost ? game.s.look.skin : o.sk} frame={o.ghost ? 'prosta' : o.fr} size={44} />
+                {!o.ghost && <i class="av-go" aria-hidden="true">›</i>}
               </button>
               <div class="ao-main">
-                <div class="ao-name"><Nick name={o.name} ns={o.ghost ? undefined : o.ns} class="ao-nm" />{o.ghost && <span class="tag">Duch</span>}</div>
+                <div class="ao-name">
+                  {o.ghost ? <Nick name={o.name} class="ao-nm" />
+                    : <button class="ao-prof" onClick={() => showProfile(o.id)} tabIndex={-1}><Nick name={o.name} ns={o.ns} class="ao-nm" /></button>}
+                  {o.ghost && <span class="tag">Duch</span>}
+                </div>
                 <div class="ao-pow"><span class={`ao-dif ${dif.cls}`}>{dif.n}</span><span class="ao-p">Moc <b class="num">{fmt(o.power)}</b> <small class="ao-pct" title="w porównaniu z twoją Mocą na arenie">({pctDiff(o.power, st.power)})</small></span></div>
                 <div class="ao-stake"><span class="ao-lbl">Ocena: </span>wygrana <b class="good">+{win}</b> · porażka <b class="bad">−{Math.abs(lose)}</b></div>
               </div>
