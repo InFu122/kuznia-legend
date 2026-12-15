@@ -57,20 +57,26 @@ function PlayerBoard({ board }: { board: BoardId }) {
       {board === 'arena' && <p class="sub">Ocena rośnie za wygrane walki i spada za przegrane, także w obronie.</p>}
       {err && <p class="sub">{err}</p>}
       {!err && !data && <p class="sub">Wczytywanie…</p>}
+      {data && data.records.some(r => r.id) && <p class="rk-hint"><i aria-hidden="true">›</i>Dotknij gracza, żeby zobaczyć jego bohatera.</p>}
       {data && (
         <div class="otable-wrap">
           <table class="otable rank">
-            <thead><tr><th>#</th><th>Kowal</th><th>{col}</th></tr></thead>
+            <thead><tr><th>#</th><th>Kowal</th><th>{col}</th><th aria-hidden="true" /></tr></thead>
             <tbody>
               {data.records.map(r => (
-                <tr key={r.rank} class={r.me ? 'sel' : ''}>
+                <tr key={r.rank} class={r.me ? 'sel' : ''} onClick={() => r.id && showProfile(r.me ? null : r.id)}>
                   <td class="num">{r.rank}</td>
-                  <td class="oname"><button class="rk-who" disabled={!r.id} onClick={() => r.id && showProfile(r.me ? null : r.id)} aria-label={`Profil: ${r.name}`}><Avatar skin={r.sk} frame={r.fr} size={28} /><span><Nick name={r.name} ns={r.ns} /><small>{r.land}</small></span></button></td>
+                  <td class="oname">
+                    <button class="rk-who" disabled={!r.id} onClick={e => { e.stopPropagation(); if (r.id) showProfile(r.me ? null : r.id); }} aria-label={`Profil: ${r.name}`}>
+                      <Avatar skin={r.sk} frame={r.fr} size={28} /><span><Nick name={r.name} ns={r.ns} /><small>{r.land}</small></span>
+                    </button>
+                  </td>
                   <td class="num">{val(r.score)}</td>
+                  <td class="rk-gocell">{r.id && <i class="rk-go" aria-hidden="true">›</i>}</td>
                 </tr>
               ))}
               {data.mine && !data.records.some(r => r.me) && (
-                <tr class="sel"><td class="num">{data.mine.rank}</td><td class="oname"><Nick name={data.mine.name} ns={data.mine.ns} /> (ty)</td><td class="num">{val(data.mine.score)}</td></tr>
+                <tr class="sel"><td class="num">{data.mine.rank}</td><td class="oname"><Nick name={data.mine.name} ns={data.mine.ns} /> (ty)</td><td class="num">{val(data.mine.score)}</td><td /></tr>
               )}
             </tbody>
           </table>

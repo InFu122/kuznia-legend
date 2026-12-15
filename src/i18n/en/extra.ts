@@ -638,4 +638,10 @@ export const extra: Dict = {
   'Sklep · Za Klejnoty': 'Shop · For Gems',
   'Dziś zostało: {0} z {1}': 'Left today: {0} of {1}',
   'Limity odnawiają się o północy czasu UTC': 'Limits reset at midnight UTC',
+  'Dziedzictwo': 'Legacy',
+  'Najdalej': 'Farthest',
+  'Dotknij przedmiotu, żeby zobaczyć szczegóły': 'Tap an item to see details',
+  '{0}: {1}, {2}, poziom {3}': '{0}: {1}, {2}, level {3}',
+  'Umiejętności i towarzysze': 'Skills and companions',
+  'Dotknij gracza, żeby zobaczyć jego bohatera.': "Tap a player to see their hero.",
 };
