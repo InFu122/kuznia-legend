@@ -20,6 +20,9 @@ import { Res, RewardIcons } from '../RewardIcons';
 import { StrikeResult, StrikeStage, bumpRecord, overtaken, useStrike, type StrikeFoe } from './Strike';
 import { locale } from '../../i18n/core';
 import { GoldHowBtn } from '../GoldHelp';
+import { BuyAsk } from '../BuyAsk';
+import { OddsTable } from '../Odds';
+import { tap } from '../haptics';
 
 /** Nagrody z ataku, które pokazuje karta wyniku ataku (bez dymków). */
 export const STRIKE_QUIET = (why: string) => /^(Atak na|Łup z ataku|Cios ostateczny)/.test(why);
@@ -415,6 +418,8 @@ export function ClanShopTab({ game }: { game: Game }) {
   const d = useClanLife();
   const [msg, setMsg] = useState('');
   const [got, setGot] = useState<{ id: ClanShopId; key: number } | null>(null);
+  /** Towar czekający na potwierdzenie. */
+  const [ask, setAsk] = useState<ClanShopId | null>(null);
   const s = game.s;
   const now = game.ctx.now();
   const ways: [string, string, number][] = [
@@ -454,7 +459,7 @@ export function ClanShopTab({ game }: { game: Game }) {
               {!locked && <span class="cs-left"><Pips n={left} max={Math.min(it.week, 10)} /><small class="num">{left}/{it.week} w tyg.</small></span>}
               {locked ? <span class="cs-lock">🔒 Poziom {it.lvl}</span> : (
                 <button class={`btn small price${!block ? ' primary' : ''}${poor ? ' poor' : ''}`} disabled={!!block} title={block ?? ''}
-                  onClick={() => { if (game.buyClan(id)) { setMsg(`Kupiono: ${it.n}.`); setGot({ id, key: Date.now() }); } }}>
+                  onClick={() => setAsk(id)}>
                   {sold ? 'Wyprzedane' : <><CoinIco />{it.cost}</>}
                 </button>
               )}
@@ -463,6 +468,18 @@ export function ClanShopTab({ game }: { game: Game }) {
         })}
       </ul>
       {msg && <p class="sub" role="status">{msg}</p>}
+      {ask && (() => {
+        const it = CLAN_SHOP[ask];
+        const odds = ask === 'zwoj' || ask === 'siodlo' || ask === 'jajo' ? ask : null;
+        return (
+          <BuyAsk icon={shopIcon(s, ask)} eyebrow="Klan · Sklep" title={it.n} desc={it.d} gets={shopReward(s, ask)}
+            extra={odds ? <OddsTable what={odds} /> : undefined}
+            list={[`W tym tygodniu jeszcze ${shopLeft(s, ask, now)} z ${it.week}`]}
+            pay={{ ic: n => <CoinIco size={n} />, have: s.clanCoins, cost: it.cost }}
+            onNo={() => setAsk(null)}
+            onYes={() => { setAsk(null); if (game.buyClan(ask)) { setMsg(`Kupiono: ${it.n}.`); setGot({ id: ask, key: Date.now() }); void tap('success'); } }} />
+        );
+      })()}
       <p class="sub">Lepsze towary odblokowuje poziom Wspólnej Kuźni klanu{d?.lvl !== undefined ? ` (teraz: ${d.lvl})` : ''}.</p>
     </>
   );

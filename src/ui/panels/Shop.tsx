@@ -33,7 +33,8 @@ import { OddsTable, type OddsWhat } from '../Odds';
 import { legalUrl } from '../pages';
 import { dec } from '../../i18n/core';
 import { OfferCards } from '../Offer';
-import { buzz } from '../haptics';
+import { buzz, tap } from '../haptics';
+import { BuyAsk } from '../BuyAsk';
 import { play } from '../sound';
 
 export type ShopTab = 'sklep' | 'wyglad' | 'przepustka' | 'klejnoty';
@@ -322,6 +323,8 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
   const ad = useAdWatch();
   /** Otwarta tabela szans (losowe przedmioty — Google Play wymaga ich pokazania przed zakupem). */
   const [odds, setOdds] = useState<OddsWhat | null>(null);
+  /** Towar za Klejnoty czekający na potwierdzenie. */
+  const [ask, setAsk] = useState<GemItemId | null>(null);
   const s = game.s;
   const sh = game.shopNow;
   const now = game.ctx.now();
@@ -375,7 +378,7 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
               {rnd && <button class={`linkbtn odds-btn${odds === rnd ? ' on' : ''}`} aria-expanded={odds === rnd} onClick={() => setOdds(odds === rnd ? null : rnd)}>Szanse</button>}
               <small class="muted">{left > 0 ? `zostało dziś: ${left}` : 'na dziś wyprzedane'}</small>
               <button class="btn small primary" disabled={a.busy || (!!block && block !== 'za mało Klejnotów')}
-                onClick={() => (block === 'za mało Klejnotów' ? goGems() : void a.act(() => game.buyGemItem(id), l => l.shopBuy(id), `Kupiono: ${it.n}.`))}>
+                onClick={() => (block === 'za mało Klejnotów' ? goGems() : setAsk(id))}>
                 <GemIco size={14} /> {it.cost}
               </button>
             </li>
@@ -384,6 +387,18 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
       </ul>
       {odds && <OddsTable what={odds} />}
       <Note msg={a.msg} />
+      {ask && (() => {
+        const it = GEM_SHOP[ask];
+        const rnd = RANDOM.includes(ask as OddsWhat) ? (ask as OddsWhat) : null;
+        return (
+          <BuyAsk icon={resUrl(ITEM_ICON[ask])} glow="#c77dff" eyebrow="Sklep · Za Klejnoty" title={it.n} desc={it.d}
+            gets={ask === 'klucze' ? undefined : gemItemReward(s, ask)} extra={rnd ? <OddsTable what={rnd} /> : undefined}
+            list={[`Dziś zostało: ${gemItemLeft(sh, ask)} z ${it.day}`, 'Limity odnawiają się o północy czasu UTC']}
+            pay={{ ic: n => <GemIco size={n} />, have: s.gems, cost: it.cost }}
+            onNo={() => setAsk(null)}
+            onYes={() => { setAsk(null); void a.act(() => game.buyGemItem(ask), l => l.shopBuy(ask), `Kupiono: ${it.n}.`).then(() => void tap('success')); }} />
+        );
+      })()}
       {(s.forge.up > 0 || s.tech.cur) && (
         <>
           <div class="eyebrow" style={{ marginTop: '6px' }}>Przyspieszenia</div>
@@ -424,11 +439,19 @@ function LookTabView({ game, goGems }: { game: Game; goGems: () => void }) {
     resume = { tab: 'wyglad', pick: x.key };
     game.openModal({ kind: 'lookBuy', key: x.key });
   };
+  // Dotknięcie: towar, którego nie masz, od razu otwiera okno zakupu (z podglądem na twoim bohaterze),
+  // a twój od razu go zakłada. Bez przewijania do przymierzalni na górze.
+  const tapLook = (x: LookWare) => {
+    setPick(x.key);
+    if (lookOwned(s, x)) { if (!worn(x)) { wear(x); void tap('light'); } return; }
+    resume = { tab: 'wyglad', pick: x.key };
+    game.openModal({ kind: 'lookBuy', key: x.key });
+  };
   const card = (x: LookWare) => {
     const have = lookOwned(s, x);
     return (
       <li key={x.key} class={`${pick === x.key ? 'pick' : ''}${worn(x) ? ' on' : ''}`}>
-        <button onClick={() => setPick(x.key)} aria-pressed={pick === x.key}>
+        <button onClick={() => tapLook(x)} aria-pressed={pick === x.key}>
           {x.kind === 'cape' ? <span class="lk-hero sm"><HeroSprite eq={{}} skin={x.id} /></span>
             : x.kind === 'frame' ? <Avatar skin={l.skin} frame={x.id} size={46} /> : <Nick name={name} ns={x.id} class="lk-nick" />}
           <b>{title(x)}</b>

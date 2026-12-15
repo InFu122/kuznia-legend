@@ -2,7 +2,10 @@
 import { ARENA_SHOP, ARENA_SHOP_IDS, LEAGUE, LEAGUES, LEAGUE_SEASON_GEMS, type ArenaShopId } from '../../data';
 import { resUrl } from '../../art/render';
 import type { Game } from '../../engine/game';
-import { arenaShopBlock, arenaShopOpen, zoneOf } from '../../engine/league';
+import { arenaShopBlock, arenaShopOpen, arenaShopReward, zoneOf } from '../../engine/league';
+import { useState } from 'preact/hooks';
+import { BuyAsk } from '../BuyAsk';
+import { OddsTable, type OddsWhat } from '../Odds';
 import type { LeagueState } from '../../save/server';
 import { showProfile } from '../profile';
 import { fmt, tfmt } from '../format';
@@ -109,6 +112,10 @@ export function LeagueTab({ lg, now }: { lg: LeagueState; now: number }) {
 
 export function ArenaShopTab({ game, lg, busy, buy }: { game: Game; lg: LeagueState; busy: boolean; buy: (id: ArenaShopId) => void }) {
   const s = game.s;
+  /** Towar czekający na potwierdzenie. */
+  const [ask, setAsk] = useState<ArenaShopId | null>(null);
+  const askIt = ask ? ARENA_SHOP[ask] : null;
+  const odds: OddsWhat | null = ask === 'zwoj' || ask === 'siodlo' || ask === 'jajo' ? ask : null;
   return (
     <>
       <div class="ar-wallet">
@@ -129,12 +136,19 @@ export function ArenaShopTab({ game, lg, busy, buy }: { game: Game; lg: LeagueSt
               <b>{it.n}</b>
               {id === 'bilet' && <small>{it.d}</small>}
               <small class="muted">{left > 0 ? `dziś jeszcze ${left}` : 'na dziś wyprzedane'}</small>
-              <button class={`btn small${poor ? '' : ' primary'}`} disabled={busy || !!block} title={block ?? undefined} onClick={() => buy(id)}><TokenIco size={14} /> {it.cost}</button>
+              <button class={`btn small${poor ? '' : ' primary'}`} disabled={busy || !!block} title={block ?? undefined} onClick={() => setAsk(id)}><TokenIco size={14} /> {it.cost}</button>
               {poor && <small class="ar-need">brakuje {it.cost - lg.tokens}</small>}
             </li>
           );
         })}
       </ul>
+      {ask && askIt && (
+        <BuyAsk icon={resUrl(ICON[ask])} glow="#5ac8ff" eyebrow="Arena · Sklep" title={askIt.n} desc={askIt.d}
+          gets={arenaShopReward(ask)} extra={odds ? <OddsTable what={odds} /> : undefined}
+          list={[`Dziś jeszcze ${Math.max(0, askIt.day - (lg.shop[ask] ?? 0))} z ${askIt.day}`]}
+          pay={{ ic: n => <TokenIco size={n} />, have: lg.tokens, cost: askIt.cost }}
+          onNo={() => setAsk(null)} onYes={() => { setAsk(null); buy(ask); }} />
+      )}
     </>
   );
 }

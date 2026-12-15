@@ -629,4 +629,13 @@ export const extra: Dict = {
   'Masz {0}': 'You have {0}',
   '· po zakupie {0}': '· after buying {0}',
   'Brakuje {0} Kamieni.': '{0} Stones short.',
+  'Masz {0} {1} · po zakupie {2} {3}': 'You have {0} {1} · after buying {2} {3}',
+  'Kup za {0} {1}': 'Buy for {0} {1}',
+  'Klan · Sklep': 'Clan · Shop',
+  'W tym tygodniu jeszcze {0} z {1}': '{0} of {1} left this week',
+  'Arena · Sklep': 'Arena · Shop',
+  'Dziś jeszcze {0} z {1}': '{0} of {1} left today',
+  'Sklep · Za Klejnoty': 'Shop · For Gems',
+  'Dziś zostało: {0} z {1}': 'Left today: {0} of {1}',
+  'Limity odnawiają się o północy czasu UTC': 'Limits reset at midnight UTC',
 };

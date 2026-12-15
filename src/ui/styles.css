@@ -4105,3 +4105,13 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .ssb-c small{font-size:10.5px}
 .ssb .tslot-list li{flex-wrap:nowrap; align-items:flex-start}
 .ssb .tslot-list li > span{flex:1; min-width:0}
+/* Potwierdzenie zakupu w sklepach za walutę z gry (Klejnoty, Żetony Areny, Monety klanowe) */
+.buyask{position:fixed; inset:0; z-index:85; display:grid; place-items:center; padding:20px max(16px, env(safe-area-inset-left, 0px)); background:rgba(8,5,3,.78); animation:tin .18s ease-out}
+.ba-box{width:100%; max-width:400px; max-height:100%; overflow:auto; display:flex; flex-direction:column; gap:10px; padding:18px 16px 16px; border-radius:16px; background:var(--plate); border:1px solid var(--rivet); box-shadow:0 10px 40px rgba(0,0,0,.6); animation:cfxIn .32s cubic-bezier(.2,1.3,.4,1)}
+.ba-box .h{font-size:26px; color:var(--straw); text-align:center}
+.ba-box .ssb-art{margin:0 auto 2px}
+.ba-box .tslot-have{margin-top:2px}
+.ba-box .rwtiles{grid-template-columns:repeat(auto-fit, minmax(84px, 110px)); justify-content:center}
+.ba-box .odds{margin:0}
+.ba-box .result-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+@media (prefers-reduced-motion: reduce){ .buyask, .ba-box{animation:none} }
