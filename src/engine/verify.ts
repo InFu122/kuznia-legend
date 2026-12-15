@@ -2,7 +2,7 @@
 // (numer wytopu `sx`), więc serwer może odtworzyć losowanie i sprawdzić, czy przedmiot jest prawdziwy.
 import { B, KIND_POOL_SIZES, ORES, SET_FORGE_LVL, SLOTS, SLOT_ORDER } from '../data';
 import { qualSubs, qualityOf, rollSubs, smeltDraws } from './forge';
-import { JUMP_V, dropChance, itemLevelFor, jumpChances, maxJump, oreLvl, pityAllowed, smeltRarity } from './formulas';
+import { JUMP_V, dropChance, itemLevelFor, maxJump, oreLvl, pityAllowed, smeltOdds, smeltRarity } from './formulas';
 import { mulberry32 } from './rng';
 import type { Item } from './types';
 
@@ -34,11 +34,11 @@ export function verifySmelt(it: Item, seed: number, maxRel: number, forgeLvl: nu
 
   const rng = mulberry32(seed);
   const d = smeltDraws(rng);
-  const [p1, p2] = jumpChances(it.flvl, maxRel, it.ore, ver);
+  const o = smeltOdds(it.ore, it.flvl, maxRel, ver);
   switch (it.forced) {
     case '':
-      if (it.jump === 2 && d.roll >= p2) return 'przeskok o 2 bez wylosowania';
-      if (it.jump === 1 && d.roll >= p1 + p2) return 'przeskok bez wylosowania';
+      if (it.jump === 2 && d.roll >= o.up2) return 'przeskok o 2 bez wylosowania';
+      if (it.jump === 1 && d.roll >= o.up2 + o.up1) return 'przeskok bez wylosowania';
       // nowa ruda (od wersji 4; od wersji 6 — ułamek rangi bazowej): najwyższe wyniki losowania dają rzadkość niżej
       if (it.jump === -1 && d.roll < 100 - pd) return 'spadek bez wylosowania';
       if (it.jump === 0 && pd > 0 && d.roll >= 100 - pd) return 'brak spadku rzadkości';
@@ -48,8 +48,8 @@ export function verifySmelt(it: Item, seed: number, maxRel: number, forgeLvl: nu
       break;
     case 'pity': {
       // Pewny przeskok przychodzi tylko po nieudanym losowaniu.
-      const [q1, q2] = jumpChances(it.flvl, 0, it.ore, ver);
-      if (it.jump !== 1 || d.roll < q1 + q2 || !pityAllowed(it.ore, ver, it.flvl)) return 'pewny przeskok';
+      const q = smeltOdds(it.ore, it.flvl, 0, ver);
+      if (it.jump !== 1 || d.roll < q.up2 + q.up1 || !pityAllowed(it.ore, ver, it.flvl)) return 'pewny przeskok';
       break;
     }
     case 'set':

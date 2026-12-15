@@ -144,7 +144,7 @@ export const recPower = (land: number) => recPowerAt(land * 10 + 5);
  * (`oreBase`), która rośnie z poziomem kuźni; przeskok liczy się od rangi nominalnej (`oreNominal`), a część
  * wytopów wychodzi o rangę niżej (`dropChance`). Do wersji 5 rzadkość to indeks 0–6 i rachunek na indeksach.
  */
-export const JUMP_V = 7; // 7: jakość I–V, ruda unikalna daje jakość IV–V zamiast pewnego przeskoku
+export const JUMP_V = 8; // 7: jakość I–V, ruda unikalna daje jakość IV–V zamiast pewnego przeskoku; 8: szanse bez skoków przy zmianie rangi bazowej (smeltOdds)
 /** Od którego poziomu kuźni ruda daje się wytopić według zasad wersji `ver`. */
 export const oreLvl = (ore: number, ver = JUMP_V) => (ver < 5 ? ORE_LVL_V4[ore] ?? ORES[ore]?.lvl ?? 1 : ORES[ore]?.lvl ?? 1);
 /** Mnożnik szansy na przeskok, który kończy się na danej rzadkości (wersje 2–5, indeks dawnej rzadkości). */
@@ -219,6 +219,7 @@ export function oreRamps(ore: number): boolean {
  * a po B.RAMP_LEVELS poziomach już zawsze pełne minimum. Spadek wypada przy najwyższych wynikach losowania.
  */
 export function dropChance(ore: number, flvl: number, ver = JUMP_V): number {
+  if (ver >= 8) return smeltOdds(ore, flvl, 0, ver).down;
   if (ver >= 6) {
     // Ułamek rangi bazowej: tyle wyników bez przeskoku (przy szansach bez Hartowania) wychodzi o rangę niżej.
     const frac = oreNominal(ore, flvl) - oreBase(ore, flvl);
@@ -227,6 +228,40 @@ export function dropChance(ore: number, flvl: number, ver = JUMP_V): number {
     return frac * (100 - q1 - q2);
   }
   return ver < 4 || !oreRamps(ore) ? 0 : B.RAMP_DROP * Math.max(0, Math.min(1, 1 - (flvl - oreLvl(ore, ver)) / B.RAMP_LEVELS));
+}
+
+/**
+ * Progi losowania wytopu (w %): `roll < up2` — wynik o 2 rangi wyżej niż nominalny, `roll < up2 + up1` — o 1 wyżej,
+ * `roll >= 100 - down` (gdy nie ma przeskoku) — o 1 niżej, reszta — ranga nominalna.
+ *
+ * Wersja 8 (grudzień 2026): ranga bazowa rudy B rośnie z poziomem kuźni płynnie (np. Mithril 2,4 → 4). Wynik bez
+ * przeskoku to ranga ⌈B⌉ albo, z szansą równą ułamkowi ⌈B⌉ − B, ranga niżej — a przeskok liczy się od tego wyniku.
+ * Dawniej (v6–7) przeskok liczył się zawsze od ⌈B⌉, więc gdy B przechodziło przez liczbę całkowitą (Mithril między
+ * 22. a 23. poziomem kuźni), szanse skakały: Epicki z 20% do 2%, Heroiczny z 3% do 19%, a potem Epicki powoli wracał.
+ * Teraz szanse zmieniają się z poziomem płynnie. Spadek liczy się przy szansach bez Hartowania (jak w v6),
+ * a Hartowanie dokłada szansy na przeskok kosztem wyniku nominalnego.
+ */
+export function smeltOdds(ore: number, flvl: number, rel = 0, ver = JUMP_V): { up2: number; up1: number; down: number } {
+  const mj = maxJump(ore, ver);
+  if (ver < 8) {
+    const [p1, p2] = jumpChances(flvl, rel, ore, ver);
+    return { up2: mj >= 2 ? p2 : 0, up1: mj >= 2 ? p1 : mj === 1 ? p1 + p2 : 0, down: dropChance(ore, flvl, ver) };
+  }
+  const n = oreNominal(ore, flvl);
+  const fr = n - oreBase(ore, flvl);
+  const frac = fr > 1e-9 ? Math.min(1, fr) : 0;
+  // Szanse przeskoku o 1 i o 2 od rangi `f` (mnożniki według rangi, na której przeskok się kończy).
+  const at = (f: number, r: number): [number, number] => {
+    const [p1, p2] = jumpBase(flvl, r);
+    const m1 = jumpToMult(ore, f + 1, ver);
+    if (mj >= 2) return [p1 * m1, p2 * jumpToMult(ore, f + 2, ver)];
+    return mj === 1 ? [(p1 + p2) * m1, 0] : [0, 0];
+  };
+  const [a1, a2] = at(n, rel);
+  // Wynik o rangę niżej (szansa `frac`): przeskok o 1 kończy się na randze nominalnej (wliczony w nią), o 2 — o rangę wyżej.
+  const b2 = frac > 0 ? at(n - 1, rel)[1] : 0;
+  const [c1, c2] = frac > 0 ? at(n - 1, 0) : [0, 0];
+  return { up2: (1 - frac) * a2, up1: (1 - frac) * a1 + frac * b2, down: frac * (100 - c1 - c2) };
 }
 
 /** Rzadkość (indeks w RAR) wytopu rudy `ore` na kuźni `flvl` z przeskokiem `jump` według zasad wersji `ver`. */
@@ -241,8 +276,9 @@ export function dist(ore: number, lvl: number, rel = 0, ver = JUMP_V): [number, 
   if (ver >= 6) {
     // Przeskok ma pierwszeństwo przed spadkiem (gdy z Hartowaniem zakresy losowania zachodzą na siebie).
     const n = oreNominal(ore, lvl);
-    const up = mj >= 2 ? [p1, p2] : mj === 1 ? [p1 + p2] : [];
-    const low = Math.max(0, Math.min(pd, 100 - p1 - p2));
+    const o = smeltOdds(ore, lvl, rel, ver);
+    const up = mj >= 2 ? [o.up1, o.up2] : mj === 1 ? [o.up1] : [];
+    const low = Math.max(0, Math.min(o.down, 100 - o.up1 - o.up2));
     const out: [number, number][] = low > 0 ? [[rAt(n - 1), low]] : [];
     out.push([rAt(n), 100 - low - up.reduce((a, b) => a + b, 0)]);
     up.forEach((p, i) => out.push([rAt(Math.min(RANK_MAX, n + 1 + i)), p]));

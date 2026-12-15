@@ -1,7 +1,7 @@
 import { B, GOLD_SKIN_FORGE, ELEM, FORGE_UNLOCKS, ORES, QUAL, QUAL_UNIQ_IV, R, RANK_MAX, RAR, REFINE, SET_FORGE_LVL, SLOTS, SLOT_ORDER, SUBS, SUB_IDS, landDef, qMult, rAt, rGe, rRank, subMult } from '../data';
 import { discover } from './achievements';
 import { toast, type Ctx } from './context';
-import { JUMP_V, awText, dropChance, inheritedAw, itemLevelFor, itemName, legStage, jumpChances, maxJump, oreNominal, pityAllowed, sellPrice, smeltRarity, upCost, upTime } from './formulas';
+import { JUMP_V, awText, dropChance, inheritedAw, itemLevelFor, itemName, legStage, maxJump, oreNominal, pityAllowed, sellPrice, smeltOdds, smeltRarity, upCost, upTime } from './formulas';
 import { checkLegend } from './legend';
 import { allMods } from './mods';
 import { track } from './missions';
@@ -75,13 +75,12 @@ export function smelt(ctx: Ctx, ore: number, el: ElemKey | null): Item | null {
   const set = uniqActive(s);
   if (set) s.uniq[set] = (s.uniq[set] ?? 0) - 1;
   const flvl = s.forge.lvl;
-  const [p1, p2] = jumpChances(flvl, mods.jumpRel, ore);
   const mj = maxJump(ore);
-  const pd = dropChance(ore, flvl);
+  const o = smeltOdds(ore, flvl, mods.jumpRel);
   let jump = 0;
-  if (mj >= 2 && d.roll < p2) jump = 2;
-  else if (mj >= 1 && d.roll < p1 + p2) jump = 1;
-  else if (d.roll >= 100 - pd) jump = -1; // ruda jeszcze nie opanowana — o rzadkość niżej
+  if (d.roll < o.up2) jump = 2;
+  else if (d.roll < o.up2 + o.up1) jump = 1;
+  else if (d.roll >= 100 - o.down) jump = -1; // ruda jeszcze nie opanowana — o rzadkość niżej
   let forced: Item['forced'] = '';
   if (s.stats.smelted === 2 && mj >= 1 && jump <= 0) { jump = 1; forced = 'tut'; } // samouczek
   if (jump <= 0 && pityAllowed(ore, JUMP_V, flvl) && s.pity >= B.PITY_MAX) { jump = 1; forced = 'pity'; }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { B, ORES, R } from '../src/data';
 import { rollSubs, smelt, smeltDraws } from '../src/engine/forge';
-import { JUMP_V, dist, dropChance, jumpChances, oreBase, oreNominal, oreRamps, smeltRarity } from '../src/engine/formulas';
+import { JUMP_V, dist, dropChance, jumpBase, jumpChances, oreBase, oreNominal, oreRamps, smeltRarity } from '../src/engine/formulas';
 import { mulberry32 } from '../src/engine/rng';
 import { verifySmelt } from '../src/engine/verify';
 import { makeGame } from './helpers';
@@ -37,8 +37,11 @@ describe('zasady w wersji 6: ruda dojrzewa z kuźnią', () => {
     for (let l = A.lvl + 1; l <= A.v6[2]; l++) expect(oreBase(4, l)).toBeGreaterThan(oreBase(4, l - 1));
     // Adamantyt na 25. poziomie: ranga 3,6 → Epicki, 40% wyników bez przeskoku o rangę niżej (Wyjątkowy)
     expect(oreNominal(4, A.lvl)).toBe(4);
-    const [q1, q2] = jumpChances(A.lvl, 0, 4);
-    expect(dropChance(4, A.lvl)).toBeCloseTo(0.4 * (100 - q1 - q2), 6);
+    const [q1, q2] = jumpChances(A.lvl, 0, 4, 7);
+    expect(dropChance(4, A.lvl, 7)).toBeCloseTo(0.4 * (100 - q1 - q2), 6);
+    // v8: wynik o rangę niżej, a przeskok liczy się od niego (Wyjątkowy → Epicki ×1, → Heroiczny ×0,9)
+    const [b1, b2] = jumpBase(A.lvl);
+    expect(dropChance(4, A.lvl)).toBeCloseTo(0.4 * (100 - b1 - b2 * 0.9), 6);
     expect(dist(4, A.lvl).map(([r]) => r)).toEqual([R.WYJATKOWY, R.EPICKI, R.HEROICZNY, R.LEGENDARNY]);
     // dojrzała ruda: bez spadku
     expect(dropChance(4, A.v6[2])).toBe(0);
