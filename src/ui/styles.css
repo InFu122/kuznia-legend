@@ -4195,3 +4195,10 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .has-scene .rlist2 li.off, .has-scene .rlist2 li.rf2-next{opacity:1}
 .has-scene .rlist2 li.off > *{opacity:.55}
 .has-scene .rlist2 li.rf2-next > *{opacity:.7}
+/* Karta Bohatera z salą kowala: scena widoczna u góry i po bokach, pod statystykami mocniej przyciemniona.
+   Napisy obok portretu na ciemnej tabliczce, kafelki statystyk prawie pełne. */
+.hero-card .card-scene > div{background-image:linear-gradient(180deg, rgba(20,15,11,.4), rgba(20,15,11,.5) 28%, rgba(20,15,11,.74) 40%, rgba(20,15,11,.74)), var(--bg)}
+.hero-card .hero-head > div:last-child{background:rgba(20,15,11,.72); border:1px solid rgba(255,236,200,.08); border-radius:12px; padding:8px 10px; align-self:stretch}
+.hero-card .stat{background:rgba(32,25,20,.93); box-shadow:inset 0 0 0 1px rgba(255,236,200,.05)}
+.hero-card .stat.moc{background:linear-gradient(90deg, rgba(231,190,98,.16), rgba(32,25,20,.93) 80%), rgba(32,25,20,.93)}
+.hero-card .bonus{background:rgba(32,25,20,.93)}

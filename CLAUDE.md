@@ -135,7 +135,7 @@ with sync_playwright() as p:
 ## Sprawy w toku (stan na 16 grudnia 2026, wieczór)
 
 - **Ostatni AAB:** commit `8106ba2` (16 grudnia, wytop v9, wpis „Co nowego” `2026-12-16-b`).
-- **Następne „Co nowego”** musi zawierać: tła scen za kartami Rafinacja rud (huta), Ekwipunek (zbrojownia) i drzewkiem
+- **Następne „Co nowego”** musi zawierać: tła scen za kartami Bohater (sala kowala z kominkiem), Rafinacja rud (huta), Ekwipunek (zbrojownia) i drzewkiem
   Nauki (osobna scena dla każdej gałęzi) oraz czytelniejszy kod przeniesienia (znaki w kafelkach, kreska wstawia się sama).
 - **Test zamknięty:** 12+ testerów od 2 grudnia. Dostęp do produkcji spodziewany ok. 16–17 grudnia. Testerów nie usuwać.
   Gdy przycisk się odblokuje, Adam da znać: wtedy pomóż z odpowiedziami do kwestionariusza produkcji.

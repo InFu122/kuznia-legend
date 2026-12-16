@@ -105,7 +105,10 @@ export type Layer =
   | { k: 'keys'; x: number; y: number; c: string }
   | { k: 'hay'; x: number; base: number; c: string }
   | { k: 'nest'; x: number; base: number; c: string; eggs: string[] }
-  | { k: 'saddle'; x: number; y: number; c: string; cloth: string };
+  | { k: 'saddle'; x: number; y: number; c: string; cloth: string }
+  | { k: 'fireplace'; x: number; base: number; w: number; h: number; c: string; fire: string }
+  | { k: 'crossed'; x: number; y: number; metal: string }
+  | { k: 'rug'; x: number; y: number; w: number; h: number; c: string; trim: string };
 
 export interface Scene {
   sky: string[];                                       // kolory nieba od góry do horyzontu
@@ -717,7 +720,7 @@ function drawStudy(b: Buf, L: Layer, rng: () => number): void {
 
 /* Huta (rafinacja), zbrojownia (ekwipunek) i cztery gałęzie Akademii: warsztat, plac ćwiczeń, skład kopalni, stajnia. */
 const HALL_LAYERS = new Set<Layer['k']>(['stonewall', 'torch', 'banner', 'weaponrack', 'armorstand', 'shields', 'crucible', 'molds', 'orepile',
-  'barrel', 'blueprint', 'dummy', 'target', 'fence', 'beams', 'minecart', 'keys', 'hay', 'nest', 'saddle']);
+  'barrel', 'blueprint', 'dummy', 'target', 'fence', 'beams', 'minecart', 'keys', 'hay', 'nest', 'saddle', 'fireplace', 'crossed', 'rug']);
 const WOOD: RGB = [104, 68, 40];
 const IRON: RGB = [84, 86, 96];
 const GOLD: RGB = [216, 168, 64];
@@ -1035,6 +1038,57 @@ function drawHall(b: Buf, L: Layer, rng: () => number): void {
       for (let j = 1; j < 8; j += 2) b.set(L.x - 2, L.y + 5 + j, lift(c, 0.35));
       b.rect(L.x + 1, L.y + 14, 1, 6, dark);
       b.rect(L.x - 1, L.y + 22, 5, 1, IRON); b.set(L.x - 1, L.y + 21, IRON); b.set(L.x + 3, L.y + 21, IRON); b.set(L.x, L.y + 20, IRON); b.set(L.x + 2, L.y + 20, IRON); b.set(L.x + 1, L.y + 19, lift(IRON, 0.4));
+      break;
+    }
+    case 'fireplace': {
+      // Kominek z ciosanego kamienia: łukowe palenisko z polanami i ogniem, gzyms ze świecami i złotym pucharem.
+      const c = hex(L.c), f = hex(L.fire), x0 = Math.round(L.x - L.w / 2), top = L.base - L.h;
+      for (const [k, m] of [[44, 0.05], [30, 0.08], [18, 0.12]] as const) b.disc(L.x, L.base - 10, k, f, m);
+      for (let y = top; y < L.base; y++) for (let x = x0; x < x0 + L.w; x++) {
+        const row = Math.floor((y - top) / 5), off = row % 2 ? 4 : 0, mx = (x - x0 + off) % 9, my = (y - top) % 5;
+        const tone = lift(c, ((((x - x0 + off) / 9 | 0) * 37 + row * 53) % 5 - 2) * 0.04);
+        b.set(x, y, my === 4 || mx === 8 ? lift(tone, -0.35) : x === x0 ? lift(tone, 0.18) : x === x0 + L.w - 1 ? lift(tone, -0.25) : tone);
+      }
+      const ow = L.w - 16, oh = L.h - 16, ox = Math.round(L.x - ow / 2), oy = L.base - oh;
+      for (let y = oy - 4; y < L.base; y++) for (let x = ox; x < ox + ow; x++) {
+        const dx = (x + 0.5 - L.x) / (ow / 2), dy = (oy - y) / 4;
+        if (y < oy && dx * dx + dy * dy > 1) continue;
+        b.set(x, y, mix([10, 6, 4], [40, 20, 10], (y - oy + 4) / (oh + 4)));
+      }
+      b.rect(ox + 3, L.base - 3, ow - 6, 2, [110, 70, 40]); b.rect(ox + 6, L.base - 5, ow - 12, 2, [92, 58, 34]); b.rect(ox + 3, L.base - 3, ow - 6, 1, [140, 92, 52]);
+      b.disc(L.x, L.base - 4, Math.round(ow / 2), f, 0.12);
+      for (let k = 0; k < ow - 10; k++) {
+        const fx = ox + 5 + k, hh = Math.round(3 + 12 * Math.sin(Math.PI * k / (ow - 10)) * (0.45 + 0.55 * rng())) + (k % 4 === 1 ? 2 : 0);
+        for (let j = 0; j < hh; j++) { const t = j / hh; b.set(fx, L.base - 5 - j, t < 0.3 ? lift(f, 0.65) : t < 0.7 ? f : lift(f, -0.28)); }
+        if (rng() < 0.3) b.set(fx, L.base - 7 - hh, lift(f, -0.3), 0.7);
+      }
+      b.rect(x0 - 4, top - 3, L.w + 8, 3, lift(c, 0.12)); b.rect(x0 - 4, top - 3, L.w + 8, 1, lift(c, 0.3)); b.rect(x0 - 3, top, L.w + 6, 1, lift(c, -0.4));
+      for (const cx of [x0 + 2, x0 + L.w - 3]) { b.rect(cx, top - 7, 1, 4, [236, 226, 200]); b.set(cx, top - 8, [255, 210, 110]); b.set(cx, top - 9, [255, 240, 180], 0.7); b.disc(cx, top - 8, 3, [255, 200, 100], 0.12); }
+      b.rect(L.x - 2, top - 8, 5, 3, GOLD); b.rect(L.x - 1, top - 5, 3, 1, lift(GOLD, -0.2)); b.rect(L.x - 2, top - 4, 5, 1, GOLD); b.set(L.x - 2, top - 8, lift(GOLD, 0.4));
+      b.set(L.x - 3, top - 7, GOLD); b.set(L.x + 3, top - 7, GOLD);
+      break;
+    }
+    case 'crossed': {
+      // Dwa skrzyżowane miecze (pod tarczą nad kominkiem).
+      const m = hex(L.metal), mL = lift(m, 0.4);
+      for (const d of [-1, 1]) {
+        for (let k = 0; k < 22; k++) { const x = L.x + d * (k - 11), y = L.y - 11 + k; b.set(x, y, k < 16 ? (k % 2 ? m : mL) : WOOD); }
+        const gx = L.x + d * 5, gy = L.y + 5; b.set(gx - 1, gy + d, GOLD); b.set(gx + 1, gy - d, GOLD); b.set(gx, gy, GOLD);
+        b.set(L.x + d * 11, L.y + 11, GOLD);
+      }
+      break;
+    }
+    case 'rug': {
+      // Dywan przed kominkiem: kolor, złota lamówka, prosty wzór w romby.
+      const c = hex(L.c), t = hex(L.trim);
+      for (let j = 0; j < L.h; j++) {
+        const inset = Math.round((L.h - 1 - j) * 0.6);
+        for (let i = inset; i < L.w - inset; i++) {
+          const edge = j === 0 || j === L.h - 1 || i === inset || i === L.w - inset - 1;
+          const dia = Math.abs(i - L.w / 2) / 3 + Math.abs(j - L.h / 2) === 2;
+          b.set(L.x + i, L.y + j, edge ? t : dia ? lift(t, -0.1) : (i + j) % 2 ? c : lift(c, -0.06));
+        }
+      }
       break;
     }
   }
@@ -1408,6 +1462,25 @@ export const CARD_SCENES: Record<string, Scene> = {
       { k: 'weaponrack', x: 58, base: 230, w: 52, c: '#6a4428', metal: '#c0c8d4' },
     ],
     fx: [{ k: 'ash', c: '#8a8a9a', n: 20 }],
+  },
+  // Karta Bohatera: sala kowala z kominkiem, sztandarami, mieczami pod tarczą i dywanem.
+  bohater: {
+    seed: 99, sky: ['#000000'], w: 128, h: 150,
+    layers: [
+      { k: 'stonewall', c: '#3e3430', c2: '#120e0c' },
+      { k: 'banner', x: 6, y: 6, w: 14, h: 46, c: '#7a1e26', trim: '#d8a840', sign: 'sword' },
+      { k: 'banner', x: 108, y: 6, w: 14, h: 46, c: '#24407a', trim: '#d8a840', sign: 'hammer' },
+      { k: 'crossed', x: 64, y: 50, metal: '#c0c8d4' },
+      { k: 'shields', x: 64, y: 43, n: 1, colors: ['#8a2a2a'] },
+      { k: 'torch', x: 30, y: 74, fire: '#ffb04a' },
+      { k: 'torch', x: 98, y: 74, fire: '#ffb04a' },
+      { k: 'ground', y: 134, c: '#3a302a', c2: '#181210' },
+      { k: 'fireplace', x: 64, base: 134, w: 54, h: 44, c: '#6a625c', fire: '#ff8a2a' },
+      { k: 'rug', x: 34, y: 137, w: 60, h: 10, c: '#7a1e26', trim: '#d8a840' },
+      { k: 'armorstand', x: 14, base: 146, metal: '#a2acbc', cloth: '#24407a' },
+      { k: 'weaponrack', x: 100, base: 146, w: 24, c: '#6a4428', metal: '#c0c8d4' },
+    ],
+    fx: [{ k: 'embers', c: '#ffb04a', n: 16 }],
   },
   // Akademia, cztery gałęzie (tło drzewka badań)
   nauka_kucie: {

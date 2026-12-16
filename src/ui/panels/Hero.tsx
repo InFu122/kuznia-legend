@@ -108,7 +108,8 @@ function Equipment({ game, onItem }: { game: Game; onItem: (it: Item) => void })
   ];
   return (
     <>
-      <section class="card">
+      <section class="card has-scene hero-card">
+        <CardScene id="bohater" />
         <div class="hero-head">
           <div class={`actor hero doll scene${rGe(bestRarity(s.eq), R.RZADKI) ? ' r' + bestRarity(s.eq) : ''}`} aria-hidden="true"
             style={{ '--bg': `url(${landBgUrl(s.cur.land)})` } as Record<string, string>}><HeroSprite eq={s.eq} skin={s.look.skin} /></div>

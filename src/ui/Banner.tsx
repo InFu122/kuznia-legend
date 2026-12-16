@@ -19,7 +19,7 @@ export function Banner({ bg, icon, eyebrow, title, children, cls = '' }: {
 }
 
 /**
- * Scena w tle całej karty (huta, zbrojownia, gałęzie Akademii). Wstaw jako pierwsze dziecko karty z klasą `has-scene`.
+ * Scena w tle całej karty (sala kowala, huta, zbrojownia, gałęzie Akademii). Wstaw jako pierwsze dziecko karty z klasą `has-scene`.
  * Na długiej karcie tło trzyma się ekranu przy przewijaniu, na krótkiej widać jego dół.
  */
 export const CardScene = ({ id }: { id: string }) => (
