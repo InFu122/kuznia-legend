@@ -132,11 +132,9 @@ with sync_playwright() as p:
 
 ## Sprawy w toku (stan na 16 grudnia 2026)
 
-- **Następne „Co nowego”** (od wydania z 16 grudnia, AAB z commita `6ac4877`) musi zawierać:
-  - nowe nagłówki sklepu (Kram Kupca, Kryształowa Grota) i okno potwierdzenia złotej ścieżki przepustki,
-  - sufit rzadkości z progami: Epicki od 10. poziomu kuźni, Heroiczny od 20., Legendarny od 32., Pradawny od 45.,
-    Mityczny od 60., Boski od 81. Gracze z Legendarnymi poniżej 32. poziomu je zachowują, ale kolejne wypadną dopiero od 32.
-- Wytop v9 wymaga wdrożenia serwera przed instalacją nowej wersji.
+- **Drugie wydanie 16 grudnia** (wpis „Co nowego” `2026-12-16-b`: nagłówki sklepu, potwierdzenie złotej ścieżki,
+  sufit rzadkości, łagodniejsze Smocze Turnie). Wytop v9 wymaga wdrożenia serwera przed budową AAB i instalacją.
+  Następne „Co nowego” obejmuje wszystko po commicie tego AAB (sprawdź `gh run list`).
 - **Test zamknięty:** 12+ testerów od 2 grudnia. Dostęp do produkcji spodziewany ok. 16–17 grudnia. Testerów nie usuwać.
   Gdy przycisk się odblokuje, Adam da znać: wtedy pomóż z odpowiedziami do kwestionariusza produkcji.
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.

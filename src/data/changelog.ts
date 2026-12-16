@@ -20,6 +20,31 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-16-b',
+    date: '16 grudnia 2026',
+    add: [
+      'Nowe nagłówki w Sklepie: Kram Kupca pokazuje, za ile przyjdzie nowy towar, a Kryształowa Grota, ile masz Klejnotów.',
+      'Okno potwierdzenia przed zakupem złotej ścieżki przepustki: widzisz nagrody, ile odbierzesz od razu, ile Klejnotów wraca i kiedy kończy się sezon.',
+    ],
+    change: [
+      'Sufit rzadkości: im wyższy poziom kuźni, tym rzadsze przedmioty może wykuć. Epicki od 10. poziomu kuźni, Heroiczny od 20., Legendarny od 32., Pradawny od 45., Mityczny od 60., Boski od 81. W kuźni widzisz, jaka rzadkość będzie następna i od którego poziomu.',
+      'Masz już Legendarny przedmiot przed 32. poziomem kuźni? Zostaje u ciebie, a kolejne wypadną od 32. poziomu.',
+      'Smocze Turnie: wrogowie są trochę słabsi.',
+    ],
+    en: {
+      date: 'December 16, 2026',
+      add: [
+        'New Shop headers: the Merchant\'s Stall shows when new stock arrives, and the Crystal Grotto shows how many Gems you have.',
+        'A confirmation window before buying the pass Golden track: see the rewards, how many you claim right away, how many Gems come back and when the season ends.',
+      ],
+      change: [
+        'Rarity ceiling: the higher your forge level, the rarer the items it can make. Epic from forge level 10, Heroic from 20, Legendary from 32, Ancient from 45, Mythic from 60, Divine from 81. The forge shows the next rarity and its level.',
+        'Already have a Legendary item below forge level 32? You keep it, and the next ones drop from level 32.',
+        'Dragon Crags: enemies are a bit weaker.',
+      ],
+    },
+  },
+  {
     id: '2026-12-16',
     date: '16 grudnia 2026',
     add: [
