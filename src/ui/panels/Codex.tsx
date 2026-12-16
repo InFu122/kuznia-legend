@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { OfflineNote } from '../NetNote';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CODEX_PCT, LANDS } from '../../data';
@@ -206,7 +206,24 @@ function DeleteAccount({ save, online }: { save: SaveInfo; online: boolean }) {
     </div>
   );
 }
-const showCode = (c: string) => c.slice(0, 4) + '-' + c.slice(4);
+/** Wpisywany kod: wielkie litery i cyfry, kreska po 4 znakach (jak w pokazanym kodzie). */
+const typedCode = (v: string) => {
+  const c = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  return c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c;
+};
+
+/**
+ * Kod przeniesienia: każdy znak w osobnym kafelku, prostą pogrubioną czcionką (gotycka myliła H, T, L i K).
+ * Alfabet kodu i tak nie ma 0/O ani 1/I.
+ */
+function CodeTiles({ code }: { code: string }) {
+  const parts: JSX.Element[] = [];
+  [...code].forEach((ch, i) => {
+    if (i === 4) parts.push(<span key="d" class="tc-dash" aria-hidden="true" />);
+    parts.push(<b key={i}>{ch}</b>);
+  });
+  return <div class="tcode" aria-label="Kod przeniesienia">{parts}</div>;
+}
 
 /** Nick na serwerze: unikalny, zmiana przez serwer (raz na dobę). */
 function NickField({ game, online }: { game: Game; online: boolean }) {
@@ -280,7 +297,7 @@ function AccountCard({ game, save }: { game: Game; save: SaveInfo }) {
       <p class="sub">Na urządzeniu, na którym masz postęp, pokaż kod. Na drugim urządzeniu wpisz go poniżej. Od tej chwili oba grają tym samym kowalem.</p>
       {code && left > 0 ? (
         <>
-          <div class="tcode" aria-label="Kod przeniesienia">{showCode(code.code)}</div>
+          <CodeTiles code={code.code} />
           <p class="sub" style={{ textAlign: 'center' }}>Ważny jeszcze {Math.floor(left / 60000)}:{String(Math.floor(left / 1000) % 60).padStart(2, '0')} · działa jeden raz</p>
         </>
       ) : (
@@ -291,7 +308,7 @@ function AccountCard({ game, save }: { game: Game; save: SaveInfo }) {
       <label class="field" for="tcode" style={{ marginTop: '12px' }}>
         Masz kod z innego urządzenia?
         <input id="tcode" class="tcode-in" maxLength={9} placeholder="XXXX-XXXX" autoComplete="off" autoCapitalize="characters" spellcheck={false}
-          value={input} onInput={e => { setInput(e.currentTarget.value); setConfirm(false); }} />
+          value={input} onInput={e => { const v = typedCode(e.currentTarget.value); e.currentTarget.value = v; setInput(v); setConfirm(false); }} />
       </label>
       {!confirm ? (
         <div style={{ marginTop: '8px' }}>

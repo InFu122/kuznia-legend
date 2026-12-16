@@ -327,8 +327,12 @@ a.linkbtn{display:inline-block}
 .duel-result.lose > b{color:var(--blood)}
 .duel-result > span{font-size:14px; font-variant-numeric:tabular-nums}
 .duel-result > small{font-size:12px; color:var(--ash)}
-.tcode{font-family:var(--f-display); font-size:34px; letter-spacing:.12em; color:var(--straw); text-align:center; font-variant-numeric:tabular-nums; margin:8px 0 2px; user-select:all}
-.tcode-in{font-size:18px; letter-spacing:.12em; text-transform:uppercase; text-align:center}
+.tcode{display:flex; justify-content:center; align-items:center; gap:5px; margin:14px 0 6px; user-select:all}
+.tcode b{display:grid; place-items:center; width:min(34px, 8.6vw); height:46px; border-radius:8px; background:#120e0b; border:1px solid rgba(231,190,98,.38);
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.5), 0 1px 0 rgba(255,240,220,.05); font-family:var(--f-ui); font-weight:700; font-size:28px; line-height:1; color:var(--straw)}
+.tcode .tc-dash{width:10px; height:3px; border-radius:2px; background:var(--ash); margin:0 4px; opacity:.7}
+.field input.tcode-in{font-family:var(--f-ui); font-weight:700; font-size:22px; letter-spacing:.2em; text-transform:uppercase; text-align:center; padding:10px 10px 10px calc(10px + .2em); color:var(--straw)}
+.field input.tcode-in::placeholder{color:var(--rivet); font-weight:600}
 .confirm{display:flex; flex-direction:column; gap:8px; border:1px solid var(--blood); border-radius:10px; padding:10px 12px; font-size:13px}
 .btnrow{display:flex; gap:8px; flex-wrap:wrap}
 /* Etap 4a: czat, klany, nick */
@@ -4172,3 +4176,22 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 /* Kuźnia: sufit rzadkości (zasady v9) — najwyższa rzadkość teraz i następna z poziomem kuźni */
 .cap-line{margin-top:6px; font-size:12.5px; line-height:1.4; color:var(--muted, #b8a890)}
 .cap-line b{font-weight:800}
+
+/* Scena w tle całej karty (CardScene): huta (Rafinacja rud), zbrojownia (Ekwipunek), gałęzie Akademii (drzewko badań).
+   Tło trzyma się ekranu przy przewijaniu długiej karty (sticky, dlatego overflow:clip, a nie hidden). Przyciemnione, żeby treść była czytelna;
+   płytki na wierzchu lekko prześwitują. */
+.has-scene{position:relative; isolation:isolate}
+.card-scene{position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:clip; pointer-events:none}
+.card-scene > div{position:sticky; top:0; height:calc(100vh - var(--bottom-h, 96px)); max-height:100%;
+  background-image:linear-gradient(180deg, rgba(20,15,11,.5), rgba(20,15,11,.58) 55%, rgba(20,15,11,.4)), var(--bg);
+  background-size:cover; background-position:center bottom; image-rendering:pixelated}
+.has-scene .eqc{background-color:rgba(36,28,22,.8)}
+.has-scene .eqc:not(.empty){background:linear-gradient(90deg, color-mix(in srgb, var(--rc) 24%, rgba(36,28,22,.82)), rgba(36,28,22,.8) 60%)}
+.has-scene .rlist2 li{background:rgba(36,28,22,.82)}
+.has-scene .rlist2 li.rf2-next{background:rgba(20,15,11,.55)}
+.has-scene .ak-node{background:rgba(20,15,11,.5)}
+.has-scene .ak-node.can{background:linear-gradient(90deg, rgba(20,15,11,.5) 22px, color-mix(in srgb, var(--bc) 16%, rgba(20,15,11,.6)) 60px)}
+.has-scene .ak-tab{background-color:rgba(36,28,22,.84)}
+.has-scene .rlist2 li.off, .has-scene .rlist2 li.rf2-next{opacity:1}
+.has-scene .rlist2 li.off > *{opacity:.55}
+.has-scene .rlist2 li.rf2-next > *{opacity:.7}

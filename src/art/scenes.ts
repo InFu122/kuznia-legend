@@ -6,6 +6,8 @@ import { mulberry32 } from '../engine/rng';
 
 export const SCENE_W = 160;
 export const SCENE_H = 96;
+/** Rozmiar obrazu, który właśnie powstaje (pionowe tła kart mają własny, np. 120 × 240). */
+let CW = SCENE_W, CH = SCENE_H;
 
 type RGB = [number, number, number];
 const hex = (c: string): RGB => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
@@ -17,25 +19,25 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v
 const dith = (x: number, y: number) => BAYER[(y & 3) * 4 + (x & 3)];
 
 class Buf {
-  readonly px = new Uint8ClampedArray(SCENE_W * SCENE_H * 4);
+  readonly px = new Uint8ClampedArray(CW * CH * 4);
   set(x: number, y: number, c: RGB, a = 1): void {
     x = Math.round(x); y = Math.round(y);
-    if (x < 0 || y < 0 || x >= SCENE_W || y >= SCENE_H) return;
-    const i = (y * SCENE_W + x) * 4;
+    if (x < 0 || y < 0 || x >= CW || y >= CH) return;
+    const i = (y * CW + x) * 4;
     if (a >= 1) { this.px[i] = c[0]; this.px[i + 1] = c[1]; this.px[i + 2] = c[2]; this.px[i + 3] = 255; return; }
     // półprzezroczystość: mieszanie z tym, co już jest (mgła, poświata) — gładko, bez kropek
     if (a <= 0) return;
     this.px[i] += (c[0] - this.px[i]) * a; this.px[i + 1] += (c[1] - this.px[i + 1]) * a; this.px[i + 2] += (c[2] - this.px[i + 2]) * a; this.px[i + 3] = 255;
   }
   get(x: number, y: number): RGB {
-    const i = (Math.max(0, Math.min(SCENE_H - 1, y)) * SCENE_W + Math.max(0, Math.min(SCENE_W - 1, x))) * 4;
+    const i = (Math.max(0, Math.min(CH - 1, y)) * CW + Math.max(0, Math.min(CW - 1, x))) * 4;
     return [this.px[i], this.px[i + 1], this.px[i + 2]];
   }
   rect(x: number, y: number, w: number, h: number, c: RGB, a = 1): void {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c, a);
   }
   /** Słupek od y do ziemi (dołu obrazu albo `to`). */
-  col(x: number, y: number, c: RGB, to = SCENE_H): void { for (let j = Math.max(0, Math.round(y)); j < to; j++) this.set(x, j, c); }
+  col(x: number, y: number, c: RGB, to = CH): void { for (let j = Math.max(0, Math.round(y)); j < to; j++) this.set(x, j, c); }
   disc(cx: number, cy: number, r: number, c: RGB, a = 1): void {
     for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.6) this.set(cx + x, cy + y, c, a);
   }
@@ -82,7 +84,28 @@ export type Layer =
   | { k: 'lantern'; x: number; y: number; c: string; fire: string }
   | { k: 'chest'; x: number; base: number; c: string; band: string; fill: string[] }
   | { k: 'bigcrystal'; x: number; base: number; h: number; c: string; glow: string }
-  | { k: 'gempile'; x: number; base: number; w: number; colors: string[] };
+  | { k: 'gempile'; x: number; base: number; w: number; colors: string[] }
+  // huta, zbrojownia, plac ćwiczeń, skład kopalni, stajnia (drawHall)
+  | { k: 'stonewall'; c: string; c2: string }
+  | { k: 'torch'; x: number; y: number; fire: string }
+  | { k: 'banner'; x: number; y: number; w: number; h: number; c: string; trim: string; sign?: 'sword' | 'hammer' | 'coin' | 'paw' }
+  | { k: 'weaponrack'; x: number; base: number; w: number; c: string; metal: string }
+  | { k: 'armorstand'; x: number; base: number; metal: string; cloth: string }
+  | { k: 'shields'; x: number; y: number; n: number; colors: string[] }
+  | { k: 'crucible'; x: number; y: number; base: number; c: string; molten: string }
+  | { k: 'molds'; x: number; base: number; c: string; molten: string; bars: string[] }
+  | { k: 'orepile'; x: number; base: number; w: number; h: number; colors: string[] }
+  | { k: 'barrel'; x: number; base: number; c: string; water?: string }
+  | { k: 'blueprint'; x: number; y: number; w: number; h: number; c: string; ink: string; draw: 'sword' | 'hammer' }
+  | { k: 'dummy'; x: number; base: number; c: string }
+  | { k: 'target'; x: number; base: number }
+  | { k: 'fence'; base: number; c: string }
+  | { k: 'beams'; x: number; w: number; top: number; base: number; c: string }
+  | { k: 'minecart'; x: number; base: number; c: string; ore: string[] }
+  | { k: 'keys'; x: number; y: number; c: string }
+  | { k: 'hay'; x: number; base: number; c: string }
+  | { k: 'nest'; x: number; base: number; c: string; eggs: string[] }
+  | { k: 'saddle'; x: number; y: number; c: string; cloth: string };
 
 export interface Scene {
   sky: string[];                                       // kolory nieba od góry do horyzontu
@@ -91,6 +114,7 @@ export interface Scene {
   stars?: number;
   aurora?: string;
   layers: Layer[];
+  w?: number; h?: number;                              // rozmiar obrazu, gdy inny niż 160 × 96 (pionowe tła kart)
   fx?: { k: 'snow' | 'embers' | 'rain' | 'spores' | 'lightning' | 'ash'; c: string; n?: number }[];
   seed: number;
 }
@@ -104,22 +128,23 @@ function noise1(rng: () => number, freq: number): (x: number) => number {
 function drawLayer(b: Buf, L: Layer, rng: () => number): void {
   if (L.k === 'books' || L.k === 'window' || L.k === 'lectern' || L.k === 'candles') { drawStudy(b, L, rng); return; }
   if (SHOP_LAYERS.has(L.k)) { drawShop(b, L, rng); return; }
+  if (HALL_LAYERS.has(L.k)) { drawHall(b, L, rng); return; }
   switch (L.k) {
     case 'mountains': {
       // Szczyty jak w klasycznym pixel arcie: trójkąty z jasnym zboczem z lewej i ciemnym z prawej, czapy śniegu.
       const c = hex(L.c), lit = lift(c, 0.17), dark = lift(c, -0.2), snow = L.snow ? hex(L.snow) : null;
       const n = Math.round(6 * (L.freq ?? 1) + rng() * 3);
       const peaks = Array.from({ length: n }, (_, i) => ({
-        x: ((i + 0.2 + rng() * 0.6) / n) * (SCENE_W + 30) - 15,
+        x: ((i + 0.2 + rng() * 0.6) / n) * (CW + 30) - 15,
         h: L.amp * (0.55 + rng() * 0.45),
-        w: (SCENE_W / n) * (0.9 + rng() * 0.7),
+        w: (CW / n) * (0.9 + rng() * 0.7),
       })).sort((a, b2) => a.h - b2.h);
       for (const pk of peaks) {
         const py = L.base - pk.h;
         for (let x = Math.floor(pk.x - pk.w); x <= pk.x + pk.w; x++) {
           const d = Math.abs(x - pk.x) / pk.w;
           const top = py + pk.h * d + (L.jag ? Math.sin(x * 1.7 + pk.x) * L.jag * 0.5 * (1 - d) : 0);
-          for (let y = Math.max(0, Math.round(top)); y < SCENE_H; y++) {
+          for (let y = Math.max(0, Math.round(top)); y < CH; y++) {
             const ridge = pk.x + (y - py) * 0.18 + Math.sin(y * 0.8) * 0.8; // linia grani schodzi lekko w prawo
             let col = x < ridge ? lit : dark;
             if (y > L.base - 2) col = c;
@@ -133,25 +158,25 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'hills': {
       const c = hex(L.c), lit = lift(c, 0.1);
       const n = noise1(rng, (L.freq ?? 1) * 0.025);
-      for (let x = 0; x < SCENE_W; x++) { const y = Math.round(L.base - L.amp * n(x)); b.col(x, y, c); b.set(x, y, lit); }
+      for (let x = 0; x < CW; x++) { const y = Math.round(L.base - L.amp * n(x)); b.col(x, y, c); b.set(x, y, lit); }
       break;
     }
     case 'dunes': {
       const c = hex(L.c), lit = lift(c, 0.16), dark = lift(c, -0.14);
       const n = noise1(rng, 0.03);
-      const hs = Array.from({ length: SCENE_W }, (_, x) => L.base - L.amp * n(x));
-      for (let x = 0; x < SCENE_W; x++) {
-        const s = hs[Math.min(SCENE_W - 1, x + 2)] - hs[Math.max(0, x - 2)];
+      const hs = Array.from({ length: CW }, (_, x) => L.base - L.amp * n(x));
+      for (let x = 0; x < CW; x++) {
+        const s = hs[Math.min(CW - 1, x + 2)] - hs[Math.max(0, x - 2)];
         const face = s < -0.25 ? lit : s > 0.25 ? dark : c;
         const y0 = Math.round(hs[x]);
-        for (let y = y0; y < SCENE_H; y++) b.set(x, y, y - y0 < 3 + Math.abs(s) * 3 ? face : c);
+        for (let y = y0; y < CH; y++) b.set(x, y, y - y0 < 3 + Math.abs(s) * 3 ? face : c);
         b.set(x, y0, lift(c, 0.28));
       }
       break;
     }
     case 'pines': {
       const c = hex(L.c), lit = lift(c, 0.1);
-      for (let x = -4; x < SCENE_W + 4; x += (L.gap ?? 5) + Math.floor(rng() * 4)) {
+      for (let x = -4; x < CW + 4; x += (L.gap ?? 5) + Math.floor(rng() * 4)) {
         const h = L.h * (0.7 + rng() * 0.5);
         const top = L.base - h;
         for (let j = 0; j <= h; j++) {
@@ -165,7 +190,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'deadtrees': {
       const c = hex(L.c);
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor(rng() * SCENE_W), h = L.h * (0.6 + rng() * 0.5);
+        const x = Math.floor(rng() * CW), h = L.h * (0.6 + rng() * 0.5);
         for (let j = 0; j < h; j++) { b.set(x, L.base - j, c); if (j < h * 0.35) b.set(x + 1, L.base - j, c); }
         for (let k = 0; k < 4; k++) {
           const y0 = L.base - h * (0.45 + rng() * 0.5), dir = rng() < 0.5 ? -1 : 1, len = 3 + Math.floor(rng() * 6);
@@ -177,7 +202,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'houses': {
       const c = hex(L.c), smoke = L.smoke ? hex(L.smoke) : null;
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor((t + 0.2 + rng() * 0.6) * (SCENE_W / L.n)) - 8, w = 12 + Math.floor(rng() * 8), h = 7 + Math.floor(rng() * 5);
+        const x = Math.floor((t + 0.2 + rng() * 0.6) * (CW / L.n)) - 8, w = 12 + Math.floor(rng() * 8), h = 7 + Math.floor(rng() * 5);
         b.rect(x, L.base - h, w, h, c);
         for (let j = 0; j < w / 2 + 1; j++) {
           const broken = L.burnt && rng() < 0.35;
@@ -218,7 +243,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'spires': {
       const c = hex(L.c), lit = lift(c, 0.12);
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor(rng() * SCENE_W), h = L.h * (0.55 + rng() * 0.6), w = 3 + Math.floor(rng() * 4);
+        const x = Math.floor(rng() * CW), h = L.h * (0.55 + rng() * 0.6), w = 3 + Math.floor(rng() * 4);
         for (let j = 0; j < h; j++) {
           const hw = Math.max(0, Math.round(w * (j / h)));
           for (let i = -hw; i <= hw; i++) b.set(x + i, L.base - h + j, i < 0 ? lit : c);
@@ -243,21 +268,21 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'cave': {
       const c = hex(L.c), c2 = hex(L.c2);
       // Tylna ściana: jaśniejsza pośrodku (pasami), z rzadkimi cegłami/spękaniami.
-      for (let y = 0; y < SCENE_H; y++) for (let x = 0; x < SCENE_W; x++) {
-        const d = Math.hypot((x - SCENE_W / 2) / (SCENE_W * 0.62), (y - SCENE_H * 0.55) / (SCENE_H * 0.8));
+      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+        const d = Math.hypot((x - CW / 2) / (CW * 0.62), (y - CH * 0.55) / (CH * 0.8));
         b.set(x, y, mix(c2, c, Math.max(0, 0.55 - Math.min(4, Math.floor(d * 5)) * 0.16)));
       }
       for (let k = 0; k < 26; k++) {
-        const x = Math.floor(rng() * SCENE_W), y = 16 + Math.floor(rng() * 56), w = 3 + Math.floor(rng() * 5);
+        const x = Math.floor(rng() * CW), y = 16 + Math.floor(rng() * 56), w = 3 + Math.floor(rng() * 5);
         const base = b.get(x, y);
         b.rect(x, y, w, 1, lift(base, -0.2)); if (rng() < 0.5) b.rect(x + w, y - 2, 1, 3, lift(base, -0.2)); else b.rect(x, y - 1, w - 1, 1, lift(base, 0.07));
       }
       const n = noise1(rng, 0.06);
-      for (let x = 0; x < SCENE_W; x++) {
+      for (let x = 0; x < CW; x++) {
         const ceil = 6 + n(x) * 14 + (x % 7 === 0 ? 6 + rng() * 12 : 0);
         for (let y = 0; y < ceil; y++) b.set(x, y, y > ceil - 2 ? lift(c, 0.12) : c);
-        const wall = x < 18 ? (18 - x) * 3 : x > SCENE_W - 18 ? (x - SCENE_W + 18) * 3 : 0;
-        for (let y = SCENE_H - wall - 20; y < SCENE_H; y++) if (wall) b.set(x, y, c);
+        const wall = x < 18 ? (18 - x) * 3 : x > CW - 18 ? (x - CW + 18) * 3 : 0;
+        for (let y = CH - wall - 20; y < CH; y++) if (wall) b.set(x, y, c);
       }
       if (L.lamps) {
         const lp = hex(L.lamps);
@@ -271,39 +296,39 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     }
     case 'water': {
       const c = hex(L.c), c2 = hex(L.c2), shine = L.shine ? hex(L.shine) : lift(c, 0.35);
-      for (let y = L.y; y < SCENE_H; y++) for (let x = 0; x < SCENE_W; x++) {
-        const t = ((y - L.y) + Math.sin(x * 0.3 + y * 0.9) * 1.1) / (SCENE_H - L.y);
+      for (let y = L.y; y < CH; y++) for (let x = 0; x < CW; x++) {
+        const t = ((y - L.y) + Math.sin(x * 0.3 + y * 0.9) * 1.1) / (CH - L.y);
         b.set(x, y, mix(c, c2, Math.max(0, Math.min(4, Math.floor(t * 5))) / 4));
       }
-      for (let k = 0; k < 40; k++) { const x = rng() * SCENE_W, y = L.y + 1 + rng() * (SCENE_H - L.y - 2), w = 2 + rng() * 6; for (let i = 0; i < w; i++) b.set(x + i, y, shine); }
+      for (let k = 0; k < 40; k++) { const x = rng() * CW, y = L.y + 1 + rng() * (CH - L.y - 2), w = 2 + rng() * 6; for (let i = 0; i < w; i++) b.set(x + i, y, shine); }
       break;
     }
     case 'ground': {
       // Ziemia: kilka gładkich pasów ciemniejących ku dołowi (granice pasów lekko poszarpane), kamyki i plamki.
       const c = hex(L.c), c2 = L.c2 ? hex(L.c2) : lift(c, -0.2);
-      const H = SCENE_H - L.y, BANDS = 4;
-      for (let y = L.y; y < SCENE_H; y++) for (let x = 0; x < SCENE_W; x++) {
+      const H = CH - L.y, BANDS = 4;
+      for (let y = L.y; y < CH; y++) for (let x = 0; x < CW; x++) {
         const t = ((y - L.y) + Math.sin(x * 0.45 + y * 1.3) * 0.9) / H;
         b.set(x, y, mix(c, c2, Math.max(0, Math.min(BANDS - 1, Math.floor(t * BANDS))) / (BANDS - 1)));
       }
-      for (let x = 0; x < SCENE_W; x++) { b.set(x, L.y, lift(c, 0.2)); if ((x * 7 + L.y) % 5 < 2) b.set(x, L.y + 1, lift(c, 0.09)); }
+      for (let x = 0; x < CW; x++) { b.set(x, L.y, lift(c, 0.2)); if ((x * 7 + L.y) % 5 < 2) b.set(x, L.y + 1, lift(c, 0.09)); }
       for (let k = 0; k < 46; k++) {                                   // plamki faktury
-        const x = Math.floor(rng() * SCENE_W), y = L.y + 2 + Math.floor(rng() * Math.max(1, H - 3));
+        const x = Math.floor(rng() * CW), y = L.y + 2 + Math.floor(rng() * Math.max(1, H - 3));
         const base = b.get(x, y), up = rng() < 0.45;
         b.set(x, y, lift(base, up ? 0.1 : -0.16)); if (rng() < 0.5) b.set(x + 1, y, lift(base, up ? 0.07 : -0.12));
       }
       for (let k = 0; k < 7; k++) {                                    // kamyki z jasnym wierzchem
-        const x = Math.floor(rng() * (SCENE_W - 4)), y = L.y + 3 + Math.floor(rng() * Math.max(1, H - 5)), w = 2 + Math.floor(rng() * 2);
+        const x = Math.floor(rng() * (CW - 4)), y = L.y + 3 + Math.floor(rng() * Math.max(1, H - 5)), w = 2 + Math.floor(rng() * 2);
         const base = b.get(x, y);
         b.rect(x, y, w, 2, lift(base, -0.22)); b.rect(x, y, w, 1, lift(base, 0.16)); b.set(x + w, y + 1, lift(base, -0.3));
       }
-      if (L.tufts) { const t = hex(L.tufts); for (let k = 0; k < 30; k++) { const x = rng() * SCENE_W; b.set(x, L.y - 1, t); b.set(x + 1, L.y - 2, t); } }
+      if (L.tufts) { const t = hex(L.tufts); for (let k = 0; k < 30; k++) { const x = rng() * CW; b.set(x, L.y - 1, t); b.set(x + 1, L.y - 2, t); } }
       break;
     }
     case 'graves': {
       const c = hex(L.c);
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor(rng() * SCENE_W), cross = rng() < 0.4, y = L.base + Math.floor(rng() * 6);
+        const x = Math.floor(rng() * CW), cross = rng() < 0.4, y = L.base + Math.floor(rng() * 6);
         if (cross) { b.rect(x, y - 9, 2, 9, c); b.rect(x - 2, y - 7, 6, 2, c); }
         else { b.rect(x, y - 6, 5, 6, c); b.rect(x + 1, y - 7, 3, 1, c); }
       }
@@ -312,7 +337,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'bones': {
       const c = hex(L.c);
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor(rng() * SCENE_W), y = L.base + Math.floor(rng() * 8), r = 5 + Math.floor(rng() * 7);
+        const x = Math.floor(rng() * CW), y = L.base + Math.floor(rng() * 8), r = 5 + Math.floor(rng() * 7);
         for (let k = 0; k < 5; k++) for (let a = 0; a <= 12; a++) {
           const ang = Math.PI * (a / 12);
           if (rng() < 0.85) b.set(x + k * 3 + Math.cos(ang) * 1.5, y - Math.sin(ang) * r, c);
@@ -324,7 +349,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'crystals': {
       const c = hex(L.c), g = hex(L.glow);
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor(rng() * SCENE_W), y = L.base + Math.floor(rng() * 10), h = 6 + Math.floor(rng() * 12);
+        const x = Math.floor(rng() * CW), y = L.base + Math.floor(rng() * 10), h = 6 + Math.floor(rng() * 12);
         b.disc(x, y - h / 2, Math.round(h * 0.6), g, 0.16);
         for (let j = 0; j < h; j++) { const hw = Math.max(0, Math.round(2 - Math.abs(j - h * 0.65) / (h * 0.35) * 2)); for (let i = -hw; i <= hw; i++) b.set(x + i, y - j, i < 0 ? lift(c, 0.3) : c); }
       }
@@ -333,7 +358,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'mushrooms': {
       const c = hex(L.c), g = hex(L.glow);
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor(rng() * SCENE_W), y = L.base + Math.floor(rng() * 10), h = 4 + Math.floor(rng() * 10), r = 2 + Math.floor(h / 3);
+        const x = Math.floor(rng() * CW), y = L.base + Math.floor(rng() * 10), h = 4 + Math.floor(rng() * 10), r = 2 + Math.floor(h / 3);
         b.disc(x, y - h, r + 3, g, 0.15);
         b.col(x, y - h, lift(c, -0.1), y);
         for (let i = -r; i <= r; i++) for (let j = 0; j <= Math.round(Math.sqrt(r * r - i * i) * 0.6); j++) b.set(x + i, y - h - j, j === 0 ? g : c);
@@ -343,7 +368,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'islands': {
       const c = hex(L.c), lit = lift(c, 0.12);
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor((t + 0.5) * (SCENE_W / L.n) + (rng() - 0.5) * 20), w = 14 + Math.floor(rng() * 22), h = 5 + Math.floor(rng() * 12);
+        const x = Math.floor((t + 0.5) * (CW / L.n) + (rng() - 0.5) * 20), w = 14 + Math.floor(rng() * 22), h = 5 + Math.floor(rng() * 12);
         for (let i = 0; i < w; i++) { const top = L.base - Math.sin((i / w) * Math.PI) * h - (rng() < 0.2 ? 1 : 0); b.col(x + i, top, i < w / 2 ? lit : c, L.base + 1); }
       }
       break;
@@ -361,7 +386,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
     case 'pillars': {
       const c = hex(L.c), lit = lift(c, 0.14);
       for (let t = 0; t < L.n; t++) {
-        const x = Math.floor((t + 0.5) * (SCENE_W / L.n)) - 3, h = L.h * (rng() < 0.3 ? 0.4 + rng() * 0.4 : 1);
+        const x = Math.floor((t + 0.5) * (CW / L.n)) - 3, h = L.h * (rng() < 0.3 ? 0.4 + rng() * 0.4 : 1);
         b.rect(x, L.base - h, 6, h, c); b.rect(x, L.base - h, 2, h, lit); b.rect(x - 1, L.base - h, 8, 2, lit);
       }
       break;
@@ -370,7 +395,7 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
       const c = hex(L.c);
       for (let y = L.y; y < L.y + L.h; y++) {
         const a = L.a * Math.sin(((y - L.y) / L.h) * Math.PI);
-        for (let x = 0; x < SCENE_W; x++) b.set(x, y, c, a * (0.75 + 0.25 * Math.sin(x * 0.11 + y)));
+        for (let x = 0; x < CW; x++) b.set(x, y, c, a * (0.75 + 0.25 * Math.sin(x * 0.11 + y)));
       }
       break;
     }
@@ -476,20 +501,20 @@ function drawShop(b: Buf, L: Layer, rng: () => number): void {
     case 'planks': {
       // Ściana z pionowych desek: każda deska w trochę innym odcieniu, szpary, słoje i sęki; ciemniej przy brzegach.
       const c = hex(L.c), c2 = hex(L.c2);
-      for (let y = 0; y < SCENE_H; y++) for (let x = 0; x < SCENE_W; x++) {
+      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
         const bi = Math.floor((x + 3) / 10);
         const tone = lift(c, (((bi * 37) % 5) - 2) * 0.035);
-        const d = Math.hypot((x - SCENE_W * 0.62) / (SCENE_W * 0.7), (y - SCENE_H * 0.55) / (SCENE_H * 0.85));
+        const d = Math.hypot((x - CW * 0.62) / (CW * 0.7), (y - CH * 0.55) / (CH * 0.85));
         let col = mix(c2, tone, Math.max(0.2, 1 - Math.min(4, Math.floor(d * 5)) * 0.19));
         if ((x + 3) % 10 === 0) col = lift(col, -0.4); else if ((x + 3) % 10 === 1) col = lift(col, 0.07);
         b.set(x, y, col);
       }
-      for (let k = 0; k < 50; k++) { const x = Math.floor(rng() * SCENE_W), y = Math.floor(rng() * SCENE_H), w = 2 + Math.floor(rng() * 4); if ((x + 3) % 10 > 1) b.rect(x, y, Math.min(w, 9 - ((x + 3) % 10)), 1, lift(b.get(x, y), -0.13)); }
-      for (let k = 0; k < 7; k++) { const x = Math.floor(rng() * SCENE_W), y = 16 + Math.floor(rng() * 60); const base = b.get(x, y); b.rect(x, y, 2, 2, lift(base, -0.28)); b.set(x, y, lift(base, -0.12)); }
+      for (let k = 0; k < 50; k++) { const x = Math.floor(rng() * CW), y = Math.floor(rng() * CH), w = 2 + Math.floor(rng() * 4); if ((x + 3) % 10 > 1) b.rect(x, y, Math.min(w, 9 - ((x + 3) % 10)), 1, lift(b.get(x, y), -0.13)); }
+      for (let k = 0; k < 7; k++) { const x = Math.floor(rng() * CW), y = 16 + Math.floor(rng() * 60); const base = b.get(x, y); b.rect(x, y, 2, 2, lift(base, -0.28)); b.set(x, y, lift(base, -0.12)); }
       const by = L.beam ?? 5, beam = lift(c, -0.15);
-      b.rect(0, 0, SCENE_W, by, lift(c2, 0.04));
-      b.rect(0, by, SCENE_W, 5, beam); b.rect(0, by, SCENE_W, 1, lift(beam, 0.2)); b.rect(0, by + 5, SCENE_W, 1, lift(c2, -0.3));
-      for (let x = 7; x < SCENE_W; x += 25) { b.set(x, by + 2, [160, 150, 130]); b.set(x + 1, by + 3, [80, 74, 64]); }
+      b.rect(0, 0, CW, by, lift(c2, 0.04));
+      b.rect(0, by, CW, 5, beam); b.rect(0, by, CW, 1, lift(beam, 0.2)); b.rect(0, by + 5, CW, 1, lift(c2, -0.3));
+      for (let x = 7; x < CW; x += 25) { b.set(x, by + 2, [160, 150, 130]); b.set(x + 1, by + 3, [80, 74, 64]); }
       break;
     }
     case 'potions': {
@@ -690,12 +715,345 @@ function drawStudy(b: Buf, L: Layer, rng: () => number): void {
   }
 }
 
+/* Huta (rafinacja), zbrojownia (ekwipunek) i cztery gałęzie Akademii: warsztat, plac ćwiczeń, skład kopalni, stajnia. */
+const HALL_LAYERS = new Set<Layer['k']>(['stonewall', 'torch', 'banner', 'weaponrack', 'armorstand', 'shields', 'crucible', 'molds', 'orepile',
+  'barrel', 'blueprint', 'dummy', 'target', 'fence', 'beams', 'minecart', 'keys', 'hay', 'nest', 'saddle']);
+const WOOD: RGB = [104, 68, 40];
+const IRON: RGB = [84, 86, 96];
+const GOLD: RGB = [216, 168, 64];
+
+/** Mały znak z wierszy tekstu ('#' = piksel), np. herb na sztandarze. */
+function glyph(b: Buf, x: number, y: number, rows: string[], c: RGB): void {
+  rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') b.set(x + i, y + j, c); });
+}
+const SIGNS: Record<string, string[]> = {
+  sword: ['..#..', '..#..', '..#..', '..#..', '#####', '..#..', '.###.'],
+  hammer: ['#####', '#####', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  coin: ['.###.', '#...#', '#.#.#', '#.#.#', '#.#.#', '#...#', '.###.'],
+  paw: ['#.#.#', '.....', '.###.', '#####', '#####', '.###.', '.....'],
+};
+
+/** Kopiec bryłek rudy (2×2 z jasnym rogiem), nierówny wierzch. */
+function orePile(b: Buf, cx: number, base: number, w: number, h: number, cols: RGB[], rng: () => number): void {
+  const x0 = Math.round(cx - w / 2);
+  for (let i = 0; i < w; i += 2) {
+    const hh = Math.round(h * Math.sin(Math.PI * (i + 1) / w) ** 0.75) + (rng() < 0.35 ? 1 : 0);
+    for (let j = 0; j < hh; j += 2) {
+      const col = cols[Math.floor(rng() * cols.length)], r = rng();
+      b.rect(x0 + i, base - j - 1, 2, 2, r < 0.55 ? col : lift(col, -0.28));
+      b.set(x0 + i, base - j - 1, lift(col, r < 0.3 ? 0.5 : 0.25));
+    }
+  }
+}
+
+function drawHall(b: Buf, L: Layer, rng: () => number): void {
+  switch (L.k) {
+    case 'stonewall': {
+      // Mur z ciosanych bloków: każdy w trochę innym odcieniu, fugi, ciemniej przy brzegach.
+      const c = hex(L.c), c2 = hex(L.c2);
+      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+        const row = Math.floor(y / 7), off = row % 2 ? 6 : 0, bx = Math.floor((x + off) / 12);
+        const tone = lift(c, (((bx * 73 + row * 151) % 7) - 3) * 0.03);
+        const d = Math.hypot((x - CW * 0.6) / (CW * 0.7), (y - CH * 0.5) / (CH * 0.8));
+        let col = mix(c2, tone, Math.max(0.15, 1 - Math.min(4, Math.floor(d * 5)) * 0.2));
+        const mx = (x + off) % 12, my = y % 7;
+        if (my === 6 || mx === 11) col = lift(col, -0.42); else if (my === 0 || mx === 0) col = lift(col, 0.07);
+        b.set(x, y, col);
+      }
+      for (let k = 0; k < 40; k++) { const x = Math.floor(rng() * CW), y = Math.floor(rng() * CH); b.set(x, y, lift(b.get(x, y), -0.16)); }
+      break;
+    }
+    case 'torch': {
+      // Pochodnia w uchwycie na ścianie, z płomieniem i ciepłą poświatą.
+      const f = hex(L.fire);
+      for (const [k, m] of [[24, 0.05], [16, 0.08], [9, 0.13]] as const) b.disc(L.x, L.y - 3, k, f, m);
+      b.rect(L.x - 2, L.y + 6, 5, 2, IRON); b.rect(L.x - 1, L.y + 8, 3, 2, lift(IRON, -0.2));
+      b.rect(L.x - 1, L.y, 3, 7, WOOD); b.rect(L.x - 1, L.y, 1, 7, lift(WOOD, 0.2));
+      b.rect(L.x - 2, L.y - 1, 5, 2, [62, 42, 28]);
+      b.rect(L.x - 1, L.y - 4, 3, 3, f); b.set(L.x, L.y - 5, f); b.set(L.x, L.y - 6, lift(f, 0.35)); b.set(L.x, L.y - 3, lift(f, 0.65));
+      b.set(L.x - 2, L.y - 3, f, 0.7); b.set(L.x + 2, L.y - 2, f, 0.7);
+      break;
+    }
+    case 'banner': {
+      // Sztandar na drążku: wcięty dół, złoty pas, herb.
+      const c = hex(L.c), trim = hex(L.trim), mid = (L.w - 1) / 2;
+      b.rect(L.x - 2, L.y - 1, L.w + 4, 1, [96, 72, 50]); b.set(L.x - 3, L.y - 1, trim); b.set(L.x + L.w + 2, L.y - 1, trim);
+      for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) {
+        if (j >= L.h - 4 && Math.abs(i - mid) <= j - (L.h - 4)) continue;
+        b.set(L.x + i, L.y + j, i === 0 ? lift(c, 0.18) : i === L.w - 1 ? lift(c, -0.32) : (i + j) % 9 === 0 ? lift(c, -0.08) : c);
+      }
+      b.rect(L.x, L.y + 1, L.w, 1, trim); b.rect(L.x, L.y + L.h - 7, L.w, 1, lift(trim, -0.2));
+      if (L.sign) glyph(b, L.x + Math.round(mid) - 2, L.y + 5, SIGNS[L.sign], trim);
+      break;
+    }
+    case 'weaponrack': {
+      // Stojak z bronią: miecze, topór, włócznia i buława oparte o poprzeczkę.
+      const c = hex(L.c), m = hex(L.metal), mL = lift(m, 0.4), mD = lift(m, -0.35), top = L.base - 26;
+      b.rect(L.x, top, 2, 26, c); b.rect(L.x + L.w - 2, top, 2, 26, c);
+      b.rect(L.x - 1, L.base - 2, L.w + 2, 2, lift(c, -0.2));
+      let x = L.x + 4, t = 0;
+      while (x < L.x + L.w - 4) {
+        const kind = t % 4;
+        if (kind === 0) {                       // miecz
+          const y0 = L.base - 30;
+          b.rect(x, y0, 2, 20, m); b.rect(x, y0, 1, 20, mL); b.set(x, y0 - 1, mL);
+          b.rect(x - 2, y0 + 20, 6, 1, lift(GOLD, -0.1)); b.rect(x, y0 + 21, 2, 6, WOOD); b.rect(x, y0 + 27, 2, 1, GOLD);
+          x += 7;
+        } else if (kind === 1) {                // topór
+          const y0 = L.base - 32;
+          b.rect(x + 1, y0, 1, 31, WOOD); b.rect(x + 2, y0, 1, 31, lift(WOOD, -0.25));
+          for (let j = 0; j < 9; j++) { const hw = 3 - Math.abs(j - 4) * 0.5; for (let i = 0; i <= hw; i++) b.set(x - i, y0 + 1 + j, i >= hw - 0.5 ? mL : m); }
+          b.rect(x + 3, y0 + 3, 2, 3, mD);
+          x += 8;
+        } else if (kind === 2) {                // włócznia
+          const y0 = L.base - 40;
+          b.rect(x, y0 + 6, 1, 39, WOOD);
+          b.set(x, y0, mL); b.rect(x, y0 + 1, 1, 4, m); b.set(x - 1, y0 + 3, m); b.set(x + 1, y0 + 3, mD); b.set(x - 1, y0 + 4, mD); b.set(x + 1, y0 + 4, mD);
+          b.rect(x - 1, y0 + 6, 3, 1, [150, 40, 40]);
+          x += 6;
+        } else {                                // buława
+          const y0 = L.base - 27;
+          b.rect(x, y0 + 3, 1, 26, WOOD);
+          b.disc(x, y0, 2, m); b.set(x - 1, y0 - 1, mL);
+          for (const [dx, dy] of [[0, -3], [-3, 0], [3, 0], [-2, -2], [2, -2]]) b.set(x + dx, y0 + dy, mD);
+          x += 7;
+        }
+        t++;
+      }
+      b.rect(L.x - 1, top + 3, L.w + 2, 2, lift(c, 0.2)); b.rect(L.x - 1, top + 5, L.w + 2, 1, lift(c, -0.3)); // poprzeczka przed bronią
+      break;
+    }
+    case 'armorstand': {
+      // Stojak ze zbroją: hełm z pióropuszem, naramienniki, napierśnik z pasem, peleryna z tyłu.
+      const m = hex(L.metal), mL = lift(m, 0.38), mD = lift(m, -0.38), cl = hex(L.cloth), cx = L.x, top = L.base - 40;
+      b.rect(cx - 6, L.base - 2, 13, 2, lift(WOOD, -0.15)); b.rect(cx, L.base - 18, 1, 16, WOOD);
+      for (let j = 0; j < 26; j++) { const hw = 6 + Math.floor(j * 0.14); for (let i = -hw; i <= hw; i++) b.set(cx + i, top + 9 + j, j % 6 === 5 ? lift(cl, -0.22) : i < -hw + 2 ? lift(cl, 0.12) : i > hw - 2 ? lift(cl, -0.3) : cl); }
+      for (let j = 0; j < 16; j++) {
+        const hw = 7 - Math.floor(j / 5);
+        for (let i = -hw; i <= hw; i++) b.set(cx + i, top + 10 + j, i < -hw + 2 ? mL : i > hw - 2 ? mD : m);
+      }
+      b.rect(cx, top + 11, 1, 11, lift(m, -0.18));
+      b.rect(cx - 5, top + 21, 11, 2, [110, 70, 40]); b.rect(cx - 1, top + 21, 3, 2, GOLD);
+      for (const sx of [-1, 1]) { b.disc(cx + sx * 8, top + 11, 3, m); b.set(cx + sx * 8 - 1, top + 9, mL); b.rect(cx + sx * 8 - 2, top + 13, 5, 1, mD); }
+      b.rect(cx - 1, top + 7, 3, 3, WOOD);
+      b.disc(cx, top + 3, 4, m); b.rect(cx - 4, top + 3, 9, 4, m); b.rect(cx - 4, top + 3, 2, 4, mL);
+      b.rect(cx - 3, top + 4, 7, 1, [18, 14, 12]); b.rect(cx, top + 5, 1, 2, [18, 14, 12]);
+      b.set(cx - 2, top, mL); b.rect(cx, top - 4, 1, 3, cl); b.set(cx + 1, top - 5, cl); b.set(cx + 2, top - 5, lift(cl, -0.2));
+      break;
+    }
+    case 'shields': {
+      // Tarcze herbowe na ścianie: obręcz, pola w dwóch kolorach albo krzyż, błysk.
+      const cols = L.colors.map(hex), rim: RGB = [168, 156, 140];
+      for (let t = 0; t < L.n; t++) {
+        const sx = L.x + t * 15, sy = L.y + (t % 2) * 4, c = cols[t % cols.length], alt = lift(c, 0.4);
+        for (let j = 0; j < 13; j++) {
+          const hw = j < 6 ? 5 : Math.round(5 - (j - 5) * 0.75);
+          for (let i = -hw; i <= hw; i++) {
+            const edge = Math.abs(i) === hw || j === 0;
+            const field = t % 2 ? (Math.abs(i) <= 0 || j === 4) : i < 0;
+            b.set(sx + i, sy + j, edge ? rim : field ? alt : c);
+          }
+        }
+        b.set(sx - 3, sy + 2, lift(rim, 0.5)); b.set(sx, sy - 1, [150, 140, 130]);
+      }
+      break;
+    }
+    case 'crucible': {
+      // Tygiel na łańcuchu przechylony nad formami: strumień płynnego metalu i jasna poświata.
+      const c = hex(L.c), mol = hex(L.molten), core = lift(mol, 0.55), chain: RGB = [124, 118, 120];
+      for (let y = 0; y < L.y - 7; y += 2) { b.set(L.x, y, chain); b.set(L.x, y + 1, lift(chain, -0.4)); }
+      b.rect(L.x - 7, L.y - 7, 15, 1, IRON); b.set(L.x - 7, L.y - 6, IRON); b.set(L.x + 7, L.y - 6, IRON);
+      for (let j = 0; j < 10; j++) {
+        const hw = Math.round(6 - Math.max(0, j - 5) * 0.9);
+        for (let i = -hw; i <= hw; i++) b.set(L.x + i, L.y - 4 + j, i < -hw + 2 ? lift(c, 0.22) : i > hw - 2 ? lift(c, -0.32) : c);
+      }
+      b.rect(L.x - 7, L.y - 5, 15, 2, lift(c, 0.28)); b.rect(L.x - 5, L.y - 5, 11, 1, mol); b.rect(L.x - 3, L.y - 5, 4, 1, core);
+      b.rect(L.x + 7, L.y - 6, 3, 2, lift(c, 0.12)); b.set(L.x + 9, L.y - 6, mol);
+      for (let y = L.y - 5; y < L.base - 3; y++) { b.set(L.x + 10, y, y % 3 ? mol : core); if (y % 4 === 1) b.set(L.x + 11, y, mol, 0.6); }
+      for (const [k, m] of [[20, 0.05], [12, 0.1], [6, 0.18]] as const) b.disc(L.x + 10, L.base - 4, k, mol, m);
+      b.disc(L.x, L.y - 4, 11, mol, 0.07);
+      for (let k = 0; k < 6; k++) b.set(L.x + 8 + rng() * 6, L.base - 5 - rng() * 4, core);
+      break;
+    }
+    case 'molds': {
+      // Formy na sztaby: pierwsza dopiero napełniona (żarzy się), dalej ostygłe sztaby.
+      const c = hex(L.c), mol = hex(L.molten);
+      L.bars.forEach((bc, t) => {
+        const mx = L.x + t * 12, bar = t === 0 ? mol : hex(bc);
+        b.rect(mx, L.base - 4, 10, 4, c); b.rect(mx, L.base - 4, 10, 1, lift(c, 0.22)); b.rect(mx + 9, L.base - 3, 1, 3, lift(c, -0.3));
+        b.rect(mx + 1, L.base - 4, 8, 2, bar); b.rect(mx + 2, L.base - 4, 6, 1, lift(bar, 0.4));
+        if (t === 0) b.disc(mx + 5, L.base - 4, 6, mol, 0.15);
+      });
+      break;
+    }
+    case 'orepile': orePile(b, L.x, L.base, L.w, L.h, L.colors.map(hex), rng); break;
+    case 'barrel': {
+      // Beczka z wodą do hartowania: klepki, obręcze, para nad lustrem wody.
+      const c = hex(L.c), h = 15;
+      for (let j = 0; j < h; j++) {
+        const hw = 6 + Math.round(Math.sin(Math.PI * (j + 0.5) / h) * 1.5);
+        for (let i = -hw; i <= hw; i++) b.set(L.x + i, L.base - h + j, (i + hw) % 4 === 0 ? lift(c, -0.25) : i < -hw + 2 ? lift(c, 0.2) : i > hw - 2 ? lift(c, -0.32) : c);
+      }
+      for (const jy of [2, h - 4]) { b.rect(L.x - 7, L.base - h + jy, 15, 1, IRON); b.set(L.x - 6, L.base - h + jy, lift(IRON, 0.4)); }
+      b.rect(L.x - 6, L.base - h, 13, 1, lift(c, -0.4));
+      if (L.water) { b.rect(L.x - 5, L.base - h, 11, 1, hex(L.water)); b.set(L.x - 3, L.base - h, lift(hex(L.water), 0.5)); }
+      for (let k = 0; k < 14; k++) b.set(L.x - 3 + Math.sin(k * 0.9) * 2 + (k % 3), L.base - h - 2 - k, [214, 214, 224], 0.28 - k * 0.015);
+      break;
+    }
+    case 'blueprint': {
+      // Przypięty pergamin ze szkicem broni i podpisami.
+      const p = hex(L.c), ink = hex(L.ink);
+      b.rect(L.x, L.y, L.w, L.h, p); b.rect(L.x, L.y + L.h - 1, L.w, 1, lift(p, -0.22)); b.rect(L.x + L.w - 1, L.y, 1, L.h, lift(p, -0.15));
+      b.set(L.x + L.w - 1, L.y + L.h - 1, lift(p, -0.45)); b.set(L.x, L.y, lift(p, 0.15));
+      b.set(L.x + 1, L.y + 1, [200, 60, 50]); b.set(L.x + L.w - 2, L.y + 1, [200, 60, 50]);
+      if (L.draw === 'sword') {
+        const n = Math.min(L.w, L.h) - 7;
+        for (let k = 0; k < n; k++) b.set(L.x + 3 + k, L.y + L.h - 4 - k, ink);
+        for (let k = -2; k <= 2; k++) b.set(L.x + 5 + k, L.y + L.h - 6 + k, ink);
+        for (let k = 0; k < L.w - 8; k += 2) b.set(L.x + 4 + k, L.y + 3, lift(ink, 0.3));
+      } else {
+        b.rect(L.x + 4, L.y + 3, 7, 3, ink); b.rect(L.x + 5, L.y + 4, 5, 1, p); b.rect(L.x + 7, L.y + 6, 1, L.h - 9, ink);
+        for (let k = 0; k < L.h - 6; k += 2) b.set(L.x + L.w - 4, L.y + 3 + k, lift(ink, 0.3));
+      }
+      b.rect(L.x + 3, L.y + L.h - 3, Math.floor(L.w / 3), 1, lift(ink, 0.35));
+      break;
+    }
+    case 'dummy': {
+      // Kukła treningowa: słup, ramiona z belki, worek ze słomy przewiązany sznurem, tarcza namalowana na piersi.
+      const c = hex(L.c), lit = lift(c, 0.25), dark = lift(c, -0.3), rope: RGB = [140, 100, 56];
+      b.rect(L.x, L.base - 36, 2, 36, WOOD); b.rect(L.x - 4, L.base - 2, 10, 2, lift(WOOD, -0.2));
+      b.rect(L.x - 10, L.base - 27, 22, 2, WOOD); b.rect(L.x - 10, L.base - 27, 22, 1, lift(WOOD, 0.2));
+      for (const [dx, dy] of [[-11, -27], [-12, -26], [12, -27], [13, -26], [-11, -25], [12, -25]]) b.set(L.x + dx, L.base + dy, lit);
+      for (let j = 0; j < 15; j++) {
+        const hw = j < 2 || j > 12 ? 4 : 5;
+        for (let i = -hw; i <= hw + 1; i++) b.set(L.x + i, L.base - 29 + j, i < -hw + 2 ? lit : i > hw - 1 ? dark : rng() < 0.15 ? lit : c);
+      }
+      b.rect(L.x - 5, L.base - 25, 12, 1, rope); b.rect(L.x - 4, L.base - 17, 10, 1, rope);
+      b.disc(L.x + 1, L.base - 21, 2, [192, 58, 48]); b.set(L.x + 1, L.base - 21, [240, 228, 200]);
+      b.disc(L.x + 1, L.base - 33, 3, c); b.set(L.x, L.base - 34, lit); b.rect(L.x - 1, L.base - 30, 5, 1, rope);
+      b.set(L.x - 1, L.base - 37, lit); b.set(L.x + 2, L.base - 37, lit); b.set(L.x + 3, L.base - 36, lit);
+      break;
+    }
+    case 'target': {
+      // Tarcza łucznicza na trójnogu, z wbitymi strzałami.
+      const y = L.base - 22;
+      for (let j = 0; j < 20; j++) { b.set(L.x - 3 - Math.floor(j / 4), y + 2 + j, WOOD); b.set(L.x + 3 + Math.floor(j / 4), y + 2 + j, WOOD); b.set(L.x, y + 4 + j * 0.9, lift(WOOD, -0.25)); }
+      b.disc(L.x, y, 9, [176, 140, 80]); b.disc(L.x, y, 8, [232, 220, 196]); b.disc(L.x, y, 6, [192, 58, 48]); b.disc(L.x, y, 4, [232, 220, 196]); b.disc(L.x, y, 2, [255, 200, 60]);
+      for (let a = 0; a < 20; a++) { const t = a / 20 * 6.283; b.set(L.x + Math.round(Math.cos(t) * 9), y + Math.round(Math.sin(t) * 9), [120, 92, 50]); }
+      for (const [ax, ay] of [[1, -1], [-3, 2], [3, 3]]) {
+        for (let k = 0; k < 7; k++) b.set(L.x + ax - k, y + ay - Math.round(k * 0.7), [120, 84, 50]);
+        b.set(L.x + ax - 7, y + ay - 5, [230, 230, 230]); b.set(L.x + ax - 8, y + ay - 5, [200, 60, 50]); b.set(L.x + ax - 7, y + ay - 6, [200, 60, 50]);
+      }
+      break;
+    }
+    case 'fence': {
+      // Płot z żerdzi wokół placu.
+      const c = hex(L.c), lit = lift(c, 0.2), dark = lift(c, -0.3);
+      b.rect(0, L.base - 11, CW, 2, c); b.rect(0, L.base - 11, CW, 1, lit);
+      b.rect(0, L.base - 5, CW, 2, c); b.rect(0, L.base - 4, CW, 1, dark);
+      for (let x = 4; x < CW; x += 15) { b.rect(x, L.base - 14, 3, 14, c); b.rect(x, L.base - 14, 1, 14, lit); b.rect(x + 2, L.base - 14, 1, 14, dark); b.set(x + 1, L.base - 15, c); }
+      break;
+    }
+    case 'beams': {
+      // Obudowa chodnika kopalni: dwa stemple, belka i zastrzały.
+      const c = hex(L.c), lit = lift(c, 0.2), dark = lift(c, -0.32);
+      for (const px of [L.x, L.x + L.w - 4]) { b.rect(px, L.top, 4, L.base - L.top, c); b.rect(px, L.top, 1, L.base - L.top, lit); b.rect(px + 3, L.top, 1, L.base - L.top, dark); }
+      b.rect(L.x - 3, L.top - 4, L.w + 6, 5, c); b.rect(L.x - 3, L.top - 4, L.w + 6, 1, lit); b.rect(L.x - 3, L.top + 1, L.w + 6, 1, dark);
+      for (let k = 0; k < 7; k++) { b.rect(L.x + 4 + k, L.top + 1 + k, 2, 1, c); b.rect(L.x + L.w - 6 - k, L.top + 1 + k, 2, 1, c); }
+      break;
+    }
+    case 'minecart': {
+      // Wózek kopalniany na szynach, z kopcem rudy.
+      const c = hex(L.c), w = 22, h = 9, x0 = L.x - w / 2, top = L.base - 4 - h;
+      b.rect(0, L.base, CW, 1, [128, 116, 104]); for (let x = 1; x < CW; x += 6) b.rect(x, L.base + 1, 4, 1, lift(WOOD, -0.25));
+      orePile(b, L.x, top + 1, w - 2, 6, L.ore.map(hex), rng);
+      for (let j = 0; j < h; j++) { const inset = Math.floor(j / 4); b.rect(x0 + inset, top + j, w - 2 * inset, 1, j === 0 ? lift(c, 0.28) : j === h - 1 ? lift(c, -0.3) : c); }
+      b.rect(x0, top + 2, w, 1, IRON); b.rect(x0 + 1, top + 6, w - 2, 1, IRON);
+      for (const rx of [x0 + 2, x0 + w - 3]) { b.set(rx, top + 2, lift(IRON, 0.5)); b.set(rx, top + 6, lift(IRON, 0.5)); }
+      for (const wx of [x0 + 5, x0 + w - 6]) { b.disc(wx, L.base - 2, 2, IRON); b.set(wx, L.base - 2, [34, 34, 38]); b.set(wx - 1, L.base - 3, lift(IRON, 0.4)); }
+      break;
+    }
+    case 'keys': {
+      // Pęk kluczy na gwoździu.
+      const c = hex(L.c), lit = lift(c, 0.45), dark = lift(c, -0.32);
+      b.set(L.x, L.y, [160, 150, 140]); b.set(L.x, L.y + 1, [90, 84, 78]);
+      for (let a = 0; a < 18; a++) { const t = a / 18 * 6.283; b.set(L.x + Math.round(Math.cos(t) * 3), L.y + 5 + Math.round(Math.sin(t) * 3), a < 5 ? lit : c); }
+      for (const [dx, len, tilt] of [[-3, 7, -0.25], [0, 10, 0], [3, 6, 0.3]] as const) {
+        const kx = L.x + dx, ky = L.y + 8;
+        b.rect(kx - 1, ky, 3, 3, c); b.set(kx, ky + 1, dark); b.set(kx - 1, ky, lit);
+        for (let j = 0; j < len; j++) b.set(kx + Math.round(tilt * j), ky + 3 + j, j % 2 ? c : lift(c, 0.12));
+        const ex = kx + Math.round(tilt * (len - 1)), ey = ky + 2 + len;
+        b.set(ex + 1, ey, c); b.set(ex + 1, ey - 2, c); b.set(ex + 2, ey, dark);
+      }
+      break;
+    }
+    case 'hay': {
+      // Bele siana w stosie i luźne źdźbła.
+      const c = hex(L.c), lit = lift(c, 0.3), dark = lift(c, -0.3), band: RGB = [120, 76, 36];
+      const bale = (x: number, y: number) => {
+        b.rect(x, y, 17, 9, c);
+        for (let i = 0; i < 17; i++) for (let j = 1; j < 9; j++) if (rng() < 0.28) b.set(x + i, y + j, rng() < 0.5 ? lit : dark);
+        b.rect(x, y, 17, 1, lit); b.rect(x + 16, y, 1, 9, dark); b.rect(x, y + 8, 17, 1, dark);
+        b.rect(x + 4, y, 1, 9, band); b.rect(x + 12, y, 1, 9, band);
+      };
+      bale(L.x, L.base - 9); bale(L.x + 17, L.base - 9); bale(L.x + 8, L.base - 18);
+      for (let k = 0; k < 34; k++) b.set(L.x - 6 + rng() * 46, L.base - rng() * 2, rng() < 0.5 ? lit : c);
+      for (let k = 0; k < 8; k++) { const x = L.x + 8 + rng() * 17; b.set(x, L.base - 19, lit); b.set(x + 1, L.base - 20, c); }
+      break;
+    }
+    case 'nest': {
+      // Gniazdo z gałązek, w nim jaja w kolorach rzadkości, lekko świecące.
+      const c = hex(L.c), eggs = L.eggs.map(hex);
+      for (const [k, m] of [[18, 0.05], [11, 0.09], [6, 0.12]] as const) b.disc(L.x, L.base - 8, k, eggs[0], m);
+      eggs.forEach((e, i) => {
+        const ex = L.x - 5 + i * 5, ey = L.base - 11 - (i === 1 ? 2 : 0);
+        for (let j = 0; j < 7; j++) {
+          const hw = j < 1 ? 1 : j < 6 ? 2 : 1;
+          for (let q = -hw; q <= hw; q++) b.set(ex + q, ey + j, q < 0 ? lift(e, 0.3) : q > 0 && j > 2 ? lift(e, -0.25) : e);
+        }
+        b.set(ex - 1, ey + 2, [255, 255, 255]); b.set(ex + 1, ey + 4, lift(e, -0.4));
+      });
+      for (let j = 0; j < 6; j++) {
+        const hw = 11 - j;
+        for (let i = -hw; i <= hw; i++) { const r = rng(); b.set(L.x + i, L.base - 5 + j, r < 0.3 ? lift(c, 0.28) : r < 0.65 ? c : lift(c, -0.32)); }
+      }
+      for (let k = 0; k < 8; k++) { const sx = L.x - 13 + rng() * 26, sy = L.base - 6 + rng() * 4, d = rng() < 0.5 ? 1 : -1; for (let q = 0; q < 4; q++) b.set(sx + q * d, sy - q * 0.4, lift(c, 0.15)); }
+      break;
+    }
+    case 'saddle': {
+      // Siodło z boku na belce w ścianie: niski łęk z przodu, wysoki z tyłu, wąski czaprak pod spodem, tybinka i strzemię.
+      const c = hex(L.c), lit = lift(c, 0.28), dark = lift(c, -0.38), cl = hex(L.cloth);
+      b.rect(L.x - 15, L.y + 5, 30, 3, WOOD); b.rect(L.x - 15, L.y + 5, 30, 1, lift(WOOD, 0.2)); b.rect(L.x - 15, L.y + 8, 30, 1, lift(WOOD, -0.3));
+      b.rect(L.x - 12, L.y + 3, 25, 4, cl); b.rect(L.x - 12, L.y + 6, 25, 1, GOLD); b.set(L.x - 12, L.y + 3, lift(cl, 0.25));
+      const prof = [-1, -3, -5, -5, -4, -2, 0, 1, 1, 1, 1, 1, 1, 1, 0, -1, -3, -5, -6, -6, -5];
+      prof.forEach((p, i) => {
+        const x = L.x - 10 + i;
+        for (let y = L.y + p; y <= L.y + 4; y++) b.set(x, y, y === L.y + p ? lit : y === L.y + p + 1 ? lift(c, 0.1) : y >= L.y + 3 ? dark : c);
+      });
+      b.set(L.x - 8, L.y - 5, lift(lit, 0.3)); b.set(L.x + 8, L.y - 6, lift(lit, 0.3));
+      for (let j = 0; j < 10; j++) { const hw = j < 8 ? 4 : 3 - (j - 8); for (let i = -hw; i <= hw; i++) b.set(L.x + i, L.y + 5 + j, i === -hw ? lit : i === hw ? dark : c); }
+      for (let j = 1; j < 8; j += 2) b.set(L.x - 2, L.y + 5 + j, lift(c, 0.35));
+      b.rect(L.x + 1, L.y + 14, 1, 6, dark);
+      b.rect(L.x - 1, L.y + 22, 5, 1, IRON); b.set(L.x - 1, L.y + 21, IRON); b.set(L.x + 3, L.y + 21, IRON); b.set(L.x, L.y + 20, IRON); b.set(L.x + 2, L.y + 20, IRON); b.set(L.x + 1, L.y + 19, lift(IRON, 0.4));
+      break;
+    }
+  }
+}
+
 /** Rysuje scenę do bufora RGBA (bez DOM — test i narzędzia też z tego korzystają). */
+/** Rozmiar obrazu sceny w pikselach. */
+export const sceneSize = (sc: Scene): [number, number] => [sc.w ?? SCENE_W, sc.h ?? SCENE_H];
+
 export function renderScene(sc: Scene): Uint8ClampedArray {
+  [CW, CH] = sceneSize(sc);
+  try { return paintScene(sc); } finally { CW = SCENE_W; CH = SCENE_H; }
+}
+
+function paintScene(sc: Scene): Uint8ClampedArray {
   const rng = mulberry32(sc.seed);
   const r = () => rng.next();
   const b = new Buf();
-  const sky = sc.sky.map(hex), H = sc.skyH ?? SCENE_H;
+  const sky = sc.sky.map(hex), H = sc.skyH ?? CH;
   // Niebo: gładkie pasy (po 5 odcieni między kolejnymi kolorami), granice pasów z jednym rzędem szachownicy.
   const STEPS = 5;
   const skyAt = (y: number): RGB => {
@@ -703,17 +1061,17 @@ export function renderScene(sc: Scene): Uint8ClampedArray {
     const i = Math.floor(t), q = Math.floor((t - i) * STEPS) / STEPS;
     return mix(sky[i], sky[Math.min(sky.length - 1, i + 1)], q);
   };
-  for (let y = 0; y < SCENE_H; y++) {
+  for (let y = 0; y < CH; y++) {
     const c = skyAt(y), next = skyAt(y + 1);
     const edge = c[0] !== next[0] || c[1] !== next[1] || c[2] !== next[2];
-    for (let x = 0; x < SCENE_W; x++) b.set(x, y, edge && (x + y) % 2 === 0 ? next : c);
+    for (let x = 0; x < CW; x++) b.set(x, y, edge && (x + y) % 2 === 0 ? next : c);
   }
   const outdoor = sky.length > 1 && !sc.layers.some(L => L.k === 'cave');
   if (sc.aurora) {
     const a = hex(sc.aurora);
-    for (let x = 0; x < SCENE_W; x++) { const y0 = 10 + Math.sin(x * 0.07) * 6 + Math.sin(x * 0.19) * 3; for (let j = 0; j < 12; j++) b.set(x, y0 + j, a, 0.35 * (1 - j / 12)); }
+    for (let x = 0; x < CW; x++) { const y0 = 10 + Math.sin(x * 0.07) * 6 + Math.sin(x * 0.19) * 3; for (let j = 0; j < 12; j++) b.set(x, y0 + j, a, 0.35 * (1 - j / 12)); }
   }
-  for (let k = 0; k < (sc.stars ?? 0); k++) b.set(r() * SCENE_W, r() * (H * 0.6), r() < 0.2 ? [255, 255, 255] : [190, 200, 230]);
+  for (let k = 0; k < (sc.stars ?? 0); k++) b.set(r() * CW, r() * (H * 0.6), r() < 0.2 ? [255, 255, 255] : [190, 200, 230]);
   if (sc.sun) {
     const s = sc.sun, c = hex(s.c);
     if (s.glow) { const g = hex(s.glow); for (const [k, a] of [[4.2, 0.07], [3.2, 0.1], [2.3, 0.16], [1.6, 0.24]] as const) b.disc(s.x, s.y, Math.round(s.r * k), g, a); }
@@ -726,7 +1084,7 @@ export function renderScene(sc: Scene): Uint8ClampedArray {
     const cr = mulberry32(sc.seed + 1000);
     const count = 3 + Math.floor(cr.next() * 3);
     for (let k = 0; k < count; k++) {
-      const cx = cr.next() * SCENE_W, cy = 6 + cr.next() * H * 0.42, w = 12 + cr.next() * 18;
+      const cx = cr.next() * CW, cy = 6 + cr.next() * H * 0.42, w = 12 + cr.next() * 18;
       const base = skyAt(cy), lit = lift(base, 0.13), top = lift(base, 0.22);
       const puffs = 3 + Math.floor(cr.next() * 3);
       for (let i = 0; i < puffs; i++) {
@@ -754,14 +1112,14 @@ export function renderScene(sc: Scene): Uint8ClampedArray {
   for (const f of sc.fx ?? []) {
     const c = hex(f.c), n = f.n ?? 60;
     switch (f.k) {
-      case 'snow': for (let k = 0; k < n; k++) b.set(r() * SCENE_W, r() * SCENE_H, c, r() < 0.5 ? 1 : 0.6); break;
-      case 'ash': for (let k = 0; k < n; k++) b.set(r() * SCENE_W, r() * SCENE_H, c, 0.7); break;
-      case 'embers': for (let k = 0; k < n; k++) { const x = r() * SCENE_W, y = SCENE_H * (0.35 + r() * 0.6); b.set(x, y, c); if (r() < 0.3) b.set(x, y - 1, lift(c, 0.4)); } break;
-      case 'spores': for (let k = 0; k < n; k++) { const x = r() * SCENE_W, y = r() * SCENE_H; b.set(x, y, c); b.disc(x, y, 2, c, 0.15); } break;
-      case 'rain': for (let k = 0; k < n; k++) { const x = r() * SCENE_W, y = r() * SCENE_H; for (let j = 0; j < 4; j++) b.set(x - j * 0.5, y + j, c, 0.6); } break;
+      case 'snow': for (let k = 0; k < n; k++) b.set(r() * CW, r() * CH, c, r() < 0.5 ? 1 : 0.6); break;
+      case 'ash': for (let k = 0; k < n; k++) b.set(r() * CW, r() * CH, c, 0.7); break;
+      case 'embers': for (let k = 0; k < n; k++) { const x = r() * CW, y = CH * (0.35 + r() * 0.6); b.set(x, y, c); if (r() < 0.3) b.set(x, y - 1, lift(c, 0.4)); } break;
+      case 'spores': for (let k = 0; k < n; k++) { const x = r() * CW, y = r() * CH; b.set(x, y, c); b.disc(x, y, 2, c, 0.15); } break;
+      case 'rain': for (let k = 0; k < n; k++) { const x = r() * CW, y = r() * CH; for (let j = 0; j < 4; j++) b.set(x - j * 0.5, y + j, c, 0.6); } break;
       case 'lightning': {
         let x = 30 + r() * 100, y = 0;
-        while (y < SCENE_H * 0.55) { const nx = x + (r() - 0.5) * 8, ny = y + 3 + r() * 4; for (let j = 0; j <= 6; j++) b.set(x + (nx - x) * (j / 6), y + (ny - y) * (j / 6), c); x = nx; y = ny; }
+        while (y < CH * 0.55) { const nx = x + (r() - 0.5) * 8, ny = y + 3 + r() * 4; for (let j = 0; j <= 6; j++) b.set(x + (nx - x) * (j / 6), y + (ny - y) * (j / 6), c); x = nx; y = ny; }
         break;
       }
     }
@@ -1009,4 +1367,107 @@ export const DUNGEON_SCENES: Record<string, Scene> = {
   ev_lowy: { seed: 62, sky: ['#000000'], layers: [{ k: 'cave', c: '#1a2a3a', c2: '#0e1824' }, { k: 'crystals', base: 82, c: '#a8d8f0', glow: '#e0f6ff', n: 9 }, { k: 'ground', y: 82, c: '#d8e8f4', c2: '#9ab0c8' }], fx: [{ k: 'snow', c: '#ffffff', n: 50 }] },
   ev_upiory: { seed: 63, sky: ['#08060e', '#1a1030', '#2a1a48'], skyH: 70, stars: 24, sun: { x: 124, y: 16, r: 7, c: '#e8e8ff', glow: '#9a8aff', moon: true }, layers: [{ k: 'deadtrees', base: 76, h: 30, c: '#120c1c', n: 3 }, { k: 'graves', base: 82, c: '#2a2438', n: 7 }, { k: 'fog', y: 70, h: 16, c: '#8a7ac8', a: 0.35 }, { k: 'ground', y: 82, c: '#1c1626', c2: '#0e0a14' }], fx: [{ k: 'spores', c: '#9ad8ff', n: 18 }] },
   arena: { seed: 60, sky: ['#2a3a5a', '#6a7aa0', '#c0b8b0'], skyH: 60, sun: { x: 130, y: 18, r: 6, c: '#fff4d0', glow: '#ffd090' }, layers: [{ k: 'castle', base: 70, c: '#4a4040', x: 4, w: 152 }, { k: 'ground', y: 72, c: '#b09060', c2: '#806040' }] },
+};
+
+/**
+ * Pionowe tła kart (120 × 240): scena za całą kartą, a na wierzchu zwykła treść.
+ * Na wysokiej karcie tło trzyma się ekranu przy przewijaniu, na niskiej widać jego dół, więc najważniejsze stoi na podłodze.
+ */
+export const CARD_SCENES: Record<string, Scene> = {
+  // Rafinacja rud: huta. Tygiel leje płynny metal do form, kopce rudy, wysoki piec.
+  huta: {
+    seed: 93, sky: ['#000000'], w: 120, h: 240,
+    layers: [
+      { k: 'cave', c: '#2c1d16', c2: '#140d0a' },
+      { k: 'torch', x: 14, y: 128, fire: '#ffb04a' },
+      { k: 'furnace', x: 98, base: 224, w: 34, h: 96, c: '#5e3626', fire: '#ff7a1a' },
+      { k: 'ground', y: 224, c: '#3a2a1e', c2: '#1e150f' },
+      { k: 'crucible', x: 50, y: 168, base: 230, c: '#4a4448', molten: '#ff9a2a' },
+      { k: 'molds', x: 55, base: 231, c: '#3a3036', molten: '#ffb040', bars: ['#ffb040', '#cbd6e4', '#6fd0de'] },
+      { k: 'orepile', x: 18, base: 233, w: 30, h: 14, colors: ['#d9824a', '#b0623a', '#e8a070'] },
+      { k: 'orepile', x: 104, base: 236, w: 24, h: 8, colors: ['#9aa1ab', '#6e747e', '#c0c6ce'] },
+      { k: 'glow', x: 98, y: 200, r: 40, c: '#ff7a1a', a: 0.1 },
+    ],
+    fx: [{ k: 'embers', c: '#ffb04a', n: 40 }],
+  },
+  // Ekwipunek: zbrojownia. Sztandary i tarcze na murze, pochodnie, zbroja na stojaku i stojak z bronią.
+  ekwipunek: {
+    seed: 94, sky: ['#000000'], w: 120, h: 240,
+    layers: [
+      { k: 'stonewall', c: '#3c3842', c2: '#121016' },
+      { k: 'banner', x: 8, y: 10, w: 14, h: 46, c: '#7a1e26', trim: '#d8a840', sign: 'sword' },
+      { k: 'banner', x: 98, y: 10, w: 14, h: 46, c: '#24407a', trim: '#d8a840', sign: 'hammer' },
+      { k: 'shields', x: 52, y: 26, n: 2, colors: ['#8a2a2a', '#2a4a8a'] },
+      { k: 'torch', x: 36, y: 84, fire: '#ffb04a' },
+      { k: 'torch', x: 84, y: 84, fire: '#ffb04a' },
+      { k: 'shields', x: 18, y: 130, n: 1, colors: ['#3a6a3a'] },
+      { k: 'shields', x: 102, y: 130, n: 1, colors: ['#6a3a7a'] },
+      { k: 'torch', x: 60, y: 160, fire: '#ffb04a' },
+      { k: 'ground', y: 224, c: '#2e2a30', c2: '#16141a' },
+      { k: 'armorstand', x: 28, base: 230, metal: '#a2acbc', cloth: '#8a1e2a' },
+      { k: 'weaponrack', x: 58, base: 230, w: 52, c: '#6a4428', metal: '#c0c8d4' },
+    ],
+    fx: [{ k: 'ash', c: '#8a8a9a', n: 20 }],
+  },
+  // Akademia, cztery gałęzie (tło drzewka badań)
+  nauka_kucie: {
+    seed: 95, sky: ['#000000'], w: 120, h: 240,
+    layers: [
+      { k: 'cave', c: '#2c1e16', c2: '#160e0a' },
+      { k: 'blueprint', x: 6, y: 28, w: 28, h: 20, c: '#d8c8a0', ink: '#34467a', draw: 'sword' },
+      { k: 'blueprint', x: 44, y: 38, w: 22, h: 18, c: '#cdbc92', ink: '#34467a', draw: 'hammer' },
+      { k: 'tools', x: 14, y: 84, c: '#8a8a96', n: 3 },
+      { k: 'shelf', x: 18, y: 134, w: 44, c: '#5a3a24', bars: ['#cbd6e4', '#ffb040', '#9aa1ab', '#6fd0de'] },
+      { k: 'blueprint', x: 50, y: 82, w: 20, h: 16, c: '#d2c298', ink: '#34467a', draw: 'sword' },
+      { k: 'furnace', x: 96, base: 224, w: 34, h: 70, c: '#6a3a28', fire: '#ff7a1a' },
+      { k: 'ground', y: 224, c: '#3a2a1e', c2: '#20160f' },
+      { k: 'barrel', x: 16, base: 231, c: '#6a4428', water: '#3a6a8a' },
+      { k: 'anvil', x: 52, base: 232, c: '#4a4e5a', hot: '#ffb04a' },
+      { k: 'glow', x: 96, y: 210, r: 36, c: '#ff7a1a', a: 0.1 },
+    ],
+    fx: [{ k: 'embers', c: '#ffb04a', n: 36 }],
+  },
+  nauka_walka: {
+    seed: 96, sky: ['#1c1430', '#3a1a3a', '#6a2a36', '#b84a36', '#e8904a'], skyH: 184, stars: 18, w: 120, h: 240,
+    sun: { x: 34, y: 172, r: 8, c: '#ffd27a', glow: '#ff7a3c' },
+    layers: [
+      { k: 'castle', base: 184, c: '#3a2230', x: 56, w: 60 },
+      { k: 'banner', x: 82, y: 146, w: 9, h: 20, c: '#8a1e26', trim: '#d8a840', sign: 'sword' },
+      { k: 'ground', y: 186, c: '#6a4a30', c2: '#3a2818' },
+      { k: 'fence', base: 192, c: '#5a3a22' },
+      { k: 'weaponrack', x: 46, base: 230, w: 24, c: '#6a4428', metal: '#c0c8d4' },
+      { k: 'target', x: 96, base: 232 },
+      { k: 'dummy', x: 22, base: 234, c: '#c8a060' },
+    ],
+  },
+  nauka_ekonomia: {
+    seed: 97, sky: ['#000000'], w: 120, h: 240,
+    layers: [
+      { k: 'cave', c: '#2a2418', c2: '#14100a' },
+      { k: 'banner', x: 94, y: 14, w: 14, h: 40, c: '#2a5a32', trim: '#d8a840', sign: 'coin' },
+      { k: 'keys', x: 22, y: 40, c: '#e0b050' },
+      { k: 'beams', x: 10, w: 100, top: 128, base: 226, c: '#6a4a2a' },
+      { k: 'lantern', x: 60, y: 150, c: '#2a2018', fire: '#ffb04a' },
+      { k: 'ground', y: 224, c: '#3a3022', c2: '#1e1810' },
+      { k: 'sacks', x: 100, base: 226, n: 1, c: '#a08058', grain: '#ffd04a' },
+      { k: 'minecart', x: 82, base: 231, c: '#6a4428', ore: ['#cbd6e4', '#9aa1ab', '#6fd0de'] },
+      { k: 'chest', x: 32, base: 233, c: '#7a4a2a', band: '#c8a050', fill: ['#ffd04a', '#ffe680', '#e0a830'] },
+      { k: 'gempile', x: 32, base: 235, w: 34, colors: ['#ffd04a', '#ffe680', '#e0a830', '#c89020'] },
+    ],
+    fx: [{ k: 'spores', c: '#ffe080', n: 20 }],
+  },
+  nauka_towarzysze: {
+    seed: 98, sky: ['#000000'], w: 120, h: 240,
+    layers: [
+      { k: 'planks', c: '#4a3424', c2: '#1a100a', beam: 110 },
+      { k: 'window', x: 14, y: 34, w: 24, h: 32, c: '#3a2a20', sky: '#2a2456', moon: '#f0e4c0' },
+      { k: 'banner', x: 92, y: 14, w: 14, h: 40, c: '#4a2a6a', trim: '#d8a840', sign: 'paw' },
+      { k: 'saddle', x: 70, y: 150, c: '#8a4a28', cloth: '#5a2a7a' },
+      { k: 'lantern', x: 30, y: 140, c: '#2a2018', fire: '#ffb04a' },
+      { k: 'ground', y: 224, c: '#5a4228', c2: '#2a1e12' },
+      { k: 'hay', x: 72, base: 231, c: '#d8b050' },
+      { k: 'nest', x: 36, base: 234, c: '#8a6a3a', eggs: ['#c88aff', '#6ad8ff', '#ffd04a'] },
+    ],
+    fx: [{ k: 'spores', c: '#ffe0a0', n: 20 }],
+  },
 };

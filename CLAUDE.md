@@ -34,6 +34,8 @@ Pełny opis zasad i gospodarki: Claude Doc **„Kuźnia Legend: podsumowanie gry
 - `src/engine/`: czysty silnik gry (bez DOM i bez `Date.now()`, czas i losowość przez `Ctx`). Ten sam kod liczy serwer.
 - `src/data/`: liczby i definicje (`balance.ts` to stałe balansu `B`). `src/ui/`: interfejs, `src/ui/panels/`: ekrany.
 - `src/save/`: zapis lokalny i połączenie z serwerem. `src/i18n/`: tłumaczenia.
+- `src/art/scenes.ts`: sceny w pixel arcie rysowane w kodzie (krainy i lochy 160 × 96, pionowe tła kart `CARD_SCENES` 120 × 240).
+  Tło całej karty: `<CardScene id="…" />` (`src/ui/Banner.tsx`) jako pierwsze dziecko karty z klasą `has-scene`.
 - Google Play krok po kroku: `docs/GOOGLE_PLAY.md`. Opisy do sklepu i plan cen: `store/opis.md`, `store/opis-en.md`.
 
 ### Komendy
@@ -130,11 +132,11 @@ with sync_playwright() as p:
 - W materiałach promocyjnych bez prawdziwych nicków testerów.
 - Zasady Google Play: żadnych nagród za oceny i żadnych próśb podpowiadających 5 gwiazdek.
 
-## Sprawy w toku (stan na 16 grudnia 2026)
+## Sprawy w toku (stan na 16 grudnia 2026, wieczór)
 
-- **Drugie wydanie 16 grudnia** (wpis „Co nowego” `2026-12-16-b`: nagłówki sklepu, potwierdzenie złotej ścieżki,
-  sufit rzadkości, łagodniejsze Smocze Turnie). Wytop v9 wymaga wdrożenia serwera przed budową AAB i instalacją.
-  Następne „Co nowego” obejmuje wszystko po commicie tego AAB (sprawdź `gh run list`).
+- **Ostatni AAB:** commit `8106ba2` (16 grudnia, wytop v9, wpis „Co nowego” `2026-12-16-b`).
+- **Następne „Co nowego”** musi zawierać: tła scen za kartami Rafinacja rud (huta), Ekwipunek (zbrojownia) i drzewkiem
+  Nauki (osobna scena dla każdej gałęzi) oraz czytelniejszy kod przeniesienia (znaki w kafelkach, kreska wstawia się sama).
 - **Test zamknięty:** 12+ testerów od 2 grudnia. Dostęp do produkcji spodziewany ok. 16–17 grudnia. Testerów nie usuwać.
   Gdy przycisk się odblokuje, Adam da znać: wtedy pomóż z odpowiedziami do kwestionariusza produkcji.
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.

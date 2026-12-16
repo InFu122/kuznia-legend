@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { TECH, TECH_BRANCHES, TECH_IDS, TECH_QUEUE, TECH_UNLOCK_FORGE, type TechBranch } from '../../data';
 import { dungeonBgUrl, resUrl, techUrl } from '../../art/render';
 import { Costs, Px } from '../Px';
+import { CardScene } from '../Banner';
 import type { Game } from '../../engine/game';
 import {
   branchBaseDone, branchPct, masteryOf, nextTier, techBlock, techCost, techLvl, techMax, techNext, techPending, techSlotNext, techSlots, techText, techTier, techValue, type TechBlock,
@@ -167,7 +168,8 @@ export function ResearchPanel({ game }: { game: Game }) {
         <Bench game={game} />
         <p class="sub ak-src">Księgi Wiedzy wypadają z bossów (najwięcej za pierwsze pokonanie), rzadko z fal wrogów i co 5 pięter Wieży Wyzwań.</p>
       </section>
-      <section class="card ak-tree" style={{ '--bc': BR_COL[br] }} aria-label="Drzewka badań">
+      <section class="card ak-tree has-scene" style={{ '--bc': BR_COL[br] }} aria-label="Drzewka badań">
+        <CardScene id={'nauka_' + br} />
         <div class="ak-tabs" role="tablist">
           {TECH_BRANCHES.map(b => {
             const can = [...branchIds(b.id), masteryOf(b.id)].some(id => !techBlock(s, id));

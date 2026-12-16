@@ -1,6 +1,7 @@
 // Nagłówek karty z pixelartową sceną w tle (jak karta Kuźni): ikona, podpis, tytuł i przyciski po prawej.
 // Do tego małe pixelowe ikonki statystyk bohatera (9×9, rysowane prostokątami — ostre jak reszta grafiki).
 import type { ComponentChildren, JSX } from 'preact';
+import { cardBgUrl } from '../art/render';
 
 export function Banner({ bg, icon, eyebrow, title, children, cls = '' }: {
   bg: string; icon?: JSX.Element; eyebrow: ComponentChildren; title: ComponentChildren; children?: ComponentChildren; cls?: string;
@@ -16,6 +17,14 @@ export function Banner({ bg, icon, eyebrow, title, children, cls = '' }: {
     </div>
   );
 }
+
+/**
+ * Scena w tle całej karty (huta, zbrojownia, gałęzie Akademii). Wstaw jako pierwsze dziecko karty z klasą `has-scene`.
+ * Na długiej karcie tło trzyma się ekranu przy przewijaniu, na krótkiej widać jego dół.
+ */
+export const CardScene = ({ id }: { id: string }) => (
+  <div class="card-scene" aria-hidden="true"><div style={{ '--bg': `url(${cardBgUrl(id)})` } as Record<string, string>} /></div>
+);
 
 /** Podpis sekcji z małą ikonką. */
 export const IconEyebrow = ({ icon, children }: { icon: JSX.Element; children: ComponentChildren }) => (

@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { f1, fmt, pct } from '../format';
 import { LockIcon, SlotIcon } from '../icons';
 import { elemUrl, itemUrl, landBgUrl, resUrl, techUrl } from '../../art/render';
-import { IconEyebrow, StatIcon } from '../Banner';
+import { CardScene, IconEyebrow, StatIcon } from '../Banner';
 import { Px } from '../Px';
 import { MountsView, PetsView, SkillsView } from './Companions';
 import { showProfile } from '../profile';
@@ -132,7 +132,8 @@ function Equipment({ game, onItem }: { game: Game; onItem: (it: Item) => void })
         </div>
         <Bonuses c={c} />
       </section>
-      <section class="card">
+      <section class="card has-scene">
+        <CardScene id="ekwipunek" />
         <div class="row"><IconEyebrow icon={<Px src={resUrl('kowadlo')} size={16} />}>Ekwipunek</IconEyebrow></div>
         {/* Karta każdej części: nazwa miejsca, przedmiot w kolorze rzadkości, poziom i główna statystyka; kropki — progi legendy. */}
         <div class="eqcards" style={{ marginTop: '10px' }}>

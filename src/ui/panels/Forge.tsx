@@ -7,6 +7,7 @@ import { techMods } from '../../engine/mods';
 import { Brag } from '../Decision';
 import { ClanHelpLine } from './ClanLife';
 import { Costs, Px } from '../Px';
+import { CardScene } from '../Banner';
 import { dungeonBgUrl, elemUrl, itemUrl, oreUrl, resUrl, setOreUrl } from '../../art/render';
 import { fmt, pct, tfmt } from '../format';
 import { dec as decS } from '../../i18n/core';
@@ -69,7 +70,8 @@ function Refine({ game }: { game: Game }) {
   const next = ORE_ORDER.find(i => REFINE[i] && (locked || s.forge.lvl < ORES[REFINE[i].to].lvl));
   const nextLvl = next === undefined ? 0 : Math.max(B.REFINE_FORGE_LVL, ORES[REFINE[next].to].lvl);
   return (
-    <section class={`card refine${locked ? ' locked' : ''}`} aria-label="Rafinacja rud">
+    <section class={`card refine has-scene${locked ? ' locked' : ''}`} aria-label="Rafinacja rud">
+      <CardScene id="huta" />
       <div class="eyebrow">Rafinacja rud</div>
       <div class="h">Zamień nadmiar na lepszą rudę</div>
       <p class="sub">Na zapasy, których już nie wytapiasz, wytop rudy wprost daje więcej. Słabsze rudy przydają się też do run.</p>
