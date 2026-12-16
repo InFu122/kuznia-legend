@@ -276,4 +276,14 @@ export const ui8: Dict = {
   'do odebrania: {0}': 'to claim: {0}',
   'Nagrody odebrane!': 'Rewards claimed!',
   'Super!': 'Great!',
+  // sklep: nagłówki zakładek i potwierdzenie złotej ścieżki
+  'Sklep · nowy towar za {0}': 'Shop · new stock in {0}',
+  'Kram Kupca': "Merchant's Stall",
+  'Kryształowa Grota': 'Crystal Grotto',
+  'Prezent dnia i towary za Klejnoty': 'Daily gift and goods for Gems',
+  'Przepustka · sezon {0}': 'Pass · season {0}',
+  'Druga, złota nagroda na każdym poziomie przepustki do końca sezonu „{0}”.': 'A second, golden reward on every pass level until the end of the "{0}" season.',
+  'Od razu {0} {1} z poziomów, które już masz': 'Right away: {0} {1} from levels you have already reached',
+  'W nagrodach wraca {0} Klejnotów': '{0} Gems come back in rewards',
+  'Sezon kończy się za {0}': 'Season ends in {0}',
 };

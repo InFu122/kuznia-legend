@@ -305,6 +305,7 @@ export function ShopView({ game, initial, close }: { game: Game; initial?: ShopT
         ))}
       </div>
       <OfflineNote what="Zakupy, prezent dnia i nagrody przepustki wrócą, gdy gra się połączy." />
+      {(tab === 'sklep' || tab === 'klejnoty') && <ShopHero game={game} tab={tab} />}
       {(tab === 'sklep' || tab === 'klejnoty') && <OfferCards game={game} onOpen={id => game.ctx.emit({ t: 'modal', m: { kind: 'offer', id, top: true } })} />}
       {tab === 'sklep' && <ShopTabView game={game} goGems={() => setTab('klejnoty')} />}
       {tab === 'wyglad' && <LookTabView game={game} goGems={() => setTab('klejnoty')} />}
@@ -312,6 +313,23 @@ export function ShopView({ game, initial, close }: { game: Game; initial?: ShopT
       {tab === 'klejnoty' && <GemsTabView game={game} />}
       <button class="btn" onClick={close}>Zamknij</button>
     </>
+  );
+}
+
+/**
+ * Nagłówek zakładki Sklep albo Klejnoty: scena w pixel arcie (kram kupca / kryształowa grota) z tytułem.
+ * Tylko wygląd — tak jak scena sezonu na zakładce Przepustka.
+ */
+function ShopHero({ game, tab }: { game: Game; tab: 'sklep' | 'klejnoty' }) {
+  const sh = game.shopNow;
+  const reset = Date.parse(sh.day + 'T00:00:00Z') + 86400000 - game.ctx.now();
+  const gems = tab === 'klejnoty';
+  return (
+    <section class={`shop-hero${gems ? ' gems' : ''}`} style={{ '--bg': `url(${dungeonBgUrl(gems ? 'skarbiec_kl' : 'kram')})` } as Record<string, string>}>
+      <span class="eyebrow">{gems ? 'Klejnoty' : <>Sklep · nowy towar za {tfmt(reset)}</>}</span>
+      <div class="psh-title">{gems ? 'Kryształowa Grota' : 'Kram Kupca'}</div>
+      <small>{gems ? <>Masz <GemIco size={14} /> <b>{fmt(game.s.gems)}</b></> : 'Prezent dnia i towary za Klejnoty'}</small>
+    </section>
   );
 }
 
@@ -601,7 +619,10 @@ function PassTabView({ game, goGems }: { game: Game; goGems: () => void }) {
     await a.act(() => !!game.claimPass(), l => l.passClaim(), '');
     if ((game.s.pass?.cf ?? 0) >= lvl) setReveal(r);
   };
-  const buy = () => (s.gems < PASS.PREM_COST ? goGems() : void a.act(() => game.buyPass(), l => l.passBuy(), 'Złota ścieżka odblokowana! Odbierz nagrody na torze.'));
+  /** Potwierdzenie zakupu złotej ścieżki (500 Klejnotów — największy wydatek w sklepie, więc nie na jedno dotknięcie). */
+  const [ask, setAsk] = useState(false);
+  const buy = () => (s.gems < PASS.PREM_COST ? goGems() : setAsk(true));
+  const buyNow = () => { setAsk(false); void a.act(() => game.buyPass(), l => l.passBuy(), 'Złota ścieżka odblokowana! Odbierz nagrody na torze.').then(() => void tap('success')); };
   const focus = Math.min(PASS.LEVELS - 1, Math.min(p.cf, p.prem ? p.cp : p.cf, lvl));
   const st = (n: number, claimed: number, open: boolean): CardState =>
     !open ? 'locked' : n <= claimed ? 'got' : n <= lvl ? 'ready' : 'lock';
@@ -682,6 +703,23 @@ function PassTabView({ game, goGems }: { game: Game; goGems: () => void }) {
         </div>
       )}
       {reveal && <ClaimReveal r={reveal} onClose={() => setReveal(null)} />}
+      {ask && (
+        <BuyAsk icon={resUrl('przepustka')} glow="#ffd25a" eyebrow={`Przepustka · sezon ${season.n}`} title="Złota ścieżka"
+          desc={<>Druga, złota nagroda na każdym poziomie przepustki do końca sezonu „{season.name}”.</>}
+          extra={<ul class="pso-show ba-show">{show.map(c => (
+            <li key={c.key} class={`t-${rewardTier([c])}`} title={c.t}>
+              {c.frame ? <Avatar frame={c.frame} size={28} /> : <Px src={c.ic!} size={c.key.startsWith('skin') ? 28 : 24} />}
+              {c.n && c.n !== '1' && <b>{c.n}</b>}
+            </li>
+          ))}</ul>}
+          list={[
+            ...(waiting > 0 ? [`Od razu ${waiting} ${waiting === 1 ? 'nagroda' : waiting < 5 ? 'nagrody' : 'nagród'} z poziomów, które już masz`] : []),
+            `W nagrodach wraca ${fmt(total.gems ?? 0)} Klejnotów`,
+            `Sezon kończy się za ${tfmt(season.end - now)}`,
+          ]}
+          pay={{ ic: n => <GemIco size={n} />, have: s.gems, cost: PASS.PREM_COST }}
+          onNo={() => setAsk(false)} onYes={buyNow} />
+      )}
     </>
   );
 }

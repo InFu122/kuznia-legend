@@ -74,7 +74,15 @@ export type Layer =
   | { k: 'books'; x: number; y: number; w: number; h: number; c: string; spines: string[] }
   | { k: 'window'; x: number; y: number; w: number; h: number; c: string; sky: string; moon?: string }
   | { k: 'lectern'; x: number; base: number; c: string; glow: string }
-  | { k: 'candles'; x: number; base: number; n: number; c: string; fire: string };
+  | { k: 'candles'; x: number; base: number; n: number; c: string; fire: string }
+  | { k: 'planks'; c: string; c2: string; beam?: number }
+  | { k: 'potions'; x: number; y: number; w: number; c: string; colors: string[] }
+  | { k: 'counter'; x: number; w: number; base: number; c: string; gold: string; metal: string; gem?: string }
+  | { k: 'sacks'; x: number; base: number; n: number; c: string; grain?: string }
+  | { k: 'lantern'; x: number; y: number; c: string; fire: string }
+  | { k: 'chest'; x: number; base: number; c: string; band: string; fill: string[] }
+  | { k: 'bigcrystal'; x: number; base: number; h: number; c: string; glow: string }
+  | { k: 'gempile'; x: number; base: number; w: number; colors: string[] };
 
 export interface Scene {
   sky: string[];                                       // kolory nieba od góry do horyzontu
@@ -95,6 +103,7 @@ function noise1(rng: () => number, freq: number): (x: number) => number {
 
 function drawLayer(b: Buf, L: Layer, rng: () => number): void {
   if (L.k === 'books' || L.k === 'window' || L.k === 'lectern' || L.k === 'candles') { drawStudy(b, L, rng); return; }
+  if (SHOP_LAYERS.has(L.k)) { drawShop(b, L, rng); return; }
   switch (L.k) {
     case 'mountains': {
       // Szczyty jak w klasycznym pixel arcie: trójkąty z jasnym zboczem z lewej i ciemnym z prawej, czapy śniegu.
@@ -445,6 +454,165 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
           x += 9;
         }
       }
+      break;
+    }
+  }
+}
+
+/* Sklep: kram kupca (deski, półki z miksturami, lada z monetami i wagą, worki, latarnia, skrzynia złota)
+   i grota klejnotów (wielkie kryształy, otwarta skrzynia pełna klejnotów, usypisko kamieni). */
+const SHOP_LAYERS = new Set<Layer['k']>(['planks', 'potions', 'counter', 'sacks', 'lantern', 'chest', 'bigcrystal', 'gempile']);
+const CORK: RGB = [150, 104, 62];
+
+/** Mały szlifowany klejnot 5×4 z błyskiem. */
+function gem(b: Buf, x: number, y: number, c: RGB): void {
+  x = Math.round(x); y = Math.round(y);
+  b.rect(x + 1, y, 3, 1, lift(c, 0.4)); b.rect(x, y + 1, 5, 1, c); b.set(x, y + 1, lift(c, 0.3));
+  b.rect(x + 1, y + 2, 3, 1, lift(c, -0.2)); b.set(x + 2, y + 3, lift(c, -0.35)); b.set(x + 1, y, [255, 255, 255]);
+}
+
+function drawShop(b: Buf, L: Layer, rng: () => number): void {
+  switch (L.k) {
+    case 'planks': {
+      // Ściana z pionowych desek: każda deska w trochę innym odcieniu, szpary, słoje i sęki; ciemniej przy brzegach.
+      const c = hex(L.c), c2 = hex(L.c2);
+      for (let y = 0; y < SCENE_H; y++) for (let x = 0; x < SCENE_W; x++) {
+        const bi = Math.floor((x + 3) / 10);
+        const tone = lift(c, (((bi * 37) % 5) - 2) * 0.035);
+        const d = Math.hypot((x - SCENE_W * 0.62) / (SCENE_W * 0.7), (y - SCENE_H * 0.55) / (SCENE_H * 0.85));
+        let col = mix(c2, tone, Math.max(0.2, 1 - Math.min(4, Math.floor(d * 5)) * 0.19));
+        if ((x + 3) % 10 === 0) col = lift(col, -0.4); else if ((x + 3) % 10 === 1) col = lift(col, 0.07);
+        b.set(x, y, col);
+      }
+      for (let k = 0; k < 50; k++) { const x = Math.floor(rng() * SCENE_W), y = Math.floor(rng() * SCENE_H), w = 2 + Math.floor(rng() * 4); if ((x + 3) % 10 > 1) b.rect(x, y, Math.min(w, 9 - ((x + 3) % 10)), 1, lift(b.get(x, y), -0.13)); }
+      for (let k = 0; k < 7; k++) { const x = Math.floor(rng() * SCENE_W), y = 16 + Math.floor(rng() * 60); const base = b.get(x, y); b.rect(x, y, 2, 2, lift(base, -0.28)); b.set(x, y, lift(base, -0.12)); }
+      const by = L.beam ?? 5, beam = lift(c, -0.15);
+      b.rect(0, 0, SCENE_W, by, lift(c2, 0.04));
+      b.rect(0, by, SCENE_W, 5, beam); b.rect(0, by, SCENE_W, 1, lift(beam, 0.2)); b.rect(0, by + 5, SCENE_W, 1, lift(c2, -0.3));
+      for (let x = 7; x < SCENE_W; x += 25) { b.set(x, by + 2, [160, 150, 130]); b.set(x + 1, by + 3, [80, 74, 64]); }
+      break;
+    }
+    case 'potions': {
+      // Dwie półki z miksturami: okrągłe kolby, wysokie butelki, słoiki i zwoje.
+      const c = hex(L.c), lit = lift(c, 0.22);
+      for (const sy of [L.y, L.y + 17]) {
+        b.rect(L.x, sy, L.w, 2, lit); b.rect(L.x, sy + 2, L.w, 1, lift(c, -0.3));
+        for (const bx of [L.x + 3, L.x + L.w - 5]) { b.rect(bx, sy + 3, 2, 3, c); b.set(bx, sy + 3, lit); }
+        let x = L.x + 2;
+        while (x < L.x + L.w - 6) {
+          const col = hex(L.colors[Math.floor(rng() * L.colors.length)]), t = rng();
+          if (t < 0.38) {        // kolba
+            b.disc(x + 2, sy - 3, 2, lift(col, -0.35)); b.rect(x + 1, sy - 3, 3, 2, col); b.rect(x, sy - 3, 5, 1, col);
+            b.set(x + 1, sy - 4, lift(col, 0.65)); b.rect(x + 2, sy - 7, 1, 2, [120, 140, 150]); b.set(x + 2, sy - 8, CORK);
+            b.disc(x + 2, sy - 3, 4, col, 0.07);
+            x += 6;
+          } else if (t < 0.7) {  // butelka
+            b.rect(x, sy - 7, 3, 7, lift(col, -0.35)); b.rect(x, sy - 5, 3, 5, col); b.rect(x, sy - 6, 1, 4, lift(col, 0.5));
+            b.rect(x + 1, sy - 9, 1, 2, [120, 140, 150]); b.set(x + 1, sy - 10, CORK);
+            x += 5;
+          } else if (t < 0.85) { // słoik
+            b.rect(x, sy - 4, 4, 4, [138, 100, 64]); b.rect(x, sy - 4, 4, 1, [176, 134, 86]); b.rect(x - 1, sy - 5, 6, 1, [96, 66, 40]); b.set(x, sy - 3, [190, 150, 100]);
+            x += 7;
+          } else {               // zwój
+            b.rect(x, sy - 2, 6, 2, [226, 210, 168]); b.rect(x, sy - 2, 1, 2, [180, 160, 120]); b.rect(x + 5, sy - 2, 1, 2, [180, 160, 120]); b.set(x + 3, sy - 1, [170, 50, 40]);
+            x += 8;
+          }
+        }
+      }
+      break;
+    }
+    case 'counter': {
+      // Lada: blat z deski, płyciny z przodu; na blacie stosiki monet, waga i klejnot.
+      const c = hex(L.c), lit = lift(c, 0.22), dark = lift(c, -0.32), H = 17, top = L.base - H;
+      b.rect(L.x, top + 3, L.w, H - 3, c);
+      for (let px = L.x + 3; px < L.x + L.w - 9; px += 13) { b.rect(px, top + 6, 10, H - 9, lift(c, -0.12)); b.rect(px, top + 6, 10, 1, dark); b.rect(px, top + 6, 1, H - 9, dark); b.rect(px + 1, top + H - 4, 9, 1, lift(c, 0.06)); }
+      b.rect(L.x - 2, top, L.w + 4, 3, lit); b.rect(L.x - 2, top, L.w + 4, 1, lift(lit, 0.18)); b.rect(L.x - 2, top + 3, L.w + 4, 1, dark);
+      const gold = hex(L.gold), metal = hex(L.metal);
+      for (const [dx, n] of [[5, 5], [10, 3], [15, 1], [L.w - 22, 4]] as const) {
+        for (let i = 0; i < n; i++) b.rect(L.x + dx, top - 1 - i, 4, 1, i % 2 ? gold : lift(gold, -0.22));
+        b.set(L.x + dx + 1, top - n, lift(gold, 0.55));
+      }
+      const sx = L.x + Math.round(L.w * 0.46);
+      b.rect(sx - 2, top - 1, 5, 1, lift(metal, -0.2)); b.rect(sx, top - 13, 1, 12, metal); b.rect(sx - 8, top - 13, 17, 1, lift(metal, 0.2)); b.set(sx, top - 14, lift(metal, 0.4));
+      for (const px of [sx - 7, sx + 7]) { for (let y = top - 12; y < top - 6; y += 2) b.set(px, y, lift(metal, -0.1)); b.rect(px - 3, top - 6, 7, 1, metal); b.rect(px - 2, top - 5, 5, 1, lift(metal, -0.25)); }
+      b.rect(sx - 9, top - 8, 3, 2, gold); b.set(sx - 9, top - 8, lift(gold, 0.5));
+      if (L.gem) { const g = hex(L.gem); b.disc(L.x + L.w - 9, top - 3, 6, g, 0.12); gem(b, L.x + L.w - 11, top - 5, g); }
+      break;
+    }
+    case 'sacks': {
+      // Worki z płótna, przewiązane pod szyjką; w otwartym widać ziarno albo rudę.
+      const c = hex(L.c);
+      for (let t = 0; t < L.n; t++) {
+        const cx = L.x + t * 11 + Math.floor(rng() * 3), h = 10 + Math.floor(rng() * 4), rx = 4.6;
+        for (let j = 0; j < h - 3; j++) {
+          const dy = (j - (h - 3) * 0.45) / ((h - 3) * 0.6), hw = rx * Math.sqrt(Math.max(0, 1 - dy * dy * 0.7));
+          for (let i = -Math.round(hw); i <= Math.round(hw); i++) b.set(cx + i, L.base - j, i < -hw * 0.3 ? lift(c, 0.15) : i > hw * 0.45 ? lift(c, -0.25) : c);
+        }
+        const ny = L.base - (h - 3);
+        b.rect(cx - 1, ny - 1, 3, 2, lift(c, -0.3));
+        b.rect(cx - 2, ny - 3, 5, 2, c); b.set(cx - 2, ny - 3, lift(c, 0.15));
+        if (L.grain && t % 2 === 0) { b.rect(cx - 1, ny - 3, 3, 1, hex(L.grain)); b.set(cx, ny - 4, lift(hex(L.grain), 0.3)); }
+        b.rect(cx - 3, L.base + 1, 7, 1, lift(c, -0.5));
+      }
+      break;
+    }
+    case 'lantern': {
+      // Latarnia na łańcuchu: daszek, klatka z szybkami, płomień i ciepła poświata.
+      const c = hex(L.c), f = hex(L.fire);
+      for (let y = 0; y < L.y - 3; y += 2) { b.set(L.x, y, lift(c, 0.35)); b.set(L.x, y + 1, lift(c, 0.1)); }
+      for (const [k, m] of [[20, 0.05], [14, 0.08], [9, 0.13]] as const) b.disc(L.x, L.y + 4, k, f, m);
+      b.rect(L.x - 1, L.y - 4, 3, 1, c); b.rect(L.x - 3, L.y - 3, 7, 2, c); b.rect(L.x - 3, L.y - 3, 7, 1, lift(c, 0.3));
+      b.rect(L.x - 3, L.y - 1, 7, 9, c); b.rect(L.x - 2, L.y, 5, 7, lift(f, -0.25));
+      b.rect(L.x - 1, L.y + 2, 3, 4, f); b.set(L.x, L.y + 2, lift(f, 0.6)); b.set(L.x, L.y + 1, lift(f, 0.3));
+      b.rect(L.x - 3, L.y + 8, 7, 1, c); b.rect(L.x - 2, L.y + 9, 5, 1, lift(c, -0.2));
+      break;
+    }
+    case 'chest': {
+      // Otwarta skrzynia: wieko z tyłu, kopiec zawartości z błyskami, okucia i zamek; poświata ze środka.
+      const c = hex(L.c), band = hex(L.band), fills = L.fill.map(hex), w = 26, h = 12, x0 = L.x - w / 2, top = L.base - h;
+      for (const [k, m] of [[22, 0.06], [15, 0.1], [9, 0.14]] as const) b.disc(L.x, top - 4, k, fills[0], m);
+      b.rect(x0 + 1, top - 10, w - 2, 8, lift(c, -0.3)); b.rect(x0 + 1, top - 10, w - 2, 1, lift(c, -0.05)); b.rect(x0 + 2, top - 9, w - 4, 6, lift(c, -0.45));
+      for (const bx of [x0 + 4, x0 + w - 6]) b.rect(bx, top - 10, 2, 8, lift(band, -0.3));
+      for (let i = 0; i < w - 2; i++) {
+        const hh = Math.round(5 * Math.sin(Math.PI * (i + 0.5) / (w - 2))) + 1;
+        for (let j = 0; j < hh; j++) { const col = fills[Math.floor(rng() * fills.length)], r = rng(); b.set(x0 + 1 + i, top - j, r < 0.22 ? lift(col, 0.45) : r < 0.62 ? col : lift(col, -0.28)); }
+      }
+      for (let k = 0; k < 3; k++) gem(b, x0 + 4 + rng() * (w - 10), top - 4 - rng() * 2, fills[k % fills.length]);
+      b.rect(x0, top + 1, w, h - 1, c); b.rect(x0, top + 1, w, 1, lift(c, 0.28)); b.rect(x0, top + 1, 1, h - 1, lift(c, 0.12)); b.rect(x0 + w - 1, top + 1, 1, h - 1, lift(c, -0.32));
+      b.rect(x0 + 1, top + 6, w - 2, 1, lift(c, -0.22));
+      for (const bx of [x0 + 4, x0 + w - 6]) { b.rect(bx, top + 1, 2, h - 1, band); b.rect(bx, top + 1, 1, h - 1, lift(band, 0.3)); }
+      b.rect(L.x - 1, top + 3, 3, 4, band); b.set(L.x, top + 5, lift(c, -0.55)); b.set(L.x - 1, top + 3, lift(band, 0.4));
+      for (let k = 0; k < 7; k++) { const col = fills[Math.floor(rng() * fills.length)]; const gx = x0 - 4 + rng() * (w + 8); b.set(gx, L.base, col); b.set(gx + 1, L.base, lift(col, -0.3)); }
+      break;
+    }
+    case 'bigcrystal': {
+      // Wielki kryształ: kilka ściętych słupów (jasna lewa ściana, ciemna prawa, ciemny obrys), mocna poświata.
+      const c = hex(L.c), g = hex(L.glow);
+      for (const [k, m] of [[0.72, 0.05], [0.5, 0.08], [0.3, 0.11]] as const) b.disc(L.x, L.base - L.h * 0.45, Math.round(L.h * k), g, m);
+      const shards = [{ dx: -10, h: 0.6, w: 7, tilt: -0.24 }, { dx: 10, h: 0.7, w: 7, tilt: 0.24 }, { dx: -17, h: 0.32, w: 5, tilt: -0.45 }, { dx: 16, h: 0.38, w: 5, tilt: 0.42 }, { dx: 0, h: 1, w: 10, tilt: 0.04 }];
+      for (const sd of shards) {
+        const H = Math.round(L.h * sd.h), hw0 = sd.w / 2, tip = H * 0.74;
+        for (let j = 0; j < H; j++) {
+          const cx = L.x + sd.dx + sd.tilt * j, hw = j < tip ? hw0 : hw0 * (H - j) / (H - tip);
+          for (let i = -Math.ceil(hw); i <= Math.ceil(hw); i++) {
+            if (Math.abs(i) > hw + 0.35) continue;
+            const edge = Math.abs(i) >= hw - 0.65;
+            const face = i < -hw * 0.15 ? lift(c, 0.34) : i > hw * 0.4 ? lift(c, -0.24) : c;
+            b.set(cx + i, L.base - j, edge ? lift(c, -0.45) : face);
+          }
+          if (j > 2 && j < tip && j % 7 === 3) b.set(cx - Math.round(hw * 0.5), L.base - j, lift(c, 0.7));
+        }
+      }
+      break;
+    }
+    case 'gempile': {
+      // Usypisko klejnotów i monet przed skrzynią.
+      const cols = L.colors.map(hex), x0 = L.x - L.w / 2;
+      for (let i = 0; i < L.w; i++) {
+        const hh = Math.max(1, Math.round(4 * Math.sin(Math.PI * (i + 0.5) / L.w) ** 0.7));
+        for (let j = 0; j < hh; j++) { const col = cols[Math.floor(rng() * cols.length)], r = rng(); b.set(x0 + i, L.base - j, r < 0.2 ? lift(col, 0.5) : r < 0.6 ? col : lift(col, -0.3)); }
+      }
+      for (let k = 0; k < 6; k++) gem(b, x0 + 2 + rng() * (L.w - 7), L.base - 3 - rng() * 2, cols[k % cols.length]);
       break;
     }
   }
@@ -808,6 +976,34 @@ export const DUNGEON_SCENES: Record<string, Scene> = {
     fx: [{ k: 'embers', c: '#ffb04a', n: 26 }],
   },
   kuznia: { seed: 64, sky: ['#000000'], layers: [{ k: 'cave', c: '#2a1c14', c2: '#170f0a' }, { k: 'tools', x: 14, y: 30, c: '#8a8a96', n: 4 }, { k: 'furnace', x: 118, base: 84, w: 40, h: 50, c: '#6a3a28', fire: '#ff7a1a' }, { k: 'ground', y: 84, c: '#3a2a1e', c2: '#20160f' }, { k: 'anvil', x: 62, base: 86, c: '#4a4e5a', hot: '#ffb04a' }], fx: [{ k: 'embers', c: '#ffb04a', n: 36 }] },
+  // sklep: kram kupca (nagłówek zakładki Sklep) i grota klejnotów (nagłówek zakładki Klejnoty)
+  kram: {
+    seed: 91, sky: ['#000000'],
+    layers: [
+      { k: 'planks', c: '#4e3220', c2: '#1a100a' },
+      { k: 'window', x: 22, y: 18, w: 22, h: 30, c: '#3a2a20', sky: '#2a2456', moon: '#f0e4c0' },
+      { k: 'potions', x: 62, y: 32, w: 50, c: '#6a4428', colors: ['#e04a4a', '#4a9ae8', '#5ac85a', '#c88aff', '#ffc040', '#ff7ac8'] },
+      { k: 'lantern', x: 128, y: 24, c: '#2a2018', fire: '#ffb04a' },
+      { k: 'ground', y: 84, c: '#3e2a1a', c2: '#1e140c' },
+      { k: 'sacks', x: 8, base: 86, n: 3, c: '#a08058', grain: '#e0c060' },
+      { k: 'counter', x: 58, w: 66, base: 90, c: '#6a4428', gold: '#ffd04a', metal: '#a8a8b4', gem: '#ff5a9a' },
+      { k: 'chest', x: 144, base: 90, c: '#7a4a2a', band: '#c8a050', fill: ['#ffd04a', '#ffe680', '#e0a830'] },
+    ],
+    fx: [{ k: 'spores', c: '#ffe0a0', n: 10 }],
+  },
+  skarbiec_kl: {
+    seed: 92, sky: ['#000000'],
+    layers: [
+      { k: 'cave', c: '#2c1a3c', c2: '#0e0816' },
+      { k: 'bigcrystal', x: 146, base: 88, h: 56, c: '#d0509e', glow: '#ff7ac8' },
+      { k: 'bigcrystal', x: 66, base: 86, h: 30, c: '#7a52e0', glow: '#b08aff' },
+      { k: 'crystals', base: 78, c: '#e060b0', glow: '#ff9ad8', n: 7 },
+      { k: 'ground', y: 84, c: '#30203e', c2: '#140a1c' },
+      { k: 'chest', x: 120, base: 91, c: '#5a3420', band: '#e0b050', fill: ['#ff4a8a', '#c88aff', '#5ad0ff', '#ffd04a', '#5ae08a'] },
+      { k: 'gempile', x: 120, base: 93, w: 50, colors: ['#ff4a8a', '#c88aff', '#5ad0ff', '#ffd04a', '#ff7ac8'] },
+    ],
+    fx: [{ k: 'spores', c: '#ff9ad8', n: 22 }],
+  },
   // lochy sezonowe (wydarzenia)
   ev_kuznia: { seed: 61, sky: ['#000000'], layers: [{ k: 'cave', c: '#2a120a', c2: '#160806', lamps: '#ff8a2a' }, { k: 'glow', x: 80, y: 74, r: 22, c: '#ff5a1a', a: 0.18 }, { k: 'water', y: 84, c: '#ff6a1a', c2: '#c03a0a', shine: '#ffd04a' }], fx: [{ k: 'embers', c: '#ffb04a', n: 50 }] },
   ev_lowy: { seed: 62, sky: ['#000000'], layers: [{ k: 'cave', c: '#1a2a3a', c2: '#0e1824' }, { k: 'crystals', base: 82, c: '#a8d8f0', glow: '#e0f6ff', n: 9 }, { k: 'ground', y: 82, c: '#d8e8f4', c2: '#9ab0c8' }], fx: [{ k: 'snow', c: '#ffffff', n: 50 }] },

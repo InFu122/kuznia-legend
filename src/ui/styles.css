@@ -586,7 +586,7 @@ a.linkbtn{display:inline-block}
 /* ---------- tła krain: pole walki, karty krain ---------- */
 .arena{isolation:isolate}
 .arena::before{content:""; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(rgba(14,10,7,.62), rgba(14,10,7,.18) 38%, rgba(14,10,7,.25) 62%, rgba(14,10,7,.82)), var(--bg, none);
-  background-size:cover; background-position:center 78%; image-rendering:pixelated}
+  background-size:cover; background-position:center 94%; image-rendering:pixelated}
 .arena .land, .arena .ameta, .arena .fname, .arena .hpnum, .arena .vs{text-shadow:0 1px 2px #000, 0 0 6px rgba(0,0,0,.6)}
 .arena .ameta{color:#e0d4c4}
 .arena-btns{display:flex; align-items:center; gap:6px}
@@ -1187,7 +1187,7 @@ span.csheet > i{position:absolute; inset:0; background-repeat:no-repeat; backgro
 
 /* ---------- okno wytopu: baner kuźni ---------- */
 .forge-banner{position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end; gap:10px; min-height:84px; margin:-14px -14px 10px; padding:10px 14px 10px; border-radius:14px 14px 0 0; border-bottom:1px solid var(--rivet)}
-.forge-banner::before{content:""; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(90deg, rgba(14,10,7,.88), rgba(14,10,7,.55) 55%, rgba(14,10,7,.15)), linear-gradient(0deg, rgba(14,10,7,.7), transparent 60%), var(--bg); background-size:cover; background-position:center 78%; image-rendering:pixelated}
+.forge-banner::before{content:""; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(90deg, rgba(14,10,7,.88), rgba(14,10,7,.55) 55%, rgba(14,10,7,.15)), linear-gradient(0deg, rgba(14,10,7,.7), transparent 60%), var(--bg); background-size:cover; background-position:center 94%; image-rendering:pixelated}
 .forge-banner > img{flex:none; filter:drop-shadow(0 0 6px rgba(255,160,70,.55))}
 .forge-banner .fb-txt{flex:1; min-width:0}
 .forge-banner .h{font-size:20px; text-shadow:0 1px 0 rgba(0,0,0,.6)}
@@ -4156,3 +4156,15 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .lg-who{background:none; border:0; padding:0; color:var(--frost); font:inherit; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; cursor:pointer}
 .lg-go{display:grid; place-items:center}
 .lg-go .rk-go{width:20px; height:20px; font-size:13px}
+
+/* Sklep: nagłówki zakładek Sklep i Klejnoty — scena w pixel arcie (kram kupca, kryształowa grota) */
+.shop-hero{position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:3px; min-height:136px; padding:12px 14px; border-radius:16px; border:1px solid color-mix(in srgb, var(--straw) 40%, var(--rivet)); box-shadow:0 10px 24px -14px #000}
+.shop-hero::before{content:""; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(90deg, rgba(14,10,7,.86), rgba(14,10,7,.5) 45%, rgba(14,10,7,0) 78%), linear-gradient(0deg, rgba(14,10,7,.7), transparent 50%), var(--bg); background-size:cover; background-position:center 94%; image-rendering:pixelated}
+.shop-hero .eyebrow{color:#f0dcb4; text-shadow:0 1px 2px #000}
+.shop-hero .psh-title{margin-top:0; font-size:32px}
+.shop-hero small{color:#e6d6bc; text-shadow:0 1px 2px #000; display:flex; align-items:center; gap:4px; flex-wrap:wrap}
+.shop-hero small b{color:#fff}
+.shop-hero.gems{border-color:color-mix(in srgb, #ff7ac8 45%, var(--rivet)); box-shadow:0 10px 24px -14px #000, 0 0 22px -10px rgba(255,122,200,.6)}
+.shop-hero.gems::before{background-image:linear-gradient(90deg, rgba(14,8,20,.86), rgba(14,8,20,.45) 45%, rgba(14,8,20,0) 78%), linear-gradient(0deg, rgba(14,8,20,.7), transparent 50%), var(--bg); background-position:center 94%}
+.shop-hero.gems .psh-title{color:#ffbfe6; text-shadow:0 2px 0 #000, 0 0 20px rgba(255,122,200,.45)}
+.buyask .ba-show{justify-content:center; margin:2px 0 4px}
