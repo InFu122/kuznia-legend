@@ -137,7 +137,8 @@ with sync_playwright() as p:
 - **Ostatni AAB:** commit `8106ba2` (16 grudnia, wytop v9, wpis „Co nowego” `2026-12-16-b`).
 - **Następne „Co nowego”** musi zawierać: tła scen za kartami Bohater (sala kowala z kominkiem), Rafinacja rud (huta), Ekwipunek (zbrojownia) i drzewkiem
   Nauki (osobna scena dla każdej gałęzi) oraz czytelniejszy kod przeniesienia (znaki w kafelkach, kreska wstawia się sama).
-- **Test zamknięty:** 12+ testerów od 2 grudnia. Dostęp do produkcji spodziewany ok. 16–17 grudnia. Testerów nie usuwać.
-  Gdy przycisk się odblokuje, Adam da znać: wtedy pomóż z odpowiedziami do kwestionariusza produkcji.
+- **Wniosek o produkcję wysłany 16 grudnia 2026 o 22:14** (odpowiedzi po angielsku). Google odpowiada e-mailem, zwykle do 7 dni.
+  Do decyzji testerów nie usuwać. Po zgodzie: strona w sklepie (zrzuty ekranu), kraje, potem pierwsze wydanie produkcyjne.
+  Przy odmowie: pytanie „co zrobiłeś inaczej” w ponownym wniosku, test trwa dalej.
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.
 - **Odłożone:** nowa mechanika Pieczęci Legendy (do wymyślenia później). Księgi i umiejętności zostają bez zmian (decyzja Adama).
