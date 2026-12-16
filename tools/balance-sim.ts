@@ -5,7 +5,7 @@
 //          npm run balance -- 1440 2 casual (60 dni: gracz gra 3 × 1 h dziennie, resztę czasu offline)
 import ExcelJS from 'exceljs';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { B, DUNG_ORDER, LANDS, ORES, ORE_ORDER, RAR, SET_FORGE_LVL, SET_IDS, TECH_IDS, landDef, rRank } from '../src/data';
+import { B, DUNG_ORDER, LANDS, ORES, ORE_ORDER, RAR, SET_FORGE_LVL, SET_IDS, TECH_IDS, landDef, rAt, rRank } from '../src/data';
 import { bossWaiting } from '../src/engine/combat';
 import { lezaBosses } from '../src/engine/dungeon';
 import { canSmelt } from '../src/engine/forge';
@@ -20,6 +20,7 @@ import { fullStats, skillFactor } from '../src/engine/stats';
 import { MOUNT_IDS, PET_IDS, SKILL_IDS } from '../src/data';
 import type { LabDoorKind, MountId, PetId, SkillId, TechId } from '../src/engine/types';
 
+const FIRST: string[] = [];
 const HOURS = Number(process.argv[2] ?? 48);
 const RUNS = Number(process.argv[3] ?? 3);
 const PLAIN = process.argv[4] === 'plain';
@@ -188,6 +189,7 @@ function runOnce(run: number, seed: number) {
     if (ms % SAMPLE === 0) samples.push(g.stats.power);
     if (powerAtForge[g.s.forge.lvl] === undefined) powerAtForge[g.s.forge.lvl] = g.stats.power;
     powerAtForge[g.s.forge.lvl] = Math.max(powerAtForge[g.s.forge.lvl], g.stats.power);
+    { const k = rRank(g.s.stats.bestR); for (let i = 0; i <= k; i++) if (!FIRST[i]) FIRST[i] = `${RAR[rAt(i)].n}: dzień ${(ms / 86400000).toFixed(1)}, kuźnia ${g.s.forge.lvl}`; }
     if (ms % 3600000 === 0) {
       const bestR = Object.values(g.s.eq).reduce((m, it) => (it && rRank(it.r) > rRank(m) ? it.r : m), -1);
       hours.push({
@@ -217,6 +219,7 @@ async function main() {
     samples.push(res.samples);
     const last = res.hours[res.hours.length - 1];
     console.log(`Przebieg ${r}${PLAIN ? ' (plain)' : ''}: po ${HOURS} h — ${last.land}, etap ${last.stage}, kuźnia ${last.forge}, Moc ${last.power}, Księgi ${last.books}, badania ${last.tech}, wieża ${last.tower}, umiejętności [${last.skills}], chowaniec ${last.pet}, wierzchowiec ${last.mount}, bossowie: ${res.bosses.length}`);
+    console.log('  pierwszy raz: ' + FIRST.join(' | ')); FIRST.length = 0;
     console.log('  bossowie (' + (CASUAL ? 'dni' : 'h') + '): ' + res.bosses.map(b => (CASUAL ? b.h / 24 : b.h).toFixed(1)).join(' '));
   }
   console.log('Moc przy oczekiwanym poziomie kuźni / zalecana Moc krainy (średnio):');

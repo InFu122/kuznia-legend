@@ -286,4 +286,18 @@ export const ui8: Dict = {
   'Od razu {0} {1} z poziomów, które już masz': 'Right away: {0} {1} from levels you have already reached',
   'W nagrodach wraca {0} Klejnotów': '{0} Gems come back in rewards',
   'Sezon kończy się za {0}': 'Season ends in {0}',
+  // kuźnia: sufit rzadkości (zasady wytopu v9)
+  'Najwyżej': 'At most',
+  'od {0}. poziomu kuźni': 'from forge level {0}',
+  'Sufit rzadkości': 'Rarity ceiling',
+  'Kuźnia wykuwa najwyżej': 'The forge makes at most',
+  '. Następna rzadkość od': '. Next rarity from',
+  '{0}. poziomu': 'level {0}',
+  '. Przeskok ponad sufit kończy się na suficie.': '. A jump above the ceiling stops at the ceiling.',
+  'przedmioty Epickie, domieszki żywiołów, runy slotów': 'Epic items, elemental infusions, slot runes',
+  'przedmioty Heroiczne': 'Heroic items',
+  'przedmioty Legendarne': 'Legendary items',
+  'przedmioty Pradawne, badanie Klucznik': 'Ancient items, Keymaster research',
+  'przedmioty Mityczne, wytop Smoczej Stali, badanie Złote gniazdo': 'Mythic items, Dragonsteel smelting, Golden Nest research',
+  'przedmioty Boskie (rzadki przeskok)': 'Divine items (rare jump)',
 };

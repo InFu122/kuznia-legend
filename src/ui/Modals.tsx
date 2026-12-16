@@ -20,7 +20,7 @@ import { tutStep } from '../engine/tutorial';
 import { DEFAULT_NAME, NAME_MAX, nickFormatProblem, suggestNick, tidyName } from '../engine/nick';
 import { ServerError, getLink } from '../save/server';
 import { onBack } from './back';
-import { baseName, dist, gOf, goldWaveOf, oreNominal, recPower } from '../engine/formulas';
+import { baseName, dist, gOf, goldWaveOf, nextRarityCap, oreNominal, rarityCapAt, recPower } from '../engine/formulas';
 import { allMods } from '../engine/mods';
 import type { Game } from '../engine/game';
 import { techMods } from '../engine/mods';
@@ -379,6 +379,7 @@ function ForgeInfo({ game, close }: { game: Game; close: () => void }) {
   const tips: [string, string, JSX.Element][] = [
     [resUrl('czas'), 'Gwarancja przeskoku', <>Po {B.PITY_MAX} wytopach bez przeskoku następny przeskoczy na pewno. Twój licznik: <b>{s.pity}/{B.PITY_MAX}</b>.</>],
     [resUrl('kowadlo'), 'Im rzadsze, tym trudniej', <>Im wyższa rzadkość, tym rzadszy przeskok. Paski wyżej pokazują twoje szanse.</>],
+    [resUrl('kowadlo'), 'Sufit rzadkości', <>Kuźnia wykuwa najwyżej <b>{RAR[rAt(rarityCapAt(cur))].n}</b>{nextRarityCap(cur) ? <>. Następna rzadkość od <b>{nextRarityCap(cur)![0]}. poziomu</b></> : ''}. Przeskok ponad sufit kończy się na suficie.</>],
     [oreUrl(4), 'Ruda dojrzewa z kuźnią', <>Świeżo odblokowana ruda daje słabsze przedmioty. Z każdym poziomem kuźni wypada coraz lepiej.</>],
     [oreUrl(DIVINE_ORE), 'Boski przedmiot', <>Najrzadszy w grze: ma własne imię i Boską aurę, która wzmacnia całego bohatera. Najłatwiej o niego z Boskiej Rudy.</>],
     [resUrl('iskra'), 'Jakość I–V', <>Każdy wytop losuje jakość. Wyższa jakość to mocniejsze statystyki.</>],

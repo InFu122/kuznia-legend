@@ -23,18 +23,31 @@ export const JUMP_TABLE: [number, number, number][] = [
   [50, 27.5, 4.5], [80, 30, 5], [120, 33, 5.6], [160, 36, 6.2], [200, 39, 6.8],
 ];
 
+/**
+ * Sufit rzadkości (zasady wytopu v9, grudzień 2026): [poziom kuźni, najwyższa ranga] — od tego poziomu wytop może dać
+ * najwyżej tę rangę (skala RAR_ORDER: 3 Wyjątkowy, 4 Epicki, 5 Heroiczny, 6 Legendarny, 7 Pradawny, 8 Mityczny, 9 Boski).
+ * Przeskok ponad sufit kończy się na suficie. Dawniej przeskok o 2 dawał Heroiczny już przy kuźni 12 (1.–2. dzień gry),
+ * a Legendarny przy 23. — gracz poznawał 7 z 10 rzadkości w 2–3 tygodnie, a 3 ostatnie przez kolejne miesiące.
+ * Progi wyższych rang to poziomy, na których najlepsza ruda dochodzi do rangi o 1 niższej: sufit jest zawsze co najmniej
+ * o 1 nad wynikiem bez przeskoku (`rarityCap`), więc przeskok o 1 nigdy nie znika.
+ */
+export const RARITY_CAP: [number, number][] = [[1, 3], [10, 4], [20, 5], [32, 6], [45, 7], [60, 8], [81, 9]];
+
 /** Co odblokowuje poziom kuźni (kuźnia rośnie do 200. poziomu — ok. roku gry). */
 export const FORGE_UNLOCKS: Record<number, string> = {
   5: 'wytop Srebra, auto-wytop, rafinacja rud',
-  10: 'domieszki żywiołów, runy slotów',
+  10: 'przedmioty Epickie, domieszki żywiołów, runy slotów',
   12: 'wytop Mithrilu',
   15: 'przekuwanie przedmiotów, rudy unikalne (pewna jakość IV–V)',
+  20: 'przedmioty Heroiczne',
   25: 'wytop Adamantytu',
   30: 'badanie Mistrz run',
+  32: 'przedmioty Legendarne',
   40: 'wytop Obsydianu, II stopień badań',
-  45: 'badanie Klucznik',
-  60: 'wytop Smoczej Stali, badanie Złote gniazdo',
+  45: 'przedmioty Pradawne, badanie Klucznik',
+  60: 'przedmioty Mityczne, wytop Smoczej Stali, badanie Złote gniazdo',
   70: 'badanie Bogate złoża',
+  81: 'przedmioty Boskie (rzadki przeskok)',
   85: 'wytop Eterytu',
   100: 'wytop Gwiezdnego Kruszcu, III stopień badań',
   110: 'badanie Zew Otchłani',
@@ -59,7 +72,9 @@ export const RARITY_AT_BOSS = [1.05, 1.21, 1.43, 1.62, 1.75, 1.85, 1.92, 2.05, 2
  */
 // Listopad 2026 (po usunięciu zestawów): krainy 15–16 łagodniej (dawniej 22 i 30) — symulator: boss Gwiezdnego Krateru
 // wymagał kuźni o 7 poziomów wyższej niż zakładana, a pierwszy krąg Otchłani (liczony od tej wartości) był ścianą.
-export const ENEMY_SCALE_AT_BOSS = [1.0, 1.05, 1.25, 1.9, 2.35, 2.95, 3.9, 4.6, 4.6, 5.6, 6.0, 6.5, 9.3, 13.8, 20, 18];
+// Grudzień 2026 (sufit rzadkości, zasady wytopu v9): kraina 14 łagodniej (dawniej 13,8) — symulator: Moc przy oczekiwanym
+// poziomie kuźni spadła z ok. 0,93 do 0,83 zalecanej, bo Pradawny i Mityczny przychodzą później.
+export const ENEMY_SCALE_AT_BOSS = [1.0, 1.05, 1.25, 1.9, 2.35, 2.95, 3.9, 4.6, 4.6, 5.6, 6.0, 6.5, 9.3, 11.8, 20, 18];
 /**
  * Siła przedmiotu rośnie o 8% na poziom przedmiotu do ITEM_LVL_SOFT (kuźnia 30), dalej o ITEM_LVL_GROWTH_HI na poziom —
  * kuźnia rośnie do 200, więc liczby nie mogą wybuchnąć. Poziom przedmiotu = 2 × poziom kuźni (+0–2).

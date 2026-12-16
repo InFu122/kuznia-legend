@@ -53,7 +53,7 @@ describe('szanse wytopu v8', () => {
   });
 
   it('dawne przedmioty (v7) sprawdzane według dawnych zasad, nowe według v8', () => {
-    expect(JUMP_V).toBe(8);
+    expect(JUMP_V).toBe(9);
     expect(dist(3, 23, 0, 7).length).toBe(4);
     expect(byRank(dist(3, 23, 0, 7))[RAR_ORDER.indexOf(R.EPICKI)]).toBeLessThan(3); // stary skok
   });
@@ -68,7 +68,7 @@ describe('szanse wytopu v8', () => {
         s.seeds = [seedFor(n + lvl * 1000)]; s.sx = n; s.pity = 0;
         const it = smelt(ctx, 3, null)!;
         seen.add(it.r);
-        expect(it.jv).toBe(8);
+        expect(it.jv).toBe(JUMP_V);
         expect(verifySmelt(it, seedFor(n + lvl * 1000), 0, lvl), `${lvl}: ${it.r}`).toBeNull();
       }
       expect(seen.has(R.EPICKI), `poziom ${lvl}: Epicki wypada`).toBe(true);

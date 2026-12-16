@@ -42,7 +42,9 @@ describe('zasady w wersji 6: ruda dojrzewa z kuźnią', () => {
     // v8: wynik o rangę niżej, a przeskok liczy się od niego (Wyjątkowy → Epicki ×1, → Heroiczny ×0,9)
     const [b1, b2] = jumpBase(A.lvl);
     expect(dropChance(4, A.lvl)).toBeCloseTo(0.4 * (100 - b1 - b2 * 0.9), 6);
-    expect(dist(4, A.lvl).map(([r]) => r)).toEqual([R.WYJATKOWY, R.EPICKI, R.HEROICZNY, R.LEGENDARNY]);
+    expect(dist(4, A.lvl, 0, 8).map(([r]) => r)).toEqual([R.WYJATKOWY, R.EPICKI, R.HEROICZNY, R.LEGENDARNY]);
+    // v9: na 25. poziomie sufit to Heroiczny — przeskok o 2 (Legendarny) staje się przeskokiem o 1
+    expect(dist(4, A.lvl).map(([r]) => r)).toEqual([R.WYJATKOWY, R.EPICKI, R.HEROICZNY]);
     // dojrzała ruda: bez spadku
     expect(dropChance(4, A.v6[2])).toBe(0);
     expect(dist(4, A.v6[2])[0][0]).toBe(R.LEGENDARNY);

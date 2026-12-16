@@ -1,7 +1,7 @@
 import { B, GOLD_SKIN_FORGE, ELEM, FORGE_UNLOCKS, ORES, QUAL, QUAL_UNIQ_IV, R, RANK_MAX, RAR, REFINE, SET_FORGE_LVL, SLOTS, SLOT_ORDER, SUBS, SUB_IDS, landDef, qMult, rAt, rGe, rRank, subMult } from '../data';
 import { discover } from './achievements';
 import { toast, type Ctx } from './context';
-import { JUMP_V, awText, dropChance, inheritedAw, itemLevelFor, itemName, legStage, maxJump, oreNominal, pityAllowed, sellPrice, smeltOdds, smeltRarity, upCost, upTime } from './formulas';
+import { JUMP_V, awText, dropChance, inheritedAw, itemLevelFor, itemName, jumpTop, legStage, maxJump, oreNominal, pityAllowed, sellPrice, smeltOdds, smeltRarity, upCost, upTime } from './formulas';
 import { checkLegend } from './legend';
 import { allMods } from './mods';
 import { track } from './missions';
@@ -155,7 +155,7 @@ export function sell(ctx: Ctx, it: Item, _quiet: boolean): void {
  * Ruda bez przeskoku — tylko jej rzadkość.
  */
 export function autoTargets(ore: number, flvl: number): number[] {
-  const n = oreNominal(ore, flvl), top = Math.min(RANK_MAX, n + maxJump(ore));
+  const n = oreNominal(ore, flvl), top = Math.min(RANK_MAX, n + jumpTop(ore, flvl));
   const from = dropChance(ore, flvl) > 0 ? n : n + 1;
   if (top < from) return [rAt(n)];
   return Array.from({ length: top - from + 1 }, (_, i) => rAt(from + i));

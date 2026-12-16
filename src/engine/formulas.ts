@@ -1,6 +1,6 @@
 import {
   B, DIVINE_JUMP, ENEMY_SCALE_AT_BOSS, FORGE_AT_BOSS, GOLD_CUT, GOLD_CUT_FROM, GOLD_CUT_TO, GOLD_TIME_K, GOLD_WAVES, GOLD_WAVES_GROWTH, ITEM_LVL_GROWTH, ITEM_LVL_GROWTH_HI, ITEM_LVL_SOFT,
-  JUMP_TABLE, LANDS, LEGEND, ORES, ORE_LVL_V4, ORE_ORDER, RANK_MAX, RARITY_AT_BOSS, RAR, R, SLOTS, SMITH_TITLES, SUBS, UPGRADE_MIN, oreRank, qMult, rAt,
+  JUMP_TABLE, LANDS, LEGEND, ORES, ORE_LVL_V4, ORE_ORDER, RANK_MAX, RARITY_AT_BOSS, RARITY_CAP, RAR, R, SLOTS, SMITH_TITLES, SUBS, UPGRADE_MIN, oreRank, qMult, rAt,
 } from '../data';
 import type { Awakening, GameState, Item, SlotId } from './types';
 import { dec } from '../i18n/core';
@@ -144,7 +144,7 @@ export const recPower = (land: number) => recPowerAt(land * 10 + 5);
  * (`oreBase`), która rośnie z poziomem kuźni; przeskok liczy się od rangi nominalnej (`oreNominal`), a część
  * wytopów wychodzi o rangę niżej (`dropChance`). Do wersji 5 rzadkość to indeks 0–6 i rachunek na indeksach.
  */
-export const JUMP_V = 8; // 7: jakość I–V, ruda unikalna daje jakość IV–V zamiast pewnego przeskoku; 8: szanse bez skoków przy zmianie rangi bazowej (smeltOdds)
+export const JUMP_V = 9; // 7: jakość I–V, ruda unikalna daje jakość IV–V zamiast pewnego przeskoku; 8: szanse bez skoków przy zmianie rangi bazowej (smeltOdds); 9: sufit rzadkości zależny od poziomu kuźni (RARITY_CAP)
 /** Od którego poziomu kuźni ruda daje się wytopić według zasad wersji `ver`. */
 export const oreLvl = (ore: number, ver = JUMP_V) => (ver < 5 ? ORE_LVL_V4[ore] ?? ORES[ore]?.lvl ?? 1 : ORES[ore]?.lvl ?? 1);
 /** Mnożnik szansy na przeskok, który kończy się na danej rzadkości (wersje 2–5, indeks dawnej rzadkości). */
@@ -241,7 +241,34 @@ export function dropChance(ore: number, flvl: number, ver = JUMP_V): number {
  * Teraz szanse zmieniają się z poziomem płynnie. Spadek liczy się przy szansach bez Hartowania (jak w v6),
  * a Hartowanie dokłada szansy na przeskok kosztem wyniku nominalnego.
  */
+/** Najwyższa ranga z tabeli sufitu (RARITY_CAP) na poziomie kuźni `flvl`. */
+export function rarityCapAt(flvl: number): number {
+  let c = RARITY_CAP[0][1];
+  for (const [l, k] of RARITY_CAP) if (flvl >= l) c = k; else break;
+  return c;
+}
+/**
+ * Sufit rzadkości (v9): najwyższa ranga wytopu rudy `ore` na kuźni `flvl` — z tabeli, ale zawsze co najmniej o 1 nad
+ * wynikiem bez przeskoku, żeby przeskok o 1 był możliwy z każdej rudy. Przed v9 — bez sufitu.
+ */
+export function rarityCap(ore: number, flvl: number, ver = JUMP_V): number {
+  if (ver < 9) return RANK_MAX;
+  return Math.min(RANK_MAX, Math.max(rarityCapAt(flvl), oreNominal(ore, flvl) + 1));
+}
+/** O ile rzadkości ruda `ore` może przeskoczyć na kuźni `flvl` (maxJump przycięty sufitem). */
+export const jumpTop = (ore: number, flvl: number, ver = JUMP_V) =>
+  Math.max(0, Math.min(maxJump(ore, ver), rarityCap(ore, flvl, ver) - oreNominal(ore, flvl)));
+/** Następny próg sufitu rzadkości powyżej poziomu `flvl`: [poziom kuźni, ranga] albo null. */
+export function nextRarityCap(flvl: number): [number, number] | null {
+  return RARITY_CAP.find(([l]) => l > flvl) ?? null;
+}
+
 export function smeltOdds(ore: number, flvl: number, rel = 0, ver = JUMP_V): { up2: number; up1: number; down: number } {
+  if (ver >= 9) {
+    // Sufit rzadkości: przeskok o 2 ponad sufit staje się przeskokiem o 1 (tyle samo przeskoków, tylko krótsze).
+    const o = smeltOdds(ore, flvl, rel, 8);
+    return oreNominal(ore, flvl) + 2 > rarityCap(ore, flvl, ver) ? { up2: 0, up1: o.up1 + o.up2, down: o.down } : o;
+  }
   const mj = maxJump(ore, ver);
   if (ver < 8) {
     const [p1, p2] = jumpChances(flvl, rel, ore, ver);
@@ -281,7 +308,7 @@ export function dist(ore: number, lvl: number, rel = 0, ver = JUMP_V): [number, 
     const low = Math.max(0, Math.min(o.down, 100 - o.up1 - o.up2));
     const out: [number, number][] = low > 0 ? [[rAt(n - 1), low]] : [];
     out.push([rAt(n), 100 - low - up.reduce((a, b) => a + b, 0)]);
-    up.forEach((p, i) => out.push([rAt(Math.min(RANK_MAX, n + 1 + i)), p]));
+    up.forEach((p, i) => { if (p > 0 || i === 0) out.push([rAt(Math.min(RANK_MAX, n + 1 + i)), p]); });
     return out;
   }
   const r = oreFloor(ore, ver);

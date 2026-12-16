@@ -45,6 +45,7 @@ export interface SaveMeta {
   jv5?: number;      // od tego numeru wytopu obowiązują zasady w wersji 5 (kuźnia do 200, rudy otwierają się później)
   jv6?: number;      // od tego numeru wytopu obowiązują zasady w wersji 6 (10 rzadkości, płynne szanse rud)
   jv7?: number;      // od tego numeru wytopu obowiązują zasady w wersji 7 (jakość I–V, ruda unikalna — jakość IV–V)
+  jv9?: number;      // od tego numeru wytopu obowiązują zasady w wersji 9 (sufit rzadkości zależny od poziomu kuźni)
 }
 export interface SaveValue { state: GameState; power: number; savedAt: number; meta?: SaveMeta }
 

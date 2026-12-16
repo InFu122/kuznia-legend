@@ -1,7 +1,7 @@
 import { B, ELEM, ELEM_KEYS, FORGE_UNLOCKS, ORES, RAR, REFINE, SETS, SET_FORGE_LVL, SET_IDS, ORE_ORDER, rAt, rRank } from '../../data';
 import { refineRatio, refineTo, sellFor, uniqActive } from '../../engine/forge';
 import { AdUpButton, SpeedupButton } from './Shop';
-import { JUMP_V, dist, itemLevelFor, itemName, maxJump, oreBase, oreNominal, pityAllowed } from '../../engine/formulas';
+import { JUMP_V, dist, itemLevelFor, itemName, jumpTop, nextRarityCap, oreBase, oreNominal, pityAllowed, rarityCap } from '../../engine/formulas';
 import type { Game } from '../../engine/game';
 import { techMods } from '../../engine/mods';
 import { Brag } from '../Decision';
@@ -38,8 +38,8 @@ function OreFacts({ game }: { game: Game }) {
   const s = game.s;
   const f = s.forge;
   const o = s.oreSel;
-  const mj = maxJump(o);
   const at = Math.max(f.lvl, ORES[o].lvl);
+  const mj = jumpTop(o, at);
   const nom = rAt(oreNominal(o, at)), goal = rAt(Math.ceil(ORES[o].v6[1] - 1e-9));
   const growing = oreBase(o, at) < ORES[o].v6[1] - 1e-9;
   return (
@@ -238,6 +238,7 @@ export function ForgePanel({ game, onInfo, onFound, onMix, onDecide, onPick, onG
         </div>
         <OreFacts game={game} />
         <OddsBar d={dist(o, at, rel)} note={f.lvl < ORES[o].lvl ? `od ${ORES[o].lvl}. poziomu kuźni` : undefined} />
+      <RarityCapLine lvl={f.lvl} ore={o} />
         {pityOk && f.lvl >= 2 && (
           <div class="pity">
             <span>Gwarancja przeskoku</span>
@@ -273,14 +274,29 @@ export function ForgePanel({ game, onInfo, onFound, onMix, onDecide, onPick, onG
   );
 }
 
+/**
+ * Sufit rzadkości (zasady v9): najwyższa rzadkość, jaką kuźnia teraz wykuwa, i od którego poziomu kuźni będzie następna —
+ * cel na kolejne tygodnie gry.
+ */
+function RarityCapLine({ lvl, ore }: { lvl: number; ore: number }) {
+  const top = rAt(rarityCap(ore, Math.max(lvl, ORES[ore].lvl)));
+  const next = nextRarityCap(lvl);
+  return (
+    <div class="cap-line">
+      Najwyżej <b class={`rt${top}`}>{RAR[top].n}</b>
+      {next && <> · <b class={`rt${rAt(next[1])}`}>{RAR[rAt(next[1])].n}</b> od {next[0]}. poziomu kuźni</>}
+    </div>
+  );
+}
+
 /** Wybrana ruda: co z niej wychodzi bez przeskoku, pasek szans i gwarancja przeskoku. */
 export function OreSummary({ game }: { game: Game }) {
   const s = game.s;
   const f = s.forge;
   const o = s.oreSel;
-  const mj = maxJump(o);
   const rel = techMods(s).jumpRel;
   const at = Math.max(f.lvl, ORES[o].lvl);
+  const mj = jumpTop(o, at);
   const nom = rAt(oreNominal(o, at)), goal = rAt(Math.ceil(ORES[o].v6[1] - 1e-9));
   const growing = oreBase(o, at) < ORES[o].v6[1] - 1e-9;
   const pityOk = pityAllowed(o, JUMP_V, f.lvl);
