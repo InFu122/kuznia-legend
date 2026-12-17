@@ -112,11 +112,14 @@ with sync_playwright() as p:
    `gh run list --workflow play.yml --limit 3 --json headSha,status,createdAt`.
 2. Dopisz wpis **na początku** `src/data/changelog.ts`: nowe `id` (data), polski tekst i pole `en`. Wszystko, co gracz
    zauważy od ostatniego AAB, krótko i dla gracza.
-3. Testy, commit, push.
-4. Powiedz Adamowi: **najpierw wdrożenie serwera**, potem budowa AAB.
+3. **Sprawdź dokument „Kuźnia Legend: podsumowanie gry i gospodarki”**: przejdź wszystkie zmiany od ostatniego AAB
+   (`git log <commit AAB>..HEAD`) i dopisz w dokumencie to, czego jeszcze w nim brakuje (zasady, liczby, waluty, źródła,
+   sklepy, tempo; same zmiany wyglądu pomijasz). Zmień datę pod tytułem. Adamowi napisz, co dopisałeś, albo że nic nie brakowało.
+4. Testy, commit, push.
+5. Powiedz Adamowi: **najpierw wdrożenie serwera**, potem budowa AAB.
    Serwer: `cd ~/kuznia-legend && git pull && docker compose up -d --build`.
    AAB: GitHub Actions → „Google Play (AAB)” → pole wersji zostaw puste.
-5. Daj teksty „Co nowego w tej wersji” do Play Console: osobno `<pl-PL>`, `<en-GB>`, `<en-US>`, każdy najwyżej 500 znaków.
+6. Daj teksty „Co nowego w tej wersji” do Play Console: osobno `<pl-PL>`, `<en-GB>`, `<en-US>`, każdy najwyżej 500 znaków.
 
 ## Bezpieczeństwo
 
