@@ -103,6 +103,7 @@ export interface Item {
   awc?: number;
   owners: string[];
   obieg: boolean;       // przedmiot dawnego kowala (Zbrojownia; dawniej też Wielki Obieg)
+  ts?: 1;               // samouczek: miejsce wybrane spośród pustych (serwer przyjmuje każde miejsce do B.TUT_SLOT_FLVL)
   set: SetId | null;    // ruda unikalna, z której wykuto przedmiot (od wersji 7 — pewna jakość IV–V; wcześniej pewny przeskok)
   sx?: number;          // numer wytopu z ziarnem serwera (serwer może odtworzyć losowanie)
   sig?: string;         // podpis serwera (przedmiot dawnego kowala ze Zbrojowni)

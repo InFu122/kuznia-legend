@@ -59,6 +59,8 @@ const NOT_BUSY = new Set<ModalData['kind']>(['chat', 'ranking', 'arena', 'menu',
 const GUIDE_CLOSES = new Set<ModalData['kind']>(['gold', 'item', 'menu', 'shop', 'missions', 'ranking', 'info', 'ores', 'dunginfo', 'landinfo', 'techSlot', 'look', 'event', 'chat', 'arena']);
 
 /** Widoki odblokowywane z postępem (kłódka). */
+/** Samouczek, krok „Pierwszy loch” w trakcie walki. */
+const DUNG_WAIT = 'Bohater walczy sam, nic nie musisz klikać. Poczekaj, aż walka się skończy: zobaczysz podsumowanie z nagrodą.';
 const TAB_FEATURE: Partial<Record<Tab, FeatureId>> = { bohater: 'bohater', nauka: 'nauka', krainy: 'krainy', lochy: 'lochy', arena: 'arena', klan: 'klan' };
 
 export interface SaveInfo {
@@ -294,7 +296,10 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   } else if (step && coachOff !== step.id) {
     const gear = gearHint(s);
     const waiting = step.id === 'boss1' && bossWaiting(game.ctx);
-    if (tab !== step.tab) {
+    if (step.id === 'dung1' && game.b.mode === 'dung') {
+      // Walka w lochu toczy się sama: zamiast dłoni na lochu (gracz myślał, że ma coś klikać) obwódka areny i prośba o cierpliwość.
+      mark = { key: 'dung1:fight', target: '.arena', title: 'Walka w lochu', text: DUNG_WAIT, act: 'look' };
+    } else if (tab !== step.tab) {
       // Poza zakładką kroku zawsze droga z powrotem (gracz nie może zostać bez wskazówki).
       mark = { key: `${step.id}:tab`, target: reachTarget(step.tab), title: step.t, text: reachText(step.tab) };
       navHint = true;

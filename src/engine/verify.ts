@@ -63,7 +63,11 @@ export function verifySmelt(it: Item, seed: number, maxRel: number, forgeLvl: nu
   // Pierwszy wytop w grze to zawsze podstawowa broń.
   const kinds = SLOTS[it.slot].kinds;
   const first = it.slot === 'bron' && it.kind === kinds[0][0] && it.flvl <= 2;
-  if (!it.set && !first && SLOT_ORDER[Math.floor(d.slot * SLOT_ORDER.length)] !== it.slot) return 'miejsce';
+  // Samouczek: wytop trafia w puste miejsce na sprzęt. Serwer nie zna wtedy założonego sprzętu, więc przyjmuje każde miejsce,
+  // ale tylko na niskim poziomie kuźni (rodzaj, poziom i statystyki dalej muszą się zgadzać z ziarnem).
+  const tutSlot = it.ts === 1 && !it.set && it.flvl <= B.TUT_SLOT_FLVL;
+  if (it.ts !== undefined && !tutSlot) return 'miejsce';
+  if (!it.set && !first && !tutSlot && SLOT_ORDER[Math.floor(d.slot * SLOT_ORDER.length)] !== it.slot) return 'miejsce';
   // Rodzaj losowany z puli o długości z wersji gry, w której wykuto przedmiot (pule tylko rosną).
   const sizes = [...(KIND_POOL_SIZES[it.slot] ?? []), kinds.length].filter(n => n >= 1 && n <= kinds.length);
   const kindOk = sizes.some(n => { const k = kinds[Math.floor(d.kind * n)]; return k[0] === it.kind && k[1] === it.g; });

@@ -132,11 +132,13 @@ with sync_playwright() as p:
 - W materiałach promocyjnych bez prawdziwych nicków testerów.
 - Zasady Google Play: żadnych nagród za oceny i żadnych próśb podpowiadających 5 gwiazdek.
 
-## Sprawy w toku (stan na 16 grudnia 2026, wieczór)
+## Sprawy w toku (stan na 17 grudnia 2026)
 
 - **Ostatni AAB:** commit `8106ba2` (16 grudnia, wytop v9, wpis „Co nowego” `2026-12-16-b`).
 - **Następne „Co nowego”** musi zawierać: tła scen za kartami Bohater (sala kowala z kominkiem), Rafinacja rud (huta), Ekwipunek (zbrojownia) i drzewkiem
   Nauki (osobna scena dla każdej gałęzi) oraz czytelniejszy kod przeniesienia (znaki w kafelkach, kreska wstawia się sama).
+  Do tego samouczek: wytopy trafiają w puste miejsca na sprzęt (komplet bez powtórek) i w czasie walki w pierwszym lochu
+  zamiast dłoni prośba o cierpliwość. **To wydanie wymaga najpierw wdrożenia serwera** (sprawdzanie znacznika `ts` w `verify.ts`).
 - **Wniosek o produkcję wysłany 16 grudnia 2026 o 22:14** (odpowiedzi po angielsku). Google odpowiada e-mailem, zwykle do 7 dni.
   Do decyzji testerów nie usuwać. Po zgodzie: strona w sklepie (zrzuty ekranu), kraje, potem pierwsze wydanie produkcyjne.
   Przy odmowie: pytanie „co zrobiłeś inaczej” w ponownym wniosku, test trwa dalej.

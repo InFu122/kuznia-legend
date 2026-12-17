@@ -644,4 +644,6 @@ export const extra: Dict = {
   '{0}: {1}, {2}, poziom {3}': '{0}: {1}, {2}, level {3}',
   'Umiejętności i towarzysze': 'Skills and companions',
   'Dotknij gracza, żeby zobaczyć jego bohatera.': "Tap a player to see their hero.",
+  'Walka w lochu': 'Dungeon fight',
+  'Bohater walczy sam, nic nie musisz klikać. Poczekaj, aż walka się skończy: zobaczysz podsumowanie z nagrodą.': "Your hero fights alone, there's nothing to tap. Wait for the fight to end: you'll see a summary with your reward.",
 };

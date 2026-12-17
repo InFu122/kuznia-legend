@@ -122,6 +122,7 @@ export const GOLD_CUT_FROM = 10;
 export const GOLD_CUT_TO = 20;
 
 export const B = {
+  TUT_SLOT_FLVL: 10,            // w samouczku wytop trafia w puste miejsce na sprzęt (serwer przyjmuje to do tego poziomu kuźni)
   PITY_MAX: 30,                 // po tylu wytopach bez przeskoku następny przeskakuje na pewno
   FORGE_MAX: 200,
   UPGRADE_COST_BASE: 100,       // koszt(n) = 100 × 1,5^(n−1) do 30. poziomu…

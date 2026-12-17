@@ -175,6 +175,15 @@ export function DungeonPanel({ game, onInfo }: { game: Game; onInfo: (id: DungId
   );
 }
 
+/**
+ * Po wejściu do lochu ekran jedzie na górę, do walki. Drugi raz po zamknięciu okna (gdy ekran się już przerysuje),
+ * bo inaczej na niektórych telefonach zostawał na liście lochów.
+ */
+function toFight(): void {
+  window.scrollTo?.({ top: 0, behavior: 'smooth' });
+  window.setTimeout(() => { if (window.scrollY > 40) window.scrollTo?.({ top: 0, behavior: 'smooth' }); }, 450);
+}
+
 /** Okno „i” lochu: opis, nagrody z ikonami, klucze, rekord i wejście (w Leżu — wybór bossa). */
 export function DungInfoView({ game, id, close }: { game: Game; id: DungId; close: () => void }) {
   const D = { ...DUNGEONS[id], n: dungName(id, game.ctx.now()) };
@@ -183,7 +192,7 @@ export function DungInfoView({ game, id, close }: { game: Game; id: DungId; clos
   const unlimited = !Number.isFinite(keys);
   const run = game.b.mode === 'dung' ? game.b.dung : null;
   const blocked = run ? (run.id === id ? 'Trwa: walka u góry' : 'Trwa inny loch') : !unlimited && keys < 1 ? 'Klucze wrócą o północy' : '';
-  const enter = (land?: number, el?: ElemKey) => { if (game.startDung(id, land, el)) { close(); window.scrollTo?.({ top: 0, behavior: 'smooth' }); } };
+  const enter = (land?: number, el?: ElemKey) => { if (game.startDung(id, land, el)) { close(); toFight(); } };
   const choose = id === 'oltarze' && elemChoiceDay(game.ctx.now());
   return (
     <>

@@ -1,4 +1,4 @@
-import { B, GOLD_SKIN_FORGE, ELEM, FORGE_UNLOCKS, ORES, QUAL, QUAL_UNIQ_IV, R, RANK_MAX, RAR, REFINE, SET_FORGE_LVL, SLOTS, SLOT_ORDER, SUBS, SUB_IDS, landDef, qMult, rAt, rGe, rRank, subMult } from '../data';
+import { B, GOLD_SKIN_FORGE, ELEM, FORGE_UNLOCKS, ORES, QUAL, QUAL_UNIQ_IV, R, RANK_MAX, RAR, REFINE, SET_FORGE_LVL, SLOTS, SLOT_ORDER, SUBS, SUB_IDS, TUTORIAL, landDef, qMult, rAt, rGe, rRank, subMult } from '../data';
 import { discover } from './achievements';
 import { toast, type Ctx } from './context';
 import { JUMP_V, awText, dropChance, inheritedAw, itemLevelFor, itemName, jumpTop, legStage, maxJump, oreNominal, pityAllowed, sellPrice, smeltOdds, smeltRarity, upCost, upTime } from './formulas';
@@ -28,6 +28,15 @@ function setSlot(s: GameState, set: SetId, u: number): SlotId {
   const free = SLOT_ORDER.filter(sl => s.eq[sl]?.set !== set);
   const list = free.length ? free : SLOT_ORDER;
   return list[Math.floor(u * list.length)];
+}
+
+/**
+ * Samouczek: miejsca, w których bohater nie ma jeszcze sprzętu. Wytop trafia w jedno z nich, więc nowy gracz
+ * w kilku wytopach dostaje komplet (bez powtórek). Pusta lista: zwykłe losowanie miejsca.
+ */
+export function tutSlots(s: GameState): SlotId[] {
+  if (s.tut >= TUTORIAL.length || s.forge.lvl > B.TUT_SLOT_FLVL || s.stats.smelted === 0) return [];
+  return SLOT_ORDER.filter(sl => !s.eq[sl] && s.pending?.slot !== sl);
 }
 
 export function rollSubs(rng: Rng, r: number) {
@@ -88,7 +97,8 @@ export function smelt(ctx: Ctx, ore: number, el: ElemKey | null): Item | null {
   const r = smeltRarity(ore, flvl, jump);
 
   const first = s.stats.smelted === 0;
-  const slot: SlotId = first ? 'bron' : set ? setSlot(s, set, d.slot) : SLOT_ORDER[Math.floor(d.slot * SLOT_ORDER.length)];
+  const empty = set ? [] : tutSlots(s);
+  const slot: SlotId = first ? 'bron' : set ? setSlot(s, set, d.slot) : empty.length ? empty[Math.floor(d.slot * empty.length)] : SLOT_ORDER[Math.floor(d.slot * SLOT_ORDER.length)];
   const kinds = SLOTS[slot].kinds;
   const kind = first ? kinds[0] : kinds[Math.floor(d.kind * kinds.length)];
   let elKey: ElemKey | null = null;
@@ -106,6 +116,7 @@ export function smelt(ctx: Ctx, ore: number, el: ElemKey | null): Item | null {
     smith: s.name, land: landDef(s.cur.land).n, fame: 0, kills: {}, bosses: 0, ls: 0, aw: null, owners: [s.name], obieg: false, set,
   };
   if (sx !== undefined) it.sx = sx;
+  if (empty.length) it.ts = 1;
   if (rRank(it.r) > rRank(s.stats.bestR ?? -1)) { s.stats.bestR = it.r; ctx.emit({ t: 'first', id: it.id, r: it.r }); }
   if (rRank(it.r) >= rRank(R.LEGENDARNY)) s.stats.leg = (s.stats.leg || 0) + 1;
   discover(ctx, it);
