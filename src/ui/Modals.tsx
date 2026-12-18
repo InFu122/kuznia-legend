@@ -31,6 +31,7 @@ import { DecisionView } from './Decision';
 import { Px } from './Px';
 import { companionUrl, elemUrl, itemUrl, landBgUrl, oreUrl, resUrl, setOreUrl, skillUrl, techUrl } from '../art/render';
 import { RewardIcons, RewardTiles } from './RewardIcons';
+import { BossWinView } from './BossWin';
 import { hasProof } from '../engine/verify';
 import { f1, fmt, pct, pctS } from './format';
 import { booksShort, pl } from './texts';
@@ -164,24 +165,8 @@ export function ModalView({ m, game, close, goTab, onFeature, onGuide }: { m: Mo
       return <ClanSuggestView game={game} clan={m.clan} close={close} goTab={goTab} />;
     case 'tutDone':
       return <TutDoneView game={game} close={close} onFeature={onFeature} />;
-    case 'boss': {
-      const L = landDef(m.land);
-      const next = landDef(m.land + 1);
-      const set = setOfLand(m.land);
-      return (
-        <>
-          <div class="eyebrow">Boss pokonany</div>
-          <div class="h">{L.boss}</div>
-          <RewardTiles r={{ ...m.extra, gold: m.gold, ores: { [L.rare]: m.n, ...m.extra?.ores }, books: m.books, uniq: set && m.uniq ? { [set]: m.uniq } : undefined }} />
-          {set && m.uniq > 0 && (
-            <p class="sub">{SETS[set].ore} to ruda unikalna: od {SET_FORGE_LVL}. poziomu kuźni wytopisz z niej przedmiot o pewnej jakości IV albo V. Więcej dają Leża Bossów.</p>
-          )}
-          {m.land + 1 === ABYSS_FROM && <p class="sub"><b>Kampania ukończona!</b> Dalej Otchłań: kręgi bez dna z coraz silniejszymi wrogami i rudami z końca gry.</p>}
-          <p>Odblokowana kraina: <b>{next.n}</b> ({actName(next.act)}). Rudy: {next.drops.map(([o, p]) => `${ORES[o].n} ${pctS(p)}`).join(' · ')}.</p>
-          <Close onClose={close} label="Dalej" />
-        </>
-      );
-    }
+    case 'boss':
+      return <BossWinView m={m} close={close} />;
     case 'awaken':
       return (
         <>

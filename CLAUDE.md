@@ -143,6 +143,10 @@ with sync_playwright() as p:
   Do tego samouczek: wytopy trafiają w puste miejsca na sprzęt (komplet bez powtórek) i w czasie walki w pierwszym lochu
   zamiast dłoni prośba o cierpliwość. Wyraźniejszy pasek Krainy · Lochy · Arena (ikony, złota ramka), czerwone kropki,
   gdy zostały klucze do lochów albo walki na Arenie, oraz samouczek Run po ich odblokowaniu.
+  Nowe okno pokonania bossa (promienie, pieczęć „Pokonany!”, „Zwycięstwo!”, nagrody z odliczaniem, karta nowej krainy)
+  i łup w lochu w worku na scenie. Szybszy start samouczka: złoto na ulepszenie kuźni od razu (+100 złota za „Kuj dalej”).
+  **Nie pisać** w „Co nowego” ani w grze, że z kompletem 8 przedmiotów pierwszego bossa można wyzwać przed 10. etapem
+  (decyzja Adama: gracze nie mają szukać skrótów; to działa tylko w samouczku, `bossEarly` w `combat.ts`).
   **To wydanie wymaga najpierw wdrożenia serwera** (sprawdzanie znacznika `ts` w `verify.ts`).
 - **Wniosek o produkcję wysłany 16 grudnia 2026 o 22:14** (odpowiedzi po angielsku). Google odpowiada e-mailem, zwykle do 7 dni.
   Do decyzji testerów nie usuwać. Po zgodzie: strona w sklepie (zrzuty ekranu), kraje, potem pierwsze wydanie produkcyjne.

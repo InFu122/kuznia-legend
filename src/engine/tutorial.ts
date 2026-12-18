@@ -27,7 +27,7 @@ export function stepDone(s: GameState, id: string): boolean {
 export const TUT_REWARDS: Record<string, Reward> = {
   smelt1: { ores: { 1: 3 } },
   equip1: { gold: 50 },
-  smelt3: { ores: { 1: 3 } },
+  smelt3: { ores: { 1: 3 }, gold: 100 }, // z 50 za „Załóż broń” = 150, czyli od razu na ulepszenie kuźni do 2. poziomu (bez czekania)
   upgrade: { gold: 100, gems: 10 },
   stage5: { ores: { 1: 5 } },
   skill: { scrolls: 1 },

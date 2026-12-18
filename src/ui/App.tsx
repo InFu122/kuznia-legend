@@ -27,7 +27,7 @@ import { ResearchPanel } from './panels/Research';
 import { B, FEATURES, FEATURE_IDS, ORES, TUTORIAL, logList, type FeatureId } from '../data';
 import { getLang } from '../i18n/core';
 import { gearHint, tutStep, tutView } from '../engine/tutorial';
-import { bossWaiting } from '../engine/combat';
+import { bossEarly, bossWaiting } from '../engine/combat';
 import { researchIdle } from '../engine/tech';
 import { play, setSound, unlockAudio } from './sound';
 import { initMusic, kickMusic, moodOf, onTrackEnd, setMood, setMusic, setTrack } from './music';
@@ -328,6 +328,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     } else if (step.id === 'boss1') {
       // Przycisk bossa jest dopiero na 10. etapie — wcześniej tylko obwódka paska etapów, bez dłoni.
       mark = waiting ? { key: 'boss1:go', target: '.arena-actions .btn', title: step.t, text: step.d }
+        : bossEarly(game.ctx) ? { key: 'boss1:go', target: '.arena-actions .btn', title: step.t, text: step.d } // bez słowa o skrócie (to tylko samouczek)
         : { key: 'boss1:look', target: '.arena .track', title: step.t, text: step.d, act: 'look' };
     } else mark = { key: step === raw ? step.id : `${step.id}:run`, target: step.target, title: step.t, text: step.d, act: step.act };
   }

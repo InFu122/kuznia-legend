@@ -6,15 +6,16 @@ import { companionUrl, dungeonBgUrl, elemUrl, foeSize, foeUrl, frameAt, heroShee
 import { passLevel, passUnclaimed } from '../engine/shop';
 import { foeTemplate, heroFrames } from '../art/actors';
 import { Px } from './Px';
-import { bossWaiting, holdLoud } from '../engine/combat';
+import { bossEarly, bossWaiting, holdLoud } from '../engine/combat';
 import { heroWaits } from '../engine/tutorial';
 import { recPowerAt } from '../engine/formulas';
 import type { Game } from '../engine/game';
-import type { Enemy, Item, LootDrop } from '../engine/types';
+import type { Enemy, Item, LootDrop, Reward } from '../engine/types';
+import { rewardChips } from './RewardIcons';
 import { buffIcon } from './buffs';
 import { fmt } from './format';
 import type { Tab } from './icons';
-import { runHint, runLabel, runMeta, runTitle } from './texts';
+import { rewardText, runHint, runLabel, runMeta, runTitle } from './texts';
 import { flyOre } from './drops';
 import { play } from './sound';
 import { OfferIcon } from './Offer';
@@ -60,6 +61,18 @@ export const heroFrameAt = (t: number, skin?: string) => (heroFrames(skinOr(skin
 const FAST = new Set(['ptak', 'feniks', 'harpia', 'gryf', 'gryf_boss', 'chochlik', 'wywerna']);
 
 /** Wróg (albo kilku — wtedy dalsi stoją z tyłu). Dwie klatki ruchu przełącza zegar pola walki. */
+/** Łup z lochu w worku: duże ikony z liczbami w rogu sceny; liczba podskakuje przy każdym przyroście. */
+function DungBag({ loot }: { loot?: Reward }) {
+  const chips = loot ? rewardChips(loot) : [];
+  if (!chips.length) return null;
+  return (
+    <div class="dbag" role="status" aria-label={`W worku: ${rewardText(loot!)}`}>
+      <small>W worku</small>
+      {chips.map(c => <span key={c.key + c.n} class={`dbag-c${c.cls ? ' ' + c.cls : ''}`}><Px src={c.ic!} size={20} /><b>{c.n}</b></span>)}
+    </div>
+  );
+}
+
 export function FoeSprite({ e, now = 0 }: { e: Enemy; now?: number }) {
   const n = foeSize(e.name, e.type);
   const f = frameAt(now, FAST.has(foeTemplate(e.name, e.type)) ? 240 : 460);
@@ -195,7 +208,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: {
   const L = landDef(s.cur.land);
   const e = b.enemy;
   const dung = b.mode === 'dung' && b.dung;
-  const waiting = bossWaiting(game.ctx);
+  const waiting = bossWaiting(game.ctx) || bossEarly(game.ctx); // samouczek: z kompletem ekwipunku boss od razu
   const st = game.stats;
   const hp = Math.max(0, b.heroHp);
   const idle = heroWaits(s); // samouczek: bohater czeka na pierwszą broń i jeszcze nie walczy
@@ -238,6 +251,7 @@ export function Arena({ game, onTab, onInfo, onAd, onPass, onEvent, onOffer }: {
       )}
       <div class={`stage${e?.boss ? ' boss' : ''}${side ? ' has-side' : ''}${mount ? ' with-mount' : ''}${pet ? ' with-pet' : ''}`}>
         {!idle && <div class={`st-tag${e?.boss ? ' boss' : ''}`}>{label}</div>}
+        {dung && <DungBag loot={dung.loot} />}
         <div class={`actor hero${best >= 2 ? ' r' + best : ''}${hp <= 0 ? ' dead' : ''}`} ref={heroRef}>
           {/* Wierzchowiec stoi obok bohatera, z lewej (rusza się razem z nim), chowaniec u jego stóp skacze na wroga przy ataku. */}
           {mount && <span class="comp-mount" aria-hidden="true"><img class="px" src={companionUrl(mount, hp > 0 ? frameAt(tnow + 140, 600) : 0)} width={104} height={104} alt="" draggable={false} /></span>}

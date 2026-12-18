@@ -1,4 +1,4 @@
-import { ABYSS_FROM, B, DEF_MAX, DIVINE_ORE, LANDS, MOUNTS_UNLOCK_LAND, ORES, PETS_UNLOCK_LAND, SETS, SKILLS, SKILLS_UNLOCK_G, TUTORIAL, isAbyss, isRareOre, oreShares, setOfLand, skillValue, landDef } from '../data';
+import { ABYSS_FROM, B, DEF_MAX, DIVINE_ORE, LANDS, MOUNTS_UNLOCK_LAND, ORES, PETS_UNLOCK_LAND, SETS, SKILLS, SKILLS_UNLOCK_G, SLOT_ORDER, TUTORIAL, isAbyss, isRareOre, oreShares, setOfLand, skillValue, landDef } from '../data';
 import { shortNum } from './num';
 import { buffMult } from './shop';
 import { toast, type Ctx } from './context';
@@ -43,8 +43,23 @@ export function spawnBoss(ctx: Ctx): void {
 export const bossWaiting = (ctx: Ctx) =>
   ctx.b.mode === 'camp' && ctx.s.cur.stage === B.STAGES_PER_LAND && !ctx.s.cleared[ctx.s.cur.land];
 
+/**
+ * Samouczek, krok „Boss krainy”: z kompletem 8 przedmiotów nowy gracz wyzywa pierwszego bossa od razu, bez czekania
+ * do 10. etapu. Symulacja (grudzień 2026): z kompletem wygrywa w każdej próbie, a czekanie to ok. minuty bez żadnej decyzji.
+ */
+export const bossEarly = (ctx: Ctx) => {
+  const s = ctx.s;
+  return ctx.b.mode === 'camp' && TUTORIAL[s.tut]?.id === 'boss1' && s.cur.land === 0 && !s.cleared[0]
+    && s.cur.stage < B.STAGES_PER_LAND && SLOT_ORDER.every(sl => !!s.eq[sl]);
+};
+
 export function challengeBoss(ctx: Ctx): boolean {
-  if (!bossWaiting(ctx) || ctx.b.enemy?.boss) return false;
+  const early = bossEarly(ctx);
+  if ((!bossWaiting(ctx) && !early) || ctx.b.enemy?.boss) return false;
+  if (early) { // skok na 10. etap: po przegranej bohater zostaje przed bossem jak zwykle
+    ctx.s.cur = { ...ctx.s.cur, stage: B.STAGES_PER_LAND, wave: 1 };
+    ctx.s.frontStage = Math.max(ctx.s.frontStage, B.STAGES_PER_LAND);
+  }
   ctx.b.heroHp = ctx.b.heroMax;
   ctx.b.fx = newFx(); // umiejętności od zera, jak w lochach
   spawnBoss(ctx);

@@ -66,15 +66,16 @@ export function runTitle(d: DungRun): string {
 }
 export function runMeta(d: DungRun): string {
   switch (d.id) {
-    case 'sztolnia': return `Piętro ${d.floor} · w worku: ${rewardText(d.loot)}`;
-    case 'skarbiec': return `Zostało ${Math.max(0, Math.ceil(d.timeLeft / 1000))} s · w worku: ${rewardText(d.loot)}`;
-    case 'wieza': return `Piętro ${d.floor} · zdobyte: ${rewardText(d.loot)}`;
+    // Łup widać w worku na scenie (DungBag w Arena.tsx), więc tu tylko stan biegu.
+    case 'sztolnia': return `Piętro ${d.floor}`;
+    case 'skarbiec': return `Zostało ${Math.max(0, Math.ceil(d.timeLeft / 1000))} s`;
+    case 'wieza': return `Piętro ${d.floor}`;
     case 'leza': { const set = setOfLand(d.bossLand); return `${landDef(d.bossLand).n} · nagroda: ${set ? SETS[set].ore : '—'}`; }
-    case 'oltarze': return `Strażnik ${d.floor}/5 · ${d.el ? ELEM[d.el].n : ''} · zebrane: ${rewardText(d.loot)}`;
-    case 'kopalnia': return `Fala ${d.floor}/${KOPALNIA_WAVES} · zebrane: ${rewardText(d.loot)}`;
+    case 'oltarze': return `Strażnik ${d.floor}/5 · ${d.el ? ELEM[d.el].n : ''}`;
+    case 'kopalnia': return `Fala ${d.floor}/${KOPALNIA_WAVES}`;
     case 'labirynt': {
       const b = [d.bless.dmg && `+${d.bless.dmg}% obr.`, d.bless.hp && `+${d.bless.hp}% wytrz.`, d.bless.ls && `+${d.bless.ls}% kradz.`].filter(Boolean).join(', ');
-      return `Komnata ${d.floor}/${LAB_ROOMS}${b ? ' · ' + b : ''} · zebrane: ${rewardText(d.loot)}`;
+      return `Komnata ${d.floor}/${LAB_ROOMS}${b ? ' · ' + b : ''}`;
     }
     case 'zbrojownia': return `Skrzynia ${d.floor}/${ZBROJOWNIA_CHESTS} · zdobyte przedmioty: ${d.items.length}`;
     case 'krypta': return `Strażnik ${d.floor}/${KRYPTA_FLOORS} · ${d.rule ? KRYPTA_RULES[d.rule].n : ''}`;
