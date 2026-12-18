@@ -30,6 +30,11 @@ Potem:
 
 - **gra:** `http://ADRES-SERWERA:8080` — na telefonie w tej samej sieci Wi-Fi też działa,
 - **konsola Nakamy:** `http://ADRES-SERWERA:7351` — login `admin` i hasło z `.env`; widać tam konta, zapisy i rankingi.
+  Nowa konsola (Nakama 3.30) przez zwykłe `http://` na adresie IP pokazuje białą stronę: działa tylko na `https://` albo `localhost`.
+  Dlatego konsola jest udostępniona przez **Tailscale Serve, tylko w sieci Tailscale** (nie w internecie):
+  `sudo tailscale serve --bg --https=8443 http://127.0.0.1:7351`, adres `https://adamserver.taild0a9c3.ts.net:8443`
+  (z każdego urządzenia z aplikacją Tailscale). `tailscale serve status` musi pokazywać przy 8443 „tailnet only”,
+  a „Funnel on” tylko przy grze (443 → 8080). **Nigdy `tailscale funnel` dla konsoli.** Wyłączenie: `sudo tailscale serve --https=8443 off`.
 
 Adres serwera sprawdzisz w CasaOS albo poleceniem `hostname -I`.
 
