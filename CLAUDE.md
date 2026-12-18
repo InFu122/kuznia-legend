@@ -168,9 +168,10 @@ with sync_playwright() as p:
   Duplikat kosmetyku ostatniego progu: `eventDupGems`, Klejnoty wpłaca serwer przy zapisie (`eventDupGemsOnSave`).
   Gotowe kosmetyki: sezony Szron Gór, Burza Przełęczy (`grom`, `burza`), Wiosenne Przebudzenie (`pierwiosnek`, `wiosna`),
   Rycerski Turniej (`herbowa`, `turniejowy`, tło `turniej`), Smocze Ognie (`smoczy_zar`, `skrzydlaty`), Noc Kupały
-  (`kwiat_paproci`, `kupalny`, tło `kupala`), Żar Kuźni (`kowadlo`, `kowalski`) i Gwiezdny Pył (`konstelacja`, `pylowy`);
-  wydarzenia Oblężenie Wieży (`obleznik`, `blanki`), Smocze Polowanie (`smokobojca`, `smocze_oko`), Święto Wiosny (`wianki`, `wianek`)
-  i Gwiezdny Deszcz (`meteorowy`, `smuga`). Wydarzenie bez kosmetyków pokazuje „Najlepsze nagrody wydarzenia”.
+  (`kwiat_paproci`, `kupalny`, tło `kupala`), Żar Kuźni (`kowadlo`, `kowalski`), Gwiezdny Pył (`konstelacja`, `pylowy`),
+  Złota Jesień (`liscie`, `jesienny`, tło `jesien`) i Cień Krypt (`kosciana`, `cienisty`); wydarzenia Oblężenie Wieży (`obleznik`, `blanki`),
+  Smocze Polowanie (`smokobojca`, `smocze_oko`), Święto Wiosny (`wianki`, `wianek`), Gwiezdny Deszcz (`meteorowy`, `smuga`)
+  i Złote Żniwa (`zniwiarski`, `klosowa`). Wydarzenie bez kosmetyków pokazuje „Najlepsze nagrody wydarzenia”.
   Generatory grafiki partii (peleryny z kształtu + paleta + wzór, ramki sezonu 40 × 40 w 4 klatkach) były w /tmp czatu;
   nowe peleryny: wzór tylko po lewej stronie płaszcza (x < 10), bo resztę zasłania bohater.
 - **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN

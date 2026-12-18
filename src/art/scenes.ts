@@ -51,6 +51,7 @@ export type Layer =
   | { k: 'dunes'; base: number; amp: number; c: string }
   | { k: 'pines'; base: number; h: number; c: string; gap?: number }
   | { k: 'deadtrees'; base: number; h: number; c: string; n: number }
+  | { k: 'autumntrees'; base: number; h: number; c: string; n: number; colors: string[] }
   | { k: 'houses'; base: number; c: string; n: number; burnt?: boolean; smoke?: string }
   | { k: 'castle'; base: number; c: string; x: number; w: number; ruined?: boolean }
   | { k: 'tower'; base: number; c: string; x: number; h: number; w?: number; spire?: boolean; glow?: string }
@@ -120,7 +121,7 @@ export interface Scene {
   aurora?: string;
   layers: Layer[];
   w?: number; h?: number;                              // rozmiar obrazu, gdy inny niż 160 × 96 (pionowe tła kart)
-  fx?: { k: 'snow' | 'embers' | 'rain' | 'spores' | 'lightning' | 'ash'; c: string; n?: number }[];
+  fx?: { k: 'snow' | 'embers' | 'rain' | 'spores' | 'lightning' | 'ash' | 'leaves'; c: string; n?: number }[];
   seed: number;
 }
 
@@ -189,6 +190,23 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
           for (let i = -w; i <= w; i++) b.set(x + i, top + j, i < 0 ? lit : c);
         }
         b.col(x, L.base, lift(c, -0.2), L.base + 3);
+      }
+      break;
+    }
+    case 'autumntrees': {
+      // Drzewa liściaste jesienią: pień z gałęziami, korona z wielu małych kęp (u dołu ciemniejsza), jasne liście na wierzchu.
+      const c = hex(L.c), cols = L.colors.map(hex);
+      for (let t = 0; t < L.n; t++) {
+        const x = Math.floor(((t + 0.5) / L.n) * CW + (rng() - 0.5) * (CW / L.n) * 0.6), h = L.h * (0.75 + rng() * 0.35);
+        const cy = L.base - h * 0.64, r0 = h * 0.3, base = cols[Math.floor(rng() * cols.length)];
+        for (let j = 0; j < h * 0.6; j++) { b.set(x, L.base - j, c); if (j < h * 0.4) b.set(x + 1, L.base - j, lift(c, -0.2)); }
+        for (const dir of [-1, 1]) for (let i = 0; i < r0 * 0.8; i++) b.set(x + dir * i, cy + r0 * 0.3 - i * 0.6, c);
+        for (let k = 0; k < 16; k++) {
+          const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * r0, dx = Math.cos(a) * d * 1.25, dy = Math.sin(a) * d * 0.85;
+          const col = rng() < 0.7 ? base : cols[Math.floor(rng() * cols.length)];
+          b.disc(x + dx, cy + dy, r0 * (0.3 + rng() * 0.2), lift(col, dy > r0 * 0.25 ? -0.25 : 0));
+        }
+        for (let k = 0; k < 14; k++) b.set(x + (rng() - 0.5) * r0 * 2.2, cy - r0 * 0.2 + (rng() - 0.6) * r0 * 1.1, lift(base, 0.35));
       }
       break;
     }
@@ -1205,6 +1223,7 @@ function paintScene(sc: Scene): Uint8ClampedArray {
     switch (f.k) {
       case 'snow': for (let k = 0; k < n; k++) b.set(r() * CW, r() * CH, c, r() < 0.5 ? 1 : 0.6); break;
       case 'ash': for (let k = 0; k < n; k++) b.set(r() * CW, r() * CH, c, 0.7); break;
+      case 'leaves': for (let k = 0; k < n; k++) { const x = r() * CW, y = r() * CH; b.set(x, y, c); b.set(x + (r() < 0.5 ? 1 : -1), y + 1, lift(c, -0.2)); } break;
       case 'embers': for (let k = 0; k < n; k++) { const x = r() * CW, y = CH * (0.35 + r() * 0.6); b.set(x, y, c); if (r() < 0.3) b.set(x, y - 1, lift(c, 0.4)); } break;
       case 'spores': for (let k = 0; k < n; k++) { const x = r() * CW, y = r() * CH; b.set(x, y, c); b.disc(x, y, 2, c, 0.15); } break;
       case 'rain': for (let k = 0; k < n; k++) { const x = r() * CW, y = r() * CH; for (let j = 0; j < 4; j++) b.set(x - j * 0.5, y + j, c, 0.6); } break;
@@ -1467,6 +1486,8 @@ export const DUNGEON_SCENES: Record<string, Scene> = {
   turniej: { seed: 70, sky: ['#4a80c8', '#8ab8e8', '#dcecf8'], skyH: 64, sun: { x: 132, y: 16, r: 7, c: '#fff8d8', glow: '#ffe0a0' }, layers: [{ k: 'hills', base: 64, amp: 6, c: '#6a9a5a' }, { k: 'castle', base: 62, c: '#8a8478', x: 96, w: 56 }, { k: 'banner', x: 18, y: 40, w: 12, h: 22, c: '#b02a2a', trim: '#f2c14e', sign: 'sword' }, { k: 'banner', x: 50, y: 42, w: 12, h: 20, c: '#2e4a84', trim: '#f2c14e', sign: 'hammer' }, { k: 'banner', x: 82, y: 40, w: 12, h: 22, c: '#d8a432', trim: '#fff1b8', sign: 'coin' }, { k: 'fence', base: 82, c: '#6a4a2a' }, { k: 'dummy', x: 30, base: 88, c: '#8a6a44' }, { k: 'target', x: 134, base: 88 }, { k: 'ground', y: 84, c: '#5e9a46', c2: '#3a6a2e', tufts: '#9ae06a' }], fx: [{ k: 'spores', c: '#ffe08a', n: 14 }] },
   // tło sezonu Noc Kupały: letnia noc w lesie, ognisko nad rzeką, świetliki i świecący kwiat paproci
   kupala: { seed: 71, sky: ['#05081a', '#121a3a', '#28285a'], skyH: 70, stars: 56, sun: { x: 30, y: 16, r: 6, c: '#f4f0ff', glow: '#a8a0ff', moon: true }, layers: [{ k: 'hills', base: 62, amp: 8, c: '#121a28' }, { k: 'pines', base: 74, h: 30, c: '#0b1712' }, { k: 'ground', y: 80, c: '#16261c', c2: '#0a140e', tufts: '#3a6a3a' }, { k: 'ferns', base: 84, c: '#1e4a2a', n: 9, flower: { x: 40, c: '#ff5aa0' } }, { k: 'bonfire', x: 116, base: 85, fire: '#ff8a2a', wood: '#6a4026' }, { k: 'water', y: 88, c: '#18284a', c2: '#0c162e', shine: '#ffb050' }], fx: [{ k: 'spores', c: '#d8ff6a', n: 30 }, { k: 'embers', c: '#ffb04a', n: 16 }] },
+  // tło sezonu Złota Jesień: las liściasty w złocie i czerwieni, niskie słońce, spadające liście
+  jesien: { seed: 74, sky: ['#3e4a7a', '#c88050', '#f4c88a'], skyH: 64, sun: { x: 120, y: 40, r: 8, c: '#fff0c0', glow: '#ffb060' }, layers: [{ k: 'hills', base: 60, amp: 7, c: '#8a5a3a' }, { k: 'autumntrees', base: 72, h: 24, c: '#4a2e1c', n: 8, colors: ['#c8642a', '#e0a030', '#a83a22'] }, { k: 'autumntrees', base: 87, h: 34, c: '#3a2214', n: 4, colors: ['#e07a24', '#f0b830', '#b83a20'] }, { k: 'ground', y: 84, c: '#8a5a2a', c2: '#5a3a1a', tufts: '#e08a2a' }], fx: [{ k: 'leaves', c: '#f0a030', n: 14 }, { k: 'leaves', c: '#d0502a', n: 10 }] },
   ev_upiory: { seed: 63, sky: ['#08060e', '#1a1030', '#2a1a48'], skyH: 70, stars: 24, sun: { x: 124, y: 16, r: 7, c: '#e8e8ff', glow: '#9a8aff', moon: true }, layers: [{ k: 'deadtrees', base: 76, h: 30, c: '#120c1c', n: 3 }, { k: 'graves', base: 82, c: '#2a2438', n: 7 }, { k: 'fog', y: 70, h: 16, c: '#8a7ac8', a: 0.35 }, { k: 'ground', y: 82, c: '#1c1626', c2: '#0e0a14' }], fx: [{ k: 'spores', c: '#9ad8ff', n: 18 }] },
   arena: { seed: 60, sky: ['#2a3a5a', '#6a7aa0', '#c0b8b0'], skyH: 60, sun: { x: 130, y: 18, r: 6, c: '#fff4d0', glow: '#ffd090' }, layers: [{ k: 'castle', base: 70, c: '#4a4040', x: 4, w: 152 }, { k: 'ground', y: 72, c: '#b09060', c2: '#806040' }] },
 };

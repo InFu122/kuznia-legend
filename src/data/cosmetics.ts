@@ -12,9 +12,9 @@ export const LOOK_DUP = { cape: 50, frame: 25 } as const;
 export const GOLD_SKIN_FORGE = 100;
 
 export type SkinId = 'zwykly' | 'nocny' | 'szkarlat' | 'ognisty' | 'lowca' | 'upiorny' | 'mistrz' | 'zloty'
-  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca' | 'wiosna' | 'wianki' | 'turniejowy' | 'skrzydlaty' | 'kupalny' | 'kowalski' | 'pylowy' | 'meteorowy';
+  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca' | 'wiosna' | 'wianki' | 'turniejowy' | 'skrzydlaty' | 'kupalny' | 'kowalski' | 'pylowy' | 'meteorowy' | 'jesienny' | 'cienisty' | 'zniwiarski';
 export type FrameId = 'prosta' | 'przepustka' | 'braz' | 'srebro' | 'zloto' | 'platyna' | 'diament' | 'iskra' | 'szron' | 'widmo' | 'puchar'
-  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko' | 'pierwiosnek' | 'wianek' | 'herbowa' | 'smoczy_zar' | 'kwiat_paproci' | 'kowadlo' | 'konstelacja' | 'smuga';
+  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko' | 'pierwiosnek' | 'wianek' | 'herbowa' | 'smoczy_zar' | 'kwiat_paproci' | 'kowadlo' | 'konstelacja' | 'smuga' | 'liscie' | 'kosciana' | 'klosowa';
 
 /** Peleryna: nazwa, skąd ją mieć, krótki opis wyglądu, cena w sklepie (wtedy tylko z zakupu). Grafika: src/art/capes-data.ts. */
 export interface SkinDef { n: string; src: string; d: string; gems?: number }
@@ -46,6 +46,9 @@ export const SKINS: Record<SkinId, SkinDef> = {
   kowalski: { n: 'Płaszcz Kuźni', src: 'Przepustka Kowala, sezon Żar Kuźni: 30. poziom złotej ścieżki', d: 'skóra kowala, żelazne okucia z rozżarzonymi nitami i iskry' },
   pylowy: { n: 'Płaszcz Gwiezdnego Pyłu', src: 'Przepustka Kowala, sezon Gwiezdny Pył: 30. poziom złotej ścieżki', d: 'fiolet mgławicy i migoczący złoty pył' },
   meteorowy: { n: 'Płaszcz Meteorów', src: 'wydarzenie Gwiezdny Deszcz: ostatni próg', d: 'nocny granat i spadające po skosie meteory' },
+  jesienny: { n: 'Płaszcz Złotej Jesieni', src: 'Przepustka Kowala, sezon Złota Jesień: 30. poziom złotej ścieżki', d: 'rdzawy płaszcz z liśćmi klonu i spadające liście' },
+  cienisty: { n: 'Płaszcz Cienia Krypt', src: 'Przepustka Kowala, sezon Cień Krypt: 30. poziom złotej ścieżki', d: 'grafit, zardzewiały łańcuch i zielone ogniki' },
+  zniwiarski: { n: 'Płaszcz Żniwiarza', src: 'wydarzenie Złote Żniwa: ostatni próg', d: 'słomiany splot z czerwoną wstążką i lecące plewy' },
   smokobojca: { n: 'Płaszcz Smokobójcy', src: 'wydarzenie Smocze Polowanie: ostatni próg', d: 'czerwień smoczych łusek, złoty brzeg i iskry' },
 };
 export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
@@ -81,6 +84,9 @@ export const FRAMES: Record<FrameId, FrameDef> = {
   kowadlo: { n: 'Kowadło', src: 'Przepustka Kowala, sezon Żar Kuźni: 20. poziom', c1: '#ff8a2a', c2: '#4a4e54', glow: '#ff8a2a', anim: { n: 4, ms: 700 } },
   konstelacja: { n: 'Konstelacja', src: 'Przepustka Kowala, sezon Gwiezdny Pył: 20. poziom', c1: '#ffd86a', c2: '#3a1e5a', glow: '#ffd86a', anim: { n: 4, ms: 1200 } },
   smuga: { n: 'Gwiezdna Smuga', src: 'wydarzenie Gwiezdny Deszcz: ostatni próg', c1: '#ffe9a8', c2: '#2a3a8a', glow: '#ff9a4a' },
+  liscie: { n: 'Jesienne Liście', src: 'Przepustka Kowala, sezon Złota Jesień: 20. poziom', c1: '#f0b830', c2: '#6a4428', glow: '#e07a24', anim: { n: 4, ms: 900 } },
+  kosciana: { n: 'Kościana', src: 'Przepustka Kowala, sezon Cień Krypt: 20. poziom', c1: '#e8e0c8', c2: '#2a241c', glow: '#6aff8a', anim: { n: 4, ms: 1100 } },
+  klosowa: { n: 'Kłosowa', src: 'wydarzenie Złote Żniwa: ostatni próg', c1: '#ffe08a', c2: '#8a5a1e', glow: '#ffc040' },
   kwiat_paproci: { n: 'Kwiat Paproci', src: 'Przepustka Kowala, sezon Noc Kupały: 20. poziom', c1: '#8ad86a', c2: '#2e5e26', glow: '#ff5aa0', anim: { n: 4, ms: 1400 } },
   wianek: { n: 'Wianek', src: 'wydarzenie Święto Wiosny: ostatni próg', c1: '#ffb0c8', c2: '#3a8a3a', glow: '#ffd84a' },
   blanki: { n: 'Blanki', src: 'wydarzenie Oblężenie Wieży: ostatni próg', c1: '#d8d0c0', c2: '#2e4a84', glow: '#9ab8ff' },

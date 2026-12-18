@@ -59,7 +59,7 @@ export const EVENTS: Record<EventKind, EventDef> = {
   },
   zniwa: {
     n: 'Złote Żniwa', cur1: 'Kłos', cur: 'Kłosy', curGen: 'Kłosów', d: 'Co 100 pokonanych wrogów to Kłos, co 10 wytopów też.',
-    dung: 'Spichlerz Zbójców', foes: ['Wściekły pies', 'Kret olbrzymi', 'Goblin z workiem', 'Dziki odyniec'], boss: 'Król Szczurów', type: 'Bestie',
+    dung: 'Spichlerz Zbójców', foes: ['Wściekły pies', 'Kret olbrzymi', 'Goblin z workiem', 'Dziki odyniec'], boss: 'Król Szczurów', type: 'Bestie', skin: 'zniwiarski', frame: 'klosowa',
     w: { sm: 0.1, k: 0.01, b: 0, keys: 0, tw: 0 },
   },
   jarmark: {
