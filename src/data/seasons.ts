@@ -21,8 +21,8 @@ export const SEASON_YEAR: SeasonDef[] = [
   { n: 'Gwiezdny Pył', bg: 'ev_gwiazdy', frame: 'konstelacja', cape: 'pylowy' },
   { n: 'Złota Jesień', bg: 'jesien', frame: 'liscie', cape: 'jesienny' },
   { n: 'Cień Krypt', bg: 'krypta', frame: 'kosciana', cape: 'cienisty' },
-  { n: 'Mgły Zaduszek', bg: 'ev_upiory' },
-  { n: 'Pierwszy Śnieg', bg: 'ev_jarmark' },
+  { n: 'Mgły Zaduszek', bg: 'zaduszki', frame: 'znicze', cape: 'zaduszny' },
+  { n: 'Pierwszy Śnieg', bg: 'snieg', frame: 'zasniezona', cape: 'sniezny' },
   { n: 'Zimowe Przesilenie', bg: 'ev_jarmark' },
 ];
 /** Sezon o numerze `n` (1 = od 26.10.2026). */

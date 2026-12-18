@@ -12,9 +12,9 @@ export const LOOK_DUP = { cape: 50, frame: 25 } as const;
 export const GOLD_SKIN_FORGE = 100;
 
 export type SkinId = 'zwykly' | 'nocny' | 'szkarlat' | 'ognisty' | 'lowca' | 'upiorny' | 'mistrz' | 'zloty'
-  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca' | 'wiosna' | 'wianki' | 'turniejowy' | 'skrzydlaty' | 'kupalny' | 'kowalski' | 'pylowy' | 'meteorowy' | 'jesienny' | 'cienisty' | 'zniwiarski';
+  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca' | 'wiosna' | 'wianki' | 'turniejowy' | 'skrzydlaty' | 'kupalny' | 'kowalski' | 'pylowy' | 'meteorowy' | 'jesienny' | 'cienisty' | 'zniwiarski' | 'zaduszny' | 'sniezny';
 export type FrameId = 'prosta' | 'przepustka' | 'braz' | 'srebro' | 'zloto' | 'platyna' | 'diament' | 'iskra' | 'szron' | 'widmo' | 'puchar'
-  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko' | 'pierwiosnek' | 'wianek' | 'herbowa' | 'smoczy_zar' | 'kwiat_paproci' | 'kowadlo' | 'konstelacja' | 'smuga' | 'liscie' | 'kosciana' | 'klosowa';
+  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko' | 'pierwiosnek' | 'wianek' | 'herbowa' | 'smoczy_zar' | 'kwiat_paproci' | 'kowadlo' | 'konstelacja' | 'smuga' | 'liscie' | 'kosciana' | 'klosowa' | 'znicze' | 'zasniezona';
 
 /** Peleryna: nazwa, skąd ją mieć, krótki opis wyglądu, cena w sklepie (wtedy tylko z zakupu). Grafika: src/art/capes-data.ts. */
 export interface SkinDef { n: string; src: string; d: string; gems?: number }
@@ -49,6 +49,8 @@ export const SKINS: Record<SkinId, SkinDef> = {
   jesienny: { n: 'Płaszcz Złotej Jesieni', src: 'Przepustka Kowala, sezon Złota Jesień: 30. poziom złotej ścieżki', d: 'rdzawy płaszcz z liśćmi klonu i spadające liście' },
   cienisty: { n: 'Płaszcz Cienia Krypt', src: 'Przepustka Kowala, sezon Cień Krypt: 30. poziom złotej ścieżki', d: 'grafit, zardzewiały łańcuch i zielone ogniki' },
   zniwiarski: { n: 'Płaszcz Żniwiarza', src: 'wydarzenie Złote Żniwa: ostatni próg', d: 'słomiany splot z czerwoną wstążką i lecące plewy' },
+  zaduszny: { n: 'Płaszcz Zaduszek', src: 'Przepustka Kowala, sezon Mgły Zaduszek: 30. poziom złotej ścieżki', d: 'łupkowa szarość, przez którą płyną pasma mgły' },
+  sniezny: { n: 'Płaszcz Pierwszego Śniegu', src: 'Przepustka Kowala, sezon Pierwszy Śnieg: 30. poziom złotej ścieżki', d: 'bordowa wełna z płatkami śniegu jak na swetrze i padający śnieg' },
   smokobojca: { n: 'Płaszcz Smokobójcy', src: 'wydarzenie Smocze Polowanie: ostatni próg', d: 'czerwień smoczych łusek, złoty brzeg i iskry' },
 };
 export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
@@ -87,6 +89,8 @@ export const FRAMES: Record<FrameId, FrameDef> = {
   liscie: { n: 'Jesienne Liście', src: 'Przepustka Kowala, sezon Złota Jesień: 20. poziom', c1: '#f0b830', c2: '#6a4428', glow: '#e07a24', anim: { n: 4, ms: 900 } },
   kosciana: { n: 'Kościana', src: 'Przepustka Kowala, sezon Cień Krypt: 20. poziom', c1: '#e8e0c8', c2: '#2a241c', glow: '#6aff8a', anim: { n: 4, ms: 1100 } },
   klosowa: { n: 'Kłosowa', src: 'wydarzenie Złote Żniwa: ostatni próg', c1: '#ffe08a', c2: '#8a5a1e', glow: '#ffc040' },
+  znicze: { n: 'Znicze', src: 'Przepustka Kowala, sezon Mgły Zaduszek: 20. poziom', c1: '#ffc050', c2: '#43444f', glow: '#e05a1a', anim: { n: 4, ms: 700 } },
+  zasniezona: { n: 'Zaśnieżona', src: 'Przepustka Kowala, sezon Pierwszy Śnieg: 20. poziom', c1: '#f4f8ff', c2: '#7a5434', glow: '#bfe4ff', anim: { n: 4, ms: 900 } },
   kwiat_paproci: { n: 'Kwiat Paproci', src: 'Przepustka Kowala, sezon Noc Kupały: 20. poziom', c1: '#8ad86a', c2: '#2e5e26', glow: '#ff5aa0', anim: { n: 4, ms: 1400 } },
   wianek: { n: 'Wianek', src: 'wydarzenie Święto Wiosny: ostatni próg', c1: '#ffb0c8', c2: '#3a8a3a', glow: '#ffd84a' },
   blanki: { n: 'Blanki', src: 'wydarzenie Oblężenie Wieży: ostatni próg', c1: '#d8d0c0', c2: '#2e4a84', glow: '#9ab8ff' },

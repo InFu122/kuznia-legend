@@ -49,7 +49,8 @@ export type Layer =
   | { k: 'mountains'; base: number; amp: number; c: string; snow?: string; jag?: number; freq?: number }
   | { k: 'hills'; base: number; amp: number; c: string; freq?: number }
   | { k: 'dunes'; base: number; amp: number; c: string }
-  | { k: 'pines'; base: number; h: number; c: string; gap?: number }
+  | { k: 'pines'; base: number; h: number; c: string; gap?: number; snow?: string }
+  | { k: 'gravelights'; base: number; n: number; colors: string[]; fire: string }
   | { k: 'deadtrees'; base: number; h: number; c: string; n: number }
   | { k: 'autumntrees'; base: number; h: number; c: string; n: number; colors: string[] }
   | { k: 'houses'; base: number; c: string; n: number; burnt?: boolean; smoke?: string }
@@ -132,7 +133,7 @@ function noise1(rng: () => number, freq: number): (x: number) => number {
 }
 
 function drawLayer(b: Buf, L: Layer, rng: () => number): void {
-  if (L.k === 'books' || L.k === 'window' || L.k === 'lectern' || L.k === 'candles') { drawStudy(b, L, rng); return; }
+  if (L.k === 'books' || L.k === 'window' || L.k === 'lectern' || L.k === 'candles' || L.k === 'gravelights') { drawStudy(b, L, rng); return; }
   if (SHOP_LAYERS.has(L.k)) { drawShop(b, L, rng); return; }
   if (HALL_LAYERS.has(L.k)) { drawHall(b, L, rng); return; }
   switch (L.k) {
@@ -188,6 +189,12 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
         for (let j = 0; j <= h; j++) {
           const w = Math.floor((j / h) * (h / 2.6)) + (j % 3 === 0 ? 0 : 1);
           for (let i = -w; i <= w; i++) b.set(x + i, top + j, i < 0 ? lit : c);
+          // śnieg na gałęziach: górny rząd każdego piętra świerka
+          if (L.snow) {
+            const sn = hex(L.snow);
+            if (j < 2) for (let i = -w; i <= w; i++) b.set(x + i, top + j, sn);
+            else if (j % 3 === 2) { b.set(x - w, top + j, sn); b.set(x - w + 1, top + j, sn); b.set(x + w, top + j, lift(sn, -0.15)); if (j % 6 === 2) b.set(x - w + 2, top + j - 1, sn); }
+          }
         }
         b.col(x, L.base, lift(c, -0.2), L.base + 3);
       }
@@ -757,6 +764,16 @@ function drawStudy(b: Buf, L: Layer, rng: () => number): void {
       for (const [k, m] of [[16, 0.1], [11, 0.14], [7, 0.2], [4, 0.28]] as const) b.disc(L.x, L.base - 32, k, g, m);
       const runes = [[-8, -44], [6, -48], [-1, -54], [11, -40], [-12, -38]];
       for (const [dx, dy] of runes) { b.set(L.x + dx, L.base + dy, lift(g, 0.5)); b.set(L.x + dx + 1, L.base + dy + 1, g); b.set(L.x + dx - 1, L.base + dy + 1, g); b.set(L.x + dx, L.base + dy + 2, lift(g, 0.3)); }
+      break;
+    }
+    case 'gravelights': {
+      // Znicze na grobach: kolorowe szkło, płomień i ciepła poświata.
+      const fire = hex(L.fire), cols = L.colors.map(hex);
+      for (let t = 0; t < L.n; t++) {
+        const x = Math.floor(6 + rng() * (CW - 12)), y = L.base + Math.floor(rng() * 8), c = cols[t % cols.length];
+        b.disc(x, y - 4, 6, fire, 0.1); b.disc(x, y - 4, 3, fire, 0.18);
+        b.rect(x - 1, y - 3, 3, 3, c); b.rect(x - 1, y - 3, 3, 1, lift(c, 0.3)); b.set(x, y - 4, fire); b.set(x, y - 5, lift(fire, 0.5));
+      }
       break;
     }
     case 'candles': {
@@ -1488,6 +1505,10 @@ export const DUNGEON_SCENES: Record<string, Scene> = {
   kupala: { seed: 71, sky: ['#05081a', '#121a3a', '#28285a'], skyH: 70, stars: 56, sun: { x: 30, y: 16, r: 6, c: '#f4f0ff', glow: '#a8a0ff', moon: true }, layers: [{ k: 'hills', base: 62, amp: 8, c: '#121a28' }, { k: 'pines', base: 74, h: 30, c: '#0b1712' }, { k: 'ground', y: 80, c: '#16261c', c2: '#0a140e', tufts: '#3a6a3a' }, { k: 'ferns', base: 84, c: '#1e4a2a', n: 9, flower: { x: 40, c: '#ff5aa0' } }, { k: 'bonfire', x: 116, base: 85, fire: '#ff8a2a', wood: '#6a4026' }, { k: 'water', y: 88, c: '#18284a', c2: '#0c162e', shine: '#ffb050' }], fx: [{ k: 'spores', c: '#d8ff6a', n: 30 }, { k: 'embers', c: '#ffb04a', n: 16 }] },
   // tło sezonu Złota Jesień: las liściasty w złocie i czerwieni, niskie słońce, spadające liście
   jesien: { seed: 74, sky: ['#3e4a7a', '#c88050', '#f4c88a'], skyH: 64, sun: { x: 120, y: 40, r: 8, c: '#fff0c0', glow: '#ffb060' }, layers: [{ k: 'hills', base: 60, amp: 7, c: '#8a5a3a' }, { k: 'autumntrees', base: 72, h: 24, c: '#4a2e1c', n: 8, colors: ['#c8642a', '#e0a030', '#a83a22'] }, { k: 'autumntrees', base: 87, h: 34, c: '#3a2214', n: 4, colors: ['#e07a24', '#f0b830', '#b83a20'] }, { k: 'ground', y: 84, c: '#8a5a2a', c2: '#5a3a1a', tufts: '#e08a2a' }], fx: [{ k: 'leaves', c: '#f0a030', n: 14 }, { k: 'leaves', c: '#d0502a', n: 10 }] },
+  // tło sezonu Mgły Zaduszek: cmentarz o zmierzchu we mgle, znicze na grobach, nagie brzozy
+  zaduszki: { seed: 77, sky: ['#161a28', '#363c54', '#6a6a80'], skyH: 66, sun: { x: 40, y: 50, r: 5, c: '#d8ccb8', glow: '#6a6470' }, layers: [{ k: 'hills', base: 62, amp: 5, c: '#2a2e3c' }, { k: 'deadtrees', base: 78, h: 34, c: '#3a3a46', n: 4 }, { k: 'fog', y: 60, h: 18, c: '#b0b4c8', a: 0.3 }, { k: 'graves', base: 80, c: '#5a5c6e', n: 12 }, { k: 'ground', y: 84, c: '#2a2a36', c2: '#181822', tufts: '#3a4a3a' }, { k: 'gravelights', base: 80, n: 11, colors: ['#c8241e', '#e05a1a', '#a8181a'], fire: '#ffc050' }, { k: 'fog', y: 82, h: 14, c: '#9aa0b8', a: 0.22 }] },
+  // tło sezonu Pierwszy Śnieg: zaśnieżone świerki nad jeziorem o różowym zmierzchu, pierwszy gęsty śnieg
+  snieg: { seed: 78, sky: ['#34386a', '#8a86b8', '#e0d0e0'], skyH: 60, sun: { x: 118, y: 44, r: 7, c: '#fff0dc', glow: '#e8a8b8' }, layers: [{ k: 'mountains', base: 54, amp: 10, c: '#6a6c9c', snow: '#f4f4ff' }, { k: 'pines', base: 70, h: 20, c: '#1e3a36', snow: '#e8f0ff' }, { k: 'water', y: 76, c: '#56669a', c2: '#3e4c80', shine: '#ffe4dc' }, { k: 'ground', y: 86, c: '#eef2fa', c2: '#c4d0e4' }, { k: 'pines', base: 92, h: 34, c: '#163028', snow: '#f4f8ff', gap: 30 }], fx: [{ k: 'snow', c: '#ffffff', n: 90 }] },
   ev_upiory: { seed: 63, sky: ['#08060e', '#1a1030', '#2a1a48'], skyH: 70, stars: 24, sun: { x: 124, y: 16, r: 7, c: '#e8e8ff', glow: '#9a8aff', moon: true }, layers: [{ k: 'deadtrees', base: 76, h: 30, c: '#120c1c', n: 3 }, { k: 'graves', base: 82, c: '#2a2438', n: 7 }, { k: 'fog', y: 70, h: 16, c: '#8a7ac8', a: 0.35 }, { k: 'ground', y: 82, c: '#1c1626', c2: '#0e0a14' }], fx: [{ k: 'spores', c: '#9ad8ff', n: 18 }] },
   arena: { seed: 60, sky: ['#2a3a5a', '#6a7aa0', '#c0b8b0'], skyH: 60, sun: { x: 130, y: 18, r: 6, c: '#fff4d0', glow: '#ffd090' }, layers: [{ k: 'castle', base: 70, c: '#4a4040', x: 4, w: 152 }, { k: 'ground', y: 72, c: '#b09060', c2: '#806040' }] },
 };

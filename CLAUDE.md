@@ -169,7 +169,8 @@ with sync_playwright() as p:
   Gotowe kosmetyki: sezony Szron Gór, Burza Przełęczy (`grom`, `burza`), Wiosenne Przebudzenie (`pierwiosnek`, `wiosna`),
   Rycerski Turniej (`herbowa`, `turniejowy`, tło `turniej`), Smocze Ognie (`smoczy_zar`, `skrzydlaty`), Noc Kupały
   (`kwiat_paproci`, `kupalny`, tło `kupala`), Żar Kuźni (`kowadlo`, `kowalski`), Gwiezdny Pył (`konstelacja`, `pylowy`),
-  Złota Jesień (`liscie`, `jesienny`, tło `jesien`) i Cień Krypt (`kosciana`, `cienisty`); wydarzenia Oblężenie Wieży (`obleznik`, `blanki`),
+  Złota Jesień (`liscie`, `jesienny`, tło `jesien`), Cień Krypt (`kosciana`, `cienisty`), Mgły Zaduszek
+  (`znicze`, `zaduszny`, tło `zaduszki`) i Pierwszy Śnieg (`zasniezona`, `sniezny`, tło `snieg`); wydarzenia Oblężenie Wieży (`obleznik`, `blanki`),
   Smocze Polowanie (`smokobojca`, `smocze_oko`), Święto Wiosny (`wianki`, `wianek`), Gwiezdny Deszcz (`meteorowy`, `smuga`)
   i Złote Żniwa (`zniwiarski`, `klosowa`). Wydarzenie bez kosmetyków pokazuje „Najlepsze nagrody wydarzenia”.
   Generatory grafiki partii (peleryny z kształtu + paleta + wzór, ramki sezonu 40 × 40 w 4 klatkach) były w /tmp czatu;
