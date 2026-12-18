@@ -1,7 +1,7 @@
 // Wydarzenia co 2 tygodnie: punkty z codziennej gry (z dziennym limitem, jak Przepustka Kowala) i z lochu sezonowego,
 // progi z nagrodami, a po końcu wydarzenia nieodebrane nagrody trafiają do gracza same.
 // Liczy gra (także z serwerem); serwer sprawdza w zapisie, czy punkty mieszczą się w tym, co da się zdobyć.
-import { DUNGEONS, EVENT, EVENTS, EVENT_MILESTONES, EVENT_ORDER, EVENT_RUN_MAX, type EventDef, type EventKind } from '../data';
+import { DUNGEONS, EVENT, EVENTS, EVENT_MILESTONES, EVENT_RUN_MAX, LOOK_DUP, eventKindAt, type EventDef, type EventKind } from '../data';
 import { toast, type Ctx } from './context';
 import { grant } from './reward';
 import { addReward, passBaseOf, passItemsReward, utcDay } from './shop';
@@ -16,7 +16,7 @@ export interface EventInfo { i: number; kind: EventKind; def: EventDef; start: n
 /** Wydarzenie trwające w chwili `now`. */
 export function eventOf(now: number): EventInfo {
   const i = Math.floor((now - EVENT.EPOCH) / LEN);
-  const kind = EVENT_ORDER[((i % EVENT_ORDER.length) + EVENT_ORDER.length) % EVENT_ORDER.length];
+  const kind = eventKindAt(i);
   const start = EVENT.EPOCH + i * LEN;
   return { i, kind, def: EVENTS[kind], start, end: start + LEN };
 }
@@ -56,7 +56,20 @@ export function milestoneReward(ev: number, i: number, s: GameState): Reward {
   const r = passItemsReward(EVENT_MILESTONES[i].r, s);
   if (i !== EVENT_MILESTONES.length - 1) return r;
   const def = eventByIndex(ev).def;
-  return addReward(r, { skins: [def.skin], frames: [def.frame] });
+  const own = s.look;
+  return addReward(r, {
+    skins: def.skin && !own.skins.includes(def.skin) ? [def.skin] : undefined,
+    frames: def.frame && !own.frames.includes(def.frame) ? [def.frame] : undefined,
+    gems: eventDupGems(def, s) || undefined,
+  });
+}
+
+/**
+ * Klejnoty za kosmetyki ostatniego progu, które gracz już ma (wydarzenie wróciło w kolejnym roku albo za 6 tygodni).
+ * Z serwerem Klejnoty dopisuje serwer przy zapisie (`eventDupGemsOnSave`), gra pokazuje tylko tę samą liczbę.
+ */
+export function eventDupGems(def: EventDef, s: GameState): number {
+  return (def.skin && s.look.skins.includes(def.skin) ? LOOK_DUP.cape : 0) + (def.frame && s.look.frames.includes(def.frame) ? LOOK_DUP.frame : 0);
 }
 
 /** Nieodebrane nagrody progów. */
@@ -113,7 +126,7 @@ export const dungScene = (id: string, now: number) => (id === 'sezon' ? 'ev_' + 
 /** Nazwa lochu: loch sezonowy ma nazwę wydarzenia. */
 export const dungName = (id: DungId, now: number) => (id === 'sezon' ? eventOf(now).def.dung : DUNGEONS[id].n);
 /** Ikona punktów wydarzenia. */
-export const eventIcon = (kind: EventKind) => ({ kuznia: 'iskra', lowy: 'trofeum', upiory: 'swieca' })[kind];
+export const eventIcon = (kind: EventKind) => ({ kuznia: 'iskra', lowy: 'trofeum', upiory: 'swieca', wieza: 'blyskawica', smoki: 'luska', wiosna: 'pak', gwiazdy: 'odlamek', zniwa: 'klos', jarmark: 'piernik' })[kind];
 
 /** Nazwa punktów wydarzenia w formie pasującej do liczby („Iskra”, „Iskry”, „Iskier”). */
 export function evWord(n: number, def: EventDef): string {

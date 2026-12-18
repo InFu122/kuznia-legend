@@ -12,9 +12,9 @@ export const LOOK_DUP = { cape: 50, frame: 25 } as const;
 export const GOLD_SKIN_FORGE = 100;
 
 export type SkinId = 'zwykly' | 'nocny' | 'szkarlat' | 'ognisty' | 'lowca' | 'upiorny' | 'mistrz' | 'zloty'
-  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny';
+  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca';
 export type FrameId = 'prosta' | 'przepustka' | 'braz' | 'srebro' | 'zloto' | 'platyna' | 'diament' | 'iskra' | 'szron' | 'widmo' | 'puchar'
-  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec';
+  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko';
 
 /** Peleryna: nazwa, skąd ją mieć, krótki opis wyglądu, cena w sklepie (wtedy tylko z zakupu). Grafika: src/art/capes-data.ts. */
 export interface SkinDef { n: string; src: string; d: string; gems?: number }
@@ -36,6 +36,9 @@ export const SKINS: Record<SkinId, SkinDef> = {
   lodowy: { n: 'Lodowy Płaszcz', src: LOOK_SHOP_SRC, d: 'lód ze śnieżynkami, sople i błyski szronu', gems: 600 },
   zorza: { n: 'Płaszcz Zorzy', src: LOOK_SHOP_SRC, d: 'pasy zorzy przesuwające się po materiale', gems: 700 },
   mrozny: { n: 'Płaszcz Mroźnego Szczytu', src: 'Przepustka Kowala, sezon Szron Gór: 30. poziom złotej ścieżki', d: 'granat nocnych gór, białe futro i padający śnieg' },
+  burza: { n: 'Płaszcz Burzy', src: 'Przepustka Kowala, sezon Burza Przełęczy: 30. poziom złotej ścieżki', d: 'grafit burzowego nieba, żółta błyskawica i deszcz' },
+  obleznik: { n: 'Płaszcz Oblężnika', src: 'wydarzenie Oblężenie Wieży: ostatni próg', d: 'herbowy błękit, kamienne blanki u dołu, złoty brzeg' },
+  smokobojca: { n: 'Płaszcz Smokobójcy', src: 'wydarzenie Smocze Polowanie: ostatni próg', d: 'czerwień smoczych łusek, złoty brzeg i iskry' },
 };
 export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
 
@@ -63,6 +66,9 @@ export const FRAMES: Record<FrameId, FrameDef> = {
   burzowa: { n: 'Burzowa', src: LOOK_SHOP_SRC, c1: '#7a8ad8', c2: '#141a2e', glow: '#7ae8ff', anim: { n: 8, ms: 1200 }, gems: 600 },
   gwiezdna: { n: 'Gwiaździsta', src: LOOK_SHOP_SRC, c1: '#9aa8ff', c2: '#080a24', glow: '#9aa8ff', anim: { n: 12, ms: 1800 }, gems: 500 },
   lodowiec: { n: 'Lodowiec', src: 'Przepustka Kowala, sezon Szron Gór: 20. poziom', c1: '#d8f4ff', c2: '#3a78b0', glow: '#6ab0e0', anim: { n: 4, ms: 1600 } },
+  grom: { n: 'Grom', src: 'Przepustka Kowala, sezon Burza Przełęczy: 20. poziom', c1: '#9a9488', c2: '#3a3630', glow: '#ffe04a', anim: { n: 4, ms: 1400 } },
+  blanki: { n: 'Blanki', src: 'wydarzenie Oblężenie Wieży: ostatni próg', c1: '#d8d0c0', c2: '#2e4a84', glow: '#9ab8ff' },
+  smocze_oko: { n: 'Smocze Oko', src: 'wydarzenie Smocze Polowanie: ostatni próg', c1: '#f0d050', c2: '#1c5a30', glow: '#c8f070' },
 };
 export const FRAME_IDS = Object.keys(FRAMES) as FrameId[];
 

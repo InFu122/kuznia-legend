@@ -1,9 +1,10 @@
-// Wydarzenia co 2 tygodnie z lochem sezonowym. Kolejność się powtarza: Festiwal Kuźni, Wielkie Łowy, Noc Upiorów.
+// Wydarzenia co 2 tygodnie z lochem sezonowym. Do 17.01.2027 na zmianę Festiwal Kuźni, Wielkie Łowy, Noc Upiorów;
+// od 18.01.2027 kalendarz roczny (`EVENT_YEAR`, 26 wydarzeń, potem od początku), zob. plan przepustek i wydarzeń na rok.
 import type { FoeType } from '../engine/types';
 import type { FrameId, SkinId } from './cosmetics';
 import { PASS, type PassItem } from './shop';
 
-export type EventKind = 'kuznia' | 'lowy' | 'upiory';
+export type EventKind = 'kuznia' | 'lowy' | 'upiory' | 'wieza' | 'smoki' | 'wiosna' | 'gwiazdy' | 'zniwa' | 'jarmark';
 export interface EventDef {
   n: string;            // nazwa wydarzenia
   cur1: string;         // punkt wydarzenia („Iskra”)
@@ -14,8 +15,8 @@ export interface EventDef {
   foes: string[];       // wrogowie lochu
   boss: string;         // boss ostatniego piętra
   type: FoeType;
-  skin: SkinId;         // peleryna za ostatni próg
-  frame: FrameId;       // ramka za ostatni próg
+  skin?: SkinId;        // peleryna za ostatni próg (nowe wydarzenie dostaje ją przed pierwszym startem)
+  frame?: FrameId;      // ramka za ostatni próg
   /** Punkty za: wytop, wroga, bossa krainy, klucz w lochu, piętro Wieży. */
   w: { sm: number; k: number; b: number; keys: number; tw: number };
 }
@@ -36,8 +37,51 @@ export const EVENTS: Record<EventKind, EventDef> = {
     dung: 'Nawiedzone Katakumby', foes: ['Błędny ognik', 'Upiór', 'Kościany rycerz', 'Banshee'], boss: 'Królowa Upiorów', type: 'Nieumarli', skin: 'upiorny', frame: 'widmo',
     w: { sm: 0.2, k: 0.02, b: 10, keys: 40, tw: 5 },
   },
+  wieza: {
+    n: 'Oblężenie Wieży', cur1: 'Błyskawica', cur: 'Błyskawice', curGen: 'Błyskawic', d: 'Każde piętro Wieży Wyzwań to 25 Błyskawic, klucz zużyty w lochu: 30. Bossowie krain też się liczą.',
+    dung: 'Wieża Burz', foes: ['Burzowy sokół', 'Harpia', 'Chochlik', 'Burzowa wywerna'], boss: 'Władca Burz', type: 'Demony', skin: 'obleznik', frame: 'blanki',
+    w: { sm: 0, k: 0, b: 10, keys: 30, tw: 25 },
+  },
+  smoki: {
+    n: 'Smocze Polowanie', cur1: 'Smocza Łuska', cur: 'Smocze Łuski', curGen: 'Smoczych Łusek', d: 'Boss krainy to 60 Smoczych Łusek, klucz zużyty w lochu: 30.',
+    dung: 'Smocze Gniazdo', foes: ['Wywerna', 'Smoczy kultysta', 'Młody smok', 'Magmowy golem'], boss: 'Smocza Matka', type: 'Smoki', skin: 'smokobojca', frame: 'smocze_oko',
+    w: { sm: 0, k: 0, b: 60, keys: 30, tw: 0 },
+  },
+  wiosna: {
+    n: 'Święto Wiosny', cur1: 'Pąk', cur: 'Pąki', curGen: 'Pąków', d: 'Co 50 pokonanych wrogów to Pąk, klucz zużyty w lochu: 15.',
+    dung: 'Dziki Gaj', foes: ['Leśny wilk', 'Dzik', 'Grzybołak', 'Olbrzymi pająk'], boss: 'Pradawny Ent', type: 'Bestie',
+    w: { sm: 0, k: 0.02, b: 0, keys: 15, tw: 0 },
+  },
+  gwiazdy: {
+    n: 'Gwiezdny Deszcz', cur1: 'Odłamek Gwiazdy', cur: 'Odłamki Gwiazd', curGen: 'Odłamków Gwiazd', d: 'Co 10 wytopów to 3 Odłamki Gwiazd, piętro Wieży Wyzwań: 20.',
+    dung: 'Krater Meteoru', foes: ['Gwiezdny pomiot', 'Pustkowiec', 'Strażnik krateru', 'Kryształowy golem'], boss: 'Gwiezdny Golem', type: 'Bestie',
+    w: { sm: 0.3, k: 0, b: 0, keys: 0, tw: 20 },
+  },
+  zniwa: {
+    n: 'Złote Żniwa', cur1: 'Kłos', cur: 'Kłosy', curGen: 'Kłosów', d: 'Co 100 pokonanych wrogów to Kłos, co 10 wytopów też.',
+    dung: 'Spichlerz Zbójców', foes: ['Wściekły pies', 'Kret olbrzymi', 'Goblin z workiem', 'Dziki odyniec'], boss: 'Król Szczurów', type: 'Bestie',
+    w: { sm: 0.1, k: 0.01, b: 0, keys: 0, tw: 0 },
+  },
+  jarmark: {
+    n: 'Zimowy Jarmark', cur1: 'Piernik', cur: 'Pierniki', curGen: 'Pierników', d: 'Wszystko po trochu: wytopy, wrogowie, bossowie krain, klucze w lochach i piętra Wieży.',
+    dung: 'Mroźny Jarmark', foes: ['Śnieżny wilk', 'Yeti', 'Lodowy żywiołak', 'Chochlik'], boss: 'Mroźny Krampus', type: 'Demony',
+    w: { sm: 0.1, k: 0.005, b: 20, keys: 15, tw: 5 },
+  },
 };
+/** Kolejność przed kalendarzem rocznym (wydarzenia 0–5, do 17.01.2027). */
 export const EVENT_ORDER: EventKind[] = ['kuznia', 'lowy', 'upiory'];
+/** Pierwsze wydarzenie kalendarza rocznego (18.01.2027, razem z sezonem 4 przepustki). */
+export const EVENT_YEAR_FROM = 6;
+/** Rok wydarzeń: po 2 w każdym z 13 sezonów (jak tabela w planie na rok), potem od początku. */
+export const EVENT_YEAR: EventKind[] = [
+  'kuznia', 'wieza', 'smoki', 'upiory', 'lowy', 'wiosna', 'kuznia', 'wieza', 'wiosna', 'smoki', 'upiory', 'kuznia', 'wieza',
+  'smoki', 'gwiazdy', 'zniwa', 'lowy', 'zniwa', 'kuznia', 'wieza', 'upiory', 'gwiazdy', 'lowy', 'smoki', 'jarmark', 'lowy',
+];
+/** Rodzaj wydarzenia numer `i` (0 = od 26.10.2026). */
+export function eventKindAt(i: number): EventKind {
+  if (i < EVENT_YEAR_FROM) return EVENT_ORDER[((i % EVENT_ORDER.length) + EVENT_ORDER.length) % EVENT_ORDER.length];
+  return EVENT_YEAR[(i - EVENT_YEAR_FROM) % EVENT_YEAR.length];
+}
 
 export const EVENT = {
   DAYS: 14,

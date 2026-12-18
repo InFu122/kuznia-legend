@@ -162,8 +162,14 @@ with sync_playwright() as p:
   **Sezony przepustki** (`src/data/seasons.ts`, `seasonDef`, `passLevelsFor`): od sezonu 4 nazwa, tło i kosmetyki z `SEASON_YEAR`;
   ramka sezonu na 20. darmowym, peleryna na 30. złotym, dawne kosmetyki przepustki jednorazowe (`once`), duplikat w `passItemsReward`.
   Gotowe kosmetyki: Szron Gór (ramka `lodowiec`, peleryna `mrozny`). Sezon bez kosmetyków daje dawne nagrody. Zmiana nagród
-  przepustki = **najpierw wdrożenie serwera** (serwer liczy nagrody przepustki). Sceny, bossowie i ikony 6 nowych wydarzeń
-  (`ev_wieza`… w `scenes.ts`, `RES_ICONS`) są w kodzie, kalendarz wydarzeń jeszcze nie.
+  przepustki = **najpierw wdrożenie serwera** (serwer liczy nagrody przepustki).
+  **Kalendarz wydarzeń** (`EVENT_YEAR`, `eventKindAt` w `src/data/events.ts`): do 17.01.2027 stara kolejność, od 18.01 26 wydarzeń
+  w roku, 9 rodzajów (nowe: `wieza`, `smoki`, `wiosna`, `gwiazdy`, `zniwa`, `jarmark`; sceny `ev_<rodzaj>`, ikony w `eventIcon`).
+  Duplikat kosmetyku ostatniego progu: `eventDupGems`, Klejnoty wpłaca serwer przy zapisie (`eventDupGemsOnSave`).
+  Gotowe kosmetyki: sezony Szron Gór i Burza Przełęczy (`grom`, `burza`), wydarzenia Oblężenie Wieży (`obleznik`, `blanki`)
+  i Smocze Polowanie (`smokobojca`, `smocze_oko`). Wydarzenie bez kosmetyków pokazuje „Najlepsze nagrody wydarzenia”.
+  Generatory grafiki partii (peleryny z kształtu + paleta + wzór, ramki sezonu 40 × 40 w 4 klatkach) były w /tmp czatu;
+  nowe peleryny: wzór tylko po lewej stronie płaszcza (x < 10), bo resztę zasłania bohater.
 - **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN
   (`store/`, `store/en/`, skrypty `tools/store/zrzuty/`). Przy dużych zmianach wyglądu zrób zrzuty od nowa (opis w `store/opis.md`).
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.

@@ -52,13 +52,17 @@ export function EventView({ game, close, onDung }: { game: Game; close: () => vo
       </section>
 
       <section class="ev-grand">
-        <div class="evg-av" aria-hidden="true">
-          <span class="evg-hero"><HeroSprite eq={{}} skin={ev.def.skin} /></span>
-          <span class="evg-fr"><Avatar frame={ev.def.frame} size={30} /></span>
-        </div>
+        {ev.def.skin && ev.def.frame && (
+          <div class="evg-av" aria-hidden="true">
+            <span class="evg-hero"><HeroSprite eq={{}} skin={ev.def.skin} /></span>
+            <span class="evg-fr"><Avatar frame={ev.def.frame} size={30} /></span>
+          </div>
+        )}
         <div class="evg-main">
           <span class="eyebrow">Główna nagroda · {fmt(EVENT_MILESTONES[last].pts)}</span>
-          <b class="evg-t">{SKINS[ev.def.skin].n} i ramka „{FRAMES[ev.def.frame].n}”</b>
+          {ev.def.skin && ev.def.frame
+            ? <b class="evg-t">{SKINS[ev.def.skin].n} i ramka „{FRAMES[ev.def.frame].n}”</b>
+            : <b class="evg-t">Najlepsze nagrody wydarzenia</b>}
           <ul class="pso-show">
             {gChips.map(c => <li key={c.key} class={`t-${rewardTier([c])}`} title={c.t}><Px src={c.ic!} size={22} />{c.n && c.n !== '1' && <b>{c.n}</b>}</li>)}
           </ul>

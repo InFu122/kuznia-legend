@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { EVENT, EVENT_MILESTONES, EVENT_ORDER } from '../src/data';
+import { EVENT, EVENTS, EVENT_MILESTONES, EVENT_ORDER, EVENT_YEAR, LOOK_DUP } from '../src/data';
 import { equip, smelt } from '../src/engine/forge';
-import { claimEvent, eventOf, eventPts, eventPtsMax, eventReached, eventUnclaimed, eventUpdate, tickEvent } from '../src/engine/events';
+import { claimEvent, eventIcon, eventOf, eventPts, eventPtsMax, eventReached, eventUnclaimed, eventUpdate, milestoneReward, tickEvent } from '../src/engine/events';
 import { migrate } from '../src/engine/state';
 import type { GameEvent, ModalData } from '../src/engine/types';
 import { T0, makeGame, simulate } from './helpers';
@@ -20,6 +20,38 @@ describe('wydarzenia', () => {
     expect(eventOf(EVENT.EPOCH - 1).i).toBe(-1);
     expect(a.end - a.start).toBe(14 * DAY);
     for (let i = 1; i < EVENT_MILESTONES.length; i++) expect(EVENT_MILESTONES[i].pts).toBeGreaterThan(EVENT_MILESTONES[i - 1].pts);
+  });
+
+  it('kalendarz roczny od 18.01.2027: 26 wydarzeń, potem od początku; każde wydarzenie z lochem i ikoną', () => {
+    const at = (iso: string) => eventOf(Date.parse(iso + 'T12:00:00Z'));
+    expect(at('2026-12-25').kind).toBe('lowy');      // stara kolejność do 17.01
+    expect(at('2027-01-10').kind).toBe('upiory');
+    expect(at('2027-01-20').kind).toBe('kuznia');    // sezon 4: Festiwal Kuźni, potem Oblężenie Wieży
+    expect(at('2027-02-05').kind).toBe('wieza');
+    expect(at('2027-02-20').kind).toBe('smoki');
+    expect(at('2027-08-05').kind).toBe('gwiazdy');
+    expect(at('2027-10-31').kind).toBe('upiory');    // Halloween
+    expect(at('2027-12-24').kind).toBe('jarmark');   // święta
+    expect(at('2028-01-20').kind).toBe('kuznia');    // rok od nowa
+    expect(EVENT_YEAR).toHaveLength(26);
+    for (let i = 1; i < EVENT_YEAR.length; i++) expect(EVENT_YEAR[i]).not.toBe(EVENT_YEAR[i - 1]);
+    for (const k of new Set(EVENT_YEAR)) {
+      expect(EVENTS[k].foes).toHaveLength(4);
+      expect(eventIcon(k)).toBeTruthy();
+    }
+  });
+
+  it('wydarzenie, które wróciło: posiadany kosmetyk ostatniego progu zamienia się w Klejnoty', () => {
+    const { s } = makeGame();
+    const i = 7; // Oblężenie Wieży
+    expect(eventOf(EVENT.EPOCH + i * 14 * DAY + 1).kind).toBe('wieza');
+    const last = EVENT_MILESTONES.length - 1;
+    expect(milestoneReward(i, last, s)).toMatchObject({ skins: ['obleznik'], frames: ['blanki'] });
+    s.look = { ...s.look, skins: [...s.look.skins, 'obleznik'], frames: [...s.look.frames, 'blanki'] };
+    const r = milestoneReward(i, last, s);
+    expect(r.skins).toBeUndefined();
+    expect(r.frames).toBeUndefined();
+    expect(r.gems).toBe(LOOK_DUP.cape + LOOK_DUP.frame);
   });
 
   it('punkty z gry z dziennym limitem; nowy dzień liczy od nowa', () => {

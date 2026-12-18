@@ -8,13 +8,14 @@
 // i wydane zakupy Google Play,
 // shop/buffs — wzmocnienia z reklam, shop/boost — przyspieszenia ulepszeń kuźni (kontrola tempa kuźni je odejmuje),
 // pass/state — Przepustka Kowala (punkty liczy save_put z różnicy liczników, jak punkty wojny klanów).
-import { AD, AD_BUFFS, FREE_SPEEDUP, GEM_PACKS, GEM_SHOP, LOGIN_GEMS_GAP_MS, TUTORIAL, lookWare, LOGIN_WEEK_GEMS, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
+import { AD, AD_BUFFS, EVENT_MILESTONES, FREE_SPEEDUP, GEM_PACKS, GEM_SHOP, LOGIN_GEMS_GAP_MS, TUTORIAL, lookWare, LOGIN_WEEK_GEMS, OFFERS, OFFER_PRODUCTS, PASS, adMax, adUpCut, playId, speedupGems, type AdKind, type BuffId, type GemItemId, type OfferId } from '../../src/data';
 import { offerBlock, offerDupReward, offerForProduct, offerReward } from '../../src/engine/offers';
 import { syncShopLook } from '../../src/engine/cosmetics';
 import { upgradeTime } from '../../src/engine/forge';
 import { techKey } from '../../src/engine/mods';
 import { techSlotNext } from '../../src/engine/tech';
 import { TUT_REWARDS } from '../../src/engine/tutorial';
+import { eventByIndex, eventDupGems } from '../../src/engine/events';
 import {
   buffUntil, gemItemBlock, gemItemReward, giftReward, newShop, packReward, passUnclaimed, passUpdate, shopToday,
   type PassTrack, type ShopState,
@@ -127,6 +128,23 @@ export function tutGemsOnSave(nk: nkruntime.Nakama, userId: string, prev: GameSt
     }
   }
   return got;
+}
+
+/**
+ * Wydarzenie: ostatni próg odebrany w tym zapisie, a gracz już miał pelerynę albo ramkę wydarzenia (wydarzenie wróciło).
+ * Zamiast kosmetyku Klejnoty (peleryna 50, ramka 25), raz na wydarzenie. Nagrody wydane same po końcu wydarzenia tu nie trafiają.
+ */
+export function eventDupGemsOnSave(nk: nkruntime.Nakama, userId: string, prev: GameState | null, s: GameState): number {
+  const e = s.event, last = EVENT_MILESTONES.length;
+  if (!prev || !e || typeof e.ev !== 'number' || (Number(e.got) || 0) < last) return 0;
+  const was = prev.event && prev.event.ev === e.ev ? Number(prev.event.got) || 0 : 0;
+  if (was >= last) return 0;
+  const gems = eventDupGems(eventByIndex(e.ev).def, prev);
+  if (gems > 0 && takeOnce(nk, userId, `wydarzenie-duplikat:${e.ev}`)) {
+    addGems(nk, userId, gems, `${eventByIndex(e.ev).def.n}: kosmetyk, który już masz`);
+    return gems;
+  }
+  return 0;
 }
 
 /* ---------- kalendarz logowania ---------- */

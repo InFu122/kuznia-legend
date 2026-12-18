@@ -12,7 +12,7 @@ const SEASONS_OLD: SeasonDef[] = [{ n: 'Żar Kuźni', bg: 'kuznia' }, { n: 'Szro
 /** Rok sezonów, od sezonu przypadającego w połowie stycznia. Sezon bez własnych kosmetyków daje dawne nagrody przepustki. */
 export const SEASON_YEAR: SeasonDef[] = [
   { n: 'Szron Gór', bg: 'ev_lowy', frame: 'lodowiec', cape: 'mrozny' },
-  { n: 'Burza Przełęczy', bg: 'ev_wieza' },
+  { n: 'Burza Przełęczy', bg: 'ev_wieza', frame: 'grom', cape: 'burza' },
   { n: 'Wiosenne Przebudzenie', bg: 'ev_wiosna' },
   { n: 'Rycerski Turniej', bg: 'arena' },
   { n: 'Smocze Ognie', bg: 'ev_smoki' },
