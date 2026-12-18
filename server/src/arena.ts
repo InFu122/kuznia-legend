@@ -40,6 +40,7 @@ interface ArenaMe {
   day: string; left: number; wins: number; losses: number; opp: Opp[]; extra?: number;
   streak?: number;   // wygrane z rzędu
   rv?: string[];     // wieści o obronie, na które już był rewanż
+  rf?: number;       // odświeżenia rywali dziś (pierwsze za darmo, dalsze za złoto, które płaci gra)
 }
 
 const arenaOpen = (s: GameState) => s.maxLand >= B.ARENA_UNLOCK_LAND;
@@ -104,7 +105,7 @@ function loadMe(nk: nkruntime.Nakama, userId: string, now: number): { me: ArenaM
   const o = nk.storageRead([{ ...ME, userId }]);
   const me: ArenaMe = o.length ? (o[0].value as ArenaMe) : { day: '', left: B.ARENA_FIGHTS, wins: 0, losses: 0, opp: [] };
   const day = serverDay(now);
-  if (me.day !== day) { me.day = day; me.left = B.ARENA_FIGHTS; me.extra = 0; }
+  if (me.day !== day) { me.day = day; me.left = B.ARENA_FIGHTS; me.extra = 0; me.rf = 0; }
   return { me, version: o.length ? o[0].version : '*' };
 }
 
@@ -154,7 +155,7 @@ function view(nk: nkruntime.Nakama, userId: string, me: ArenaMe, hero: Hero) {
   const rec = ownRecord(nk, 'arena', userId);
   return {
     rating: rec ? rec.score : START_RATING, rank: rec ? rec.rank : 0, left: me.left, max: B.ARENA_FIGHTS + (me.extra ?? 0),
-    wins: me.wins, losses: me.losses, streak: me.streak ?? 0, power: hero.power, opp: me.opp, log: defenseLog(nk, userId, me, Date.now()), serverTime: Date.now(),
+    wins: me.wins, losses: me.losses, streak: me.streak ?? 0, rf: me.rf ?? 0, power: hero.power, opp: me.opp, log: defenseLog(nk, userId, me, Date.now()), serverTime: Date.now(),
   };
 }
 
@@ -164,13 +165,20 @@ function myHero(nk: nkruntime.Nakama, userId: string): Hero {
   return hero;
 }
 
-/** Stan areny: ocena, walki na dziś, przeciwnicy i dziennik obrony. `refresh` losuje nowych przeciwników. */
+/**
+ * Stan areny: ocena, walki na dziś, przeciwnicy i dziennik obrony. `refresh` losuje nowych przeciwników: serwer liczy
+ * odświeżenia dnia (`rf`, najwyżej B.ARENA_REFRESH_MAX), a złoto za płatne odświeżenia płaci gra (arenaRefreshCost).
+ */
 export function rpcArenaList(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   const userId = userOf(ctx);
   const req = parse(payload);
   const now = Date.now();
   const hero = myHero(nk, userId);
   const { me, version } = loadMe(nk, userId, now);
+  if (req.refresh === true) {
+    if ((me.rf ?? 0) >= B.ARENA_REFRESH_MAX) throw err('Na dziś koniec odświeżania rywali, nowi przyjdą po walce albo jutro.', PRECONDITION);
+    me.rf = (me.rf ?? 0) + 1;
+  }
   if (!me.opp.length || req.refresh === true) me.opp = pickOpponents(nk, userId, rating(nk, userId), hero);
   saveMe(nk, userId, me, version);
   return JSON.stringify({ ...view(nk, userId, me, hero), league: leagueBrief(nk, ctx, userId) });

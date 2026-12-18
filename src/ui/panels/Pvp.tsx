@@ -4,6 +4,7 @@ import { OfflineNote } from '../NetNote';
 import { eloDelta } from '../../engine/duel';
 import type { Game } from '../../engine/game';
 import { AD, ARENA_REVENGE, ARENA_SHOP, ARENA_STREAK, B, LEAGUE, landDef, streakBonus, type ArenaShopId } from '../../data';
+import { arenaRefreshCost } from '../../engine/league';
 import { dungeonBgUrl, resUrl } from '../../art/render';
 import { Px } from '../Px';
 import { useAdWatch } from './Shop';
@@ -211,20 +212,27 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
-  const call = <T,>(fn: (l: NonNullable<ReturnType<typeof getLink>>) => Promise<T>, done: (r: T) => void) => {
+  const call = <T,>(fn: (l: NonNullable<ReturnType<typeof getLink>>) => Promise<T>, done: (r: T) => void, fail?: () => void) => {
     const link = getLink();
-    if (!link?.online) { setErr('Brak połączenia z serwerem.'); return; }
+    if (!link?.online) { setErr('Brak połączenia z serwerem.'); fail?.(); return; }
     setBusy(true);
     fn(link)
       .then(r => { if (live.current) { done(r); setErr(''); } })
-      .catch(e => { if (live.current) setErr(errText(e)); })
+      .catch(e => { fail?.(); if (live.current) setErr(errText(e)); })
       .finally(() => { if (live.current) setBusy(false); });
   };
   const takeLeague = (r: LeagueState) => {
     game.applyShop({ gems: r.gems });
     setLg(r);
   };
-  const load = (refresh = false) => call(l => l.arenaList(refresh), setSt);
+  const load = () => call(l => l.arenaList(false), setSt);
+  /** Inni rywale: pierwsze odświeżenia dnia za darmo, dalsze za złoto (gra płaci od razu, przy błędzie serwera oddaje). */
+  const refresh = () => {
+    if (!st) return;
+    const cost = refreshCost(game, st);
+    if (cost > 0 && !game.arenaRefreshPay(cost)) { setErr('Za mało złota na odświeżenie rywali.'); return; }
+    call(l => l.arenaList(true), setSt, () => { if (cost > 0) game.arenaReward(cost); });
+  };
   // Kropka przy Arenie: ile walk zostało (zapamiętane do końca dnia).
   useEffect(() => { if (st) arenaLeftSet(st.left); }, [st?.left]);
   const loadLeague = () => call(l => l.arenaLeague(), takeLeague);
@@ -284,7 +292,7 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
       {tab === 'walki' && (
         <section class="card ar-card">
           {!st && !err && <p class="sub">Wczytywanie…</p>}
-          {st && <Fights game={game} st={st} busy={busy} attack={attack} revenge={revenge} refresh={() => load(true)} toShop={() => setTab('sklep')} adBtn={adBtn} />}
+          {st && <Fights game={game} st={st} busy={busy} attack={attack} revenge={revenge} refresh={refresh} toShop={() => setTab('sklep')} adBtn={adBtn} />}
           {ad.msg && <p class="sub" role="status">{ad.msg}</p>}
           {note && <p class="sub" role="status">{note}</p>}
         </section>
@@ -309,6 +317,26 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
   return body;
 }
 
+/** Koszt odświeżenia rywali teraz (starszy serwer nie liczy odświeżeń: zawsze za darmo). */
+const refreshCost = (game: Game, st: ArenaState) => (st.rf === undefined ? 0 : arenaRefreshCost(game.s, st.rf));
+
+/** Przycisk „Inni rywale”: ile darmowych zostało albo cena w złocie. */
+function RefreshBtn({ game, st, busy, go }: { game: Game; st: ArenaState; busy: boolean; go: () => void }) {
+  const cost = refreshCost(game, st);
+  const free = st.rf === undefined ? null : Math.max(0, B.ARENA_REFRESH_FREE - st.rf);
+  const poor = cost > game.s.gold;
+  const out = (st.rf ?? 0) >= B.ARENA_REFRESH_MAX;
+  return (
+    <button class={`btn small ar-refresh${cost ? ' paid' : ''}`} disabled={busy || poor || out} onClick={go}
+      aria-label={cost ? `Inni rywale za ${fmt(cost)} złota` : 'Inni rywale za darmo'}>
+      <span aria-hidden="true">↻</span> Inni rywale
+      {out ? <small>na dziś koniec</small>
+        : cost ? <small class={poor ? 'lack' : ''}><Px src={resUrl('zloto')} size={13} />{fmtShort(cost)}</small>
+          : free !== null && <small>za darmo · {free}</small>}
+    </button>
+  );
+}
+
 /** Walki: lista rywali z trudnością i stawką oceny, a gdy walk zabrakło — skąd wziąć następne. */
 function Fights({ game, st, busy, attack, revenge, refresh, toShop, adBtn }: {
   game: Game; st: ArenaState; busy: boolean; attack: (i: number) => void; revenge: (rv: string) => void; refresh: () => void; toShop: () => void; adBtn: ComponentChildren;
@@ -326,7 +354,7 @@ function Fights({ game, st, busy, attack, revenge, refresh, toShop, adBtn }: {
       <RevengeCard log={st.log} left={st.left} busy={busy} go={revenge} />
       <div class="row">
         <div class="eyebrow">Wybierz rywala</div>
-        <button class="btn small" disabled={busy} onClick={refresh}>↻ Inni rywale</button>
+        <RefreshBtn game={game} st={st} busy={busy} go={refresh} />
       </div>
       <ul class="ar-opps">
         {st.opp.map((o, i) => {

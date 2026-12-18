@@ -69,6 +69,8 @@ export type Layer =
   | { k: 'arch'; base: number; c: string; x: number; w: number; h: number; glow?: string }
   | { k: 'pillars'; base: number; c: string; n: number; h: number }
   | { k: 'aurora'; y: number; amp: number; colors: string[] }
+  | { k: 'runeglyphs'; n: number; c: string; glow: string; y0: number; y1: number }
+  | { k: 'runecircle'; x: number; y: number; r: number; c: string; glow: string }
   | { k: 'menhirs'; x: number; base: number; w: number; c: string; snow: string }
   | { k: 'fog'; y: number; h: number; c: string; a: number }
   | { k: 'glow'; x: number; y: number; r: number; c: string; a?: number }
@@ -133,6 +135,9 @@ function noise1(rng: () => number, freq: number): (x: number) => number {
   const k = [1, 2.3, 5.1, 11.7].map(f => f * freq);
   return x => (Math.sin(x * k[0] + ph[0]) * 0.5 + Math.sin(x * k[1] + ph[1]) * 0.28 + Math.sin(x * k[2] + ph[2]) * 0.14 + Math.sin(x * k[3] + ph[3]) * 0.08 + 1) / 2;
 }
+
+/** Znaki run (3×5) do scen z runami. */
+const RUNE_GLYPHS = [['010', '111', '010', '010', '010'], ['101', '101', '010', '101', '101'], ['110', '101', '110', '101', '110'], ['111', '100', '110', '100', '100'], ['100', '110', '101', '110', '100'], ['010', '101', '111', '101', '010']];
 
 function drawLayer(b: Buf, L: Layer, rng: () => number): void {
   if (L.k === 'books' || L.k === 'window' || L.k === 'lectern' || L.k === 'candles' || L.k === 'gravelights') { drawStudy(b, L, rng); return; }
@@ -413,6 +418,37 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
         b.col(L.x + i, L.base - L.h, c, inner ? Math.round(archTop) : L.base);
       }
       if (L.glow) b.disc(L.x + L.w / 2, L.base - 6, Math.round(L.w / 3), hex(L.glow), 0.3);
+      break;
+    }
+    case 'runeglyphs': {
+      // Runy wyryte w ścianie: małe znaki 3×5 ze świeceniem, rozrzucone między y0 a y1.
+      const c = hex(L.c), g = hex(L.glow);
+      for (let t = 0; t < L.n; t++) {
+        const x = 4 + Math.floor(rng() * (CW - 10)), y = L.y0 + Math.floor(rng() * (L.y1 - L.y0)), G = RUNE_GLYPHS[Math.floor(rng() * RUNE_GLYPHS.length)];
+        b.disc(x + 1, y + 2, 6, g, 0.12);
+        G.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '1') b.set(x + i, y + j, j === 0 ? lift(c, 0.3) : c); }));
+      }
+      break;
+    }
+    case 'runecircle': {
+      // Krąg run: świecący pierścień z runami po obwodzie i jaśniejszym środkiem.
+      const c = hex(L.c), g = hex(L.glow);
+      for (const [k, m] of [[L.r * 1.5, 0.08], [L.r * 1.1, 0.12], [L.r * 0.5, 0.2]] as const) b.disc(L.x, L.y, k, g, m);
+      for (let a = 0; a < 360; a += 2) {
+        const r = (a * Math.PI) / 180;
+        b.set(L.x + Math.cos(r) * L.r, L.y + Math.sin(r) * L.r, c);
+        b.set(L.x + Math.cos(r) * (L.r - 3), L.y + Math.sin(r) * (L.r - 3), lift(c, -0.3));
+      }
+      for (let k = 0; k < 8; k++) {
+        const r = (k / 8) * Math.PI * 2, G = RUNE_GLYPHS[k % RUNE_GLYPHS.length];
+        const gx = Math.round(L.x + Math.cos(r) * (L.r - 8) - 1), gy = Math.round(L.y + Math.sin(r) * (L.r - 8) - 2);
+        G.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '1') b.set(gx + i, gy + j, lift(c, 0.25)); }));
+      }
+      for (let k = 0; k < 6; k++) {
+        const r = (k / 6) * Math.PI * 2 + 0.5;
+        for (let d = 2; d < L.r - 12; d++) if (d % 2) b.set(L.x + Math.cos(r) * d, L.y + Math.sin(r) * d, lift(c, -0.15));
+      }
+      b.disc(L.x, L.y, 3, lift(g, 0.5));
       break;
     }
     case 'aurora': {
@@ -1602,6 +1638,20 @@ export const CARD_SCENES: Record<string, Scene> = {
     fx: [{ k: 'embers', c: '#ffb04a', n: 16 }],
   },
   // Akademia, cztery gałęzie (tło drzewka badań)
+  // Runy bohatera: kamienna komnata z wyrytymi runami, świecący krąg run, kryształy i świece.
+  runy: {
+    seed: 97, sky: ['#000000'], w: 120, h: 240,
+    layers: [
+      { k: 'stonewall', c: '#2e2c3c', c2: '#100e18' },
+      { k: 'runeglyphs', n: 16, c: '#7ff0ff', glow: '#3ac8e8', y0: 12, y1: 200 },
+      { k: 'runecircle', x: 60, y: 64, r: 34, c: '#8af4ff', glow: '#3ac8e8' },
+      { k: 'glow', x: 60, y: 160, r: 50, c: '#6a4aff', a: 0.12 },
+      { k: 'ground', y: 222, c: '#24222e', c2: '#121018' },
+      { k: 'crystals', base: 230, c: '#7ad8f0', glow: '#d0f8ff', n: 5 },
+      { k: 'candles', x: 8, base: 232, n: 3, c: '#d8c8a8', fire: '#ffc060' },
+      { k: 'candles', x: 100, base: 232, n: 3, c: '#d8c8a8', fire: '#ffc060' },
+    ],
+  },
   nauka_kucie: {
     seed: 95, sky: ['#000000'], w: 120, h: 240,
     layers: [

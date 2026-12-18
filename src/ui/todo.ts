@@ -25,6 +25,10 @@ export const heroAny = (game: Game) => Object.values(heroTodo(game)).some(Boolea
 export const dungTodo = (game: Game) =>
   game.unlocked('lochy') && (Object.keys(DUNGEONS) as DungId[]).some(id => DUNGEONS[id].keys > 0 && dungUnlocked(game.ctx, id) && dungKeys(game.ctx, id) > 0);
 
+/** Ile kluczy do lochów zostało dziś razem (otwarte lochy z kluczami). */
+export const dungKeysLeft = (game: Game) => (Object.keys(DUNGEONS) as DungId[])
+  .reduce((n, id) => n + (DUNGEONS[id].keys > 0 && dungUnlocked(game.ctx, id) ? dungKeys(game.ctx, id) : 0), 0);
+
 /** Arena (tylko z serwerem): zostały dziś walki. */
 export const arenaTodo = (game: Game, online: boolean) => online && game.unlocked('arena') && arenaLeft() > 0;
 

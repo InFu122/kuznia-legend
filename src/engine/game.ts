@@ -562,6 +562,15 @@ export class Game {
     if (items.length) { this.ctx.dirty = true; this.changed(); }
   }
   /** Nagroda z walki na arenie (liczy ją serwer). */
+  /** Płatne odświeżenie rywali na arenie: złoto znika od razu (serwer tylko liczy odświeżenia). */
+  arenaRefreshPay(cost: number): boolean {
+    if (!(cost > 0)) return true;
+    if (this.s.gold < cost) return false;
+    this.s.gold -= Math.floor(cost);
+    this.ctx.dirty = true;
+    this.changed();
+    return true;
+  }
   arenaReward(gold: number): void {
     if (!(gold > 0)) return;
     this.s.gold += Math.floor(gold);

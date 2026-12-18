@@ -15,12 +15,14 @@ import { Px } from './Px';
 import { LockIcon, TabIcon, type Tab } from './icons';
 import { toast } from '../engine/context';
 import { tfmt } from './format';
+import { arenaTodo } from './todo';
+import { arenaLeft } from './arenaLeft';
 
 /** Funkcje tylko z serwerem (klan, czat, ranking) w wersji bez serwera. */
 const onlineOnly = (n: string) => `${n} działa tylko w grze połączonej z serwerem (aplikacja na telefonie). Ta wersja gra bez serwera.`;
 
 /** Funkcje, które mieszkają w Menu (znaczek „nowe” na przycisku Menu). */
-const MENU_FEATURES: FeatureId[] = ['zadania', 'klan', 'sklep', 'czat'];
+const MENU_FEATURES: FeatureId[] = ['zadania', 'arena', 'klan', 'sklep', 'czat'];
 
 const giftWaiting = (game: Game) => game.shopNow.gift !== game.shopNow.day;
 const passWaiting = (game: Game) => {
@@ -29,11 +31,12 @@ const passWaiting = (game: Game) => {
 };
 
 /** Co czeka w Menu: liczba (nagrody z Zadań i sprawy klanu) i czy jest coś bez liczby (prezent, przepustka, nowość). */
-export function menuTodo(game: Game): { n: number; dot: boolean; fresh: boolean } {
+export function menuTodo(game: Game, online = false): { n: number; dot: boolean; fresh: boolean } {
   const n = (game.unlocked('zadania') ? game.claimable() : 0) + (game.unlocked('klan') ? clanLife.todo() : 0);
   // Kropka: prezent w sklepie, przepustka albo nieprzeczytane w czacie klanu (świat bywa zbyt gadatliwy na kropkę).
   // Kropka tylko za rzeczy do odebrania (prezent, nagrody Przepustki i wydarzenia); nowe wiadomości liczy kafelek Czat w Menu.
-  const dot = (game.unlocked('sklep') && (giftWaiting(game) || passWaiting(game))) || game.eventTodo() > 0;
+  // Arena: zostały dziś walki (tylko z serwerem).
+  const dot = (game.unlocked('sklep') && (giftWaiting(game) || passWaiting(game))) || game.eventTodo() > 0 || arenaTodo(game, online);
   const fresh = MENU_FEATURES.some(id => game.s.unlNew.includes(id));
   return { n, dot, fresh };
 }
@@ -69,6 +72,7 @@ function nextUnlock(game: Game): FeatureId | null {
 }
 
 export function MenuView({ game, close, goTab }: { game: Game; close: () => void; goTab?: (t: Tab) => void }) {
+  const online = !!game.net && !isOffline();
   const s = game.s;
   const show = (m: Parameters<Game['openModal']>[0]) => () => { close(); game.openModal(m); };
   const view = (t: Tab) => () => { close(); goTab?.(t); };
@@ -91,6 +95,11 @@ export function MenuView({ game, close, goTab }: { game: Game; close: () => void
   {
     const n = game.unlocked('zadania') ? game.claimable() : 0;
     add('zadania', { key: 'zadania', n: 'Zadania', d: n ? `${n} do odebrania` : 'dzienne i tygodniowe', ic: <Px src={resUrl('trofeum')} size={36} />, go: seen('zadania', show({ kind: 'missions' })), badge: n, fresh: s.unlNew.includes('zadania'), attrs: { 'data-btn': 'zadania' } });
+  }
+  {
+    // Arena: kafelek z walkami na dziś (kropka, gdy zostały); liczba walk z ostatniej wizyty na Arenie.
+    const left = game.unlocked('arena') ? arenaLeft() : 0;
+    add('arena', { key: 'arena', n: 'Arena', d: left > 0 ? `walki na dziś: ${left}` : 'pojedynki i liga', ic: <Px src={resUrl('moc')} size={36} />, go: seen('arena', view('arena')), dot: arenaTodo(game, online), fresh: s.unlNew.includes('arena'), attrs: { 'data-tab': 'arena' } }, true);
   }
   add('klan', { key: 'klan', n: 'Klan', d: 'smok, wojna, boss', ic: <Px src={resUrl('moneta')} size={36} />, go: view('klan'), badge: game.unlocked('klan') ? clanLife.todo() : 0, fresh: s.unlNew.includes('klan'), attrs: { 'data-tab': 'klan' } }, true);
   // Rząd „na czasie”: Sklep, Przepustka i trwające wydarzenie (nazwa i czas do końca; kropka, gdy nagrody czekają).

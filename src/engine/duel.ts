@@ -1,6 +1,8 @@
 // Pojedynek na arenie: bohater przeciw kopii bohatera innego gracza. Liczy go serwer (z ziarnem),
 // a gra tylko odtwarza przebieg. Zasady jak w zwykłej walce: ataki, krytyki, uniki, kradzież życia,
 // regeneracja, chowaniec i umiejętności. Po 20 s narasta zmęczenie, więc walka zawsze się kończy.
+// Zdrowie obu stron jest na arenie potrójne (PVP_HP): walka trwa ok. 10–15 s, a nie 3–4 s, więc umiejętności
+// zdążą zadziałać dwa razy, a wynik zależy od statystyk bardziej niż od tego, kto pierwszy trafi.
 import { DEF_MAX, SKILLS, skillValue } from '../data';
 import { mulberry32, rnd, type Rng } from './rng';
 import type { SkillId, Stats } from './types';
@@ -35,6 +37,8 @@ export const EV_MAX = 700;
 const FATIGUE_FROM = 20000;
 const STUN_PVP = 0.5;           // na arenie zamrożenie trwa o połowę krócej
 const REVIVE_PVP = 0.5;         // i Odrodzenie (Feniks) daje połowę zdrowia
+/** Mnożnik zdrowia w pojedynku (grudzień 2026: dawniej 1, walki trwały 3–4 s). */
+export const PVP_HP = 3;
 
 export function fighterStats(st: Stats): FighterStats {
   return {
@@ -57,7 +61,7 @@ interface Side {
 }
 
 const side = (f: Fighter, i: 0 | 1): Side => ({
-  i, f, hp: f.st.hp, max: f.st.hp, ht: 0, pt: 0, cd: f.skills.map(() => 1500),
+  i, f, hp: f.st.hp * PVP_HP, max: f.st.hp * PVP_HP, ht: 0, pt: 0, cd: f.skills.map(() => 1500),
   dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, crits: 0, casts: 0, revived: false,
   defT: 0, defV: 0, poisonT: 0, poisonDps: 0,
 });

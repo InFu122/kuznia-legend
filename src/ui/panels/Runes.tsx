@@ -4,7 +4,8 @@ import { itemUrl, oreUrl, resUrl } from '../../art/render';
 import type { Game } from '../../engine/game';
 import type { SlotId } from '../../engine/types';
 import { farmLandFor, runeBlock, runeCost, runeGain, runeLvl, runePay } from '../../engine/runes';
-import { fmt, pctS } from '../format';
+import { fmt, fmtShort, pctS } from '../format';
+import { CardScene, StatIcon } from '../Banner';
 import { LockIcon } from '../icons';
 import { Px } from '../Px';
 import { InfoBtn } from './Forge';
@@ -89,10 +90,28 @@ function RuneFarm({ game }: { game: Game }) {
   );
 }
 
+/** Kolor runy: ruda progu, na którym runa jest teraz (bez runy szarość). */
+const tierCol = (s: Game['s'], L: number) => (L > 0 ? ORES[runeCost(s, Math.floor((L - 1) / 5) * 5 + 1).ore].col : '#5a5866');
+
+/** Krąg run: ile poziomów run ze wszystkich możliwych (świecący pierścień z liczbą w środku). */
+function RuneRing({ n, max }: { n: number; max: number }) {
+  const r = 27, c = 2 * Math.PI * r, k = Math.min(1, n / Math.max(1, max));
+  return (
+    <span class="rn-ring" aria-label={`Poziomy run: ${n} z ${max}`}>
+      <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+        <circle cx="32" cy="32" r={r} class="rn-ring-bg" />
+        <circle cx="32" cy="32" r={r} class="rn-ring-fg" style={{ strokeDasharray: `${c * k} ${c}` }} />
+      </svg>
+      <b class="num">{n}</b><small class="num">/{max}</small>
+    </span>
+  );
+}
+
 /**
  * Zakładka „Runy” w Bohaterze. Runa to stała premia miejsca w ekwipunku (Broń, Hełm…), nie przedmiotu: działa na każdy
- * przedmiot założony w tym miejscu i zostaje przy każdej wymianie. Na górze podsumowanie i (raz) brakująca ruda,
- * niżej zwarte wiersze: ikona miejsca, premia teraz → po ulepszeniu, pasek, koszt i „+1”.
+ * przedmiot założony w tym miejscu i zostaje przy każdej wymianie. Karta w komnacie run: na górze krąg z sumą poziomów
+ * i premie, (raz) brakująca ruda, niżej kamienne tablice miejsc: gniazdo świecące kolorem rudy obecnego progu, poziom,
+ * premia teraz → po ulepszeniu, pasek, koszt i „+1”.
  */
 export function RunesTab({ game }: { game: Game }) {
   const s = game.s;
@@ -100,45 +119,55 @@ export function RunesTab({ game }: { game: Game }) {
   const total = SLOT_ORDER.reduce((a, sl) => a + runeLvl(s, sl), 0);
   const all = any ? runeGain(s) : null;
   return (
-    <section class="card runes has-info">
+    <section class="card runes rn has-scene has-info">
+      <CardScene id="runy" />
       <InfoBtn corner onClick={() => game.openModal({ kind: 'info', k: 'runes' })} label="Jak działają runy" />
-      <div class="row">
-        <div class="rhead"><Px src={resUrl('runa')} size={30} /><div><div class="eyebrow">Runy bohatera · na zawsze</div><div class="h">Wzmocnienie miejsc ekwipunku</div></div></div>
+      <div class="rn-head">
+        <RuneRing n={total} max={B.RUNE_MAX * SLOT_ORDER.length} />
+        <div class="cmain">
+          <span class="eyebrow">Runy bohatera · na zawsze</span>
+          <div class="h">Wzmocnienie miejsc ekwipunku</div>
+          {any && <small class="rn-sub">każdy poziom: +{B.RUNE_PCT}% głównej statystyki miejsca</small>}
+        </div>
       </div>
+      {all && all.power > 0 && (
+        <div class="rn-stats" aria-label="Premie ze wszystkich run">
+          <span class="rs-dmg"><StatIcon k="dmg" size={20} /><small>Obrażenia</small><b class="num">+{fmt(all.dmg)}</b></span>
+          <span class="rs-hp"><StatIcon k="hp" size={20} /><small>Zdrowie</small><b class="num">+{fmt(all.hp)}</b></span>
+          <span class="rs-pow"><Px src={resUrl('moc')} size={20} /><small>Moc</small><b class="num">+{fmt(all.power)}</b></span>
+        </div>
+      )}
       {s.forge.lvl < B.RUNE_FORGE_LVL && (
         <div class="lockline rlock"><LockIcon /><span>Runy odblokujesz na <b>{B.RUNE_FORGE_LVL}. poziomie kuźni</b>, teraz masz {s.forge.lvl}. Ulepszaj kuźnię w zakładce Kuźnia.</span></div>
       )}
-      {all && all.power > 0 ? (
-        <div class="rsum rsum2">
-          <b>{all.dmg > 0 && <>+{fmt(all.dmg)} obrażeń</>}{all.dmg > 0 && all.hp > 0 && ' · '}{all.hp > 0 && <>+{fmt(all.hp)} zdrowia</>}</b>
-          <small>z run · +{fmt(all.power)} Mocy · {total}/{B.RUNE_MAX * SLOT_ORDER.length} poziomów</small>
-        </div>
-      ) : (
-        <p class="sub">Runa siedzi w <b>miejscu</b>, nie w przedmiocie: każdy poziom to +{B.RUNE_PCT}% głównej statystyki dla <b>każdego</b> przedmiotu założonego w tym miejscu, na zawsze.</p>
+      {!any && (
+        <p class="sub rn-intro">Runa siedzi w <b>miejscu</b>, nie w przedmiocie: każdy poziom to +{B.RUNE_PCT}% głównej statystyki dla <b>każdego</b> przedmiotu założonego w tym miejscu, na zawsze.</p>
       )}
       <RuneFarm game={game} />
-      <ul class="runelist rl2">
+      <ul class="runelist rl2 rn-list">
         {SLOT_ORDER.map(sl => {
           const L = runeLvl(s, sl);
           const now = L && s.eq[sl] ? runeGain(s, sl) : null;
           const dmg = SLOTS[sl].stat === 'dmg';
           const c = L < B.RUNE_MAX ? runePay(s, L + 1) : null;
           return (
-            <li key={sl} class={L >= B.RUNE_MAX ? 'max' : ''}>
-              <span class="rsock2" aria-hidden="true"><SlotGlyph sl={sl} on={L > 0} /><RuneBadge lvl={L} /></span>
+            <li key={sl} class={`${L >= B.RUNE_MAX ? 'max' : ''}${L > 0 ? ' on' : ''}`} style={{ '--rc': tierCol(s, L) } as Record<string, string>}>
+              <span class="rn-sock" aria-hidden="true"><SlotGlyph sl={sl} on={L > 0} /><b class="rn-lvl num">{L}</b></span>
               <div class="rmain">
                 <div class="rtop2">
                   <b>{SLOTS[sl].n}</b>
-                  {now && <small class="rnow2">+{fmt(dmg ? now.dmg : now.hp)} {dmg ? 'obr.' : 'zdr.'}</small>}
                   <span class="rbonus">{L ? `+${L * B.RUNE_PCT}%` : '0%'}{L < B.RUNE_MAX && <> → <b>+{(L + 1) * B.RUNE_PCT}%</b></>}</span>
                 </div>
                 <RuneBar s={s} lvl={L} />
-                {c ? (
-                  <div class="rcost">
-                    <span class={c.enough ? '' : 'lack'}><Px src={oreUrl(c.ore)} size={13} />{fmt(c.n)}{!c.enough && <small> masz {fmt(c.avail)}</small>}</span>
-                    <span class={s.gold < c.gold ? 'lack' : ''}><Px src={resUrl('zloto')} size={13} />{fmt(c.gold)}</span>
-                  </div>
-                ) : <div class="rcost"><small class="muted">Maksymalny poziom</small></div>}
+                <div class="rn-foot">
+                  {now ? <small class="rnow2">+{fmt(dmg ? now.dmg : now.hp)} {dmg ? 'obr.' : 'zdr.'}</small> : <small class="rn-none">{s.eq[sl] ? 'bez runy' : 'puste miejsce'}</small>}
+                  {c ? (
+                    <span class="rcost">
+                      <span class={c.enough ? '' : 'lack'}><Px src={oreUrl(c.ore)} size={13} />{fmt(c.n)}{!c.enough && <small> masz {fmt(c.avail)}</small>}</span>
+                      <span class={s.gold < c.gold ? 'lack' : ''}><Px src={resUrl('zloto')} size={13} />{fmtShort(c.gold)}</span>
+                    </span>
+                  ) : <small class="muted">Maksymalny poziom</small>}
+                </div>
               </div>
               <RuneUp game={game} sl={sl} />
             </li>

@@ -156,6 +156,13 @@ with sync_playwright() as p:
   zostawiały bohatera w starej krainie na zawsze (teraz `holdBack` w zapisie, `restoreHold`). Tylko aplikacja, bez serwera.
   Loch sezonowy łatwiejszy (`EVENT.FRONT_GAP`, `BOSS_HP`): 1. piętro 11 etapów przed frontem, boss 2 przed, punkty 4 + piętro,
   Zwój ze skrzyni tylko za pierwszego bossa w wydarzeniu; kontrola zapisu liczy dawne punkty (`RUN_CHECK`), więc bez serwera.
+- **Arena i ekrany (18 grudnia, po wydaniu; najpierw wdrożenie serwera):** Arena to kafelek w Menu (`NAV_OF.arena = 'menu'`),
+  Przygoda ma dwa kafelki z obrazkiem (Krainy: tło i nazwa bieżącej krainy, Lochy: klucze na dziś, `dungKeysLeft`).
+  Pojedynek: `PVP_HP = 3` w `src/engine/duel.ts` (walka ok. 11 s zamiast 3–4 s; liczy serwer, także bitwy wojny klanów),
+  odtworzenie na całym ekranie w tempie walki (`DuelReplay`: wejście VS, stany, paski umiejętności z odnowieniem, liczniki, kronika).
+  Inni rywale: 3 darmowe odświeżenia dziennie, potem złoto (`arenaRefreshCost`, płaci gra), serwer liczy `rf` i pozwala na 30.
+  Liga z odliczaniem do końca tygodnia, Runy w karcie `runy` (krąg poziomów, premie w trzech polach), prezent dnia otwiera się
+  animacją (`RewardOpen`), Skrzynia tygodnia klanu pokazuje zwykłe okno nagród (`ClaimReveal`).
 - **Plan na rok:** Claude Doc „Kuźnia Legend: plan przepustek i wydarzeń na rok” (Adam zatwierdził decyzje 18.12): kalendarz
   13 sezonów i 26 wydarzeń wraca co rok od 18.01.2027, 6 nowych wydarzeń w 1. roku, kosmetyki sezonów i wydarzeń wracają po roku,
   duplikat = 50 Klejnotów za pelerynę, 25 za ramkę. Silnik kalendarza wydać do 11.01.2027.

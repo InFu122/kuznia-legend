@@ -11,6 +11,7 @@ import { techSlotNext, techSlots } from '../../engine/tech';
 import { dungeonBgUrl, resUrl } from '../../art/render';
 import type { Game } from '../../engine/game';
 import type { Reward } from '../../engine/types';
+import { RewardOpen } from '../RewardOpen';
 import {
   addReward, adUpInfo, gemItemBlock, gemItemLeft, gemItemOpen, gemItemReward, giftReward, passItemsReward, passLevel, passUnclaimed, packReward, passXp, seasonOf, speedupCost, speedupFree,
 } from '../../engine/shop';
@@ -45,20 +46,21 @@ const decN = (v: number) => dec(String(v));
 const ITEM_ICON: Record<GemItemId, string> = { zloto: 'zloto', kamienie: 'kamien', siodlo: 'siodlo', jajo: 'jajo2', klucze: 'klucz' };
 
 /** Odpowiedź serwera sklepu: stan do gry, nagrody z kolejki, odnowienie kluczy. */
-function applyResp(game: Game, r: ShopResp): void {
+function applyResp(game: Game, r: ShopResp, quiet?: (why: string) => boolean): void {
   game.applyShop(r);
-  clanLife.rewards(game, r.rewards);
+  clanLife.rewards(game, r.rewards, quiet);
   if (r.keys) game.refillKeys();
 }
 
 /** Akcja sklepu: bez serwera — silnik gry, z serwerem — RPC. Zwraca komunikat dla gracza. */
 export function useShopAct(game: Game) {
   const a = useAction();
-  const run = (local: () => boolean, remote: (l: ServerLink) => Promise<ShopResp>, done: string, fail = 'Nie udało się.') => a.run(async () => {
+  /** `quiet` — nagrody bez dymków (np. prezent dnia, który pokazuje własne okno). */
+  const run = (local: () => boolean, remote: (l: ServerLink) => Promise<ShopResp>, done: string, fail = 'Nie udało się.', quiet?: (why: string) => boolean) => a.run(async () => {
     if (!game.net) return local() ? done : fail;
     const l = getLink();
     if (!l?.online) return 'Sklep działa po połączeniu z serwerem.';
-    applyResp(game, await remote(l));
+    applyResp(game, await remote(l), quiet);
     return done;
   });
   return { ...a, act: run };
@@ -347,6 +349,13 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
   const sh = game.shopNow;
   const now = game.ctx.now();
   const giftDone = sh.gift === sh.day;
+  /** Otwarty prezent dnia (okno z nagrodami). */
+  const [opened, setOpened] = useState<Reward | null>(null);
+  const claimGift = async () => {
+    const r = giftReward(s);
+    await a.act(() => !!game.claimGift(), l => l.shopGift(), '', 'Nie udało się.', () => true);
+    if (game.shopNow.gift === game.shopNow.day) setOpened(r);
+  };
   const msUntilReset = Date.parse(sh.day + 'T00:00:00Z') + 86400000 - now;
   if (ad.view) return ad.view;
   const watch = (k: BuffId | 'gems') => ad.watch(() => {
@@ -375,8 +384,9 @@ function ShopTabView({ game, goGems }: { game: Game; goGems: () => void }) {
           <div class="sub"><RewardIcons r={giftReward(s)} size={16} /></div>
         </div>
         {giftDone ? <span class="tech-busy">za {tfmt(msUntilReset)}</span>
-          : <button class="btn small primary" disabled={a.busy} onClick={() => void a.act(() => !!game.claimGift(), l => l.shopGift(), 'Prezent odebrany!')}>Odbierz</button>}
+          : <button class="btn small primary" disabled={a.busy} onClick={() => void claimGift()}>Odbierz</button>}
       </section>
+      {opened && <RewardOpen box="gift" title="Prezent dnia" sub="Następny jutro, zaglądaj codziennie" r={opened} onDone={() => setOpened(null)} />}
       <div class="eyebrow" style={{ marginTop: '6px' }}>Nagrody za reklamy</div>
       <ul class="clist shoplist">{(['ruda', 'zloto', 'gems'] as const).map(adRow)}</ul>
       <Note msg={ad.msg} />

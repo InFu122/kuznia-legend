@@ -42,6 +42,8 @@ export interface ArenaState {
   rating: number; rank: number; left: number; max: number; wins: number; losses: number; power: number;
   /** Wygrane z rzędu (starszy serwer: brak). */
   streak?: number;
+  /** Odświeżenia rywali dziś (starszy serwer: brak). */
+  rf?: number;
   /** Dziennik obrony; `rv` — numer wieści, gdy rewanż jest możliwy (do `until`). */
   opp: ArenaOpp[]; log: { who: string; won: boolean; d: number; t: number; rv?: string; until?: number }[];
   league?: LeagueBrief | null;

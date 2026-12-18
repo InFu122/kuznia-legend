@@ -16,6 +16,10 @@ import { Px } from '../Px';import { useTabScroll } from '../tabScroll';
 import { locale } from '../../i18n/core';
 import { Avatar } from '../Avatar';
 import { Nick } from '../Nick';
+import { createPortal } from 'preact/compat';
+import { ClaimReveal } from './Track';
+import { addReward } from '../../engine/shop';
+import type { Reward } from '../../engine/types';
 
 
 const ROLE: Record<ClanRole, string> = { lider: 'Przywódca', zastepca: 'Zastępca', starszy: 'Starszy', czlonek: 'Członek', prosba: 'Prośba' };
@@ -191,9 +195,17 @@ function MyClan({ game, info, reload, openChat, onTab }: { game: Game; info: Cla
   const me = info.role!;
   const d = useClanLife();
   const wa = useAction();
+  /** Odebrane skrzynie tygodnia (okno z nagrodami, jak przy osiągnięciach): suma nagród i liczba skrzyń. */
+  const [chest, setChest] = useState<{ r: Reward; n: number } | null>(null);
   const claimWeek = () => wa.run(async () => {
-    const r = await clanLife.act(game, (l, up) => l.clanWeekClaim(up));
-    const n = r.claimed ?? 0;
+    const isWeek = (why: string) => why.startsWith('Skrzynia tygodnia');
+    const r = await clanLife.act(game, (l, up) => l.clanWeekClaim(up), isWeek);
+    const got = (r.rewards ?? []).filter(x => isWeek(x.why));
+    const n = r.claimed ?? got.length;
+    if (got.length) {
+      setChest({ r: got.reduce<Reward>((a, x) => addReward(a, x.r), {}), n: got.length });
+      return '';
+    }
     return `Odebrano ${n === 1 ? 'skrzynię' : `${n} skrzynie`} tygodnia, nagrody są już u ciebie.`;
   });
   const topId = d?.week?.top?.uid;
@@ -231,6 +243,7 @@ function MyClan({ game, info, reload, openChat, onTab }: { game: Game; info: Cla
       {msg && <p class="sub" role="status">{msg}</p>}
       <ClanToday d={d} onTab={onTab} />
       {d?.week && <ClanWeekCard w={d.week} now={game.ctx.now()} busy={wa.busy} msg={wa.msg} onClaim={claimWeek} />}
+      {chest && createPortal(<ClaimReveal r={chest.r} title={chest.n > 1 ? 'Skrzynie tygodnia odebrane!' : 'Skrzynia tygodnia odebrana!'} onClose={() => setChest(null)} />, document.body)}
       <section class="c-ann">
         <div class="c-ann-h">
           <span class="c-ann-ic"><Px src={icUrl('okrzyk')} size={20} /></span>

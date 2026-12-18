@@ -1,9 +1,11 @@
 // Ligi areny: wspólne obliczenia gry i serwera (punkty ligowe, duchy w grupie, tabela, awanse, sklep areny).
 // Tydzień ligi to tydzień wojny klanów (poniedziałek–niedziela, UTC); sezon ligi to sezon Przepustki Kowala (28 dni).
-import { ARENA_SHOP, FAKE_PLAYERS, GHOST_NAMES, LEAGUE, LEAGUES, type ArenaShopId } from '../data';
+import { ARENA_SHOP, B, FAKE_PLAYERS, GHOST_NAMES, LEAGUE, LEAGUES, type ArenaShopId } from '../data';
 import { mulberry32, shuffle } from './rng';
 import { seasonOf } from './shop';
 import type { GameState, Reward } from './types';
+import { goldWaveOf } from './formulas';
+import { goldUnit } from './goldunit';
 import { mountsUnlocked, petsUnlocked, skillsUnlocked } from './companions';
 
 const DAY_MS = 86400000;
@@ -103,4 +105,14 @@ export function arenaShopBlock(s: GameState | null, bought: Partial<Record<Arena
   if ((bought[id] ?? 0) >= it.day) return 'na dziś wyprzedane';
   if (tokens < it.cost) return 'za mało Żetonów';
   return null;
+}
+
+/**
+ * Koszt odświeżenia rywali na arenie, gdy dziś było już `rf` odświeżeń: pierwsze B.ARENA_REFRESH_FREE za darmo,
+ * potem mniej więcej tyle, co nagroda za przegraną walkę, i dalej coraz drożej (×2, ×3…). Złoto płaci gra,
+ * serwer liczy odświeżenia.
+ */
+export function arenaRefreshCost(s: GameState, rf: number): number {
+  const paid = rf - B.ARENA_REFRESH_FREE + 1;
+  return paid <= 0 ? 0 : Math.round((goldWaveOf(s) * B.ARENA_REFRESH_WAVES + goldUnit(s) * B.ARENA_REFRESH_U) * paid);
 }

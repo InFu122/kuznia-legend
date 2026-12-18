@@ -157,6 +157,10 @@ export const B = {
   SEEDS_REFILL: 300,            // poniżej tylu ziaren gra dobiera nowe
   ARENA_FIGHTS: 5,              // walki na arenie dziennie
   ARENA_UNLOCK_LAND: 1,         // arena od drugiej krainy
+  ARENA_REFRESH_FREE: 3,        // tyle odświeżeń rywali dziennie za darmo…
+  ARENA_REFRESH_WAVES: 10,      // …potem za złoto (× numer płatnego odświeżenia): tyle fal złota z najdalszego etapu…
+  ARENA_REFRESH_U: 1,           // …i tyle jednostek ulepszenia kuźni (1% kosztu), czyli mniej więcej tyle, co nagroda za przegraną
+  ARENA_REFRESH_MAX: 30,        // najwięcej odświeżeń dziennie (serwer pilnuje)
   CLAN_UNLOCK_LAND: 1,          // klany po pokonaniu pierwszego bossa
   CLAN_MAX: 30,                 // członków w klanie
   CLAN_DEPUTIES: 2,             // Zastępców

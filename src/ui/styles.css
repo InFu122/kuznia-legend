@@ -4203,21 +4203,23 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .hero-card .stat.moc{background:linear-gradient(90deg, rgba(231,190,98,.16), rgba(32,25,20,.93) 80%), rgba(32,25,20,.93)}
 .hero-card .bonus{background:rgba(32,25,20,.93)}
 
-/* Pasek Przygody (Krainy · Lochy · Arena): wyraźne przyciski z ikoną, wybrany w złotej ramce, kropka gdy coś czeka */
-.adv-seg{gap:6px; padding:5px; background:linear-gradient(180deg, #221a14, #17110d); border-color:color-mix(in srgb, var(--straw) 16%, var(--rivet))}
-.adv-seg button{display:flex; align-items:center; justify-content:center; gap:7px; padding:11px 4px; font-size:15px; font-weight:700;
-  color:#dccdb2; background:rgba(255,236,200,.04); border:1px solid rgba(255,236,200,.07); border-radius:10px; overflow:visible}
-.adv-seg .adv-ic{display:inline-flex; flex:none; width:20px; height:20px; color:var(--ash)}
-.adv-seg .adv-ic svg{width:100%; height:100%}
-.adv-seg .adv-ic .lock-ic{width:16px; height:16px; margin:2px}
-.adv-seg .adv-n{min-width:0; overflow:hidden; text-overflow:ellipsis}
-.adv-seg button.on{color:var(--straw); background:linear-gradient(180deg, color-mix(in srgb, var(--straw) 20%, var(--plate-2)), var(--plate-2) 85%);
-  border-color:color-mix(in srgb, var(--straw) 60%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--straw) 16%, transparent), inset 0 1px 0 rgba(255,255,255,.08)}
-.adv-seg button.on .adv-ic{color:var(--straw)}
-.adv-seg button.locked{color:color-mix(in srgb, #dccdb2 55%, transparent)}
+/* Pasek Przygody (Krainy · Lochy): kropka, gdy zostały klucze do lochów. Wariant `adv-pics`: kafelki z obrazkiem krainy i lochu. */
 .adv-seg button .tab-dot{top:5px; left:auto; right:6px}
 .adv-seg .seg-badge{margin-left:2px}
-@media (max-width:360px){ .adv-seg button{font-size:14px; gap:5px} .adv-seg .adv-ic{width:17px; height:17px} }
+.adv-seg.adv-pics{gap:6px; padding:5px; background:linear-gradient(180deg, #221a14, #17110d); border-color:rgba(255,236,200,.12)}
+.adv-pics button.adv-pic{display:flex; align-items:center; gap:9px; padding:9px 11px; min-height:60px; text-align:left; border-radius:11px; overflow:hidden;
+  color:#e6d8c0; border:1px solid rgba(255,236,200,.12); image-rendering:pixelated;
+  background:linear-gradient(90deg, rgba(14,10,7,.9) 10%, rgba(14,10,7,.35)), var(--bg) center 62% / cover, #1a130e; transition:filter .2s, box-shadow .2s, border-color .2s}
+.adv-pic:not(.on){filter:saturate(.55) brightness(.8)}
+.adv-pic.on{color:var(--straw); border-color:var(--straw); box-shadow:0 0 14px rgba(242,193,78,.25), inset 0 0 0 1px rgba(242,193,78,.3)}
+.adv-pic .adv-ic{display:inline-flex; flex:none; width:24px; height:24px; color:#cdbd9f; filter:drop-shadow(0 1px 1px #000)}
+.adv-pic .adv-ic svg{width:100%; height:100%}
+.adv-pic.on .adv-ic{color:var(--straw)}
+.adv-txt{display:flex; flex-direction:column; gap:1px; min-width:0; line-height:1.15; text-shadow:0 1px 2px #000}
+.adv-txt b{font-size:16px; font-weight:800}
+.adv-txt small{font-size:11.5px; font-weight:600; color:#d8ccb4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.adv-pic.locked .adv-txt small{color:#a8987e}
+.adv-pic .tab-dot{top:7px; right:7px}
 
 /* Okno „Boss pokonany” (BossWin.tsx): promienie, pokonany boss z pieczęcią, złoty napis, nagrody po kolei, karta nowej krainy */
 .bw{text-align:center}
@@ -4263,3 +4265,212 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .dbag-c.gold b{color:var(--straw); font-size:20px}
 @keyframes dbagBump{from{transform:scale(1.28)} to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){ .dbag-c{animation:none} }
+
+/* ---------- Pojedynek na całym ekranie (arena, bitwa klanów) ---------- */
+body.dxf-open{overflow:hidden}
+.dxf{position:fixed; inset:0; z-index:400; display:flex; flex-direction:column; gap:8px; overflow-y:auto; overscroll-behavior:contain;
+  padding:calc(var(--safe-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  background:radial-gradient(120% 60% at 50% 0%, rgba(120,70,30,.35), transparent 70%), linear-gradient(180deg, #120d0a, #0a0806 60%, #120d0a);
+  animation:dxfIn .25s ease-out both}
+@keyframes dxfIn{from{opacity:0}to{opacity:1}}
+.dxf-top{display:flex; align-items:center; gap:8px; min-height:34px}
+.dxf-top .eyebrow{flex:1; margin:0}
+.dxf-time{font-family:var(--f-display); font-size:16px; color:#f3eadc; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1)}
+.dxf-time.tired{color:#ff9a6a; border-color:rgba(255,120,60,.5); animation:dxfPulse 1s ease-in-out infinite}
+@keyframes dxfPulse{50%{background:rgba(255,120,60,.18)}}
+.dxf-ctl{display:flex; gap:6px}
+.dxf-ctl .btn{min-width:64px}
+.dxf-cards{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:6px; align-items:stretch}
+.dxf-card{display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:12px; background:var(--plate); border:1px solid var(--rivet); min-width:0; transition:box-shadow .3s, border-color .3s}
+.dxf-card.foe{text-align:right}
+.dxf-card.low{border-color:rgba(226,72,60,.7); box-shadow:0 0 12px rgba(226,72,60,.35) inset}
+.dxf-card.won{border-color:rgba(255,212,107,.8); box-shadow:0 0 16px rgba(255,190,60,.35)}
+.dxf-card.lost{opacity:.6; filter:grayscale(.6)}
+.dxf-who{display:flex; align-items:center; gap:7px; min-width:0}
+.dxf-card.foe .dxf-who{flex-direction:row-reverse}
+.dxf-nm{display:flex; flex-direction:column; min-width:0; line-height:1.15}
+.dxf-nm .nick{font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dxf-nm small{font-size:11.5px; color:var(--ash)} .dxf-nm small b{color:var(--frost)}
+.dxf-hp{height:16px; border-radius:7px}
+.dxf-hp > b{position:absolute; inset:0; display:grid; place-items:center; font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000, 0 0 2px #000; z-index:2}
+.dxf-card.low .dxf-hp i{animation:dxfLow .6s ease-in-out infinite alternate}
+@keyframes dxfLow{to{filter:brightness(1.5)}}
+.dxf-states{display:flex; flex-wrap:wrap; gap:3px; min-height:19px}
+.dxf-card.foe .dxf-states{justify-content:flex-end}
+.dxf-state{font-style:normal; font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; background:rgba(255,255,255,.08); color:#eee; animation:tin .2s ease-out}
+.dxf-state small{font-weight:600; opacity:.8}
+.dxf-state.shield{background:rgba(127,184,255,.22); color:#bcdcff}
+.dxf-state.buff{background:rgba(255,190,80,.22); color:#ffd88a}
+.dxf-state.stun{background:rgba(160,220,255,.22); color:#d4f2ff}
+.dxf-state.poison{background:rgba(120,220,90,.2); color:#b8f59a}
+.dxf-vs{align-self:center; font-family:var(--f-display); font-size:20px; color:var(--straw); text-shadow:0 0 10px rgba(255,190,60,.5), 0 2px 0 #000}
+.dxf-box{padding:0; border-radius:14px; flex:1 1 auto; display:flex; flex-direction:column; min-height:250px; max-height:460px}
+.dxf-stage{flex:1 1 auto; height:auto; min-height:190px; margin:0; padding:0 10% 0 8%}
+.dxf-stage .dx-a{bottom:14px}
+.dxf-stage .dx-a .sprite{width:136px; height:136px}
+.dxf-stage.intro .dx-l{animation:dxfInL .6s cubic-bezier(.2,1.2,.4,1) both}
+.dxf-stage.intro .dx-r{animation:dxfInR .6s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes dxfInL{from{transform:translateX(-120%); opacity:0}}
+@keyframes dxfInR{from{transform:translateX(120%); opacity:0}}
+.dxf-intro{position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; gap:10px; background:linear-gradient(90deg, rgba(40,80,160,.45), transparent 45%, transparent 55%, rgba(160,40,40,.45))}
+.dxf-intro b{font-family:var(--f-display); font-size:20px; color:#fff; text-shadow:0 2px 0 #000, 0 0 8px #000; max-width:38%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.dxf-intro b.l{animation:dxfInL .5s ease-out both} .dxf-intro b.r{animation:dxfInR .5s ease-out both}
+.dxf-intro i{font-style:normal; font-family:var(--f-display); font-size:44px; color:var(--straw); text-shadow:0 0 18px rgba(255,190,60,.9), 0 3px 0 #6b3d0a; animation:dxKo .6s cubic-bezier(.2,1.4,.4,1) .15s both}
+.dxf-go{position:absolute; left:50%; top:42%; translate:-50% -50%; z-index:6; font-family:var(--f-display); font-size:46px; color:#ffe08a; text-shadow:0 0 18px rgba(255,170,60,.9), 0 3px 0 #6b3d0a, 0 4px 8px #000; animation:dxKo .45s cubic-bezier(.2,1.4,.4,1) both}
+.dxf-skrow{display:flex; justify-content:space-between; gap:8px; padding:6px 8px 8px; background:linear-gradient(0deg, rgba(10,7,5,.85), rgba(10,7,5,.35))}
+.dxf-skills{display:flex; gap:5px; align-items:center; min-height:34px}
+.dxf-skills.foe{flex-direction:row-reverse}
+.dxf-none{font-size:11px; color:var(--ash)}
+.dxf-ski{--rc:var(--r0); position:relative; display:grid; place-items:center; width:34px; height:34px; border-radius:9px; background:#1c1612; border:2px solid var(--rc); overflow:hidden}
+.dxf-ski.rb1{--rc:var(--r1)} .dxf-ski.rb2{--rc:var(--r2)} .dxf-ski.rb3{--rc:var(--r3)} .dxf-ski.rb4{--rc:var(--r4)}
+.dxf-ski::after{content:""; position:absolute; inset:0; background:conic-gradient(rgba(0,0,0,.68) var(--cd), transparent 0); pointer-events:none}
+.dxf-ski.ready{box-shadow:0 0 7px var(--rc)}
+.dxf-ski small{position:absolute; z-index:2; font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000}
+.dxf-ski.lit{animation:dxfLit .5s ease-out}
+@keyframes dxfLit{0%{transform:scale(1.35); box-shadow:0 0 20px var(--rc)}100%{transform:scale(1)}}
+.dxf-stats{list-style:none; margin:0; padding:6px 10px; display:grid; gap:2px; border-radius:12px; background:var(--plate); border:1px solid var(--rivet)}
+.dxf-stats li{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px}
+.dxf-stats li b{font-size:15px; color:#e6dccb} .dxf-stats li b:last-child{text-align:right}
+.dxf-stats li b.lead{color:var(--straw)}
+.dxf-stats li small{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ash); text-align:center}
+.dxf-log{list-style:none; margin:0; padding:8px 10px; display:flex; flex-direction:column; gap:3px; min-height:96px; border-radius:12px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.06); font-size:12.5px}
+.dxf-log li{animation:tin .25s ease-out; line-height:1.3; padding-left:8px; border-left:3px solid #6a5a48}
+.dxf-log li.s0{border-left-color:#5a8ad8} .dxf-log li.s1{border-left-color:#d85a5a}
+.dxf-log li.tired{border-left-color:#ff9a6a; color:#ffc4a0}
+.dxf-log li:last-child{font-weight:700}
+.dxf-log li:not(:last-child){opacity:.72}
+.dxf-log em{font-style:normal; font-weight:800; color:#ffd4a0} .dxf-log em.good{color:#8ff0a4}
+.dxf-log li.crit em{color:#ffb347}
+.dxf-sk{display:inline-flex; align-items:center; gap:3px; font-style:normal; font-weight:700; color:#d9b8ff; vertical-align:-2px}
+.dxf-end{display:flex; flex-direction:column; gap:10px; animation:tin .3s ease-out}
+.dxf .dx-ko{font-size:40px}
+@media (max-width:360px){ .dxf-stage .dx-a .sprite{width:108px; height:108px} .dxf-intro b{font-size:16px} }
+@media (prefers-reduced-motion: reduce){ .dxf, .dxf-ski.lit, .dxf-card.low .dxf-hp i{animation:none} }
+
+/* ---------- Liga tygodnia: karta ligi z odliczaniem, tabela z paskami punktów ---------- */
+.lg-hero{position:relative; display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:14px; overflow:hidden;
+  border:1px solid var(--lg); background:radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.08), transparent 55%), linear-gradient(160deg, rgba(0,0,0,.15), rgba(0,0,0,.55)), #1d1712;
+  box-shadow:0 0 0 1px rgba(0,0,0,.4) inset, 0 6px 18px rgba(0,0,0,.35)}
+.lg-hero::before{content:""; position:absolute; inset:0; background:linear-gradient(120deg, var(--lg), transparent 60%); opacity:.16; pointer-events:none}
+.lg-hero > *{position:relative}
+.lg-hero-top{display:flex; align-items:center; gap:12px}
+.lg-hero-top .cmain{display:flex; flex-direction:column; gap:1px; min-width:0; flex:1}
+.lg-hero-top .eyebrow{margin:0}
+.lg-name{font-family:var(--f-display); font-size:24px; line-height:1.1; color:var(--lg); text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.lg-hero-top small{font-size:12px; color:var(--ash)}
+.lg-hero .lgbadge.big{color:var(--lg)} .lg-hero .lgbadge.big i{width:40px; height:46px; filter:drop-shadow(0 0 8px var(--lg))}
+.lg-place{display:flex; flex-direction:column; align-items:center; padding:6px 10px; border-radius:12px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.1); min-width:62px}
+.lg-place b{font-family:var(--f-display); font-size:28px; line-height:1; color:#fff}
+.lg-place small{font-size:11px; color:var(--ash)}
+.lg-clock{display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:12px; background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.1)}
+.lg-clock .cmain{display:flex; flex-direction:column; gap:1px}
+.lg-clock .cmain > b{font-family:var(--f-display); font-size:26px; line-height:1.05; color:#fff; letter-spacing:.02em}
+.lg-clock small{font-size:12px; color:var(--ash)} .lg-clock small b{color:var(--frost)}
+.lg-clock-ic{display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.07)}
+.lg-hero.soon .lg-clock{border-color:rgba(255,120,60,.6); animation:dxfPulse 1.4s ease-in-out infinite}
+.lg-hero.soon .lg-clock .cmain > b{color:#ffb38a}
+.lg-week{display:flex; flex-direction:column; gap:4px}
+.lg-week-bar{display:block; height:6px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden}
+.lg-week-bar i{display:block; height:100%; background:linear-gradient(90deg, var(--lg), #fff); border-radius:3px}
+.lg-days{display:grid; grid-template-columns:repeat(7, 1fr); text-align:center}
+.lg-days small{font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:rgba(255,255,255,.35)}
+.lg-days small.past{color:rgba(255,255,255,.6)} .lg-days small.now{color:#fff; text-shadow:0 0 6px var(--lg)}
+.lg-zone{gap:4px}
+.lg-reward{display:block; margin-top:2px; padding-top:5px; border-top:1px solid rgba(255,255,255,.08); color:#e6dccb}
+.lg-reward b{color:var(--straw)} .lg-reward .rwi{color:var(--straw)}
+.lgtable.lg2 li{grid-template-columns:30px minmax(0,1fr) auto 18px; padding:6px 10px; border-left:3px solid transparent}
+.lgtable.lg2 li.up{border-left-color:var(--good)} .lgtable.lg2 li.down{border-left-color:#e0675a}
+.lgtable.lg2 li.lg-div{border-left:none}
+.lgtable.lg2 li.ghost{opacity:.7}
+.lgtable.lg2 li.me{outline:none; background:linear-gradient(90deg, rgba(242,193,78,.25), rgba(242,193,78,.06)), var(--plate-2); box-shadow:0 0 0 1px var(--straw) inset}
+.lgtable.lg2 .pos{display:grid; place-items:center; width:24px; height:24px; border-radius:50%; font-weight:800; color:var(--ash)}
+.lgtable.lg2 .pos.medal{color:#2a1a08}
+.lgtable.lg2 .pos.m1{background:radial-gradient(circle at 35% 30%, #fff3b0, #e0a820)} .lgtable.lg2 .pos.m2{background:radial-gradient(circle at 35% 30%, #fff, #a8b2bc)}
+.lgtable.lg2 .pos.m3{background:radial-gradient(circle at 35% 30%, #ffd2a8, #b8743a)}
+.lgtable.lg2 .nm{min-width:0}
+.lg-pts{font-weight:800} .lg-pts small{font-weight:500; font-size:10.5px; color:var(--ash)}
+.lg-season{display:flex; flex-direction:column; gap:4px; margin-top:6px; padding:10px; border-radius:12px; background:var(--plate-2); border:1px solid var(--rivet)}
+.lg-season .eyebrow{margin:0} .lg-sname{display:block; font-family:var(--f-display); font-size:18px}
+.lg-season .sub{margin:0}
+
+/* ---------- Runy: komnata run (tło karty), krąg z sumą poziomów, kamienne tablice miejsc ---------- */
+.rn .rn-head{display:flex; align-items:center; gap:12px; padding-right:28px}
+.rn .rn-head .cmain{display:flex; flex-direction:column; gap:3px; min-width:0}
+.rn .rn-head .eyebrow{margin:0; color:#9ff0ff; text-shadow:0 1px 2px #000}
+.rn .rn-head .h{margin:0; text-shadow:0 2px 3px #000}
+.rn-ring{position:relative; display:grid; place-items:center; width:64px; height:64px; flex:none; border-radius:50%;
+  background:radial-gradient(circle, rgba(58,200,232,.28), rgba(10,14,24,.85) 70%); box-shadow:0 0 18px rgba(58,200,232,.35)}
+.rn-ring svg{position:absolute; inset:0; transform:rotate(-90deg)}
+.rn-ring-bg{fill:none; stroke:rgba(255,255,255,.1); stroke-width:5}
+.rn-ring-fg{fill:none; stroke:#7ff0ff; stroke-width:5; stroke-linecap:round; filter:drop-shadow(0 0 3px #3ac8e8)}
+.rn-ring b{position:relative; font-family:var(--f-display); font-size:20px; line-height:1; color:#fff; margin-top:6px; text-shadow:0 0 8px #3ac8e8}
+.rn-ring small{position:relative; font-size:10px; color:#9fd8e8; margin-top:-8px}
+.rn-stats{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-top:10px}
+.rn-stats > span{display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; column-gap:7px; align-items:center; padding:7px 9px; border-radius:10px;
+  background:rgba(12,14,22,.82); border:1px solid rgba(255,255,255,.1)}
+.rn-stats > span > svg, .rn-stats > span > img, .rn-stats > span > .px{grid-row:1 / 3}
+.rn-stats small{font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#a8b4c0; line-height:1.1}
+.rn-stats b{font-size:17px; line-height:1.15; color:#fff}
+.rn-stats .rs-dmg b{color:#ffb4a0} .rn-stats .rs-hp b{color:#a8f0b0} .rn-stats .rs-pow{border-color:rgba(242,193,78,.45)} .rn-stats .rs-pow b{color:var(--straw)}
+.rn-sub{font-size:12px; color:#c8d8e0; text-shadow:0 1px 2px #000}
+.rn-intro{background:rgba(10,14,24,.7); padding:8px 10px; border-radius:10px}
+.rn .rfarm2{background:rgba(36,20,18,.85)}
+.rn-list{gap:6px}
+.rn-list li{--rc:#5a5866; position:relative; padding:8px 8px 8px 8px; border-radius:12px; border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(90deg, rgba(26,24,36,.9), rgba(20,18,28,.82)); box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.rn-list li.on{border-color:rgba(255,255,255,.12); background:linear-gradient(90deg, color-mix(in srgb, var(--rc) 22%, rgba(26,24,36,.9)), rgba(20,18,28,.84) 55%)}
+.rn-list li.max{border-color:var(--straw); box-shadow:0 0 10px rgba(242,193,78,.3)}
+.rn-sock{position:relative; display:grid; place-items:center; width:48px; height:48px; flex:none}
+.rn-sock .rglyph{width:48px; height:48px; border-radius:50%; background:radial-gradient(circle at 50% 55%, rgba(255,255,255,.06), #0e0c14 72%); box-shadow:inset 0 0 0 2px rgba(255,255,255,.1)}
+.rn-list li.on .rn-sock .rglyph{background:radial-gradient(circle at 50% 50%, var(--rc), #0e0c14 74%); box-shadow:inset 0 0 0 2px var(--rc), 0 0 12px var(--rc)}
+.rn-list li.on .rn-sock .rglyph .px{filter:brightness(0) invert(1) drop-shadow(0 0 3px var(--rc)); opacity:.92}
+.rn-lvl{position:absolute; right:-4px; bottom:-4px; min-width:22px; height:20px; padding:0 4px; display:grid; place-items:center; border-radius:999px;
+  font-size:12px; font-weight:800; color:#fff; background:#1a1626; border:2px solid var(--rc); text-shadow:0 1px 1px #000}
+.rn-list .rtop2 > b{font-size:14.5px}
+.rn-list .rbonus{color:#b8c8d0} .rn-list .rbonus b{color:#9ff0ff}
+.rn-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.rn-foot .rcost{display:inline-flex; gap:8px}
+.rn-foot .rcost > span{display:inline-flex; align-items:center; gap:3px}
+.rn-foot .rcost > span.lack{color:var(--blood)}
+.rn-none{font-size:11.5px; color:#8a8898}
+.rn .rbar i{height:6px; background:linear-gradient(90deg, var(--c) calc(var(--f) * 100%), #2a2636 calc(var(--f) * 100%)); box-shadow:0 0 4px rgba(0,0,0,.4) inset}
+
+/* ---------- Otwarcie nagrody (prezent dnia, Skrzynia tygodnia) ---------- */
+.ro{position:fixed; inset:0; z-index:410; display:grid; place-items:center; padding:20px; background:rgba(8,6,4,.82); backdrop-filter:blur(3px); animation:dxfIn .2s ease-out both}
+.ro-in{width:min(360px, 100%); display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center}
+.ro-stage{position:relative; width:100%; height:210px; display:grid; place-items:center}
+.ro-rays{position:absolute; inset:-40%; background:repeating-conic-gradient(from 0deg, rgba(255,214,120,.2) 0 9deg, transparent 9deg 24deg);
+  -webkit-mask:radial-gradient(circle, #000 12%, transparent 50%); mask:radial-gradient(circle, #000 12%, transparent 50%); opacity:0; transform:scale(.4); transition:opacity .4s, transform .6s cubic-bezier(.2,1.3,.4,1)}
+.ro.ph1 .ro-rays, .ro.ph2 .ro-rays{opacity:1; transform:scale(1); animation:bwSpin 14s linear infinite}
+.ro-flash{position:absolute; left:50%; top:50%; width:20px; height:20px; translate:-50% -50%; border-radius:50%; background:radial-gradient(circle, #fff, rgba(255,220,140,.6) 40%, transparent 70%); opacity:0}
+.ro.ph1 .ro-flash{animation:roFlash .55s ease-out both}
+@keyframes roFlash{0%{opacity:1; width:20px; height:20px}100%{opacity:0; width:420px; height:420px}}
+.ro-box{position:relative; display:grid; place-items:center; animation:roIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes roIn{from{transform:scale(.3) translateY(40px); opacity:0}}
+.ro.ph0 .ro-box{animation:roIn .45s cubic-bezier(.2,1.4,.4,1) both, roShake .3s ease-in-out .42s 2}
+@keyframes roShake{25%{transform:rotate(-7deg) scale(1.04)}50%{transform:rotate(6deg) scale(1.06)}75%{transform:rotate(-4deg) scale(1.08)}}
+.ro.ph1 .ro-box, .ro.ph2 .ro-box{animation:roPop .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes roPop{0%{transform:scale(1.15)}40%{transform:scale(.92) translateY(6px)}100%{transform:scale(1)}}
+.ro .wchest{filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)); animation:none}
+.ro .wchest.got{opacity:1; filter:drop-shadow(0 0 18px var(--cc)) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.ro-gift{filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)); overflow:visible}
+.ro-gift .ro-lid{transform-box:fill-box; transform-origin:50% 100%; transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.ro-gift.open .ro-lid{transform:translate(-14px, -34px) rotate(-24deg)}
+.ro-gift.open{filter:drop-shadow(0 0 16px rgba(255,210,110,.75)) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.ro-box::before{content:""; position:absolute; left:50%; bottom:42%; width:70%; height:0; translate:-50% 0; border-radius:50% 50% 0 0;
+  background:linear-gradient(0deg, rgba(255,230,150,.95), rgba(255,210,110,.35) 45%, transparent); filter:blur(2px); opacity:0; transition:height .45s cubic-bezier(.2,1.3,.4,1), opacity .3s}
+.ro-chest.ph1 .ro-box::before, .ro-chest.ph2 .ro-box::before{height:120%; opacity:1}
+.ro-box > svg{position:relative; z-index:1}
+.ro-n{position:absolute; right:-14px; top:-6px; font-family:var(--f-display); font-size:22px; color:#fff; padding:0 8px; border-radius:999px; background:#c8323a; box-shadow:0 2px 0 #000}
+.ro-sp{position:absolute; left:50%; top:55%; width:0; height:0}
+.ro-title{font-family:var(--f-display); font-size:30px; line-height:1.1; color:#ffe08a; text-shadow:0 0 14px rgba(255,190,60,.6), 0 2px 0 #6b3d0a; animation:tin .35s ease-out .1s both}
+.ro-sub{font-size:13.5px; color:var(--ash); margin-top:-4px}
+.ro-rew{width:100%}
+.ro-rew .rwtiles{justify-content:center}
+.ro-rew .rwtiles li{animation-delay:calc(var(--i) * 120ms)}
+.ro-go{width:100%; font-size:17px; padding:13px; margin-top:4px; transition:opacity .3s}
+.ro-go.wait{opacity:0 !important; visibility:hidden; pointer-events:none}
+@media (prefers-reduced-motion: reduce){ .ro, .ro-box, .ro-rays, .ro-flash{animation:none !important} }
+.ar-refresh{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.ar-refresh small{display:inline-flex; align-items:center; gap:3px; padding:1px 7px; border-radius:999px; background:rgba(0,0,0,.3); font-size:11.5px; font-weight:800}
+.ar-refresh.paid small{color:var(--straw)} .ar-refresh small.lack{color:var(--blood)}

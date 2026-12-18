@@ -17,14 +17,14 @@ import { Coach, findTarget, type CoachMark } from './Coach';
 import { guideDest, guideModalKind, guideSteps, type GoldSrcId } from './goldSources';
 import { ClanPanel } from './panels/Clan';
 import { CodexPanel } from './panels/Codex';
-import { resUrl } from '../art/render';
+import { dungeonBgUrl, landBgUrl, resUrl } from '../art/render';
 import { Px } from './Px';
 import { DungeonPanel } from './panels/Dungeon';
 import { ForgePanel } from './panels/Forge';
 import { HeroPanel } from './panels/Hero';
 import { LandsPanel } from './panels/Lands';
 import { ResearchPanel } from './panels/Research';
-import { B, FEATURES, FEATURE_IDS, ORES, TUTORIAL, logList, type FeatureId } from '../data';
+import { B, FEATURES, FEATURE_IDS, ORES, TUTORIAL, landDef, logList, type FeatureId } from '../data';
 import { getLang } from '../i18n/core';
 import { gearHint, tutStep, tutView } from '../engine/tutorial';
 import { bossEarly, bossWaiting } from '../engine/combat';
@@ -43,7 +43,8 @@ import { runBack } from './back';
 import { PowerSave } from './PowerSave';
 import { queueModal } from './modalQueue';
 import { rateDue } from './rate';
-import { arenaTodo, dungTodo, forgeTodo, heroAny } from './todo';
+import { dungKeysLeft, dungTodo, forgeTodo, heroAny } from './todo';
+import { unlockWhen } from '../engine/unlocks';
 import { runeGuideSteps, runeGuideWanted } from './runeGuide';
 import { ArenaPanel } from './panels/Pvp';
 import { scrollToTop, setTabAutoScroll } from './tabScroll';
@@ -273,7 +274,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     act();
   };
   const s = game.s;
-  const mt = menuTodo(game);
+  const mt = menuTodo(game, save.mode === 'server');
   setHaptics(s.opts.vibe !== false);
 
   // Wskazówka palcem: najpierw nowa funkcja (po „Pokaż” w ogłoszeniu), potem bieżący krok samouczka.
@@ -347,7 +348,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   };
   const elTab = tab === 'kuznia' && s.forge.lvl >= B.ELEM_FORGE_LVL;
   /** Czerwone kropki w Przygodzie: zostały dziś klucze do lochów albo walki na Arenie. */
-  const advDots: Partial<Record<Tab, boolean>> = { lochy: dungTodo(game), arena: arenaTodo(game, save.mode === 'server') };
+  const advDots: Partial<Record<Tab, boolean>> = { lochy: dungTodo(game) };
   return (
     <>
       {/* Na Kuźni od poziomu domieszek nad przyciskiem rudy wystaje „dobudówka” — treść i dymek czatu robią jej miejsce. */}
@@ -388,18 +389,22 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
         <Arena game={game} onTab={t => goTab(t, true)} onInfo={land => open({ kind: 'landinfo', land })} onAd={what => open({ kind: 'adOffer', what })} onPass={() => open({ kind: 'shop', tab: 'przepustka' })} onEvent={() => open({ kind: 'event' })} onOffer={id => open({ kind: 'offer', id, top: true })} />
         <main class="panel" ref={panelRef}>
           {nav === 'przygoda' && (
-            <div ref={advSegRef} class={`seg ${ADVENTURE.length === 3 ? 'seg3' : 'seg2'} adv-seg`} role="tablist" aria-label="Przygoda">
+            <div ref={advSegRef} class={`seg ${ADVENTURE.length === 3 ? 'seg3' : 'seg2'} adv-seg adv-pics`} role="tablist" aria-label="Przygoda">
               {ADVENTURE.map(t => {
                 const f = TAB_FEATURE[t]!;
                 const locked = !game.unlocked(f);
                 const ev = t === 'lochy' && tab !== 'lochy' && game.eventTodo() > 0;
                 const dot = !ev && tab !== t && !locked && advDots[t];
+                // Kafelki z obrazkiem: kraina, w której walczysz, i lochy z liczbą kluczy na dziś.
+                const keys = t === 'lochy' ? dungKeysLeft(game) : 0;
+                const sub = locked ? unlockWhen(f) : t === 'krainy' ? landDef(s.cur.land).n : ev ? 'nagrody wydarzenia czekają' : keys > 0 ? `klucze na dziś: ${keys}` : 'klucze wrócą jutro';
+                const bg = t === 'krainy' ? landBgUrl(s.cur.land) : dungeonBgUrl('krypta');
                 return (
-                  <button key={t} role="tab" data-tab={t} aria-selected={tab === t} class={`${tab === t ? 'on' : ''}${locked ? ' locked' : ''}`} onClick={() => pickAdv(t)}>
+                  <button key={t} role="tab" data-tab={t} aria-selected={tab === t} class={`adv-pic${tab === t ? ' on' : ''}${locked ? ' locked' : ''}`} onClick={() => pickAdv(t)} style={{ '--bg': `url(${bg})` } as Record<string, string>}>
                     <span class="adv-ic" aria-hidden="true">{locked ? <LockIcon /> : <TabIcon tab={t} />}</span>
-                    <span class="adv-n">{VIEW_NAME[t]}</span>
+                    <span class="adv-txt"><b>{VIEW_NAME[t]}</b><small>{sub}</small></span>
                     {ev && <i class="seg-badge">!</i>}
-                    {dot && <i class="tab-dot" aria-label={t === 'lochy' ? 'zostały klucze do lochów' : 'zostały walki na Arenie'} />}
+                    {dot && <i class="tab-dot" aria-label="zostały klucze do lochów" />}
                   </button>
                 );
               })}
@@ -446,7 +451,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
                   <span class="tab-ic">{locked ? <LockIcon /> : <TabIcon tab={id} />}</span><span>{n}</span>
                   {id === 'kuznia' && nav !== 'kuznia' && forgeTodo(game) && <i class="tab-dot" aria-label="znaleziska czekają" />}
                   {id === 'bohater' && nav !== 'bohater' && !locked && heroAny(game) && <i class="tab-dot" aria-label="coś do otwarcia" />}
-                  {id === 'przygoda' && ((tab !== 'lochy' && game.eventTodo() > 0) || (nav !== 'przygoda' && !locked && (advDots.lochy || advDots.arena)))
+                  {id === 'przygoda' && ((tab !== 'lochy' && game.eventTodo() > 0) || (nav !== 'przygoda' && !locked && advDots.lochy))
                     && <i class="tab-dot" aria-label="w Przygodzie coś czeka" />}
                   {id === 'nauka' && nav !== 'nauka' && !locked && researchIdle(game.s) && <i class="tab-dot" aria-label="można zacząć badanie" />}
                   {id === 'menu' && (mt.n > 0 ? <i class="tab-num">{mt.n > 99 ? '99+' : mt.n}</i> : mt.dot && <i class="tab-dot" aria-label="w menu coś do odebrania" />)}
