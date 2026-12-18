@@ -147,6 +147,8 @@ with sync_playwright() as p:
   Test otwarty pominięty (działa tylko w krajach z wersją produkcyjną). Testerów testu zamkniętego nie usuwać.
   **Ścieżka „Kuźnia Legend - wczesny dostęp PL” ustawiona 18 grudnia:** Polska, otwarte zaproszenia z limitem 1000 osób
   (minimum Google), wersja 1.0.39 (1043) wysłana do sprawdzenia. Zakupy są tu prawdziwe (za darmo tylko konta z „Testowania licencji”).
+  **Tego samego dnia rozszerzone na 34 kraje:** Polska, cała UE, Norwegia, Szwajcaria, Wielka Brytania, USA, Kanada,
+  Australia, Nowa Zelandia (serwer w Polsce, gra po polsku i angielsku; reszta świata później).
   Kolejne wersje: ten sam AAB dodawać na test zamknięty i do wczesnego dostępu. Rozszerzenie krajów albo pełne wydanie: decyzja Adama
   po obserwacji serwera i opinii.
 - **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN
