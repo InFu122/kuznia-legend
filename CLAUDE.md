@@ -145,6 +145,10 @@ with sync_playwright() as p:
 - **Dostęp do produkcji przyznany 18 grudnia 2026.** Decyzja Adama: najpierw **wcześniejszy dostęp (Early access) tylko w Polsce**
   z otwartymi zaproszeniami, żeby dopracować grę i sprawdzić serwer z obcymi graczami; pełne wydanie produkcyjne później.
   Test otwarty pominięty (działa tylko w krajach z wersją produkcyjną). Testerów testu zamkniętego nie usuwać.
+  **Ścieżka „Kuźnia Legend - wczesny dostęp PL” ustawiona 18 grudnia:** Polska, otwarte zaproszenia z limitem 1000 osób
+  (minimum Google), wersja 1.0.39 (1043) wysłana do sprawdzenia. Zakupy są tu prawdziwe (za darmo tylko konta z „Testowania licencji”).
+  Kolejne wersje: ten sam AAB dodawać na test zamknięty i do wczesnego dostępu. Rozszerzenie krajów albo pełne wydanie: decyzja Adama
+  po obserwacji serwera i opinii.
 - **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN
   (`store/`, `store/en/`, skrypty `tools/store/zrzuty/`). Przy dużych zmianach wyglądu zrób zrzuty od nowa (opis w `store/opis.md`).
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.
