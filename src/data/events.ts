@@ -45,9 +45,12 @@ export const EVENT = {
   DAY_CAP: 400,          // punkty z codziennej gry (bez lochu sezonowego) — najwyżej tyle dziennie
   KEYS: 2,               // klucze do lochu sezonowego dziennie
   FLOORS: 10,
-  FLOOR_PTS: 10,         // punkty za piętro: 10 + 5 × piętro
-  FLOOR_STEP: 5,
-  STRENGTH_STEP: 0.05,   // piętro 1 = 5 etapów przed najdalszym etapem kampanii, każde następne o etap dalej i +5% siły
+  FLOOR_PTS: 4,          // punkty za piętro: 4 + piętro (do 18.12.2026: 10 + 5 × piętro, gdy mało kto dochodził dalej niż do 4. piętra)
+  FLOOR_STEP: 1,
+  FRONT_GAP: 12,         // piętro 1 = 11 etapów przed najdalszym etapem kampanii, każde następne o etap dalej…
+  STRENGTH_STEP: 0.03,   // …i +3% siły; boss (10. piętro) 2 etapy przed frontem
+  BOSS_HP: 0.6,          // Zdrowie bossa lochu względem bossa krainy (było 0,8)
+  RUN_CHECK: 375,        // kontrola zapisu na serwerze: punkty za jedno przejście liczone hojnie (dawne zasady), żeby stare wersje gry przechodziły
 } as const;
 /** Najwięcej punktów za jedno przejście lochu sezonowego. */
 export const EVENT_RUN_MAX = Array.from({ length: EVENT.FLOORS }, (_, i) => EVENT.FLOOR_PTS + EVENT.FLOOR_STEP * (i + 1)).reduce((a, b) => a + b, 0);

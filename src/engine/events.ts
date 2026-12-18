@@ -105,7 +105,7 @@ export function addEventPts(ctx: Ctx, n: number, floor: number): void {
 export function eventPtsMax(e: EventTrack, now: number): number {
   const ev = eventByIndex(e.ev);
   const days = Math.max(1, Math.ceil((Math.min(now, ev.end) - ev.start) / DAY_MS) + 1);
-  return days * (EVENT.DAY_CAP + (EVENT.KEYS + 3) * EVENT_RUN_MAX);
+  return days * (EVENT.DAY_CAP + (EVENT.KEYS + 3) * Math.max(EVENT_RUN_MAX, EVENT.RUN_CHECK));
 }
 
 /** Tło lochu: loch sezonowy ma scenę wydarzenia. */

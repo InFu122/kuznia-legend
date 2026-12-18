@@ -89,6 +89,32 @@ describe('wydarzenia', () => {
     expect(g.dungKeys('sezon')).toBe(EVENT.KEYS - 1);
   });
 
+  it('loch sezonowy: Zwój tylko za pierwszego bossa w wydarzeniu', () => {
+    const h = makeGame(5);
+    const { g, s, events } = h;
+    h.advance(EVENT.EPOCH + DAY - T0);
+    s.forge.lvl = 30; s.ores[4] = 200;
+    for (let i = 0; i < 200 && Object.keys(s.eq).length < 8; i++) equip(h.ctx, smelt(h.ctx, 4, null)!, true);
+    s.cleared = s.cleared.map((_, i) => i < 4); s.maxLand = 4; s.bestG = 4; // umiejętności odblokowane, loch dużo słabszy od bohatera
+    const run = () => {
+      events.length = 0;
+      expect(g.startDung('sezon')).toBe(true);
+      simulate(g, 400000);
+      const end = modals(events).find(m => m.kind === 'dungEnd');
+      expect(end && end.kind === 'dungEnd' && !end.lost).toBe(true);
+      return end && end.kind === 'dungEnd' ? end.reward : {};
+    };
+    expect(run().scrolls).toBe(1);
+    expect(run().scrolls ?? 0).toBe(0);
+    expect(s.event!.best).toBe(EVENT.FLOORS);
+  });
+
+  it('kontrola zapisu nie jest ostrzejsza niż przy dawnych punktach za piętra (stare wersje gry)', () => {
+    const e = { ev: 0, pts: 0, d: '', base: { sm: 0, k: 0, b: 0, keys: 0, tw: 0 }, dpts: 0, got: 0, best: 0 };
+    const old = Array.from({ length: 10 }, (_, i) => 10 + 5 * (i + 1)).reduce((a, b) => a + b, 0);
+    expect(eventPtsMax(e, EVENT.EPOCH + DAY)).toBeGreaterThanOrEqual(2 * (EVENT.DAY_CAP + (EVENT.KEYS + 3) * old));
+  });
+
   it('kontrola zapisu: limit punktów i migracja', () => {
     const e = { ev: 0, pts: 0, d: '', base: { sm: 0, k: 0, b: 0, keys: 0, tw: 0 }, dpts: 0, got: 0, best: 0 };
     expect(eventPtsMax(e, EVENT.EPOCH + DAY)).toBeGreaterThan(EVENT.DAY_CAP);

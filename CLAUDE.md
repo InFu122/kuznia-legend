@@ -154,9 +154,11 @@ with sync_playwright() as p:
 - **Po wydaniu 18 grudnia (do następnego „Co nowego”):** Sztolnia daje o połowę mniej rudy (`sztolniaOre`: 1 + połowa piętra
   w górę; zgłoszenie gracza). Naprawiony powrót na front po wycofaniu: druga ściana w poprzedniej krainie albo restart gry
   zostawiały bohatera w starej krainie na zawsze (teraz `holdBack` w zapisie, `restoreHold`). Tylko aplikacja, bez serwera.
-- **Do decyzji Adama:** loch sezonowy jest za trudny dla gracza, który idzie do przodu (przegrywa na 3.–5. piętrze, boss
-  praktycznie nieosiągalny). Samo obniżenie startu nie wystarcza (bot dochodzi do ok. 8. piętra, a punktów jest 3 razy więcej),
-  trzeba by zmienić też bossa. Krypta, Ołtarze, Kopalnia, Leża i Labirynt są przechodzone zawsze w całości (łatwe, ale działają).
+  Loch sezonowy łatwiejszy (`EVENT.FRONT_GAP`, `BOSS_HP`): 1. piętro 11 etapów przed frontem, boss 2 przed, punkty 4 + piętro,
+  Zwój ze skrzyni tylko za pierwszego bossa w wydarzeniu; kontrola zapisu liczy dawne punkty (`RUN_CHECK`), więc bez serwera.
+- **Plan na rok:** Claude Doc „Kuźnia Legend: plan przepustek i wydarzeń na rok” (Adam zatwierdził decyzje 18.12): kalendarz
+  13 sezonów i 26 wydarzeń wraca co rok od 18.01.2027, 6 nowych wydarzeń w 1. roku, kosmetyki sezonów i wydarzeń wracają po roku,
+  duplikat = 50 Klejnotów za pelerynę, 25 za ramkę. Silnik kalendarza wydać do 11.01.2027. Prototypy wyglądu w przygotowaniu.
 - **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN
   (`store/`, `store/en/`, skrypty `tools/store/zrzuty/`). Przy dużych zmianach wyglądu zrób zrzuty od nowa (opis w `store/opis.md`).
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.

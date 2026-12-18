@@ -2,7 +2,7 @@
 import { B, DIVINE_ORE, DUNGEONS, DUNGEON_FOES, DUNG_UNLOCK, EVENT, ELEM, ELEM_KEYS, FAKE_PLAYERS, KOPALNIA_WAVES, KRYPTA_FLOORS, KRYPTA_ORDER, LAB_BLESSINGS, LAB_DOORS, LAB_ROOMS, LANDS, ZBROJOWNIA_CHESTS, setOfLand, type LabDoor, landDef, R, rAt, rRank } from '../data';
 import { newFx } from './state';
 import { mountsUnlocked, petsUnlocked, skillsUnlocked } from './companions';
-import { addEventPts, eventFloorPts, eventOf, evText } from './events';
+import { addEventPts, eventFloorPts, eventOf, evText, tickEvent } from './events';
 import type { Ctx } from './context';
 import { Dstar, Hstar, early, goldWaveOf, legStage, recPowerAt, todayStr } from './formulas';
 import { addFound, rollSubs } from './forge';
@@ -117,7 +117,8 @@ function dungDifficulty(ctx: Ctx): [number, number] {
     case 'labirynt': return [Math.max(0, Math.min(159, d.floor >= LAB_ROOMS ? s.bestG - 2 : s.bestG - 10 + d.floor)), 1];
     case 'zbrojownia': return [Math.max(0, Math.min(159, s.bestG - 8 + 3 * (d.floor - 1))), 1]; // duchy: 8, 5 i 2 etapy pod frontem
     case 'oltarze': return [Math.max(0, Math.min(159, s.bestG - 12 + 2 * d.floor)), 1]; // strażnicy od 10 etapów pod frontem do 2 pod
-    case 'sezon': return [Math.max(0, Math.min(159, s.bestG - 6 + d.floor)), 1 + EVENT.STRENGTH_STEP * (d.floor - 1)];
+    // piętro 1 = 11 etapów pod frontem, 9. piętro = 3 pod frontem, boss na 10. = 2 pod frontem (do 18.12.2026: od 5 pod frontem do 4 ponad)
+    case 'sezon': return [Math.max(0, Math.min(159, s.bestG - EVENT.FRONT_GAP + d.floor)), 1 + EVENT.STRENGTH_STEP * (d.floor - 1)];
     default: return [s.bestG, 1];
   }
 }
@@ -152,7 +153,7 @@ export function spawnDung(ctx: Ctx): void {
     case 'zbrojownia': foe(`Duch: ${d.ghost ?? pick(ctx.rng, FAKE_PLAYERS)}`, 'Nieumarli', wHp * 1.5, wAtk * 1.1); break;
     case 'sezon': {
       const ev = eventOf(ctx.now()).def;
-      if (d.floor >= EVENT.FLOORS) foe(ev.boss, ev.type, B.BOSS_HP_MULT * 0.8 * Dstar(g) * e, Hstar(g) * B.BOSS_ATK_MULT * e, true);
+      if (d.floor >= EVENT.FLOORS) foe(ev.boss, ev.type, B.BOSS_HP_MULT * EVENT.BOSS_HP * Dstar(g) * e, Hstar(g) * B.BOSS_ATK_MULT * e, true);
       else foe(ev.foes[(d.floor - 1) % ev.foes.length], ev.type, wHp * 1.3, wAtk * 1.1);
       break;
     }
@@ -318,6 +319,8 @@ export function dungFloor(ctx: Ctx): void {
       return;
     }
     case 'sezon': {
+      // Zwój tylko za pierwsze pokonanie bossa w wydarzeniu: łatwiejszy loch nie ma przyspieszać umiejętności.
+      const firstBoss = d.floor >= EVENT.FLOORS && tickEvent(ctx).best < EVENT.FLOORS;
       const pts = eventFloorPts(d.floor);
       addEventPts(ctx, pts, d.floor);
       d.evp = (d.evp ?? 0) + pts;
@@ -330,7 +333,7 @@ export function dungFloor(ctx: Ctx): void {
         add(d.loot, 'books', 2);
         add(d.loot, 'stones', 10 + Math.floor(s.maxLand / 2));
         add(d.loot, 'gold', Math.round(goldWaveOf(s) * 20 * gold));
-        if (skillsUnlocked(s)) add(d.loot, 'scrolls', 1);
+        if (firstBoss && skillsUnlocked(s)) add(d.loot, 'scrolls', 1);
         if (ctx.rng.next() < B.DIVINE_ORE_EVENT_BOSS) addOre(d.loot, DIVINE_ORE, 1);
         addFame(ctx, 0, ev.type, true);
         track(ctx, 'boss');
