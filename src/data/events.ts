@@ -54,7 +54,7 @@ export const EVENTS: Record<EventKind, EventDef> = {
   },
   gwiazdy: {
     n: 'Gwiezdny Deszcz', cur1: 'Odłamek Gwiazdy', cur: 'Odłamki Gwiazd', curGen: 'Odłamków Gwiazd', d: 'Co 10 wytopów to 3 Odłamki Gwiazd, piętro Wieży Wyzwań: 20.',
-    dung: 'Krater Meteoru', foes: ['Gwiezdny pomiot', 'Pustkowiec', 'Strażnik krateru', 'Kryształowy golem'], boss: 'Gwiezdny Golem', type: 'Bestie',
+    dung: 'Krater Meteoru', foes: ['Gwiezdny pomiot', 'Pustkowiec', 'Strażnik krateru', 'Kryształowy golem'], boss: 'Gwiezdny Golem', type: 'Bestie', skin: 'meteorowy', frame: 'smuga',
     w: { sm: 0.3, k: 0, b: 0, keys: 0, tw: 20 },
   },
   zniwa: {
