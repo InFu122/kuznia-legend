@@ -5,8 +5,11 @@ Wszystko do wklejenia w Play Console → **Rozwój sprzedaży → Główna karta
 ## Nazwa aplikacji (do 30 znaków)
 
 ```
-Kuźnia Legend
+Kuźnia Legend: Idle RPG
 ```
+
+Od 18 grudnia 2026 z „Idle RPG” w nazwie, żeby gra wypadała w wyszukiwaniu (po angielsku: „Legend Forge: Idle Smith RPG”).
+Nazwa pod ikoną na telefonie zostaje „Kuźnia Legend”.
 
 ## Krótki opis (do 80 znaków)
 
