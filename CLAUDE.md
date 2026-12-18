@@ -161,18 +161,14 @@ with sync_playwright() as p:
   duplikat = 50 Klejnotów za pelerynę, 25 za ramkę. Silnik kalendarza wydać do 11.01.2027.
   **Sezony przepustki** (`src/data/seasons.ts`, `seasonDef`, `passLevelsFor`): od sezonu 4 nazwa, tło i kosmetyki z `SEASON_YEAR`;
   ramka sezonu na 20. darmowym, peleryna na 30. złotym, dawne kosmetyki przepustki jednorazowe (`once`), duplikat w `passItemsReward`.
-  Gotowe kosmetyki: Szron Gór (ramka `lodowiec`, peleryna `mrozny`). Sezon bez kosmetyków daje dawne nagrody. Zmiana nagród
+  Sezon bez kosmetyków (dawne sezony 1–3) daje dawne nagrody. Zmiana nagród
   przepustki = **najpierw wdrożenie serwera** (serwer liczy nagrody przepustki).
   **Kalendarz wydarzeń** (`EVENT_YEAR`, `eventKindAt` w `src/data/events.ts`): do 17.01.2027 stara kolejność, od 18.01 26 wydarzeń
   w roku, 9 rodzajów (nowe: `wieza`, `smoki`, `wiosna`, `gwiazdy`, `zniwa`, `jarmark`; sceny `ev_<rodzaj>`, ikony w `eventIcon`).
   Duplikat kosmetyku ostatniego progu: `eventDupGems`, Klejnoty wpłaca serwer przy zapisie (`eventDupGemsOnSave`).
-  Gotowe kosmetyki: sezony Szron Gór, Burza Przełęczy (`grom`, `burza`), Wiosenne Przebudzenie (`pierwiosnek`, `wiosna`),
-  Rycerski Turniej (`herbowa`, `turniejowy`, tło `turniej`), Smocze Ognie (`smoczy_zar`, `skrzydlaty`), Noc Kupały
-  (`kwiat_paproci`, `kupalny`, tło `kupala`), Żar Kuźni (`kowadlo`, `kowalski`), Gwiezdny Pył (`konstelacja`, `pylowy`),
-  Złota Jesień (`liscie`, `jesienny`, tło `jesien`), Cień Krypt (`kosciana`, `cienisty`), Mgły Zaduszek
-  (`znicze`, `zaduszny`, tło `zaduszki`) i Pierwszy Śnieg (`zasniezona`, `sniezny`, tło `snieg`); wydarzenia Oblężenie Wieży (`obleznik`, `blanki`),
-  Smocze Polowanie (`smokobojca`, `smocze_oko`), Święto Wiosny (`wianki`, `wianek`), Gwiezdny Deszcz (`meteorowy`, `smuga`)
-  i Złote Żniwa (`zniwiarski`, `klosowa`). Wydarzenie bez kosmetyków pokazuje „Najlepsze nagrody wydarzenia”.
+  **Kosmetyki gotowe dla całego roku** (8 partii, zatwierdzone 18.12): każdy z 13 sezonów ma ramkę i pelerynę (`SEASON_YEAR`),
+  każde z 6 nowych wydarzeń pelerynę i ramkę na ostatnim progu (`skin`, `frame` w `EVENTS`). Nowe tła sezonów w `DUNGEON_SCENES`:
+  `turniej`, `kupala`, `jesien`, `zaduszki`, `snieg`, `przesilenie` (reszta sezonów używa istniejących scen). Wydarzenie bez kosmetyków pokazuje „Najlepsze nagrody wydarzenia”.
   Generatory grafiki partii (peleryny z kształtu + paleta + wzór, ramki sezonu 40 × 40 w 4 klatkach) były w /tmp czatu;
   nowe peleryny: wzór tylko po lewej stronie płaszcza (x < 10), bo resztę zasłania bohater.
 - **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN

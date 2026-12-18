@@ -801,4 +801,13 @@ export const extra: Dict = {
   "Przepustka Kowala, sezon Mgły Zaduszek: 20. poziom": "Smith's Pass, All Souls' Mists season: level 20",
   "Zaśnieżona": "Snowbound",
   "Przepustka Kowala, sezon Pierwszy Śnieg: 20. poziom": "Smith's Pass, First Snow season: level 20",
+  "Płaszcz Przesilenia": "Solstice Cloak",
+  "Przepustka Kowala, sezon Zimowe Przesilenie: 30. poziom złotej ścieżki": "Smith's Pass, Winter Solstice season: gold track level 30",
+  "u góry noc z gwiazdami, u dołu świt i wschodzące słońce": "starry night above, dawn and a rising sun below",
+  "Płaszcz Jarmarczny": "Fair Cloak",
+  "wydarzenie Zimowy Jarmark: ostatni próg": "Winter Fair event: final milestone",
+  "ciemna zieleń ze złotymi gwiazdkami i girlandą migających lampek": "deep green with golden stars and a garland of twinkling lights",
+  "Najdłuższa Noc": "Longest Night",
+  "Przepustka Kowala, sezon Zimowe Przesilenie: 20. poziom": "Smith's Pass, Winter Solstice season: level 20",
+  "Piernikowa": "Gingerbread",
 };

@@ -68,6 +68,8 @@ export type Layer =
   | { k: 'islands'; base: number; c: string; n: number }
   | { k: 'arch'; base: number; c: string; x: number; w: number; h: number; glow?: string }
   | { k: 'pillars'; base: number; c: string; n: number; h: number }
+  | { k: 'aurora'; y: number; amp: number; colors: string[] }
+  | { k: 'menhirs'; x: number; base: number; w: number; c: string; snow: string }
   | { k: 'fog'; y: number; h: number; c: string; a: number }
   | { k: 'glow'; x: number; y: number; r: number; c: string; a?: number }
   | { k: 'bonfire'; x: number; base: number; fire: string; wood: string }
@@ -411,6 +413,31 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
         b.col(L.x + i, L.base - L.h, c, inner ? Math.round(archTop) : L.base);
       }
       if (L.glow) b.disc(L.x + L.w / 2, L.base - 6, Math.round(L.w / 3), hex(L.glow), 0.3);
+      break;
+    }
+    case 'aurora': {
+      // Zorza: falujące wstęgi, każda pionowa smuga jaśniejsza u dołu i zanika ku górze.
+      const cols = L.colors.map(hex);
+      cols.forEach((c, k) => {
+        for (let x = 0; x < CW; x++) {
+          const y0 = L.y + k * 5 + Math.sin(x * 0.07 + k * 1.7) * L.amp + Math.sin(x * 0.19 + k) * 2;
+          const len = 10 + Math.sin(x * 0.13 + k * 2.3) * 5;
+          for (let j = 0; j < len; j++) b.set(x, y0 - j, lift(c, j < 2 ? 0.3 : 0), (1 - j / len) * 0.45);
+        }
+      });
+      break;
+    }
+    case 'menhirs': {
+      // Krąg kamieni: stojące głazy z czapami śniegu, środkowa para z kamiennym nadprożem.
+      const c = hex(L.c), lit = lift(c, 0.16), dark = lift(c, -0.2), sn = hex(L.snow);
+      const stones = [[-0.5, 12, 4], [-0.32, 17, 5], [-0.12, 22, 6], [0.12, 22, 6], [0.32, 17, 5], [0.5, 12, 4]];
+      for (const [fx, h, w] of stones) {
+        const x = Math.round(L.x + fx * L.w), y = L.base - h;
+        b.rect(x, y + 1, w, h - 1, c); b.rect(x, y + 1, 1, h - 1, lit); b.rect(x + w - 1, y + 1, 1, h - 1, dark);
+        b.rect(x + 1, y, w - 2, 1, c); b.rect(x + 1, y - 1, w - 2, 1, sn); b.set(x, y, sn); b.set(x + w - 1, y, sn);
+      }
+      const lx = Math.round(L.x - 0.12 * L.w) - 1, rx = Math.round(L.x + 0.12 * L.w) + 7;
+      b.rect(lx, L.base - 26, rx - lx, 4, c); b.rect(lx, L.base - 26, rx - lx, 1, lit); b.rect(lx, L.base - 27, rx - lx, 1, sn);
       break;
     }
     case 'pillars': {
@@ -1509,6 +1536,8 @@ export const DUNGEON_SCENES: Record<string, Scene> = {
   zaduszki: { seed: 77, sky: ['#161a28', '#363c54', '#6a6a80'], skyH: 66, sun: { x: 40, y: 50, r: 5, c: '#d8ccb8', glow: '#6a6470' }, layers: [{ k: 'hills', base: 62, amp: 5, c: '#2a2e3c' }, { k: 'deadtrees', base: 78, h: 34, c: '#3a3a46', n: 4 }, { k: 'fog', y: 60, h: 18, c: '#b0b4c8', a: 0.3 }, { k: 'graves', base: 80, c: '#5a5c6e', n: 12 }, { k: 'ground', y: 84, c: '#2a2a36', c2: '#181822', tufts: '#3a4a3a' }, { k: 'gravelights', base: 80, n: 11, colors: ['#c8241e', '#e05a1a', '#a8181a'], fire: '#ffc050' }, { k: 'fog', y: 82, h: 14, c: '#9aa0b8', a: 0.22 }] },
   // tło sezonu Pierwszy Śnieg: zaśnieżone świerki nad jeziorem o różowym zmierzchu, pierwszy gęsty śnieg
   snieg: { seed: 78, sky: ['#34386a', '#8a86b8', '#e0d0e0'], skyH: 60, sun: { x: 118, y: 44, r: 7, c: '#fff0dc', glow: '#e8a8b8' }, layers: [{ k: 'mountains', base: 54, amp: 10, c: '#6a6c9c', snow: '#f4f4ff' }, { k: 'pines', base: 70, h: 20, c: '#1e3a36', snow: '#e8f0ff' }, { k: 'water', y: 76, c: '#56669a', c2: '#3e4c80', shine: '#ffe4dc' }, { k: 'ground', y: 86, c: '#eef2fa', c2: '#c4d0e4' }, { k: 'pines', base: 92, h: 34, c: '#163028', snow: '#f4f8ff', gap: 30 }], fx: [{ k: 'snow', c: '#ffffff', n: 90 }] },
+  // tło sezonu Zimowe Przesilenie: najdłuższa noc, zorza nad kręgiem kamieni, ognisko w środku, śnieg
+  przesilenie: { seed: 79, sky: ['#040814', '#0c1a34', '#1c3050'], skyH: 72, stars: 70, layers: [{ k: 'aurora', y: 34, amp: 5, colors: ['#3af0a0', '#2ad8d0', '#8a6aff'] }, { k: 'mountains', base: 62, amp: 12, c: '#1a2440', snow: '#d8e4f8' }, { k: 'hills', base: 74, amp: 4, c: '#c8d4ea' }, { k: 'ground', y: 84, c: '#e4ecf8', c2: '#b8c6de' }, { k: 'menhirs', x: 80, base: 86, w: 120, c: '#5a6070', snow: '#f4f8ff' }, { k: 'bonfire', x: 82, base: 88, fire: '#ff9a3a', wood: '#5a3a22' }], fx: [{ k: 'snow', c: '#ffffff', n: 40 }] },
   ev_upiory: { seed: 63, sky: ['#08060e', '#1a1030', '#2a1a48'], skyH: 70, stars: 24, sun: { x: 124, y: 16, r: 7, c: '#e8e8ff', glow: '#9a8aff', moon: true }, layers: [{ k: 'deadtrees', base: 76, h: 30, c: '#120c1c', n: 3 }, { k: 'graves', base: 82, c: '#2a2438', n: 7 }, { k: 'fog', y: 70, h: 16, c: '#8a7ac8', a: 0.35 }, { k: 'ground', y: 82, c: '#1c1626', c2: '#0e0a14' }], fx: [{ k: 'spores', c: '#9ad8ff', n: 18 }] },
   arena: { seed: 60, sky: ['#2a3a5a', '#6a7aa0', '#c0b8b0'], skyH: 60, sun: { x: 130, y: 18, r: 6, c: '#fff4d0', glow: '#ffd090' }, layers: [{ k: 'castle', base: 70, c: '#4a4040', x: 4, w: 152 }, { k: 'ground', y: 72, c: '#b09060', c2: '#806040' }] },
 };

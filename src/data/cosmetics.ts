@@ -12,9 +12,9 @@ export const LOOK_DUP = { cape: 50, frame: 25 } as const;
 export const GOLD_SKIN_FORGE = 100;
 
 export type SkinId = 'zwykly' | 'nocny' | 'szkarlat' | 'ognisty' | 'lowca' | 'upiorny' | 'mistrz' | 'zloty'
-  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca' | 'wiosna' | 'wianki' | 'turniejowy' | 'skrzydlaty' | 'kupalny' | 'kowalski' | 'pylowy' | 'meteorowy' | 'jesienny' | 'cienisty' | 'zniwiarski' | 'zaduszny' | 'sniezny';
+  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca' | 'wiosna' | 'wianki' | 'turniejowy' | 'skrzydlaty' | 'kupalny' | 'kowalski' | 'pylowy' | 'meteorowy' | 'jesienny' | 'cienisty' | 'zniwiarski' | 'zaduszny' | 'sniezny' | 'przesilenia' | 'jarmarczny';
 export type FrameId = 'prosta' | 'przepustka' | 'braz' | 'srebro' | 'zloto' | 'platyna' | 'diament' | 'iskra' | 'szron' | 'widmo' | 'puchar'
-  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko' | 'pierwiosnek' | 'wianek' | 'herbowa' | 'smoczy_zar' | 'kwiat_paproci' | 'kowadlo' | 'konstelacja' | 'smuga' | 'liscie' | 'kosciana' | 'klosowa' | 'znicze' | 'zasniezona';
+  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko' | 'pierwiosnek' | 'wianek' | 'herbowa' | 'smoczy_zar' | 'kwiat_paproci' | 'kowadlo' | 'konstelacja' | 'smuga' | 'liscie' | 'kosciana' | 'klosowa' | 'znicze' | 'zasniezona' | 'najdluzsza_noc' | 'piernikowa';
 
 /** Peleryna: nazwa, skąd ją mieć, krótki opis wyglądu, cena w sklepie (wtedy tylko z zakupu). Grafika: src/art/capes-data.ts. */
 export interface SkinDef { n: string; src: string; d: string; gems?: number }
@@ -51,6 +51,8 @@ export const SKINS: Record<SkinId, SkinDef> = {
   zniwiarski: { n: 'Płaszcz Żniwiarza', src: 'wydarzenie Złote Żniwa: ostatni próg', d: 'słomiany splot z czerwoną wstążką i lecące plewy' },
   zaduszny: { n: 'Płaszcz Zaduszek', src: 'Przepustka Kowala, sezon Mgły Zaduszek: 30. poziom złotej ścieżki', d: 'łupkowa szarość, przez którą płyną pasma mgły' },
   sniezny: { n: 'Płaszcz Pierwszego Śniegu', src: 'Przepustka Kowala, sezon Pierwszy Śnieg: 30. poziom złotej ścieżki', d: 'bordowa wełna z płatkami śniegu jak na swetrze i padający śnieg' },
+  przesilenia: { n: 'Płaszcz Przesilenia', src: 'Przepustka Kowala, sezon Zimowe Przesilenie: 30. poziom złotej ścieżki', d: 'u góry noc z gwiazdami, u dołu świt i wschodzące słońce' },
+  jarmarczny: { n: 'Płaszcz Jarmarczny', src: 'wydarzenie Zimowy Jarmark: ostatni próg', d: 'ciemna zieleń ze złotymi gwiazdkami i girlandą migających lampek' },
   smokobojca: { n: 'Płaszcz Smokobójcy', src: 'wydarzenie Smocze Polowanie: ostatni próg', d: 'czerwień smoczych łusek, złoty brzeg i iskry' },
 };
 export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
@@ -91,6 +93,8 @@ export const FRAMES: Record<FrameId, FrameDef> = {
   klosowa: { n: 'Kłosowa', src: 'wydarzenie Złote Żniwa: ostatni próg', c1: '#ffe08a', c2: '#8a5a1e', glow: '#ffc040' },
   znicze: { n: 'Znicze', src: 'Przepustka Kowala, sezon Mgły Zaduszek: 20. poziom', c1: '#ffc050', c2: '#43444f', glow: '#e05a1a', anim: { n: 4, ms: 700 } },
   zasniezona: { n: 'Zaśnieżona', src: 'Przepustka Kowala, sezon Pierwszy Śnieg: 20. poziom', c1: '#f4f8ff', c2: '#7a5434', glow: '#bfe4ff', anim: { n: 4, ms: 900 } },
+  najdluzsza_noc: { n: 'Najdłuższa Noc', src: 'Przepustka Kowala, sezon Zimowe Przesilenie: 20. poziom', c1: '#3af0a0', c2: '#1a2450', glow: '#8a6aff', anim: { n: 4, ms: 800 } },
+  piernikowa: { n: 'Piernikowa', src: 'wydarzenie Zimowy Jarmark: ostatni próg', c1: '#f0d0a0', c2: '#8a4a24', glow: '#ff6a5a' },
   kwiat_paproci: { n: 'Kwiat Paproci', src: 'Przepustka Kowala, sezon Noc Kupały: 20. poziom', c1: '#8ad86a', c2: '#2e5e26', glow: '#ff5aa0', anim: { n: 4, ms: 1400 } },
   wianek: { n: 'Wianek', src: 'wydarzenie Święto Wiosny: ostatni próg', c1: '#ffb0c8', c2: '#3a8a3a', glow: '#ffd84a' },
   blanki: { n: 'Blanki', src: 'wydarzenie Oblężenie Wieży: ostatni próg', c1: '#d8d0c0', c2: '#2e4a84', glow: '#9ab8ff' },

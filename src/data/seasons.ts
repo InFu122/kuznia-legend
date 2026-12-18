@@ -23,7 +23,7 @@ export const SEASON_YEAR: SeasonDef[] = [
   { n: 'Cień Krypt', bg: 'krypta', frame: 'kosciana', cape: 'cienisty' },
   { n: 'Mgły Zaduszek', bg: 'zaduszki', frame: 'znicze', cape: 'zaduszny' },
   { n: 'Pierwszy Śnieg', bg: 'snieg', frame: 'zasniezona', cape: 'sniezny' },
-  { n: 'Zimowe Przesilenie', bg: 'ev_jarmark' },
+  { n: 'Zimowe Przesilenie', bg: 'przesilenie', frame: 'najdluzsza_noc', cape: 'przesilenia' },
 ];
 /** Sezon o numerze `n` (1 = od 26.10.2026). */
 export function seasonDef(n: number): SeasonDef {

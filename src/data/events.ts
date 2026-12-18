@@ -64,7 +64,7 @@ export const EVENTS: Record<EventKind, EventDef> = {
   },
   jarmark: {
     n: 'Zimowy Jarmark', cur1: 'Piernik', cur: 'Pierniki', curGen: 'Pierników', d: 'Wszystko po trochu: wytopy, wrogowie, bossowie krain, klucze w lochach i piętra Wieży.',
-    dung: 'Mroźny Jarmark', foes: ['Śnieżny wilk', 'Yeti', 'Lodowy żywiołak', 'Chochlik'], boss: 'Mroźny Krampus', type: 'Demony',
+    dung: 'Mroźny Jarmark', foes: ['Śnieżny wilk', 'Yeti', 'Lodowy żywiołak', 'Chochlik'], boss: 'Mroźny Krampus', type: 'Demony', skin: 'jarmarczny', frame: 'piernikowa',
     w: { sm: 0.1, k: 0.005, b: 20, keys: 15, tw: 5 },
   },
 };
