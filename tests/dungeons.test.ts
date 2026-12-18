@@ -62,15 +62,15 @@ describe('lochy', () => {
     expect(s.ores[tier]).toBe(before + loot);
   });
 
-  it('Sztolnia: każde piętro daje więcej rudy (3 + numer piętra)', () => {
+  it('Sztolnia: każde piętro daje rudę (1 + połowa numeru piętra w górę)', () => {
     const { g, s } = strongGame();
     const tier = g.dungTier();
     g.startDung('sztolnia');
     simulate(g, 60000);
     expect(g.b.dung?.floor).toBe(B.DUNGEON_CHECKPOINT);
-    expect(g.b.dung!.loot.ores![tier]).toBe(4 + 5 + 6 + 7 + 8);
+    expect(g.b.dung!.loot.ores![tier]).toBe(2 + 2 + 3 + 3 + 4);
     g.dungExit();
-    expect(s.ores[tier]).toBeGreaterThanOrEqual(30);
+    expect(s.ores[tier]).toBeGreaterThanOrEqual(14);
   });
 
   it('wejście do lochu i walka z bossem zaczynają umiejętności od zera', () => {
@@ -115,7 +115,7 @@ describe('lochy', () => {
   });
 
   it('Sztolnia: ruda z piętra rośnie z głębokością', () => {
-    expect([1, 5, 10].map(sztolniaOre)).toEqual([4, 8, 13]);
+    expect([1, 5, 10, 20].map(sztolniaOre)).toEqual([2, 4, 6, 11]);
   });
 
   it('Wieża Wyzwań nie ma limitu kluczy i zapamiętuje najwyższe piętro', () => {

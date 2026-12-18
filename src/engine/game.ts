@@ -1,7 +1,7 @@
 import { ABYSS_FROM, AD, AD_BUFFS, B, DUNG_ORDER, ELEM, FEATURES, OFFERS, ORES, R, RAR, SETS, SET_FORGE_LVL, TECH, TEST_SPEEDS, TUTORIAL, rGe, rTier, type AchId, type FeatureId, type BuffId, type GemItemId, type FrameId, type LookWare, type NickId, type SkinId, type OfferId, type StoneShopId } from '../data';
 import { DEFAULT_NAME, NAME_MAX, tidyName } from './nick';
 import { applyClanHelp, applyClanHelpTech, buyClanShop, takeServerRewards, type ServerReward } from './clan';
-import { challengeBoss, goLand, releaseHold } from './combat';
+import { challengeBoss, goLand, releaseHold, restoreHold } from './combat';
 import { toast, type Ctx } from './context';
 import { dungContinue, dungEnd, dungKeys, dungTick, dungTier, dungUnlocked, labChoose, startDungeon } from './dungeon';
 import { buyStoneItem, claimHatch, equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
@@ -75,6 +75,7 @@ export class Game {
     if (this.ctx.net) state.speed = 1; // z serwerem przyspieszenie dopiero, gdy serwer ma włączony tryb testowy
     invalidate(this.ctx);
     this.ctx.b.heroHp = this.ctx.b.heroMax;
+    restoreHold(this.ctx);
   }
 
   get s() { return this.ctx.s; }
@@ -669,6 +670,7 @@ export class Game {
     this.ctx.cache = null;
     invalidate(this.ctx);
     this.ctx.b.heroHp = this.ctx.b.heroMax;
+    restoreHold(this.ctx);
     this.changed();
   }
   takeDirty(): boolean { const d = this.ctx.dirty; this.ctx.dirty = false; return d; }

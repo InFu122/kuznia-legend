@@ -133,6 +133,7 @@ export interface GameState {
   cur: { land: number; stage: number; wave: number };
   maxLand: number;
   frontStage: number;
+  holdBack?: number;                                  // kraina, do której bohater wróci sam po wycofaniu (przetrwa restart gry)
   cleared: boolean[];
   bestG: number;
   auto: boolean;

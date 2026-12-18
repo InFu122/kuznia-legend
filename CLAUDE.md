@@ -151,6 +151,12 @@ with sync_playwright() as p:
   Australia, Nowa Zelandia (serwer w Polsce, gra po polsku i angielsku; reszta świata później).
   Kolejne wersje: ten sam AAB dodawać na test zamknięty i do wczesnego dostępu. Rozszerzenie krajów albo pełne wydanie: decyzja Adama
   po obserwacji serwera i opinii.
+- **Po wydaniu 18 grudnia (do następnego „Co nowego”):** Sztolnia daje o połowę mniej rudy (`sztolniaOre`: 1 + połowa piętra
+  w górę; zgłoszenie gracza). Naprawiony powrót na front po wycofaniu: druga ściana w poprzedniej krainie albo restart gry
+  zostawiały bohatera w starej krainie na zawsze (teraz `holdBack` w zapisie, `restoreHold`). Tylko aplikacja, bez serwera.
+- **Do decyzji Adama:** loch sezonowy jest za trudny dla gracza, który idzie do przodu (przegrywa na 3.–5. piętrze, boss
+  praktycznie nieosiągalny). Samo obniżenie startu nie wystarcza (bot dochodzi do ok. 8. piętra, a punktów jest 3 razy więcej),
+  trzeba by zmienić też bossa. Krypta, Ołtarze, Kopalnia, Leża i Labirynt są przechodzone zawsze w całości (łatwe, ale działają).
 - **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN
   (`store/`, `store/en/`, skrypty `tools/store/zrzuty/`). Przy dużych zmianach wyglądu zrób zrzuty od nowa (opis w `store/opis.md`).
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.

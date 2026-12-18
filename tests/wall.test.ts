@@ -57,6 +57,41 @@ describe('ściana', () => {
     expect(s.cur.land).toBe(2);
   });
 
+  it('nowa ściana w poprzedniej krainie nie kasuje powrotu na front', () => {
+    const { g, s, ctx } = at(3, 1);
+    fight(g, true); fight(g, true);       // ściana na 1. etapie 3. krainy: powrót do 2. krainy (etap 9)
+    expect(s.cur.land).toBe(2);
+    fight(g, true); clearStage(g); fight(g, true); // i tam też ściana: etap niżej
+    expect(ctx.b.hold).toMatchObject({ back: 3 });
+    expect(s.holdBack).toBe(3);
+    ctx.b.hold!.pow = stats(ctx).power / 2; // urósł
+    fight(g, false);
+    expect(ctx.b.hold).toBeUndefined();
+    expect(s.holdBack).toBeUndefined();
+    expect(s.cur.land).toBe(3);           // wraca na front, nie zostaje w starej krainie
+  });
+
+  it('powrót na front przetrwa restart gry', () => {
+    const { g, s } = at(2, 1);
+    fight(g, true); fight(g, true);
+    expect(s.cur.land).toBe(1);
+    expect(s.holdBack).toBe(2);
+    const g2 = new (g.constructor as typeof Game)(JSON.parse(JSON.stringify(s)), { rng: g.ctx.rng, now: g.ctx.now });
+    expect(g2.ctx.b.hold).toMatchObject({ back: 2 });
+    g2.ctx.b.hold!.pow = stats(g2.ctx).power / 2;
+    fight(g2, false);
+    expect(g2.s.cur.land).toBe(2);
+    expect(g2.s.holdBack).toBeUndefined();
+  });
+
+  it('wybór krainy przez gracza kasuje zapamiętany powrót', () => {
+    const { g, s } = at(2, 1);
+    fight(g, true); fight(g, true);
+    expect(s.holdBack).toBe(2);
+    g.goLand(0);
+    expect(s.holdBack).toBeUndefined();
+  });
+
   it('pasek „Bohater zbiera siły” tylko dla nowych graczy: pierwsze 3 ściany w I akcie, potem po cichu', () => {
     const { g, s, ctx } = at(2, 5);
     const toasts: string[] = [];

@@ -4,7 +4,7 @@ import { buffMult } from './shop';
 import { toast, type Ctx } from './context';
 import { dungFloor, dungEnd, spawnDung } from './dungeon';
 import { allMods } from './mods';
-import { Dstar, Hstar, curG, early, gOf, goldWaveOf } from './formulas';
+import { Dstar, Hstar, curG, early, gOf, goldWaveOf, recPowerAt } from './formulas';
 import { addFame } from './legend';
 import { pick, ri, rnd } from './rng';
 import { invalidate, stats } from './stats';
@@ -284,7 +284,8 @@ function onEnemyDown(ctx: Ctx, e: Enemy): void {
   if (s.cur.wave > B.WAVES_PER_STAGE) {
     s.cur.wave = 1;
     // Zbieranie sił: bez wejścia na etap, na którym bohater ginął (w poprzedniej krainie krąży jak zwykle).
-    const held = !!b.hold && b.hold.back === undefined && gOf(s.cur.land, s.cur.stage + 1) >= b.hold.g;
+    // Po wycofaniu do poprzedniej krainy `g` to 1. etap krainy frontu, więc w poprzedniej krainie bohater krąży jak zwykle.
+    const held = !!b.hold && gOf(s.cur.land, s.cur.stage + 1) >= b.hold.g;
     if (s.cur.stage < B.STAGES_PER_LAND && !held) s.cur.stage++;
     if (b.wall && curG(s) > b.wall.g) b.wall = undefined;
   }
@@ -405,7 +406,8 @@ function onHeroDown(ctx: Ctx, e: Enemy): void {
     if (s.cur.stage > 1) {
       s.cur.stage--;
       if (wall) {
-        b.hold = { g: g0, pow };
+        // Nowa ściana w krainie, do której bohater się wycofał, nie kasuje powrotu na front.
+        b.hold = { g: g0, pow, back: b.hold?.back };
         s.opts.holdN = (s.opts.holdN ?? 0) + 1;
         if (holdLoud(s)) toast(ctx, `Bohater zbiera siły na etapie ${s.cur.stage}. Ruszy dalej sam, gdy będzie silniejszy.`, 'bad');
         else toast(ctx, 'Bohater padł. Cofasz się o jeden etap.', 'bad');
@@ -416,7 +418,8 @@ function onHeroDown(ctx: Ctx, e: Enemy): void {
         const back = s.cur.land;
         s.cur = { land: back - 1, stage: B.STAGES_PER_LAND - 1, wave: 1 };
         b.stuck = undefined;
-        b.hold = { g: g0, pow, back };
+        b.hold = { g: g0, pow, back: b.hold?.back ?? back };
+        s.holdBack = b.hold.back;
         s.opts.holdN = (s.opts.holdN ?? 0) + 1;
         toast(ctx, holdLoud(s)
           ? `Kraina ${landDef(back).n} jest jeszcze za trudna. Bohater wraca do krainy ${landDef(back - 1).n} i zbiera siły.`
@@ -452,6 +455,7 @@ export function releaseHold(ctx: Ctx, auto = false): void {
   if (!h) return;
   b.hold = undefined;
   b.wall = undefined;
+  delete s.holdBack;
   if (h.back !== undefined && b.mode === 'camp') {
     s.cur = { land: h.back, stage: h.back === s.maxLand && !s.cleared[h.back] ? s.frontStage : 1, wave: 1 };
     b.enemy = null;
@@ -460,6 +464,19 @@ export function releaseHold(ctx: Ctx, auto = false): void {
   ctx.dirty = true;
   toast(ctx, auto ? (h.back !== undefined ? `Bohater jest silniejszy i wraca do krainy ${landDef(h.back).n}.` : 'Bohater jest silniejszy i rusza dalej.')
     : h.back !== undefined ? `Bohater wraca do krainy ${landDef(h.back).n}.` : 'Bohater rusza dalej.', 'good');
+}
+
+/**
+ * Po starcie gry (albo wczytaniu zapisu) bohater wycofany do poprzedniej krainy znów wie, dokąd wrócić.
+ * Rusza, gdy urośnie o 10% albo gdy ma już Moc zalecaną na 1. etap krainy frontu.
+ */
+export function restoreHold(ctx: Ctx): void {
+  const { s, b } = ctx;
+  const back = s.holdBack;
+  if (back === undefined || b.hold) return;
+  if (back > s.maxLand || back <= s.cur.land) { delete s.holdBack; return; }
+  const g = gOf(back, 1);
+  b.hold = { g, pow: Math.min(stats(ctx).power, recPowerAt(g) / B.HOLD_RELEASE), back };
 }
 
 /** Przeniesienie bohatera do innej odblokowanej krainy. */
@@ -471,6 +488,7 @@ export function goLand(ctx: Ctx, i: number): boolean {
   s.cur = { land: i, stage: front ? s.frontStage : 1, wave: 1 };
   b.stuck = undefined;
   b.hold = undefined; // gracz sam wybrał krainę
+  delete s.holdBack;
   b.wall = undefined;
   b.enemy = null;
   b.pause = 200;

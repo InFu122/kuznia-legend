@@ -57,8 +57,8 @@ export function dungKeys(ctx: Ctx, id: DungId): number {
 export const dungTier = (ctx: Ctx) => Math.min(6, landDef(ctx.s.maxLand).main + 1);
 /** Żywioł dnia na Ołtarzach. */
 export const elementOfDay = (now: number): ElemKey => ELEM_KEYS[new Date(now).getDay() % ELEM_KEYS.length];
-/** Ruda z piętra Głębokiej Sztolni: im głębiej, tym bogatsze złoże. */
-export const sztolniaOre = (floor: number) => 3 + floor;
+/** Ruda z piętra Głębokiej Sztolni: im głębiej, tym bogatsze złoże (od 18.12.2026 o połowę mniej: rzadka ruda nie może przyćmić kampanii). */
+export const sztolniaOre = (floor: number) => 1 + Math.ceil(floor / 2);
 /** Niedziela: w Ołtarzach gracz sam wybiera żywioł (w inne dni jest żywioł dnia). */
 export const elemChoiceDay = (now: number) => new Date(now).getDay() === 0;
 /** Pokonane krainy, których bossowie dają rudy unikalne. */
