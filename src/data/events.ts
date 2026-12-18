@@ -49,7 +49,7 @@ export const EVENTS: Record<EventKind, EventDef> = {
   },
   wiosna: {
     n: 'Święto Wiosny', cur1: 'Pąk', cur: 'Pąki', curGen: 'Pąków', d: 'Co 50 pokonanych wrogów to Pąk, klucz zużyty w lochu: 15.',
-    dung: 'Dziki Gaj', foes: ['Leśny wilk', 'Dzik', 'Grzybołak', 'Olbrzymi pająk'], boss: 'Pradawny Ent', type: 'Bestie',
+    dung: 'Dziki Gaj', foes: ['Leśny wilk', 'Dzik', 'Grzybołak', 'Olbrzymi pająk'], boss: 'Pradawny Ent', type: 'Bestie', skin: 'wianki', frame: 'wianek',
     w: { sm: 0, k: 0.02, b: 0, keys: 15, tw: 0 },
   },
   gwiazdy: {

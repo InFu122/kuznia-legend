@@ -13,8 +13,8 @@ const SEASONS_OLD: SeasonDef[] = [{ n: 'Żar Kuźni', bg: 'kuznia' }, { n: 'Szro
 export const SEASON_YEAR: SeasonDef[] = [
   { n: 'Szron Gór', bg: 'ev_lowy', frame: 'lodowiec', cape: 'mrozny' },
   { n: 'Burza Przełęczy', bg: 'ev_wieza', frame: 'grom', cape: 'burza' },
-  { n: 'Wiosenne Przebudzenie', bg: 'ev_wiosna' },
-  { n: 'Rycerski Turniej', bg: 'arena' },
+  { n: 'Wiosenne Przebudzenie', bg: 'ev_wiosna', frame: 'pierwiosnek', cape: 'wiosna' },
+  { n: 'Rycerski Turniej', bg: 'turniej', frame: 'herbowa', cape: 'turniejowy' },
   { n: 'Smocze Ognie', bg: 'ev_smoki' },
   { n: 'Noc Kupały', bg: 'ev_wiosna' },
   { n: 'Żar Kuźni', bg: 'kuznia' },

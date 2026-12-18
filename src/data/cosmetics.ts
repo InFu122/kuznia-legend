@@ -12,9 +12,9 @@ export const LOOK_DUP = { cape: 50, frame: 25 } as const;
 export const GOLD_SKIN_FORGE = 100;
 
 export type SkinId = 'zwykly' | 'nocny' | 'szkarlat' | 'ognisty' | 'lowca' | 'upiorny' | 'mistrz' | 'zloty'
-  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca';
+  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny' | 'burza' | 'obleznik' | 'smokobojca' | 'wiosna' | 'wianki' | 'turniejowy';
 export type FrameId = 'prosta' | 'przepustka' | 'braz' | 'srebro' | 'zloto' | 'platyna' | 'diament' | 'iskra' | 'szron' | 'widmo' | 'puchar'
-  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko';
+  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec' | 'grom' | 'blanki' | 'smocze_oko' | 'pierwiosnek' | 'wianek' | 'herbowa';
 
 /** Peleryna: nazwa, skąd ją mieć, krótki opis wyglądu, cena w sklepie (wtedy tylko z zakupu). Grafika: src/art/capes-data.ts. */
 export interface SkinDef { n: string; src: string; d: string; gems?: number }
@@ -38,6 +38,9 @@ export const SKINS: Record<SkinId, SkinDef> = {
   mrozny: { n: 'Płaszcz Mroźnego Szczytu', src: 'Przepustka Kowala, sezon Szron Gór: 30. poziom złotej ścieżki', d: 'granat nocnych gór, białe futro i padający śnieg' },
   burza: { n: 'Płaszcz Burzy', src: 'Przepustka Kowala, sezon Burza Przełęczy: 30. poziom złotej ścieżki', d: 'grafit burzowego nieba, żółta błyskawica i deszcz' },
   obleznik: { n: 'Płaszcz Oblężnika', src: 'wydarzenie Oblężenie Wieży: ostatni próg', d: 'herbowy błękit, kamienne blanki u dołu, złoty brzeg' },
+  wiosna: { n: 'Płaszcz Wiosny', src: 'Przepustka Kowala, sezon Wiosenne Przebudzenie: 30. poziom złotej ścieżki', d: 'świeża zieleń, kwiaty pierwiosnka i spadające płatki' },
+  wianki: { n: 'Płaszcz z Wianków', src: 'wydarzenie Święto Wiosny: ostatni próg', d: 'jasny len i girlanda kwiatów' },
+  turniejowy: { n: 'Płaszcz Turniejowy', src: 'Przepustka Kowala, sezon Rycerski Turniej: 30. poziom złotej ścieżki', d: 'czerwono-biała szachownica i złoty brzeg' },
   smokobojca: { n: 'Płaszcz Smokobójcy', src: 'wydarzenie Smocze Polowanie: ostatni próg', d: 'czerwień smoczych łusek, złoty brzeg i iskry' },
 };
 export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
@@ -67,6 +70,9 @@ export const FRAMES: Record<FrameId, FrameDef> = {
   gwiezdna: { n: 'Gwiaździsta', src: LOOK_SHOP_SRC, c1: '#9aa8ff', c2: '#080a24', glow: '#9aa8ff', anim: { n: 12, ms: 1800 }, gems: 500 },
   lodowiec: { n: 'Lodowiec', src: 'Przepustka Kowala, sezon Szron Gór: 20. poziom', c1: '#d8f4ff', c2: '#3a78b0', glow: '#6ab0e0', anim: { n: 4, ms: 1600 } },
   grom: { n: 'Grom', src: 'Przepustka Kowala, sezon Burza Przełęczy: 20. poziom', c1: '#9a9488', c2: '#3a3630', glow: '#ffe04a', anim: { n: 4, ms: 1400 } },
+  pierwiosnek: { n: 'Pierwiosnek', src: 'Przepustka Kowala, sezon Wiosenne Przebudzenie: 20. poziom', c1: '#9ad870', c2: '#2e5e26', glow: '#ffe45a', anim: { n: 4, ms: 1800 } },
+  herbowa: { n: 'Herbowa', src: 'Przepustka Kowala, sezon Rycerski Turniej: 20. poziom', c1: '#fff1b8', c2: '#b07a1c', glow: '#f2c14e', anim: { n: 4, ms: 1000 } },
+  wianek: { n: 'Wianek', src: 'wydarzenie Święto Wiosny: ostatni próg', c1: '#ffb0c8', c2: '#3a8a3a', glow: '#ffd84a' },
   blanki: { n: 'Blanki', src: 'wydarzenie Oblężenie Wieży: ostatni próg', c1: '#d8d0c0', c2: '#2e4a84', glow: '#9ab8ff' },
   smocze_oko: { n: 'Smocze Oko', src: 'wydarzenie Smocze Polowanie: ostatni próg', c1: '#f0d050', c2: '#1c5a30', glow: '#c8f070' },
 };
