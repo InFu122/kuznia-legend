@@ -59,6 +59,8 @@ zmień, uruchom `npx tsx tools/_nazwa.tmp.ts 2880 1 casual` i usuń plik przed c
   (`meta.jvN`), żeby stare przedmioty sprawdzały się według starych zasad. Teraz obowiązuje **v9** (sufit rzadkości).
 - **Kolejność wdrożenia:** przy zmianach silnika lub serwera najpierw serwer, potem instalacja nowej wersji aplikacji.
   Inaczej serwer odrzuci nowe przedmioty albo zapis.
+- **Samouczek, pierwszy boss:** z kompletem 8 przedmiotów przycisk bossa 1. krainy pojawia się przed 10. etapem (`bossEarly`
+  w `combat.ts`). **Nigdzie o tym nie piszemy** (ani w grze, ani w „Co nowego”): gracze nie mają szukać skrótów (decyzja Adama).
 - **Ceny w sklepie Google:** gra pokazuje `priceString` z Google Play i zapamiętuje ceny do restartu (`pricesCache`
   w `src/ui/billing.ts`). Play Console przy cenie domyślnej dolicza VAT i zaokrągla, więc cenę dla Polski poprawia się
   w wierszu „Polska”. Plan cen: `store/opis.md`.
@@ -137,17 +139,9 @@ with sync_playwright() as p:
 
 ## Sprawy w toku (stan na 18 grudnia 2026)
 
-- **Ostatni AAB:** commit `8106ba2` (16 grudnia, wytop v9, wpis „Co nowego” `2026-12-16-b`).
-- **Następne „Co nowego”** musi zawierać: tła scen za kartami Bohater (sala kowala z kominkiem), Rafinacja rud (huta), Ekwipunek (zbrojownia) i drzewkiem
-  Nauki (osobna scena dla każdej gałęzi) oraz czytelniejszy kod przeniesienia (znaki w kafelkach, kreska wstawia się sama).
-  Do tego samouczek: wytopy trafiają w puste miejsca na sprzęt (komplet bez powtórek) i w czasie walki w pierwszym lochu
-  zamiast dłoni prośba o cierpliwość. Wyraźniejszy pasek Krainy · Lochy · Arena (ikony, złota ramka), czerwone kropki,
-  gdy zostały klucze do lochów albo walki na Arenie, oraz samouczek Run po ich odblokowaniu.
-  Nowe okno pokonania bossa (promienie, pieczęć „Pokonany!”, „Zwycięstwo!”, nagrody z odliczaniem, karta nowej krainy)
-  i łup w lochu w worku na scenie. Szybszy start samouczka: złoto na ulepszenie kuźni od razu (+100 złota za „Kuj dalej”).
-  **Nie pisać** w „Co nowego” ani w grze, że z kompletem 8 przedmiotów pierwszego bossa można wyzwać przed 10. etapem
-  (decyzja Adama: gracze nie mają szukać skrótów; to działa tylko w samouczku, `bossEarly` w `combat.ts`).
-  **To wydanie wymaga najpierw wdrożenia serwera** (sprawdzanie znacznika `ts` w `verify.ts`).
+- **Wydanie 18 grudnia** (wpis „Co nowego” `2026-12-18`): tła scen, kod przeniesienia, samouczek (puste miejsca, złoto na kuźnię,
+  samouczek Run, loch), pasek Przygody z kropkami, okno pokonania bossa, worek z łupem. **Wymaga najpierw wdrożenia serwera**
+  (znacznik `ts` w `verify.ts`), potem AAB. Poprzedni AAB: `8106ba2`. Następne „Co nowego” obejmuje wszystko po commicie tego AAB.
 - **Wniosek o produkcję wysłany 16 grudnia 2026 o 22:14** (odpowiedzi po angielsku). Google odpowiada e-mailem, zwykle do 7 dni.
   Do decyzji testerów nie usuwać. Po zgodzie: strona w sklepie (zrzuty ekranu), kraje, potem pierwsze wydanie produkcyjne.
   Przy odmowie: pytanie „co zrobiłeś inaczej” w ponownym wniosku, test trwa dalej.

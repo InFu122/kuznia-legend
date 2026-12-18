@@ -20,6 +20,39 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-18',
+    date: '18 grudnia 2026',
+    add: [
+      'Nowe okno po pokonaniu bossa krainy: pieczęć „Pokonany!”, nagrody odliczane po kolei i karta nowej krainy.',
+      'W lochu łup widać w worku na scenie, z dużymi liczbami.',
+      'Czerwone kropki w Przygodzie: zostały klucze do lochów albo walki na Arenie.',
+      'Krótki samouczek Run po ich odblokowaniu.',
+      'Nowe tła w pixel arcie: sala kowala w karcie Bohatera, zbrojownia za Ekwipunkiem, huta za Rafinacją rud i osobna scena dla każdej gałęzi Nauki.',
+    ],
+    change: [
+      'Wyraźniejszy pasek Krainy · Lochy · Arena, z ikonami.',
+      'Kod przeniesienia jest czytelniejszy, a kreska przy wpisywaniu wstawia się sama.',
+      'Szybszy początek gry: w samouczku każdy nowy przedmiot trafia w puste miejsce na sprzęt, a złota na pierwsze ulepszenie kuźni wystarcza od razu.',
+      'Pierwszy loch: w czasie walki samouczek prosi o cierpliwość, a ekran sam przewija się do walki.',
+    ],
+    en: {
+      date: 'December 18, 2026',
+      add: [
+        'A new window after beating a land boss: a "Defeated!" stamp, rewards counting up one by one and a card for the new land.',
+        'In dungeons your loot shows in a bag on the battlefield, with big numbers.',
+        'Red dots in Adventure: dungeon keys or Arena fights left.',
+        'A short Runes tutorial once they unlock.',
+        'New pixel art backgrounds: the smithy hall on the Hero card, the armory behind Gear, the smelter behind Ore refining and a scene for each Research branch.',
+      ],
+      change: [
+        'A clearer Realms · Dungeons · Arena bar, with icons.',
+        'The transfer code is easier to read, and the dash is added for you while typing.',
+        'A faster start: in the tutorial every new item fills an empty gear slot, and you have enough gold for the first forge upgrade right away.',
+        'First dungeon: during the fight the tutorial asks you to wait, and the screen scrolls to the fight by itself.',
+      ],
+    },
+  },
+  {
     id: '2026-12-16-b',
     date: '16 grudnia 2026',
     add: [
