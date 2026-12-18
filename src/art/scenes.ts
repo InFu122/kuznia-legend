@@ -68,6 +68,8 @@ export type Layer =
   | { k: 'pillars'; base: number; c: string; n: number; h: number }
   | { k: 'fog'; y: number; h: number; c: string; a: number }
   | { k: 'glow'; x: number; y: number; r: number; c: string; a?: number }
+  | { k: 'bonfire'; x: number; base: number; fire: string; wood: string }
+  | { k: 'ferns'; base: number; c: string; n: number; flower?: { x: number; c: string } }
   | { k: 'furnace'; x: number; base: number; w: number; h: number; c: string; fire: string }
   | { k: 'anvil'; x: number; base: number; c: string; hot?: string }
   | { k: 'tools'; x: number; y: number; c: string; n: number }
@@ -399,6 +401,41 @@ function drawLayer(b: Buf, L: Layer, rng: () => number): void {
       for (let y = L.y; y < L.y + L.h; y++) {
         const a = L.a * Math.sin(((y - L.y) / L.h) * Math.PI);
         for (let x = 0; x < CW; x++) b.set(x, y, c, a * (0.75 + 0.25 * Math.sin(x * 0.11 + y)));
+      }
+      break;
+    }
+    case 'bonfire': {
+      // Ognisko: skrzyżowane polana, płomień w trzech kolorach i ciepła poświata.
+      const f = hex(L.fire), w = hex(L.wood);
+      for (const [k, m] of [[30, 0.07], [18, 0.12], [10, 0.18]] as const) b.disc(L.x, L.base - 9, k, f, m);
+      for (let t = 0; t <= 14; t++) {
+        const y = L.base - 1 - Math.floor(t / 3);
+        b.rect(L.x - 7 + t, y, 2, 1, w); b.rect(L.x + 6 - t, y, 2, 1, lift(w, -0.2));
+      }
+      for (let r = 0; r < 16; r++) {
+        const half = Math.max(1, 7 - Math.floor(r / 2)), dx = r % 4 === 1 ? 1 : r % 4 === 3 ? -1 : 0;
+        const c = r < 4 ? lift(f, -0.2) : r < 10 ? f : lift(f, 0.55);
+        b.rect(L.x - half + dx, L.base - 4 - r, half * 2, 1, c);
+        if (r < 11 && half > 2) b.rect(L.x - half + 2 + dx, L.base - 4 - r, half * 2 - 4, 1, lift(f, 0.5));
+      }
+      for (const [dx, dy] of [[0, 21], [-4, 17], [4, 15], [-6, 12], [6, 11]] as const) b.set(L.x + dx, L.base - dy, lift(f, 0.6));
+      break;
+    }
+    case 'ferns': {
+      // Paprocie przy ziemi; jedna może mieć świecący kwiat paproci.
+      const c = hex(L.c);
+      for (let t = 0; t < L.n; t++) {
+        const x = 4 + Math.floor(rng() * (CW - 8)), h = 5 + Math.floor(rng() * 5);
+        for (const side of [-1, 1]) for (let i = 1; i <= h; i++) b.set(x + side * i, L.base - h + Math.floor((i * i) / (h + 2)), i % 2 ? c : lift(c, 0.15));
+        b.col(x, L.base - h - 1, lift(c, -0.1), L.base);
+      }
+      if (L.flower) {
+        const fc = hex(L.flower.c), x = L.flower.x, y = L.base - 12;
+        b.col(x, y + 2, lift(c, 0.1), L.base);
+        for (const side of [-1, 1]) for (let i = 1; i <= 6; i++) b.set(x + side * i, L.base - 6 + Math.floor((i * i) / 7), c);
+        for (const [k, m] of [[14, 0.08], [8, 0.16], [4, 0.3]] as const) b.disc(x, y, k, fc, m);
+        for (const [dx, dy] of [[0, -2], [2, 0], [0, 2], [-2, 0]] as const) { b.set(x + dx, y + dy, fc); b.set(x + dx / 2, y + dy / 2, fc); }
+        b.set(x, y, lift(fc, 0.8));
       }
       break;
     }
@@ -1428,6 +1465,8 @@ export const DUNGEON_SCENES: Record<string, Scene> = {
   ev_jarmark: { seed: 69, sky: ['#070c1a', '#162444', '#34507e'], skyH: 66, stars: 34, sun: { x: 26, y: 16, r: 6, c: '#eef4ff', glow: '#9ab8ff', moon: true }, layers: [{ k: 'mountains', base: 58, amp: 12, c: '#24304c', snow: '#e8f0ff' }, { k: 'pines', base: 72, h: 22, c: '#173226' }, { k: 'houses', base: 80, c: '#3a2622', n: 4, smoke: '#8a9ab0' }, { k: 'lantern', x: 22, y: 60, c: '#2a1a10', fire: '#ffd060' }, { k: 'lantern', x: 138, y: 58, c: '#2a1a10', fire: '#ffd060' }, { k: 'glow', x: 80, y: 74, r: 24, c: '#ffb050', a: 0.14 }, { k: 'ground', y: 82, c: '#e6eef8', c2: '#a4b6d0' }], fx: [{ k: 'snow', c: '#ffffff', n: 46 }] },
   // tło sezonu Rycerski Turniej: plac turniejowy (zamek w oddali, chorągwie, szranki, tarcza i manekin)
   turniej: { seed: 70, sky: ['#4a80c8', '#8ab8e8', '#dcecf8'], skyH: 64, sun: { x: 132, y: 16, r: 7, c: '#fff8d8', glow: '#ffe0a0' }, layers: [{ k: 'hills', base: 64, amp: 6, c: '#6a9a5a' }, { k: 'castle', base: 62, c: '#8a8478', x: 96, w: 56 }, { k: 'banner', x: 18, y: 40, w: 12, h: 22, c: '#b02a2a', trim: '#f2c14e', sign: 'sword' }, { k: 'banner', x: 50, y: 42, w: 12, h: 20, c: '#2e4a84', trim: '#f2c14e', sign: 'hammer' }, { k: 'banner', x: 82, y: 40, w: 12, h: 22, c: '#d8a432', trim: '#fff1b8', sign: 'coin' }, { k: 'fence', base: 82, c: '#6a4a2a' }, { k: 'dummy', x: 30, base: 88, c: '#8a6a44' }, { k: 'target', x: 134, base: 88 }, { k: 'ground', y: 84, c: '#5e9a46', c2: '#3a6a2e', tufts: '#9ae06a' }], fx: [{ k: 'spores', c: '#ffe08a', n: 14 }] },
+  // tło sezonu Noc Kupały: letnia noc w lesie, ognisko nad rzeką, świetliki i świecący kwiat paproci
+  kupala: { seed: 71, sky: ['#05081a', '#121a3a', '#28285a'], skyH: 70, stars: 56, sun: { x: 30, y: 16, r: 6, c: '#f4f0ff', glow: '#a8a0ff', moon: true }, layers: [{ k: 'hills', base: 62, amp: 8, c: '#121a28' }, { k: 'pines', base: 74, h: 30, c: '#0b1712' }, { k: 'ground', y: 80, c: '#16261c', c2: '#0a140e', tufts: '#3a6a3a' }, { k: 'ferns', base: 84, c: '#1e4a2a', n: 9, flower: { x: 40, c: '#ff5aa0' } }, { k: 'bonfire', x: 116, base: 85, fire: '#ff8a2a', wood: '#6a4026' }, { k: 'water', y: 88, c: '#18284a', c2: '#0c162e', shine: '#ffb050' }], fx: [{ k: 'spores', c: '#d8ff6a', n: 30 }, { k: 'embers', c: '#ffb04a', n: 16 }] },
   ev_upiory: { seed: 63, sky: ['#08060e', '#1a1030', '#2a1a48'], skyH: 70, stars: 24, sun: { x: 124, y: 16, r: 7, c: '#e8e8ff', glow: '#9a8aff', moon: true }, layers: [{ k: 'deadtrees', base: 76, h: 30, c: '#120c1c', n: 3 }, { k: 'graves', base: 82, c: '#2a2438', n: 7 }, { k: 'fog', y: 70, h: 16, c: '#8a7ac8', a: 0.35 }, { k: 'ground', y: 82, c: '#1c1626', c2: '#0e0a14' }], fx: [{ k: 'spores', c: '#9ad8ff', n: 18 }] },
   arena: { seed: 60, sky: ['#2a3a5a', '#6a7aa0', '#c0b8b0'], skyH: 60, sun: { x: 130, y: 18, r: 6, c: '#fff4d0', glow: '#ffd090' }, layers: [{ k: 'castle', base: 70, c: '#4a4040', x: 4, w: 152 }, { k: 'ground', y: 72, c: '#b09060', c2: '#806040' }] },
 };
