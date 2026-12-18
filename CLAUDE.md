@@ -137,11 +137,13 @@ with sync_playwright() as p:
 - W materiałach promocyjnych bez prawdziwych nicków testerów.
 - Zasady Google Play: żadnych nagród za oceny i żadnych próśb podpowiadających 5 gwiazdek.
 
-## Sprawy w toku (stan na 18 grudnia 2026)
+## Sprawy w toku (stan na 19 grudnia 2026)
 
-- **Wydanie 18 grudnia** (wpis „Co nowego” `2026-12-18`): tła scen, kod przeniesienia, samouczek (puste miejsca, złoto na kuźnię,
-  samouczek Run, loch), pasek Przygody z kropkami, okno pokonania bossa, worek z łupem. **Wymaga najpierw wdrożenia serwera**
-  (znacznik `ts` w `verify.ts`), potem AAB. Poprzedni AAB: `8106ba2`. Następne „Co nowego” obejmuje wszystko po commicie tego AAB.
+- **Wydanie 19 grudnia** (wpis „Co nowego” `2026-12-19`): Arena w Menu i dłuższa walka na pełnym ekranie, płatne odświeżanie
+  rywali, nowa liga i Runy, animacja prezentu dnia, okno Skrzyni tygodnia klanu, kafelki Przygody, łatwiejszy loch sezonowy,
+  mniej rudy w Sztolni, naprawiony powrót na front, a w tle sezony przepustki i kalendarz wydarzeń na rok (widoczne od 18.01.2027).
+  **Wymaga najpierw wdrożenia serwera** (`PVP_HP`, `rf` na Arenie, nagrody przepustki, Klejnoty za duplikaty wydarzeń), potem AAB.
+  Poprzedni AAB: `86dd1d5` (wydanie 18 grudnia). Następne „Co nowego” obejmuje wszystko po commicie tego AAB.
 - **Dostęp do produkcji przyznany 18 grudnia 2026.** Decyzja Adama: najpierw **wcześniejszy dostęp (Early access) tylko w Polsce**
   z otwartymi zaproszeniami, żeby dopracować grę i sprawdzić serwer z obcymi graczami; pełne wydanie produkcyjne później.
   Test otwarty pominięty (działa tylko w krajach z wersją produkcyjną). Testerów testu zamkniętego nie usuwać.
@@ -151,21 +153,23 @@ with sync_playwright() as p:
   Australia, Nowa Zelandia (serwer w Polsce, gra po polsku i angielsku; reszta świata później).
   Kolejne wersje: ten sam AAB dodawać na test zamknięty i do wczesnego dostępu. Rozszerzenie krajów albo pełne wydanie: decyzja Adama
   po obserwacji serwera i opinii.
-- **Po wydaniu 18 grudnia (do następnego „Co nowego”):** Sztolnia daje o połowę mniej rudy (`sztolniaOre`: 1 + połowa piętra
-  w górę; zgłoszenie gracza). Naprawiony powrót na front po wycofaniu: druga ściana w poprzedniej krainie albo restart gry
-  zostawiały bohatera w starej krainie na zawsze (teraz `holdBack` w zapisie, `restoreHold`). Tylko aplikacja, bez serwera.
-  Loch sezonowy łatwiejszy (`EVENT.FRONT_GAP`, `BOSS_HP`): 1. piętro 11 etapów przed frontem, boss 2 przed, punkty 4 + piętro,
-  Zwój ze skrzyni tylko za pierwszego bossa w wydarzeniu; kontrola zapisu liczy dawne punkty (`RUN_CHECK`), więc bez serwera.
-- **Arena i ekrany (18 grudnia, po wydaniu; najpierw wdrożenie serwera):** Arena to kafelek w Menu (`NAV_OF.arena = 'menu'`),
+- **Arena i ekrany (w wydaniu 19 grudnia):** Arena to kafelek w Menu (`NAV_OF.arena = 'menu'`),
   Przygoda ma dwa kafelki z obrazkiem (Krainy: tło i nazwa bieżącej krainy, Lochy: klucze na dziś, `dungKeysLeft`).
   Pojedynek: `PVP_HP = 3` w `src/engine/duel.ts` (walka ok. 11 s zamiast 3–4 s; liczy serwer, także bitwy wojny klanów),
   odtworzenie na całym ekranie w tempie walki (`DuelReplay`: wejście VS, stany, paski umiejętności z odnowieniem, liczniki, kronika).
   Inni rywale: 3 darmowe odświeżenia dziennie, potem złoto (`arenaRefreshCost`, płaci gra), serwer liczy `rf` i pozwala na 30.
   Liga z odliczaniem do końca tygodnia, Runy w karcie `runy` (krąg poziomów, premie w trzech polach), prezent dnia otwiera się
   animacją (`RewardOpen`), Skrzynia tygodnia klanu pokazuje zwykłe okno nagród (`ClaimReveal`).
+  Sztolnia: `sztolniaOre` 1 + połowa piętra w górę. Powrót na front po wycofaniu: `holdBack` w zapisie, `restoreHold`.
+  Loch sezonowy: `EVENT.FRONT_GAP`, `BOSS_HP`, punkty 4 + piętro, kontrola zapisu liczy dawne punkty (`RUN_CHECK`).
+- **Nowe zadania dzienne i tygodniowe (zatwierdzone 19.12, prototyp po sygnale Adama):** Claude Doc
+  „Kuźnia Legend: nowe zadania dzienne i tygodniowe (propozycja)”. 6 zadań dziennie, po jednym z części gry (Kuźnia, Krainy,
+  Lochy, Arena, Klan, Rozwój), każde daje 1 Księgę, złoto i punkty; skrzynie dnia przy 20/40/60/80 ze 100 pkt, tygodnia
+  przy 200/400/600 z 900; 4 zadania tygodniowe po 50 pkt; przycisk Idź, zadanie „Nowość” w dniu odblokowania, jedna darmowa
+  wymiana dziennie; suma nagród jak dotąd. **Adam najpierw wydaje wersję 19 grudnia i sam napisze, kiedy robić prototyp.**
 - **Plan na rok:** Claude Doc „Kuźnia Legend: plan przepustek i wydarzeń na rok” (Adam zatwierdził decyzje 18.12): kalendarz
   13 sezonów i 26 wydarzeń wraca co rok od 18.01.2027, 6 nowych wydarzeń w 1. roku, kosmetyki sezonów i wydarzeń wracają po roku,
-  duplikat = 50 Klejnotów za pelerynę, 25 za ramkę. Silnik kalendarza wydać do 11.01.2027.
+  duplikat = 50 Klejnotów za pelerynę, 25 za ramkę. Silnik kalendarza jest w wydaniu 19 grudnia (wdrożyć przed 18.01.2027).
   **Sezony przepustki** (`src/data/seasons.ts`, `seasonDef`, `passLevelsFor`): od sezonu 4 nazwa, tło i kosmetyki z `SEASON_YEAR`;
   ramka sezonu na 20. darmowym, peleryna na 30. złotym, dawne kosmetyki przepustki jednorazowe (`once`), duplikat w `passItemsReward`.
   Sezon bez kosmetyków (dawne sezony 1–3) daje dawne nagrody. Zmiana nagród

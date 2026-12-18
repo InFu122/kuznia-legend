@@ -20,6 +20,47 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-19',
+    date: '19 grudnia 2026',
+    add: [
+      'Walka na Arenie na całym ekranie: trwa dłużej, a w trakcie widać umiejętności z odnowieniem, stany bohaterów, liczniki i przebieg walki.',
+      'Liga Areny pokazuje, ile zostało do końca tygodnia i jaką nagrodę daje Twoja strefa.',
+      'Prezent dnia w Sklepie otwiera się z animacją.',
+    ],
+    change: [
+      'Arena ma własny kafelek w Menu, a Przygoda dwa kafelki z obrazkiem: Krainy i Lochy.',
+      'Walki na Arenie i w wojnie klanów trwają dłużej, więc umiejętności mają czas zadziałać.',
+      'Inni rywale na Arenie: 3 razy dziennie za darmo, potem za złoto.',
+      'Nowy wygląd Run: krąg poziomów i premie w jednym pasku.',
+      'Skrzynia tygodnia klanu pokazuje nagrody w zwykłym oknie nagród.',
+      'Loch sezonowy jest łatwiejszy: piętra zaczynają się dalej przed frontem, a boss ma mniej Zdrowia. Zwój ze skrzyni bossa dostajesz za pierwsze zwycięstwo w wydarzeniu.',
+      'Sztolnia daje mniej rudy na piętro.',
+    ],
+    fix: [
+      'Bohater wraca na front po wycofaniu się do poprzedniej krainy, także po ponownym uruchomieniu gry.',
+    ],
+    en: {
+      date: 'December 19, 2026',
+      add: [
+        'Full-screen Arena fights: they last longer, and you can see skills with cooldowns, hero states, live stats and the fight log.',
+        'The Arena league shows how long until the week ends and what reward your zone gives.',
+        'The Daily Gift in the Shop opens with an animation.',
+      ],
+      change: [
+        'The Arena has its own tile in the Menu, and Adventure has two picture tiles: Realms and Dungeons.',
+        'Arena and clan war fights last longer, so skills have time to work.',
+        'New rivals in the Arena: free 3 times a day, then for gold.',
+        'New Runes look: a ring of levels and all bonuses in one strip.',
+        'The clan Weekly Chest shows rewards in the usual rewards window.',
+        'The Seasonal Dungeon is easier: floors start further behind your front and the boss has less Health. The Spell Scroll from the boss chest comes with your first win in each event.',
+        'The Shaft gives less ore per floor.',
+      ],
+      fix: [
+        'Your hero returns to the front after falling back to the previous land, also after restarting the game.',
+      ],
+    },
+  },
+  {
     id: '2026-12-18',
     date: '18 grudnia 2026',
     add: [
