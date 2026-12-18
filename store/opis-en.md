@@ -35,7 +35,7 @@ Legend Forge is an RPG where you forge and the hero fights on his own. Enemies d
 
 ⚒ SMELT AND FORGE
 • 10 rarities, from Common through Epic and Legendary all the way to Divine
-• better ore means rarer items, and every forge level raises the chance to jump a rarity higher
+• better ore and a higher forge level mean rarer items, and a lucky smelt jumps a rarity higher
 • quality I–V: every smelt rolls a bonus to all stats, up to +20%
 • equipped items earn Fame and finally awaken
 • reforge, upgrade your forge and unlock new ores: from Copper to Divine Ore
@@ -46,8 +46,8 @@ Legend Forge is an RPG where you forge and the hero fights on his own. Enemies d
 • the game keeps going while you're away: loot from the night shift waits when you return
 
 📜 GROW STRONGER
-• Smiths' Academy: over 20 research techs in four fields, most in three tiers
-• skills and runes, pets from eggs (from Wolf Pup to Phoenix) and mounts
+• Smiths' Academy: over 20 research techs in four branches, a research queue and Mastery for every branch
+• skills and runes, pets from eggs (from Wolf Pup to Phoenix) and mounts from saddles, each with its own bonus
 • dungeons for loot, the Tower of Trials, a pass and events
 
 🛡 PLAY WITH OTHERS
@@ -57,6 +57,7 @@ Legend Forge is an RPG where you forge and the hero fights on his own. Enemies d
 • arena and weekly leagues
 • Power, progress and Tower rankings
 • chat with other smiths
+• animated avatar frames, name styles and capes that other players see
 
 The game is free to play. You can watch an ad for a reward (only when you choose to) and buy Gems, but you can earn everything by playing too.
 
@@ -68,9 +69,9 @@ Your progress is saved on the game server: link your Google account or use a tra
 | Plik | Tekst alternatywny |
 |---|---|
 | `grafika-1024x500.png` | A golden hero and a Red Dragon on either side of the Legend Forge logo |
-| `zrzut-1-wytop.png` | A forged Mythic Dragonsteel amulet: rarity jump, quality IV and +2.76M Power |
+| `zrzut-1-wytop.png` | A forged Mythic Dragonsteel amulet: rarity jump, quality IV and +3.15M Power |
 | `zrzut-2-boss.png` | The hero in Dragonsteel armor fights the Red Dragon in the Dragon Crags |
-| `zrzut-3-bohater.png` | Hero card: 25.14M Power and stats: damage, health, crit and more |
+| `zrzut-3-bohater.png` | Hero card: 28.36M Power and stats: damage, health, crit and more |
 | `zrzut-4-krainy.png` | Act IV realms: Volcanic Wastes, Dragon Crags, Storm Isles and Star Crater |
 | `zrzut-5-lochy.png` | Dungeons: Gold Vault, Haunted Catacombs, Deep Shaft, Tower of Trials and more |
 | `zrzut-6-klan.png` | Clan screen with a crest, today's tasks and the Weekly Chest |

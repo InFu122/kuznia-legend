@@ -142,8 +142,10 @@ with sync_playwright() as p:
 - **Wydanie 18 grudnia** (wpis „Co nowego” `2026-12-18`): tła scen, kod przeniesienia, samouczek (puste miejsca, złoto na kuźnię,
   samouczek Run, loch), pasek Przygody z kropkami, okno pokonania bossa, worek z łupem. **Wymaga najpierw wdrożenia serwera**
   (znacznik `ts` w `verify.ts`), potem AAB. Poprzedni AAB: `8106ba2`. Następne „Co nowego” obejmuje wszystko po commicie tego AAB.
-- **Wniosek o produkcję wysłany 16 grudnia 2026 o 22:14** (odpowiedzi po angielsku). Google odpowiada e-mailem, zwykle do 7 dni.
-  Do decyzji testerów nie usuwać. Po zgodzie: strona w sklepie (zrzuty ekranu), kraje, potem pierwsze wydanie produkcyjne.
-  Przy odmowie: pytanie „co zrobiłeś inaczej” w ponownym wniosku, test trwa dalej.
+- **Dostęp do produkcji przyznany 18 grudnia 2026.** Decyzja Adama: najpierw **wcześniejszy dostęp (Early access) tylko w Polsce**
+  z otwartymi zaproszeniami, żeby dopracować grę i sprawdzić serwer z obcymi graczami; pełne wydanie produkcyjne później.
+  Test otwarty pominięty (działa tylko w krajach z wersją produkcyjną). Testerów testu zamkniętego nie usuwać.
+- **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN
+  (`store/`, `store/en/`, skrypty `tools/store/zrzuty/`). Przy dużych zmianach wyglądu zrób zrzuty od nowa (opis w `store/opis.md`).
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.
 - **Odłożone:** nowa mechanika Pieczęci Legendy (do wymyślenia później). Księgi i umiejętności zostają bez zmian (decyzja Adama).

@@ -17,13 +17,13 @@ Wytapiaj rudy, wykuwaj legendarny ekwipunek i prowadź bohatera przez 16 krain!
 ## Pełny opis (do 4000 znaków)
 
 ```
-Z kuźni zostały zgliszcza. Stary mistrz wciska ci w dłonie swój młot i trzy sztaby żelaza: „Teraz ty jesteś kowalem”. Bohater wyrusza o świcie — nie pozwól mu iść z gołymi rękami.
+Z kuźni zostały zgliszcza. Stary mistrz wciska ci w dłonie swój młot i trzy sztaby żelaza: „Teraz ty jesteś kowalem”. Bohater wyrusza o świcie. Nie pozwól mu iść z gołymi rękami.
 
 Kuźnia Legend to RPG, w którym ty kujesz, a bohater walczy sam. Wrogowie zostawiają rudę, ty przetapiasz ją na ekwipunek, a każdy wytop to szansa na przedmiot lepszy, niż się spodziewasz.
 
 ⚒ WYTAPIAJ I WYKUWAJ
-• 10 rzadkości — od Zwykłych przez Epickie i Legendarne aż po Boskie
-• lepsza ruda to rzadsze przedmioty, a każdy poziom kuźni zwiększa szansę na przeskok o rzadkość wyżej
+• 10 rzadkości: od Zwykłych przez Epickie i Legendarne aż po Boskie
+• lepsza ruda i wyższy poziom kuźni to rzadsze przedmioty, a szczęśliwy wytop przeskakuje o rzadkość wyżej
 • jakość I–V: każdy wytop losuje premię do wszystkich statystyk, aż do +20%
 • założone przedmioty zdobywają Sławę Czynów i w końcu budzą się z własnym imieniem
 • przekuwaj, ulepszaj kuźnię i zdobywaj kolejne rudy: od miedzi po Boską Rudę
@@ -31,11 +31,11 @@ Kuźnia Legend to RPG, w którym ty kujesz, a bohater walczy sam. Wrogowie zosta
 ⚔ WALCZ BEZ PRZERWY
 • bohater sam przemierza 16 krain w 4 aktach: od Spalonej Wioski po Gwiezdny Krater
 • pokonuj bossów, a potem zejdź do Otchłani
-• gra liczy się także, gdy nie grasz — po powrocie czekają łupy z nocnej zmiany
+• gra liczy się także, gdy nie grasz: po powrocie czekają łupy z nocnej zmiany
 
 📜 ROZWIJAJ SIĘ
-• Akademia Kowalska: ponad 20 badań w czterech dziedzinach, większość w trzech stopniach
-• umiejętności i runy, chowańce z jaj (od Wilczka po Feniksa) i wierzchowce
+• Akademia Kowalska: ponad 20 badań w czterech gałęziach, kolejka badań i Mistrzostwo każdej gałęzi
+• umiejętności i runy, chowańce z jaj (od Wilczka po Feniksa) i wierzchowce z siodeł, każdy z własną premią
 • lochy po łupy, Wieża Wyzwań, przepustka i wydarzenia
 
 🛡 GRAJ Z INNYMI
@@ -45,10 +45,11 @@ Kuźnia Legend to RPG, w którym ty kujesz, a bohater walczy sam. Wrogowie zosta
 • arena i tygodniowe ligi
 • rankingi Mocy, postępu i Wieży
 • czat z innymi kowalami
+• animowane ramki awatara, style nicku i peleryny, które widzą inni gracze
 
 Gra jest darmowa. Możesz obejrzeć reklamę za nagrodę (tylko gdy sam wybierzesz) i kupić Klejnoty, ale wszystko zdobędziesz też grając.
 
-Postęp zapisuje się na serwerze gry — kodem przeniesienia przeniesiesz kowala na inny telefon.
+Postęp zapisuje się na serwerze gry. Kodem przeniesienia przeniesiesz kowala na inny telefon.
 ```
 
 ## Kategoria i kontakt
@@ -76,14 +77,30 @@ zrzutach trzymają się wytycznych Google: zajmują mniej niż 20% obrazka, bez 
 „najlepsza”, „nr 1”, „nowość”, „za darmo” i bez wezwań w stylu „Pobierz teraz”. Jeśli dodasz nowe funkcje, zrób
 nowe zrzuty — karta sklepu nie może pokazywać rzeczy, których w grze nie ma.
 
+Kolejność (katalog roboczy `/tmp/store`, zmienna `STORE_WORK`):
+
+```bash
+npx vite build                                                     # dist/ (czcionki dla compose.py, port 4173)
+VITE_SERVER_URL=https://mock.kl VITE_SERVER_KEY=x npx vite build --outDir /tmp/store/dist-net   # gra z atrapą serwera, port 4174
+npx tsx tools/store/zrzuty/mkshow.ts Topór /tmp/store/show-pl.json && npx tsx tools/store/zrzuty/mkshow.ts Topór /tmp/store/show-pl-dec.json dec
+npx tsx tools/store/zrzuty/mkshow.ts Ironhand /tmp/store/show-en.json && npx tsx tools/store/zrzuty/mkshow.ts Ironhand /tmp/store/show-en-dec.json dec
+(cd dist && python3 -m http.server 4173 &) ; (cd /tmp/store/dist-net && python3 -m http.server 4174 &) ; (npx vite --port 5199 &)
+STORE_WORK=/tmp/store python3 tools/store/zrzuty/art.py            # tła z gry (z serwera Vite na 5199)
+STORE_WORK=/tmp/store python3 tools/store/zrzuty/cap.py pl          # ekrany; potem en
+STORE_WORK=/tmp/store python3 tools/store/zrzuty/compose.py pl      # gotowe zrzuty w /tmp/store/out-pl; potem en
+```
+
+Zrzut walki (2) ma 4 klatki `cap-*/full-2-0…3.png`; wybierz najczytelniejszą, skopiuj jako `cap-*/2.png` i złóż ponownie
+(`compose.py pl 2`). Po zmianie ekranów gry popraw selektory w `cap.py`.
+
 ### Teksty alternatywne (pole „Tekst alternatywny” przy każdej grafice, do 140 znaków)
 
 | Plik | Tekst alternatywny |
 |---|---|
 | `grafika-1024x500.png` | Złoty bohater i Czerwony Smok po obu stronach napisu Kuźnia Legend |
-| `zrzut-1-wytop.png` | Wykuty Mityczny amulet ze Smoczej Stali: przeskok rzadkości, jakość IV i +2,76 mln Mocy |
+| `zrzut-1-wytop.png` | Wykuty Mityczny amulet ze Smoczej Stali: przeskok rzadkości, jakość IV i +3,15 mln Mocy |
 | `zrzut-2-boss.png` | Bohater w zbroi ze Smoczej Stali walczy z Czerwonym Smokiem w Smoczych Turniach |
-| `zrzut-3-bohater.png` | Karta bohatera: Moc 25,14 mln i statystyki: obrażenia, zdrowie, krytyk i inne |
+| `zrzut-3-bohater.png` | Karta bohatera: Moc 28,36 mln i statystyki: obrażenia, zdrowie, krytyk i inne |
 | `zrzut-4-krainy.png` | Krainy aktu IV: Wulkaniczne Pustkowia, Smocze Turnie, Burzowe Wyspy i Gwiezdny Krater |
 | `zrzut-5-lochy.png` | Lochy: Skarbiec Złota, Nawiedzone Katakumby, Głęboka Sztolnia, Wieża Wyzwań i inne |
 | `zrzut-6-klan.png` | Ekran klanu z herbem, zadaniami na dziś i Skrzynią tygodnia |

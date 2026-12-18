@@ -72,7 +72,7 @@ with sync_playwright() as p:
     tab(pg, 'przygoda'); closeall(pg)
     if want('4'):
         pg.locator('.adv-seg [data-tab="krainy"]').click(); closeall(pg)
-        crop_at(pg, '4', 'section.act', nth=3)
+        crop_at(pg, '4', 'section.act', nth=0)  # rozwinięty jest tylko akt z frontem (IV)
     if want('5'):
         pg.locator('.adv-seg [data-tab="lochy"]').click(); closeall(pg)
         crop_at(pg, '5', 'section.card.dstrip')
@@ -81,6 +81,7 @@ with sync_playwright() as p:
         pg.locator('[data-tab="klan"]').first.click(); pg.wait_for_timeout(1800)
         if want('6'): crop_at(pg, '6', 'section.ch-hero')
         if want('7'):
-            pg.locator('.ctabs button').nth(2).click(); pg.wait_for_timeout(1500)
+            pg.locator('.ctabs.cmain button').nth(1).click(); pg.wait_for_timeout(1200)  # Walki
+            pg.locator('.csub button').nth(1).click(); pg.wait_for_timeout(1500)  # Smocze Leże
             crop_at(pg, '7', 'section.rd-arena')
     b.close()
