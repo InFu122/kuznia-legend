@@ -18,6 +18,7 @@ import { ArenaShopTab, LeagueBadge, LeagueTab, TokenIco } from './League';
 import { icUrl } from './ClanUi';import { useTabScroll } from '../tabScroll';
 import { locale } from '../../i18n/core';
 import { Nick } from '../Nick';
+import { arenaLeftSet } from '../arenaLeft';
 
 
 const errText = (e: unknown) => (e instanceof ServerError ? e.message : 'Brak połączenia z serwerem.');
@@ -224,6 +225,8 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
     setLg(r);
   };
   const load = (refresh = false) => call(l => l.arenaList(refresh), setSt);
+  // Kropka przy Arenie: ile walk zostało (zapamiętane do końca dnia).
+  useEffect(() => { if (st) arenaLeftSet(st.left); }, [st?.left]);
   const loadLeague = () => call(l => l.arenaLeague(), takeLeague);
   useEffect(() => load(), []);
   useEffect(() => { if ((tab === 'liga' || tab === 'sklep') && !lg) loadLeague(); }, [tab]);

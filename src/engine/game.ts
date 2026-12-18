@@ -474,6 +474,7 @@ export class Game {
   setClanAsked() { this.s.opts = { ...this.s.opts, cAsk: true }; this.ctx.dirty = true; this.changed(); }
   setNotifyAsked() { this.s.opts = { ...this.s.opts, nAsk: true }; this.ctx.dirty = true; this.changed(); }
   setGoogleAsked() { this.s.opts = { ...this.s.opts, gAsk: true }; this.ctx.dirty = true; this.changed(); }
+  setRuneTutDone() { this.s.opts = { ...this.s.opts, rTut: true }; this.ctx.dirty = true; this.changed(); }
   setLogSeen(id: string) { this.s.opts = { ...this.s.opts, logSeen: id }; this.ctx.dirty = true; this.changed(); }
   /** Wybór utworu (null — automatycznie według miejsca). Wybranie utworu włącza muzykę. */
   setTrack(id: string | null) { this.s.opts = { ...this.s.opts, track: id, music: id ? true : this.s.opts.music }; this.ctx.dirty = true; this.changed(); }

@@ -4202,3 +4202,19 @@ html[lang="en"] .seg.seg4{grid-template-columns:.8fr 1fr .8fr 1.45fr}
 .hero-card .stat{background:rgba(32,25,20,.93); box-shadow:inset 0 0 0 1px rgba(255,236,200,.05)}
 .hero-card .stat.moc{background:linear-gradient(90deg, rgba(231,190,98,.16), rgba(32,25,20,.93) 80%), rgba(32,25,20,.93)}
 .hero-card .bonus{background:rgba(32,25,20,.93)}
+
+/* Pasek Przygody (Krainy · Lochy · Arena): wyraźne przyciski z ikoną, wybrany w złotej ramce, kropka gdy coś czeka */
+.adv-seg{gap:6px; padding:5px; background:linear-gradient(180deg, #221a14, #17110d); border-color:color-mix(in srgb, var(--straw) 16%, var(--rivet))}
+.adv-seg button{display:flex; align-items:center; justify-content:center; gap:7px; padding:11px 4px; font-size:15px; font-weight:700;
+  color:#dccdb2; background:rgba(255,236,200,.04); border:1px solid rgba(255,236,200,.07); border-radius:10px; overflow:visible}
+.adv-seg .adv-ic{display:inline-flex; flex:none; width:20px; height:20px; color:var(--ash)}
+.adv-seg .adv-ic svg{width:100%; height:100%}
+.adv-seg .adv-ic .lock-ic{width:16px; height:16px; margin:2px}
+.adv-seg .adv-n{min-width:0; overflow:hidden; text-overflow:ellipsis}
+.adv-seg button.on{color:var(--straw); background:linear-gradient(180deg, color-mix(in srgb, var(--straw) 20%, var(--plate-2)), var(--plate-2) 85%);
+  border-color:color-mix(in srgb, var(--straw) 60%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--straw) 16%, transparent), inset 0 1px 0 rgba(255,255,255,.08)}
+.adv-seg button.on .adv-ic{color:var(--straw)}
+.adv-seg button.locked{color:color-mix(in srgb, #dccdb2 55%, transparent)}
+.adv-seg button .tab-dot{top:5px; left:auto; right:6px}
+.adv-seg .seg-badge{margin-left:2px}
+@media (max-width:360px){ .adv-seg button{font-size:14px; gap:5px} .adv-seg .adv-ic{width:17px; height:17px} }

@@ -43,7 +43,8 @@ import { runBack } from './back';
 import { PowerSave } from './PowerSave';
 import { queueModal } from './modalQueue';
 import { rateDue } from './rate';
-import { forgeTodo, heroAny } from './todo';
+import { arenaTodo, dungTodo, forgeTodo, heroAny } from './todo';
+import { runeGuideSteps, runeGuideWanted } from './runeGuide';
 import { ArenaPanel } from './panels/Pvp';
 import { scrollToTop, setTabAutoScroll } from './tabScroll';
 import { setHaptics } from './haptics';
@@ -147,6 +148,8 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   const [feat, setFeat] = useState<FeatureId | null>(null);
   /** „Pokaż” w oknie „Skąd wziąć złoto?”: gra prowadzi do źródła złota i wskazuje przycisk palcem (jak samouczek). */
   const [guide, setGuide] = useState<GoldSrcId | null>(null);
+  /** Samouczek Run (po odblokowaniu, raz na konto) — prowadzi palcem jak samouczek. */
+  const [runeGuide, setRuneGuide] = useState(false);
   /** Zakładka, w której gracz właśnie obejrzał nową funkcję — póki w niej jest, samouczek nie ciągnie go gdzie indziej. */
   const [featTab, setFeatTab] = useState<Tab | null>(null);
   useEffect(() => { if (featTab && tab !== featTab) setFeatTab(null); }, [tab]);
@@ -187,6 +190,12 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
       queue.current.push({ kind: 'notifyAsk' });
       force(x => x + 1);
     }).catch(() => { notifyCheck.current = false; });
+  });
+
+  // Samouczek Run: zaczyna się sam po odblokowaniu Run (gdy nie ma okien ani innego prowadzenia).
+  useEffect(() => {
+    if (runeGuide || guide || feat || queue.current.length || !runeGuideWanted(game, !!raw)) return;
+    setRuneGuide(true);
   });
 
   // Wstęp jest dla nowego gracza — znika, gdy z serwera przyszedł zapis z postępem.
@@ -273,10 +282,17 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   let navHint = false;
   /** Bieżący krok prowadzenia do źródła złota (pierwszy pasujący, którego cel widać). */
   let gstep: ReturnType<typeof guideSteps>[number] | null = null;
+  /** Bieżący krok samouczka Run. */
+  let rstep: ReturnType<typeof runeGuideSteps>[number] | null = null;
+  const runeOn = !guide && (runeGuide || feat === 'runy');
   if (guide) {
     const steps = guideSteps(guide, game);
     gstep = steps.find(x => x.when(tab, modal) && !!findTarget(x.target)) ?? null;
     if (gstep) mark = { key: `g:${guide}:${steps.indexOf(gstep)}`, target: gstep.target, title: gstep.title, text: gstep.text, act: gstep.act };
+  } else if (runeOn) {
+    const steps = runeGuideSteps(game);
+    rstep = steps.find(x => x.when(tab, modal) && !!findTarget(x.target)) ?? null;
+    if (rstep) mark = { key: `r:${steps.indexOf(rstep)}:${rstep.title}`, target: rstep.target, title: rstep.title, text: rstep.text, act: rstep.act };
   } else if (feat) {
     const F = FEATURES[feat];
     const where = F.at.inTab;
@@ -318,15 +334,19 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   // Nad oknami wskazówka tylko w Menu (droga do funkcji) i przy decyzji o pierwszej broni (krok „Załóż broń”).
   // Prowadzenie do źródła złota świeci także nad oknem, do którego prowadzi (Sklep, Zadania, okno lochu).
   const coachOn = !!mark && (!!gstep || !modal || (modal.kind === 'menu' && navHint) || (!feat && modal.kind === 'decide' && step?.id === 'equip1'));
-  const hideCoach = () => { if (guide) setGuide(null); else if (feat) setFeat(null); else if (step) setCoachOff(step.id); };
+  const endRunes = () => { setRuneGuide(false); if (feat === 'runy') setFeat(null); game.setRuneTutDone(); };
+  const hideCoach = () => { if (guide) setGuide(null); else if (runeOn) endRunes(); else if (feat) setFeat(null); else if (step) setCoachOff(step.id); };
   const tapCoach = () => {
     if (guide) { if (gstep?.final) setGuide(null); return; }
+    if (runeOn) { if (rstep?.final) endRunes(); return; }
     if (!feat || mark?.key !== `f:${feat}`) return;
     const F = FEATURES[feat];
     setFeat(null);
     setFeatTab(F.at.inTab ?? F.at.tab ?? tab);
   };
   const elTab = tab === 'kuznia' && s.forge.lvl >= B.ELEM_FORGE_LVL;
+  /** Czerwone kropki w Przygodzie: zostały dziś klucze do lochów albo walki na Arenie. */
+  const advDots: Partial<Record<Tab, boolean>> = { lochy: dungTodo(game), arena: arenaTodo(game, save.mode === 'server') };
   return (
     <>
       {/* Na Kuźni od poziomu domieszek nad przyciskiem rudy wystaje „dobudówka” — treść i dymek czatu robią jej miejsce. */}
@@ -371,10 +391,14 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
               {ADVENTURE.map(t => {
                 const f = TAB_FEATURE[t]!;
                 const locked = !game.unlocked(f);
+                const ev = t === 'lochy' && tab !== 'lochy' && game.eventTodo() > 0;
+                const dot = !ev && tab !== t && !locked && advDots[t];
                 return (
                   <button key={t} role="tab" data-tab={t} aria-selected={tab === t} class={`${tab === t ? 'on' : ''}${locked ? ' locked' : ''}`} onClick={() => pickAdv(t)}>
-                    {locked && <LockIcon />}{VIEW_NAME[t]}
-                    {t === 'lochy' && tab !== 'lochy' && game.eventTodo() > 0 && <i class="seg-badge">!</i>}
+                    <span class="adv-ic" aria-hidden="true">{locked ? <LockIcon /> : <TabIcon tab={t} />}</span>
+                    <span class="adv-n">{VIEW_NAME[t]}</span>
+                    {ev && <i class="seg-badge">!</i>}
+                    {dot && <i class="tab-dot" aria-label={t === 'lochy' ? 'zostały klucze do lochów' : 'zostały walki na Arenie'} />}
                   </button>
                 );
               })}
@@ -421,7 +445,8 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
                   <span class="tab-ic">{locked ? <LockIcon /> : <TabIcon tab={id} />}</span><span>{n}</span>
                   {id === 'kuznia' && nav !== 'kuznia' && forgeTodo(game) && <i class="tab-dot" aria-label="znaleziska czekają" />}
                   {id === 'bohater' && nav !== 'bohater' && !locked && heroAny(game) && <i class="tab-dot" aria-label="coś do otwarcia" />}
-                  {id === 'przygoda' && tab !== 'lochy' && game.eventTodo() > 0 && <i class="tab-dot" aria-label="nagrody wydarzenia do odebrania" />}
+                  {id === 'przygoda' && ((tab !== 'lochy' && game.eventTodo() > 0) || (nav !== 'przygoda' && !locked && (advDots.lochy || advDots.arena)))
+                    && <i class="tab-dot" aria-label="w Przygodzie coś czeka" />}
                   {id === 'nauka' && nav !== 'nauka' && !locked && researchIdle(game.s) && <i class="tab-dot" aria-label="można zacząć badanie" />}
                   {id === 'menu' && (mt.n > 0 ? <i class="tab-num">{mt.n > 99 ? '99+' : mt.n}</i> : mt.dot && <i class="tab-dot" aria-label="w menu coś do odebrania" />)}
                 </button>
