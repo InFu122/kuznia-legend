@@ -1,4 +1,5 @@
 // Sklep, Klejnoty (waluta premium), reklamy z nagrodą i Przepustka Kowala. Te same liczby czyta gra i serwer.
+import { seasonDef } from './seasons';
 
 /* ---------- Klejnoty za prawdziwe pieniądze ---------- */
 
@@ -92,31 +93,43 @@ export const PASS = {
   // punkty: wytop 0,1 · wróg 0,02 · boss krainy 40 · klucz w lochu 20 · piętro Wieży 5
   XP_SMELT: 0.1, XP_KILL: 0.02, XP_BOSS: 40, XP_KEY: 20, XP_TOWER: 5,
 } as const;
-export const SEASON_NAMES = ['Żar Kuźni', 'Szron Gór', 'Burza Przełęczy', 'Cień Krypt', 'Smocze Ognie', 'Gwiezdny Pył'];
 
 /** Nagroda przepustki: rodzaj i ilość (złoto liczone w falach z najdalszego etapu, ruda — najlepsza wytapiana, `divine` — Boska Ruda). */
 export type PassKind = 'gold' | 'ore' | 'divine' | 'books' | 'stones' | 'scrolls' | 'gems' | 'egg' | 'saddles' | 'seals' | 'skin' | 'frame';
 /** `id` — peleryna albo ramka (dla rodzaju `skin` / `frame`). */
-export interface PassItem { k: PassKind; n: number; id?: string }
+export interface PassItem { k: PassKind; n: number; id?: string; once?: boolean }
 export interface PassLevel { free: PassItem[]; prem: PassItem[] }
 
-function passLevels(): PassLevel[] {
+/**
+ * Nagrody 30 poziomów. Co poziom jedna nagroda na każdej ścieżce; co 5 poziomów kamień milowy (Klejnoty i coś więcej).
+ * Sezon z własnymi kosmetykami: ramka sezonu na 20. darmowym, peleryna sezonu na 30. złotym. Dawne kosmetyki przepustki
+ * (Proporzec, Płaszcz Wędrowca, Szkarłatny Płaszcz) są jednorazowe (`once`): kto je ma, nie widzi ich i nie dostaje nic w zamian.
+ */
+function passLevels(season?: { frame?: string; cape?: string }): PassLevel[] {
   const out: PassLevel[] = [];
+  const own = !!season?.frame;
   for (let L = 1; L <= PASS.LEVELS; L++) {
     const c = (L - 1) % 4;
     const free: PassItem[] = L % 5 === 0 ? [{ k: 'gems', n: 15 }]
       : [[{ k: 'gold', n: 80 + 10 * L }], [{ k: 'ore', n: 30 + 3 * L }], [{ k: 'books', n: 1 + Math.floor(L / 10) }], [{ k: 'stones', n: 10 + Math.floor(L / 2) }]][c] as PassItem[];
     const prem: PassItem[] = [[{ k: 'gold', n: 200 + 20 * L }], [{ k: 'ore', n: 80 + 6 * L }], [{ k: 'books', n: 3 + Math.floor(L / 6) }], [{ k: 'scrolls', n: 1 }]][c] as PassItem[];
     if (L % 5 === 0) prem.push({ k: 'gems', n: L === PASS.LEVELS ? 100 : 30 });
-    if (L === 10) prem.push({ k: 'egg', n: 2 }, { k: 'frame', n: 1, id: 'przepustka' });
+    if (own) {
+      if (L === 10) free.push({ k: 'egg', n: 1 });
+      if (L === 20) free.push({ k: 'frame', n: 1, id: season!.frame });
+      if (L === 25) free.push({ k: 'skin', n: 1, id: 'nocny', once: true });
+      if (L === 30) free.push({ k: 'egg', n: 2 }, { k: 'stones', n: 20 });
+    } else if (L === 20) free.push({ k: 'skin', n: 1, id: 'nocny', once: true });
+    if (L === 10) prem.push({ k: 'egg', n: 2 }, { k: 'frame', n: 1, id: 'przepustka', once: true });
     if (L === 15) prem.push({ k: 'saddles', n: 1 });
     if (L === 20) prem.push({ k: 'egg', n: 3 });
-    if (L === 25) prem.push({ k: 'seals', n: 2 });
-    if (L === 30) prem.push({ k: 'egg', n: 4 }, { k: 'divine', n: 1 }, { k: 'skin', n: 1, id: 'szkarlat' });
-    if (L === 20) free.push({ k: 'skin', n: 1, id: 'nocny' });
+    if (L === 25) prem.push({ k: 'seals', n: 2 }, ...(own ? [{ k: 'skin', n: 1, id: 'szkarlat', once: true } as PassItem] : []));
+    if (L === 30) prem.push({ k: 'egg', n: 4 }, { k: 'divine', n: 1 }, own ? { k: 'skin', n: 1, id: season!.cape } : { k: 'skin', n: 1, id: 'szkarlat', once: true });
     out.push({ free, prem });
   }
   return out;
 }
-/** Nagrody kolejnych poziomów (indeks 0 = poziom 1). */
+/** Nagrody kolejnych poziomów dawnych sezonów (indeks 0 = poziom 1). */
 export const PASS_LEVELS = passLevels();
+/** Nagrody poziomów w sezonie `n` (z kosmetykami sezonu, gdy je ma). */
+export const passLevelsFor = (n: number): PassLevel[] => passLevels(seasonDef(n));

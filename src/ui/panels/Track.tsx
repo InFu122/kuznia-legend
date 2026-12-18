@@ -2,7 +2,6 @@
 // okno „Odebrano!” z wyskakującymi kafelkami i tło sezonu.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { SEASON_NAMES } from '../../data';
 import type { Reward } from '../../engine/types';
 import { Avatar } from '../Avatar';
 import { LockIcon } from '../icons';
@@ -11,9 +10,6 @@ import { RewardTiles, rewardChips, type RewardChip } from '../RewardIcons';
 import { flyReward } from '../Celebrate';
 import { tap } from '../haptics';
 
-/** Tło sezonu (scena lochu pasująca do nazwy sezonu). */
-const SEASON_BG = ['kuznia', 'ev_lowy', 'wieza', 'krypta', 'ev_kuznia', 'ev_upiory'];
-export const seasonScene = (name: string) => SEASON_BG[Math.max(0, SEASON_NAMES.indexOf(name))] ?? 'wieza';
 
 /** Wartość nagrody → kolor karty (od zwykłej do wyjątkowej). */
 const TIERS = ['ore', 'gold', 'r2', 'r3', 'gem', 'r4', 'r5', 'r6'] as const;

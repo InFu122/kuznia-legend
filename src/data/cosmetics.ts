@@ -5,13 +5,16 @@
 // Peleryna to dawny „strój”: w zapisie i między serwerem a grą nadal pole `skin` / `sk` i te same identyfikatory,
 // więc zdobyte stroje zostały zdobytymi pelerynami (np. Strój Festiwalu → Płaszcz Feniksa).
 
+/** Kosmetyk sezonu albo wydarzenia, który gracz już ma: zamiast niego tyle Klejnotów. */
+export const LOOK_DUP = { cape: 50, frame: 25 } as const;
+
 /** Złoty Płaszcz za ten poziom kuźni. */
 export const GOLD_SKIN_FORGE = 100;
 
 export type SkinId = 'zwykly' | 'nocny' | 'szkarlat' | 'ognisty' | 'lowca' | 'upiorny' | 'mistrz' | 'zloty'
-  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza';
+  | 'krolewski' | 'gwiezdny' | 'lodowy' | 'zorza' | 'mrozny';
 export type FrameId = 'prosta' | 'przepustka' | 'braz' | 'srebro' | 'zloto' | 'platyna' | 'diament' | 'iskra' | 'szron' | 'widmo' | 'puchar'
-  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna';
+  | 'plomienna' | 'runiczny' | 'krolewska' | 'smocza' | 'burzowa' | 'gwiezdna' | 'lodowiec';
 
 /** Peleryna: nazwa, skąd ją mieć, krótki opis wyglądu, cena w sklepie (wtedy tylko z zakupu). Grafika: src/art/capes-data.ts. */
 export interface SkinDef { n: string; src: string; d: string; gems?: number }
@@ -21,8 +24,8 @@ export const LOOK_SHOP_SRC = 'sklep: zakładka Wygląd';
 
 export const SKINS: Record<SkinId, SkinDef> = {
   zwykly: { n: 'Bez peleryny', src: 'na start', d: 'zwykły strój kowala' },
-  nocny: { n: 'Płaszcz Wędrowca', src: 'Przepustka Kowala: 20. poziom (darmowa ścieżka)', d: 'granatowy płaszcz ze srebrnym obszyciem' },
-  szkarlat: { n: 'Szkarłatny Płaszcz', src: 'Przepustka Kowala: 30. poziom złotej ścieżki', d: 'szkarłatny płaszcz ze złotym obszyciem' },
+  nocny: { n: 'Płaszcz Wędrowca', src: 'Przepustka Kowala, jednorazowo: 25. poziom darmowej ścieżki', d: 'granatowy płaszcz ze srebrnym obszyciem' },
+  szkarlat: { n: 'Szkarłatny Płaszcz', src: 'Przepustka Kowala, jednorazowo: 25. poziom złotej ścieżki', d: 'szkarłatny płaszcz ze złotym obszyciem' },
   ognisty: { n: 'Płaszcz Feniksa', src: 'wydarzenie Festiwal Kuźni: ostatni próg', d: 'pióra, płonący dół i iskry lecące z wiatrem' },
   lowca: { n: 'Płaszcz Łowcy', src: 'wydarzenie Wielkie Łowy: ostatni próg', d: 'skórzany płaszcz z futrzanym brzegiem' },
   upiorny: { n: 'Płaszcz Widma', src: 'wydarzenie Noc Upiorów: ostatni próg', d: 'ciemny dym, który się rozpada, i płynące runy' },
@@ -32,6 +35,7 @@ export const SKINS: Record<SkinId, SkinDef> = {
   gwiezdny: { n: 'Gwiezdny Płaszcz', src: LOOK_SHOP_SRC, d: 'nocne niebo z migoczącymi gwiazdami', gems: 700 },
   lodowy: { n: 'Lodowy Płaszcz', src: LOOK_SHOP_SRC, d: 'lód ze śnieżynkami, sople i błyski szronu', gems: 600 },
   zorza: { n: 'Płaszcz Zorzy', src: LOOK_SHOP_SRC, d: 'pasy zorzy przesuwające się po materiale', gems: 700 },
+  mrozny: { n: 'Płaszcz Mroźnego Szczytu', src: 'Przepustka Kowala, sezon Szron Gór: 30. poziom złotej ścieżki', d: 'granat nocnych gór, białe futro i padający śnieg' },
 };
 export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
 
@@ -42,7 +46,7 @@ export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
 export interface FrameDef { n: string; src: string; c1: string; c2: string; glow?: string; anim?: { n: number; ms: number }; gems?: number }
 export const FRAMES: Record<FrameId, FrameDef> = {
   prosta: { n: 'Prosta', src: 'na start', c1: '#6a5a4a', c2: '#3a2e24' },
-  przepustka: { n: 'Proporzec', src: 'Przepustka Kowala: 10. poziom złotej ścieżki', c1: '#f07a5a', c2: '#8e2420' },
+  przepustka: { n: 'Proporzec', src: 'Przepustka Kowala, jednorazowo: 10. poziom złotej ścieżki', c1: '#f07a5a', c2: '#8e2420' },
   braz: { n: 'Brązowa', src: 'pierwszy awans w lidze areny', c1: '#e0a070', c2: '#7a4a24' },
   srebro: { n: 'Srebrna', src: 'awans do ligi Srebro', c1: '#f0f4f8', c2: '#8a96a4' },
   zloto: { n: 'Złota', src: 'awans do ligi Złoto', c1: '#fff1b8', c2: '#c8922a', glow: '#f2c94c' },
@@ -58,6 +62,7 @@ export const FRAMES: Record<FrameId, FrameDef> = {
   smocza: { n: 'Smocza', src: LOOK_SHOP_SRC, c1: '#3aa85a', c2: '#0e2a1a', glow: '#3aa85a', anim: { n: 8, ms: 1600 }, gems: 700 },
   burzowa: { n: 'Burzowa', src: LOOK_SHOP_SRC, c1: '#7a8ad8', c2: '#141a2e', glow: '#7ae8ff', anim: { n: 8, ms: 1200 }, gems: 600 },
   gwiezdna: { n: 'Gwiaździsta', src: LOOK_SHOP_SRC, c1: '#9aa8ff', c2: '#080a24', glow: '#9aa8ff', anim: { n: 12, ms: 1800 }, gems: 500 },
+  lodowiec: { n: 'Lodowiec', src: 'Przepustka Kowala, sezon Szron Gór: 20. poziom', c1: '#d8f4ff', c2: '#3a78b0', glow: '#6ab0e0', anim: { n: 4, ms: 1600 } },
 };
 export const FRAME_IDS = Object.keys(FRAMES) as FrameId[];
 

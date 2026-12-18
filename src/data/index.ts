@@ -9,6 +9,7 @@ export * from './missions';
 export * from './clan';
 export * from './war';
 export * from './shop';
+export * from './seasons';
 export * from './achievements';
 export * from './arena';
 export * from './events';

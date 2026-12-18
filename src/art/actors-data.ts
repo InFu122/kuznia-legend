@@ -217,6 +217,13 @@ export const FOE_LOOK: Record<string, [string, Record<string, string>]> = {
   "Ognisty chochlik": ['chochlik', {"p": "#e0702a", "q": "#ffb066", "s": "#7a2a1a", "t": "#3a1a14", "u": "#4a2a20", "e": "#fff07a"}],
   "Magmowy golem": ['golem_magma', {"p": "#4a3a38", "q": "#33282a", "r": "#ff7a2a", "s": "#1e1618", "e": "#ffe03a", "g": "#ffb040"}],
   "Piekielny ogar": ['ogar', {"p": "#58261c", "q": "#8a3a22", "r": "#e0702a", "s": "#2a1210", "e": "#ffe03a", "g": "#ffe08a"}],
+  // bossowie nowych wydarzeń (plan na 2027)
+  "Władca Burz": ['tytan', {"p": "#2a3458", "q": "#1a2038", "r": "#9ae0ff", "s": "#10142a", "e": "#fff6a8", "g": "#c6f0ff"}],
+  "Smocza Matka": ['czerwony_smok', {"p": "#2e8a4a", "q": "#9ad86a", "r": "#1a4a2e", "s": "#1c5a30", "t": "#e6dcc0", "u": "#d9a83a", "v": "#f0d050", "e": "#fff07a", "g": "#c8f070"}],
+  "Pradawny Ent": ['olbrzym', {"p": "#6a4a2a", "q": "#9ac86a", "r": "#5a8a3a", "s": "#3a2a18", "u": "#8a6a44", "e": "#e8ff8a", "g": "#c8f070"}],
+  "Gwiezdny Golem": ['golem_boss', {"p": "#5a4a8a", "q": "#3a2e66", "r": "#ffe08a", "s": "#1e1838", "u": "#6e5ea0", "v": "#ffd04a", "e": "#fff6c8", "g": "#ffe08a"}],
+  "Król Szczurów": ['wilkolak', {"p": "#6a5a4a", "q": "#9a8a72", "r": "#d9a83a", "s": "#3a3026", "t": "#e6dcc0", "e": "#ff4a3a"}],
+  "Mroźny Krampus": ['yeti', {"p": "#4a3830", "q": "#2a1e1a", "r": "#7a2420", "s": "#140e0c", "t": "#d8c8a8", "e": "#ffb03a"}],
   "Ognisty Tytan": ['tytan', {"p": "#4a3a38", "q": "#33282a", "r": "#ff7a2a", "s": "#1e1618", "e": "#ffe03a", "g": "#ffb040"}],
   "Wywerna": ['wywerna', {"p": "#5f9a45", "q": "#c8d890", "r": "#8a5a3a", "s": "#3d6c2d", "t": "#e6dcc0", "e": "#ffd23a"}],
   "Smoczy kultysta": ['mag', {"p": "#7a1e1a", "q": "#2a2026", "r": "#ff8a2a", "s": "#3a2a20", "t": "#c8a890", "e": "#ffae3a", "g": "#ffb040"}],

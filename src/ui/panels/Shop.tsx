@@ -4,7 +4,7 @@
 // Reklamy: w aplikacji na Androida — prawdziwa reklama z nagrodą (AdMob, ads.ts); w przeglądarce — reklama testowa (odliczanie).
 // Pakiety Klejnotów: w aplikacji z Google Play — płatność Google (billing.ts); serwer w trybie testowym — bez płatności.
 import { useEffect, useState } from 'preact/hooks';
-import { AD, AD_BUFFS, FRAMES, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, LOOK_SHOP, NICKS, PASS, PASS_LEVELS, SKINS, TECH_QUEUE, TECH_SLOT_GEMS, TECH_SLOT_IDS, lookWare, type BuffId, type FrameId, type GemItemId, type LookWare, type NickId, type SkinId } from '../../data';
+import { AD, AD_BUFFS, FRAMES, GEM_ITEM_IDS, GEM_PACKS, GEM_SHOP, LOOK_SHOP, NICKS, PASS, passLevelsFor, SKINS, TECH_QUEUE, TECH_SLOT_GEMS, TECH_SLOT_IDS, lookWare, type BuffId, type FrameId, type GemItemId, type LookWare, type NickId, type SkinId } from '../../data';
 import { lookOwned, lookWorn } from '../../engine/cosmetics';
 import { HeroSprite } from '../Arena';
 import { techSlotNext, techSlots } from '../../engine/tech';
@@ -26,7 +26,7 @@ import { Avatar } from '../Avatar';
 import { Nick } from '../Nick';
 import { OfflineNote, isOffline } from '../NetNote';
 import { LockIcon } from '../icons';
-import { ClaimReveal, RewardCard, Track, TrackHead, rewardTier, seasonScene, type CardState } from './Track';
+import { ClaimReveal, RewardCard, Track, TrackHead, rewardTier, type CardState } from './Track';
 import { adsNative, showRewarded } from '../ads';
 import { PlayError, billingNative, buyPack, recoverPurchases, storePrices } from '../billing';
 import { OddsTable, type OddsWhat } from '../Odds';
@@ -592,8 +592,8 @@ export function LookBuyView({ game, wkey, close }: { game: Game; wkey: string; c
 }
 
 /** Wszystkie nagrody złotej ścieżki razem (na wizytówkę „co dostaniesz”). */
-function premTotal(s: Game['s']): Reward {
-  return PASS_LEVELS.reduce<Reward>((r, L) => addReward(r, passItemsReward(L.prem, s)), {});
+function premTotal(s: Game['s'], season: number): Reward {
+  return passLevelsFor(season).reduce<Reward>((r, L) => addReward(r, passItemsReward(L.prem, s)), {});
 }
 /** Na wizytówce: tylko to, co najbardziej kusi (wygląd, jaja, Boska Ruda, Pieczęcie, Siodło, Zwoje, Klejnoty). */
 const SHOW_KEYS = (c: { key: string; cls?: string }) => c.cls === 'rt6' || ['skin', 'frame', 'egg', 'seals', 'saddles', 'scrolls', 'gems'].some(k => c.key.startsWith(k));
@@ -612,7 +612,7 @@ function PassTabView({ game, goGems }: { game: Game; goGems: () => void }) {
   const un = passUnclaimed(p, s);
   const todo = un.free + un.prem;
   const waiting = p.prem ? 0 : lvl - p.cp; // złote nagrody z osiągniętych poziomów, które odbierzesz od razu po odblokowaniu
-  const total = premTotal(s);
+  const total = premTotal(s, season.n);
   const show = rewardChips(total).filter(SHOW_KEYS).sort((x, y) => (x.cls === 'look' ? -1 : 0) - (y.cls === 'look' ? -1 : 0));
   const claim = async () => {
     const r = un.r;
@@ -628,7 +628,7 @@ function PassTabView({ game, goGems }: { game: Game; goGems: () => void }) {
     !open ? 'locked' : n <= claimed ? 'got' : n <= lvl ? 'ready' : 'lock';
   return (
     <>
-      <section class="ps-hero" style={{ '--bg': `url(${dungeonBgUrl(seasonScene(season.name))})` } as Record<string, string>}>
+      <section class="ps-hero" style={{ '--bg': `url(${dungeonBgUrl(season.bg)})` } as Record<string, string>}>
         <div class="psh-top">
           <span class="eyebrow">Przepustka Kowala · sezon {season.n}</span>
           <span class="ps-time"><Px src={resUrl('czas')} size={14} />{tfmt(season.end - now)}</span>
@@ -675,7 +675,7 @@ function PassTabView({ game, goGems }: { game: Game; goGems: () => void }) {
           <span class="tl-free"><i>Darmowa</i></span>
         </div>
         <Track focus={focus}>
-          {PASS_LEVELS.map((L, i) => {
+          {passLevelsFor(season.n).map((L, i) => {
             const n = i + 1;
             const fill = n <= lvl ? 1 : n === lvl + 1 ? inLvl / PASS.XP_PER_LVL : 0;
             return (

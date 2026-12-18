@@ -158,7 +158,12 @@ with sync_playwright() as p:
   Zwój ze skrzyni tylko za pierwszego bossa w wydarzeniu; kontrola zapisu liczy dawne punkty (`RUN_CHECK`), więc bez serwera.
 - **Plan na rok:** Claude Doc „Kuźnia Legend: plan przepustek i wydarzeń na rok” (Adam zatwierdził decyzje 18.12): kalendarz
   13 sezonów i 26 wydarzeń wraca co rok od 18.01.2027, 6 nowych wydarzeń w 1. roku, kosmetyki sezonów i wydarzeń wracają po roku,
-  duplikat = 50 Klejnotów za pelerynę, 25 za ramkę. Silnik kalendarza wydać do 11.01.2027. Prototypy wyglądu w przygotowaniu.
+  duplikat = 50 Klejnotów za pelerynę, 25 za ramkę. Silnik kalendarza wydać do 11.01.2027.
+  **Sezony przepustki** (`src/data/seasons.ts`, `seasonDef`, `passLevelsFor`): od sezonu 4 nazwa, tło i kosmetyki z `SEASON_YEAR`;
+  ramka sezonu na 20. darmowym, peleryna na 30. złotym, dawne kosmetyki przepustki jednorazowe (`once`), duplikat w `passItemsReward`.
+  Gotowe kosmetyki: Szron Gór (ramka `lodowiec`, peleryna `mrozny`). Sezon bez kosmetyków daje dawne nagrody. Zmiana nagród
+  przepustki = **najpierw wdrożenie serwera** (serwer liczy nagrody przepustki). Sceny, bossowie i ikony 6 nowych wydarzeń
+  (`ev_wieza`… w `scenes.ts`, `RES_ICONS`) są w kodzie, kalendarz wydarzeń jeszcze nie.
 - **Karta sklepu odświeżona 18 grudnia:** opisy PL/EN bez długich myślników i z aktualnymi faktami, nowe zrzuty PL/EN
   (`store/`, `store/en/`, skrypty `tools/store/zrzuty/`). Przy dużych zmianach wyglądu zrób zrzuty od nowa (opis w `store/opis.md`).
 - **Ceny w Play Console:** Adam poprawia ceny w wierszu „Polska” według planu z `store/opis.md`.

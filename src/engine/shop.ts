@@ -2,7 +2,7 @@
 // (server/src/shop.ts) — z serwerem Klejnoty, limity, przepustkę i wzmocnienia prowadzi serwer, a gra tylko je pokazuje.
 // Bez serwera (artefakt, gra w przeglądarce) wszystko dzieje się tutaj.
 import {
-  AD, AD_BUFFS, B, DAILY_GIFT, FREE_SPEEDUP, DUNGEONS, DUNG_ORDER, GEM_PACKS, GEM_SHOP, DIVINE_ORE, PASS, oreCap, PASS_LEVELS, SEASON_NAMES, STARTER_EXTRA, speedupGems, adUpCut,
+  AD, AD_BUFFS, B, DAILY_GIFT, FREE_SPEEDUP, DUNGEONS, DUNG_ORDER, GEM_PACKS, GEM_SHOP, DIVINE_ORE, PASS, oreCap, passLevelsFor, seasonDef, LOOK_DUP, STARTER_EXTRA, speedupGems, adUpCut,
   adMax, type AdKind, type FrameId, type SkinId,
   type BuffId, type GemItemId, type PassItem,
 } from '../data';
@@ -51,8 +51,9 @@ export function passItemsReward(items: PassItem[], s: GameState): Reward {
       case 'ore': r = addReward(r, { ores: { [bestOre(s)]: it.n } }); break;
       case 'divine': r = addReward(r, { ores: { [DIVINE_ORE]: it.n } }); break;
       case 'egg': r = addReward(r, { eggs: { [it.n]: 1 } }); break;
-      case 'skin': if (it.id) r = addReward(r, { skins: [it.id as SkinId] }); break;
-      case 'frame': if (it.id) r = addReward(r, { frames: [it.id as FrameId] }); break;
+      // Kosmetyk, który gracz już ma: jednorazowy (dawny) przepada, sezonowy zamienia się w Klejnoty.
+      case 'skin': if (it.id) r = addReward(r, s.look.skins.includes(it.id as SkinId) ? (it.once ? {} : { gems: LOOK_DUP.cape }) : { skins: [it.id as SkinId] }); break;
+      case 'frame': if (it.id) r = addReward(r, s.look.frames.includes(it.id as FrameId) ? (it.once ? {} : { gems: LOOK_DUP.frame }) : { frames: [it.id as FrameId] }); break;
       default: r = addReward(r, { [it.k]: it.n } as Reward);
     }
   }
@@ -66,7 +67,8 @@ export function seasonOf(now: number) {
   const len = PASS.SEASON_DAYS * 86400000;
   const i = Math.floor((now - PASS.EPOCH) / len);
   const start = PASS.EPOCH + i * len;
-  return { n: i + 1, start, end: start + len, name: SEASON_NAMES[((i % SEASON_NAMES.length) + SEASON_NAMES.length) % SEASON_NAMES.length] };
+  const def = seasonDef(i + 1);
+  return { n: i + 1, start, end: start + len, name: def.n, bg: def.bg };
 }
 
 /** Liczniki, z których rosną punkty przepustki (wytopy: numer ziarna serwera, bez serwera — licznik wytopów). */
@@ -108,8 +110,9 @@ export function passUnclaimed(p: PassTrack, s: GameState): { r: Reward; free: nu
   let r: Reward = {};
   let free = 0;
   let prem = 0;
-  for (let L = p.cf + 1; L <= lvl; L++) { r = addReward(r, passItemsReward(PASS_LEVELS[L - 1].free, s)); free++; }
-  if (p.prem) for (let L = p.cp + 1; L <= lvl; L++) { r = addReward(r, passItemsReward(PASS_LEVELS[L - 1].prem, s)); prem++; }
+  const levels = passLevelsFor(p.season);
+  for (let L = p.cf + 1; L <= lvl; L++) { r = addReward(r, passItemsReward(levels[L - 1].free, s)); free++; }
+  if (p.prem) for (let L = p.cp + 1; L <= lvl; L++) { r = addReward(r, passItemsReward(levels[L - 1].prem, s)); prem++; }
   return { r, free, prem, next: { ...p, cf: Math.max(p.cf, lvl), cp: p.prem ? Math.max(p.cp, lvl) : p.cp } };
 }
 
