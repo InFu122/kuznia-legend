@@ -4417,8 +4417,10 @@ body.dxf-open{overflow:hidden}
 .rn-list li.max{border-color:var(--straw); box-shadow:0 0 10px rgba(242,193,78,.3)}
 .rn-sock{position:relative; display:grid; place-items:center; width:48px; height:48px; flex:none}
 .rn-sock .rglyph{width:48px; height:48px; border-radius:50%; background:radial-gradient(circle at 50% 55%, rgba(255,255,255,.06), #0e0c14 72%); box-shadow:inset 0 0 0 2px rgba(255,255,255,.1)}
-.rn-list li.on .rn-sock .rglyph{background:radial-gradient(circle at 50% 50%, var(--rc), #0e0c14 74%); box-shadow:inset 0 0 0 2px var(--rc), 0 0 12px var(--rc)}
-.rn-list li.on .rn-sock .rglyph .px{filter:brightness(0) invert(1) drop-shadow(0 0 3px var(--rc)); opacity:.92}
+/* Miejsce z runą: ikona przedmiotu w jego kolorach (lekko przygaszona), stonowana poświata w kolorze rudy progu. */
+.rn-list li.on .rn-sock .rglyph{background:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--rc) 38%, #0e0c14), #0e0c14 76%);
+  box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 6px -1px color-mix(in srgb, var(--rc) 55%, transparent)}
+.rn-list li.on .rn-sock .rglyph .px{filter:saturate(.8) brightness(.92) drop-shadow(0 1px 1px rgba(0,0,0,.6)); opacity:1}
 .rn-lvl{position:absolute; right:-4px; bottom:-4px; min-width:22px; height:20px; padding:0 4px; display:grid; place-items:center; border-radius:999px;
   font-size:12px; font-weight:800; color:#fff; background:#1a1626; border:2px solid var(--rc); text-shadow:0 1px 1px #000}
 .rn-list .rtop2 > b{font-size:14.5px}
