@@ -25,7 +25,8 @@ export type TechId =
   | 'm_kucie' | 'm_walka' | 'm_ekonomia' | 'm_towarzysze';
 export type DungId = 'skarbiec' | 'sztolnia' | 'wieza' | 'leza' | 'oltarze' | 'kopalnia' | 'labirynt' | 'zbrojownia' | 'krypta' | 'sezon';
 export type SetId = 'lowca' | 'straz' | 'wicher' | 'nekro' | 'smok' | 'gwiazda';
-export type SkillId = 'deszcz' | 'tarcza' | 'okrzyk' | 'eliksir' | 'kula' | 'nova' | 'jad' | 'krwawe' | 'burza' | 'skora' | 'oddech' | 'meteor';
+export type SkillId = 'deszcz' | 'tarcza' | 'okrzyk' | 'eliksir' | 'kula' | 'nova' | 'jad' | 'krwawe' | 'burza' | 'skora' | 'oddech' | 'meteor'
+  | 'siec' | 'ciecie' | 'znak';
 export type PetId = 'wilczek' | 'kruk' | 'zolw' | 'salamandra' | 'sowa' | 'gryfiatko' | 'wilkor' | 'skarabeusz' | 'feniks' | 'smoczek';
 export type MountId = 'kon' | 'dzik' | 'wilk' | 'ogar' | 'niedzwiedz' | 'jaszczur' | 'jednorozec' | 'gryf' | 'smok' | 'wywerna';
 export type LabDoorKind = 'walka' | 'elita' | 'skarb' | 'zrodlo' | 'oltarz';
@@ -158,6 +159,8 @@ export interface GameState {
   /** Badania: poziomy, trwające badanie i kolejka (opłacona przy dodaniu: Księgi, złoto i czas badania). */
   tech: { lv: Partial<Record<TechId, number>>; cur: { id: TechId; left: number; total: number } | null; q: TechQueued[] };
   scrolls: number;                                     // Zwoje zaklęć
+  /** Jednorazowe prezenty po aktualizacji, które gracz już dostał (np. Zwoje po przeróbce umiejętności). */
+  gifts: string[];
   skills: { lv: Partial<Record<SkillId, number>>; cards: Partial<Record<SkillId, number>>; eq: (SkillId | null)[] };
   eggs: number[];                                      // jaja według rzadkości 0–4
   hatch: { r: number; left: number; total: number } | null;
@@ -245,6 +248,8 @@ export interface Fx {
   shield: number; shieldT: number;
   stunT: number;
   defT: number; defV: number;   // Kamienna Skóra: mniej otrzymywanych obrażeń (%)
+  /** Gniew Burzy: dodatkowa szansa na krytyk; Znak Łowcy: wróg otrzymuje więcej obrażeń; Rzut Sieci: wróg atakuje wolniej. */
+  critT?: number; critV?: number; markT?: number; markV?: number; slowT?: number; slowV?: number;
 }
 
 export interface Battle {
@@ -373,7 +378,7 @@ export type ModalData =
 
 export type GameEvent =
   | { t: 'toast'; msg: string; kind?: 'good' | 'bad' }
-  | { t: 'float'; side: 'hero' | 'foe'; text: string; cls: 'crit' | 'dmg' | 'hurt' | 'loot' | 'miss' | 'pet' | 'poison'; force?: boolean }
+  | { t: 'float'; side: 'hero' | 'foe'; text: string; cls: 'crit' | 'dmg' | 'hurt' | 'loot' | 'miss' | 'pet' | 'poison' | 'ctl'; force?: boolean }
   | { t: 'bump'; who: 'hero' | 'foe'; cls: 'lunge' | 'hit' }
   | { t: 'modal'; m: ModalData }
   | { t: 'drop'; ore: number; n: number; rare: boolean }

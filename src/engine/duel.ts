@@ -3,7 +3,7 @@
 // regeneracja, chowaniec i umiejętności. Po 20 s narasta zmęczenie, więc walka zawsze się kończy.
 // Zdrowie obu stron jest na arenie potrójne (PVP_HP): walka trwa ok. 10–15 s, a nie 3–4 s, więc umiejętności
 // zdążą zadziałać dwa razy, a wynik zależy od statystyk bardziej niż od tego, kto pierwszy trafi.
-import { B, DEF_MAX, SKILLS, SKILL_START_MS, skillValue } from '../data';
+import { B, DEF_MAX, SKILLS, SKILL_START_MS, skillSub, skillValue } from '../data';
 import { mulberry32, rnd, type Rng } from './rng';
 import type { SkillId, Stats } from './types';
 
@@ -59,16 +59,20 @@ interface Side {
   dmgT: number; dmgV: number; spdT: number; spdV: number; lsT: number; lsV: number;
   shield: number; shieldT: number; stunT: number; crits: number; casts: number; revived: boolean;
   defT: number; defV: number;         // Kamienna Skóra
-  poisonT: number; poisonDps: number; // zatrucie od przeciwnika (Jadowy Pocisk)
+  poisonT: number; poisonDps: number; // zatrucie od przeciwnika (Jadowy Pocisk, podpalenie Oddechu Smoka)
+  critT: number; critV: number;       // Gniew Burzy: dodatkowa szansa na krytyk
+  markT: number; markV: number;       // Znak Łowcy rywala: ta strona otrzymuje więcej obrażeń
+  slowT: number; slowV: number;       // Rzut Sieci rywala: ta strona atakuje wolniej
 }
 
 const side = (f: Fighter, i: 0 | 1): Side => ({
   i, f, hp: f.st.hp * PVP_HP, max: f.st.hp * PVP_HP, ht: 0, pt: 0, cd: f.skills.map((_, k) => SKILL_START_MS[k] ?? 1500),
   dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, crits: 0, casts: 0, revived: false,
-  defT: 0, defV: 0, poisonT: 0, poisonDps: 0,
+  defT: 0, defV: 0, poisonT: 0, poisonDps: 0, critT: 0, critV: 0, markT: 0, markV: 0, slowT: 0, slowV: 0,
 });
 
 function hurt(x: Side, d: number): void {
+  if (x.markT > 0) d *= 1 + x.markV / 100; // Znak Łowcy
   if (x.defT > 0) d *= 1 - x.defV / 100; // Kamienna Skóra
   if (x.shield > 0) { const a = Math.min(x.shield, d); x.shield -= a; d -= a; }
   x.hp -= d;
@@ -78,11 +82,20 @@ function hurt(x: Side, d: number): void {
 
 type Rec = (s: 0 | 1, k: DuelEv[2], v: number, id?: SkillId) => void;
 
+/** Trucizna albo podpalenie (limit B.PVP_DOT_CAP na sekundę); mocniejsza zostaje, czas się wydłuża. Zwraca łączne obrażenia. */
+function burn(foe: Side, total: number, dur: number): number {
+  const dps = Math.min(total / (dur / 1000), foe.max * B.PVP_DOT_CAP);
+  foe.poisonDps = foe.poisonT > 0 ? Math.max(foe.poisonDps, dps) : dps;
+  foe.poisonT = Math.max(foe.poisonT, dur);
+  return dps * dur / 1000;
+}
+
 /** Jeden krok strony. `last`: strona padła w tym kroku od ciosu rywala, ale jeszcze oddaje swoje ciosy. */
 function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Rec, last = false): void {
   const st = me.f.st;
   for (let i = 0; i < me.cd.length; i++) me.cd[i] = Math.max(0, me.cd[i] - ms);
   me.dmgT -= ms; me.spdT -= ms; me.lsT -= ms; me.stunT -= ms; me.shieldT -= ms; me.defT -= ms;
+  me.critT -= ms; me.markT -= ms; me.slowT -= ms;
   if (me.shieldT <= 0) me.shield = 0;
   if (me.poisonT > 0) { hurt(me, me.poisonDps * Math.min(ms, me.poisonT) / 1000); me.poisonT -= ms; if (me.hp <= 0 && !last) return; }
   const bonus = 1 + (st.eldmg + (me.dmgT > 0 ? me.dmgV : 0)) / 100;
@@ -92,21 +105,34 @@ function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Re
     const S = SKILLS[id];
     const v = skillValue(id, lvl);
     let shown = 0;
+    const capped = (d: number) => Math.min(d, foe.max * B.PVP_SKILL_CAP);
     switch (S.kind) {
-      case 'dmg': shown = Math.min(st.dmg * (v / 100) * bonus * fatigue, foe.max * B.PVP_SKILL_CAP); hurt(foe, shown); break;
-      case 'heal': { if (me.hp > 0.6 * me.max) return; const was = me.hp; me.hp = Math.min(me.max, me.hp + me.max * v / 100); shown = me.hp - was; break; }
+      case 'dmg':
+        shown = capped(st.dmg * (v / 100) * bonus * fatigue); hurt(foe, shown);
+        if (S.burn && S.burnDur) burn(foe, st.dmg * (skillSub(S.burn, lvl) / 100) * bonus * fatigue, S.burnDur); // Oddech Smoka
+        break;
+      case 'multi':
+        for (let k = 0; k < (S.hits ?? 2) && foe.hp > 0; k++) {
+          let d = st.dmg * (v / 100) * bonus * fatigue;
+          if (rng.next() < (st.crit + (me.critT > 0 ? me.critV : 0)) / 100) d *= 1 + st.critd / 100;
+          d = capped(d); hurt(foe, d); shown += d;
+        }
+        break;
+      case 'slow': foe.slowT = S.dur; foe.slowV = v; break;
+      case 'mark': foe.markT = S.dur; foe.markV = v; break;
+      case 'heal': { if (me.hp > (S.below ?? 0.6) * me.max) return; const was = me.hp; me.hp = Math.min(me.max, me.hp + me.max * v / 100); shown = me.hp - was; break; }
       case 'shield': me.shield = me.max * v / 100; me.shieldT = S.dur; shown = me.shield; break;
       case 'buffDmg': me.dmgT = S.dur; me.dmgV = v; break;
-      case 'buffSpd': me.spdT = S.dur; me.spdV = v; break;
-      case 'buffLs': me.lsT = S.dur; me.lsV = v; break;
+      case 'buffSpd': me.spdT = S.dur; me.spdV = v; if (S.xCrit) { me.critT = S.dur; me.critV = S.xCrit; } break;
+      case 'buffLs':
+        me.lsT = S.dur; me.lsV = v;
+        if (S.xDmg) { me.dmgV = Math.max(me.dmgT > 0 ? me.dmgV : 0, skillSub(S.xDmg, lvl)); me.dmgT = Math.max(me.dmgT, S.dur); }
+        break;
       case 'stun': shown = v * 1000 * STUN_PVP; foe.stunT = Math.max(foe.stunT, shown); break;
       case 'buffDef': me.defT = S.dur; me.defV = Math.min(DEF_MAX, v); break;
-      case 'dot':
-        foe.poisonDps = Math.min(st.dmg * (v / 100) * bonus * fatigue / (S.dur / 1000), foe.max * B.PVP_DOT_CAP);
-        foe.poisonT = S.dur; shown = foe.poisonDps * S.dur / 1000;
-        break;
+      case 'dot': shown = burn(foe, st.dmg * (v / 100) * bonus * fatigue, S.dur); break;
       case 'meteor':
-        shown = Math.min(st.dmg * (v / 100) * bonus * fatigue, foe.max * B.PVP_SKILL_CAP); hurt(foe, shown);
+        shown = capped(st.dmg * (v / 100) * bonus * fatigue); hurt(foe, shown);
         foe.stunT = Math.max(foe.stunT, (S.stun ?? 0) * 1000 * STUN_PVP);
         break;
     }
@@ -116,7 +142,7 @@ function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Re
   });
 
   if (me.stunT <= 0) {
-    const int = (1000 / (1 + (st.spd + (me.spdT > 0 ? me.spdV : 0)) / 100)) * (1 + foe.f.st.slow / 100);
+    const int = (1000 / (1 + (st.spd + (me.spdT > 0 ? me.spdV : 0)) / 100)) * (1 + foe.f.st.slow / 100) * (1 + (me.slowT > 0 ? me.slowV : 0) / 100);
     me.ht += ms;
     let guard = 0;
     while (me.ht >= int && foe.hp > 0 && guard++ < 50) {
@@ -127,7 +153,7 @@ function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Re
         if (rng.next() < foe.f.st.dodge / 100) { rec(me.i, 'd', 0); continue; }
         let d = st.dmg * rnd(rng, 0.92, 1.08) * bonus * fatigue;
         let crit = false;
-        if (rng.next() < st.crit / 100) { d *= 1 + st.critd / 100; me.crits++; crit = true; }
+        if (rng.next() < (st.crit + (me.critT > 0 ? me.critV : 0)) / 100) { d *= 1 + st.critd / 100; me.crits++; crit = true; }
         hurt(foe, d);
         rec(me.i, crit ? 'c' : 'h', d);
         const ls = st.ls + (me.lsT > 0 ? me.lsV : 0);

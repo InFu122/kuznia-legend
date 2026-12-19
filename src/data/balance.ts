@@ -191,6 +191,9 @@ export const B = {
    *  Symulator: przy 20% zwykłe i rzadkie traciły wygrane z bossem (Ognista Kula też trafia w limit), przy 25% bez zmian. */
   BOSS_SKILL_CAP: 0.25,
   BOSS_DOT_CAP: 0.05,
+  /** Ogłuszenie (Lodowa Nova, Meteoryt) na bossie i strażniku trwa krócej (na Arenie STUN_PVP w duel.ts).
+   *  Symulator (etap 2): przy 0,5 rzadkie i legendarne słabły wobec bossa bardziej niż epickie, przy 0,75 kolejność według rzadkości. */
+  BOSS_STUN: 0.75,
   /** To samo w pojedynku (Arena, wojna klanów). Symulator: przy 15% legendarne przegrywały ze zwykłymi (14% wygranych),
    *  przy 20% wygrywają 83% walk przy równej sile, walka ok. 8 s zamiast 1,5 s. */
   PVP_SKILL_CAP: 0.2,

@@ -34,14 +34,14 @@ describe('nowe umiejętności', () => {
     const a = fight(null, 7000, 5), b = fight('skora', 7000, 5);
     expect(b.g.b.heroHp).toBeGreaterThan(a.g.b.heroHp);
     const lostA = b.g.b.heroMax - a.g.b.heroHp, lostB = b.g.b.heroMax - b.g.b.heroHp;
-    expect(lostB / lostA).toBeGreaterThan(0.55); expect(lostB / lostA).toBeLessThan(0.75); // ~5,5 z 7 s z −40%
+    expect(lostB / lostA).toBeGreaterThan(0.7); expect(lostB / lostA).toBeLessThan(0.92); // 4,5 z 7 s z −33% (poz. 5)
     expect(Math.min(DEF_MAX, skillValue('skora', 10))).toBeLessThanOrEqual(DEF_MAX);
   });
 
   it('Meteoryt rani i ogłusza wroga', () => {
     const { g, events } = fight('meteor', 1600);
     expect(events.some(x => x.t === 'float' && x.text.startsWith('Meteoryt!'))).toBe(true);
-    expect(g.b.fx.stunT).toBeGreaterThan(1500);
+    expect(g.b.fx.stunT).toBeGreaterThan(1000); // 1,5 s ogłuszenia (zwykły wróg, nie boss)
   });
 
   it('na arenie: jad i Meteoryt przyspieszają wygraną, Kamienna Skóra wydłuża przetrwanie', () => {

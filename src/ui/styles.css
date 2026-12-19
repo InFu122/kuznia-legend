@@ -260,6 +260,7 @@ a.linkbtn{display:inline-block}
 .lockline{margin-top:10px; font-size:13px; color:var(--ash); border:1px dashed var(--rivet); border-radius:10px; padding:8px 12px}
 .fl.pet{color:#b8e3a5; font-size:13px}
 .fl.poison{color:#9be05a; font-size:14px; text-shadow:0 0 6px rgba(120,220,60,.45), 0 1px 0 #000}
+.fl.ctl{color:#9fd8ff; font-size:14px; text-shadow:0 0 6px rgba(110,190,255,.45), 0 1px 0 #000}
 /* Etap 2b: podzakładki bohatera, umiejętności, chowańce, wierzchowce, Labirynt */
 .seg{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; background:var(--plate); border:1px solid var(--rivet); border-radius:12px; padding:4px}
 .seg button{background:none; border:0; border-radius:9px; padding:8px 0; font-size:12px; font-weight:600; color:var(--ash); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -4303,6 +4304,9 @@ body.dxf-open{overflow:hidden}
 .dxf-state.buff{background:rgba(255,190,80,.22); color:#ffd88a}
 .dxf-state.stun{background:rgba(160,220,255,.22); color:#d4f2ff}
 .dxf-state.poison{background:rgba(120,220,90,.2); color:#b8f59a}
+.dxf-state.burn{background:rgba(255,130,50,.22); color:#ffc48a}
+.dxf-state.slow{background:rgba(120,200,190,.2); color:#b6efe4}
+.dxf-state.mark{background:rgba(255,110,160,.2); color:#ffc0d8}
 .dxf-vs{align-self:center; font-family:var(--f-display); font-size:20px; color:var(--straw); text-shadow:0 0 10px rgba(255,190,60,.5), 0 2px 0 #000}
 .dxf-box{padding:0; border-radius:14px; flex:1 1 auto; display:flex; flex-direction:column; min-height:250px; max-height:460px}
 .dxf-stage{flex:1 1 auto; height:auto; min-height:190px; margin:0; padding:0 10% 0 8%}

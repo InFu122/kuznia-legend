@@ -3,36 +3,54 @@ import type { MountId, PetId, SkillId } from '../engine/types';
 
 /* ---------- umiejętności ---------- */
 
-export type SkillKind = 'dmg' | 'shield' | 'heal' | 'buffDmg' | 'buffSpd' | 'buffLs' | 'stun' | 'dot' | 'buffDef' | 'meteor';
+export type SkillKind = 'dmg' | 'shield' | 'heal' | 'buffDmg' | 'buffSpd' | 'buffLs' | 'stun' | 'dot' | 'buffDef' | 'meteor'
+  | 'slow' | 'multi' | 'mark';
 
 export interface SkillDef {
   n: string;
   r: number;           // rzadkość 0–4
   kind: SkillKind;
   v: number;           // wartość na 1. poziomie (% obrażeń, % zdrowia, % premii albo sekundy ogłuszenia)
-  dur: number;         // czas działania w ms (wzmocnienia, tarcza)
+  dur: number;         // czas działania w ms (wzmocnienia, tarcza, jad, znak, spowolnienie)
   cd: number;          // odnowienie w ms
   d: string;           // opis z {v}
   /** Meteoryt: stałe ogłuszenie w sekundach (nie rośnie z poziomem). */
   stun?: number;
+  /** Podwójne Cięcie: liczba ciosów po `v`% (każdy może być krytyczny). */
+  hits?: number;
+  /** Drugi efekt (rośnie z poziomem jak `v`): +% obrażeń na czas `dur` (Krwawe Ostrze). */
+  xDmg?: number;
+  /** Drugi efekt (stały): +% szansy na krytyk na czas `dur` (Gniew Burzy). */
+  xCrit?: number;
+  /** Drugi efekt (rośnie z poziomem): podpalenie, łącznie `burn`% obrażeń przez `burnDur` ms (Oddech Smoka). */
+  burn?: number; burnDur?: number;
+  /** Eliksir: leczy, gdy zdrowie spadnie poniżej tej części (domyślnie 0,6). */
+  below?: number;
 }
 
-/** Trzy umiejętności rzucają się same, gdy są gotowe. Duplikaty ze Zwojów podnoszą poziom. */
+/**
+ * Trzy umiejętności rzucają się same, gdy są gotowe. Duplikaty ze Zwojów podnoszą poziom.
+ * Grudzień 2026 (umiejętności na nowo): krótsze odnowienie i mniejsze trafienia, żeby każda wchodziła 2–4 razy w walce
+ * z bossem; siła rośnie o ok. 10% na stopień rzadkości (na sekundę: Zwykły ok. 18%, Legendarny ok. 26% obrażeń), a rzadkość
+ * daje ciekawszy efekt (legendarne: dwa efekty albo wzmacnianie innych). Wcześniej Oddech Smoka 600% co 22 s kładł bossa
+ * jednym uderzeniem.
+ */
 export const SKILLS: Record<SkillId, SkillDef> = {
-  deszcz: { n: 'Deszcz Strzał', r: 0, kind: 'dmg', v: 120, dur: 0, cd: 8000, d: 'zadaje {v}% obrażeń' },
-  tarcza: { n: 'Tarcza Run', r: 0, kind: 'shield', v: 20, dur: 6000, cd: 15000, d: 'tarcza pochłania {v}% zdrowia przez 6 s' },
-  okrzyk: { n: 'Okrzyk Bojowy', r: 1, kind: 'buffDmg', v: 25, dur: 6000, cd: 16000, d: '+{v}% obrażeń przez 6 s' },
-  eliksir: { n: 'Eliksir Życia', r: 1, kind: 'heal', v: 25, dur: 0, cd: 20000, d: 'leczy {v}% zdrowia, gdy spadnie poniżej 60%' },
-  kula: { n: 'Ognista Kula', r: 2, kind: 'dmg', v: 200, dur: 0, cd: 11000, d: 'zadaje {v}% obrażeń' },
-  nova: { n: 'Lodowa Nova', r: 2, kind: 'stun', v: 2.5, dur: 0, cd: 14000, d: 'zamraża wroga na {v} s' },
-  // Grudzień 2026: trzy nowe umiejętności (jad, ochrona przed obrażeniami, obrażenia z ogłuszeniem).
-  jad: { n: 'Jadowy Pocisk', r: 2, kind: 'dot', v: 240, dur: 6000, cd: 12000, d: 'zatruwa wroga: {v}% obrażeń przez 6 s' },
-  krwawe: { n: 'Krwawe Ostrze', r: 3, kind: 'buffLs', v: 25, dur: 6000, cd: 18000, d: '+{v}% kradzieży życia przez 6 s' },
-  burza: { n: 'Gniew Burzy', r: 3, kind: 'buffSpd', v: 50, dur: 6000, cd: 18000, d: '+{v}% szybkości ataku przez 6 s' },
-  skora: { n: 'Kamienna Skóra', r: 3, kind: 'buffDef', v: 40, dur: 6000, cd: 14000, d: 'otrzymujesz o {v}% mniej obrażeń przez 6 s' },
-  // Grudzień 2026: 600% co 22 s (dawniej 450% co 25 s — legendarna biła tyle samo na sekundę co rzadka Ognista Kula).
-  oddech: { n: 'Oddech Smoka', r: 4, kind: 'dmg', v: 600, dur: 0, cd: 22000, d: 'zadaje {v}% obrażeń' },
-  meteor: { n: 'Meteoryt', r: 4, kind: 'meteor', v: 500, dur: 0, cd: 24000, stun: 2, d: 'zadaje {v}% obrażeń i ogłusza wroga na 2 s' },
+  deszcz: { n: 'Deszcz Strzał', r: 0, kind: 'dmg', v: 75, dur: 0, cd: 4000, d: 'zadaje {v}% obrażeń' },
+  tarcza: { n: 'Tarcza Run', r: 0, kind: 'shield', v: 13, dur: 5000, cd: 9000, d: 'tarcza pochłania {v}% zdrowia przez 5 s' },
+  siec: { n: 'Rzut Sieci', r: 0, kind: 'slow', v: 30, dur: 4000, cd: 8000, d: 'wróg atakuje o {v}% wolniej przez 4 s' },
+  okrzyk: { n: 'Okrzyk Bojowy', r: 1, kind: 'buffDmg', v: 40, dur: 4000, cd: 8000, d: '+{v}% obrażeń przez 4 s' },
+  eliksir: { n: 'Eliksir Życia', r: 1, kind: 'heal', v: 12, dur: 0, cd: 8000, below: 0.8, d: 'leczy {v}% zdrowia, gdy spadnie poniżej 80%' },
+  ciecie: { n: 'Podwójne Cięcie', r: 1, kind: 'multi', v: 55, hits: 2, dur: 0, cd: 5000, d: 'dwa ciosy po {v}% obrażeń, każdy może być krytyczny' },
+  kula: { n: 'Ognista Kula', r: 2, kind: 'dmg', v: 140, dur: 0, cd: 6000, d: 'zadaje {v}% obrażeń' },
+  nova: { n: 'Lodowa Nova', r: 2, kind: 'stun', v: 2, dur: 0, cd: 8000, d: 'zamraża wroga na {v} s' },
+  jad: { n: 'Jadowy Pocisk', r: 2, kind: 'dot', v: 160, dur: 4000, cd: 6000, d: 'zatruwa wroga: {v}% obrażeń przez 4 s' },
+  krwawe: { n: 'Krwawe Ostrze', r: 3, kind: 'buffLs', v: 15, xDmg: 10, dur: 4000, cd: 9000, d: '+{v}% kradzieży życia i więcej obrażeń przez 4 s' },
+  burza: { n: 'Gniew Burzy', r: 3, kind: 'buffSpd', v: 45, xCrit: 10, dur: 4000, cd: 9000, d: '+{v}% szybkości ataku i szansy na krytyk przez 4 s' },
+  skora: { n: 'Kamienna Skóra', r: 3, kind: 'buffDef', v: 25, dur: 4500, cd: 8000, d: 'otrzymujesz o {v}% mniej obrażeń przez 4,5 s' },
+  oddech: { n: 'Oddech Smoka', r: 4, kind: 'dmg', v: 130, burn: 110, burnDur: 4000, dur: 0, cd: 8000, d: 'zadaje {v}% obrażeń i podpala wroga' },
+  meteor: { n: 'Meteoryt', r: 4, kind: 'meteor', v: 160, dur: 0, cd: 8000, stun: 1.5, d: 'zadaje {v}% obrażeń i ogłusza wroga na 1,5 s' },
+  znak: { n: 'Znak Łowcy', r: 4, kind: 'mark', v: 45, dur: 6000, cd: 9000, d: 'wróg otrzymuje o {v}% więcej obrażeń przez 6 s' },
 };
 /** Kamienna Skóra: najwyżej tyle % mniej otrzymywanych obrażeń. */
 export const DEF_MAX = 60;
@@ -123,6 +141,8 @@ export const companionMult = (lvl: number, stars: number) => (1 + 0.05 * (lvl - 
 
 /** Odblokowania (indeks krainy, do której trzeba dotrzeć). */
 export const SKILLS_UNLOCK_G = 4;   // 5. etap pierwszej krainy
+/** Prezent po przeróbce umiejętności (grudzień 2026): Zwoje na wypróbowanie nowych umiejętności, raz na gracza z odblokowanymi umiejętnościami. */
+export const SKILL_GIFT = { id: 'umiejetnosci-2', scrolls: 3 } as const;
 export const PETS_UNLOCK_LAND = 4;  // akt II
 export const MOUNTS_UNLOCK_LAND = 8; // akt III
 
@@ -160,6 +180,8 @@ export const mountTraitValue = (id: MountId, lvl: number, stars: number) => Math
 
 /** Wartość umiejętności na danym poziomie. */
 export const skillValue = (id: SkillId, lvl: number) => Math.round(SKILLS[id].v * (1 + SKILL_GROWTH * (lvl - 1)) * 10) / 10;
+/** Drugi efekt umiejętności na danym poziomie (rośnie jak `v`). */
+export const skillSub = (base: number, lvl: number) => Math.round(base * (1 + SKILL_GROWTH * (lvl - 1)) * 10) / 10;
 /** Obrażenia chowańca na trafienie w % obrażeń bohatera. */
 export const petAtkPct = (id: PetId, lvl: number, stars: number) => PETS[id].atk * companionMult(lvl, stars);
 /** Wartość cechy chowańca na danym poziomie i z gwiazdkami. */

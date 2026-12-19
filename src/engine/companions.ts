@@ -1,7 +1,7 @@
 // Umiejętności (Zwoje zaklęć), chowańce (Jaja i wykluwanie), wierzchowce (Siodła) i Pieczęcie Legendy.
 import {
   COMPANION_MAX, DRAW_ODDS, dupeStones, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS,
-  SEAL_FAME, SKILLS, SKILLS_UNLOCK_G, SKILL_DUPE_BOOKS, SKILL_IDS, SKILL_MAX, STARS_MAX, STONE_SHOP, levelCost, type StoneShopId,
+  SEAL_FAME, SKILLS, SKILLS_UNLOCK_G, SKILL_DUPE_BOOKS, SKILL_GIFT, SKILL_IDS, SKILL_MAX, STARS_MAX, STONE_SHOP, levelCost, type StoneShopId,
 } from '../data';
 import { toast, type Ctx } from './context';
 import { baseName, todayStr } from './formulas';
@@ -13,6 +13,18 @@ import { fullStats, invalidate } from './stats';
 import type { GameState, MountId, PetId, SkillId, SlotId } from './types';
 
 export const skillsUnlocked = (s: GameState) => s.bestG >= SKILLS_UNLOCK_G;
+
+/**
+ * Jednorazowe prezenty po aktualizacji. Daje je aplikacja po wczytaniu zapisu (serwer tylko przechowuje listę `gifts`),
+ * więc stara aplikacja, która nie zna prezentu, nie może go dostać kilka razy. Zwraca liczbę Zwojów, które gracz dostał.
+ */
+export function oneTimeGifts(s: GameState): number {
+  if (s.gifts.includes(SKILL_GIFT.id)) return 0;
+  s.gifts = [...s.gifts, SKILL_GIFT.id];
+  if (!skillsUnlocked(s)) return 0; // umiejętności i tak dopiero przed nim
+  s.scrolls += SKILL_GIFT.scrolls;
+  return SKILL_GIFT.scrolls;
+}
 export const petsUnlocked = (s: GameState) => s.maxLand >= PETS_UNLOCK_LAND;
 export const mountsUnlocked = (s: GameState) => s.maxLand >= MOUNTS_UNLOCK_LAND;
 

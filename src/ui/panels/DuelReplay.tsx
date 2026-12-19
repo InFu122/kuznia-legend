@@ -95,7 +95,7 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
   const [shake, setShake] = useState(0);
   const refs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
   const run = useRef({ t: 0, i: 0, last: 0, id: 0, fast, over: false, flAt: 0, lane: [0, 0], tired: false });
-  const fx = useRef({ shield: [0, 0], frozen: [0, 0], buff: [0, 0], poison: [0, 0], cast: [{}, {}] as [Partial<Record<SkillId, number>>, Partial<Record<SkillId, number>>] });
+  const fx = useRef({ shield: [0, 0], frozen: [0, 0], buff: [0, 0], poison: [0, 0], burn: [0, 0], slow: [0, 0], mark: [0, 0], cast: [{}, {}] as [Partial<Record<SkillId, number>>, Partial<Record<SkillId, number>>] });
   const stat = useRef({ dmg: [0, 0], crit: [0, 0], dodge: [0, 0], skill: [0, 0] });
   const timers = useRef<number[]>([]);
   run.current.fast = fast;
@@ -170,7 +170,8 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
         const F = fx.current;
         F.cast[s][sk] = at;
         const sn = <i class="dxf-sk"><Px src={skillUrl(sk)} size={14} />{S.n}</i>;
-        if (S.kind === 'dmg' || S.kind === 'meteor') {
+        if (S.kind === 'dmg' || S.kind === 'meteor' || S.kind === 'multi') {
+          if (S.burn && S.burnDur) F.burn[tg] = at + S.burnDur; // Oddech Smoka: podpalenie
           bump(me, 'lunge', 260); bump(foe, 'hit');
           float(tg, num(v), 'skill', true);
           setShake(x => x + 1);
@@ -188,6 +189,9 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
         } else if (S.kind === 'shield') {
           F.shield[s] = at + S.dur;
           log(s, <>{nm}: {sn} <em>{num(v)} na {secs(S.dur)} s</em></>, 'shield');
+        } else if (S.kind === 'slow' || S.kind === 'mark') {
+          (S.kind === 'slow' ? F.slow : F.mark)[tg] = at + S.dur; // stan na rywalu
+          log(s, <>{nm}: {sn} <em>{S.kind === 'slow' ? `wróg wolniej przez ${secs(S.dur)} s` : `wróg otrzymuje więcej obrażeń przez ${secs(S.dur)} s`}</em></>, 'buff');
         } else if (S.kind === 'stun') {
           F.frozen[tg] = at + v;
           log(s, <>{nm}: {sn} <em>zamraża na {secs(v)} s</em></>, 'stun');
@@ -253,7 +257,7 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
       if (k === 's') {
         S0.skill[s]++;
         const kind = SKILLS[ev[R.i][4] as SkillId]?.kind;
-        if (kind === 'dmg' || kind === 'meteor' || kind === 'dot') S0.dmg[s] += v;
+        if (kind === 'dmg' || kind === 'meteor' || kind === 'dot' || kind === 'multi') S0.dmg[s] += v;
       }
     }
     finish(true);
@@ -276,6 +280,9 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
     if (F.buff[side] > t) list.push(['buff', 'Wzmocnienie', F.buff[side] - t]);
     if (F.frozen[side] > t) list.push(['stun', 'Ogłuszony', F.frozen[side] - t]);
     if (F.poison[side] > t) list.push(['poison', 'Jad', F.poison[side] - t]);
+    if (F.burn[side] > t) list.push(['burn', 'Podpalony', F.burn[side] - t]);
+    if (F.slow[side] > t) list.push(['slow', 'Spowolniony', F.slow[side] - t]);
+    if (F.mark[side] > t) list.push(['mark', 'Naznaczony', F.mark[side] - t]);
     return list.length ? (
       <span class="dxf-states">{list.map(([c, n, ms]) => <i key={c} class={`dxf-state ${c}`}>{n} <small class="num">{Math.ceil(ms / 1000)} s</small></i>)}</span>
     ) : null;

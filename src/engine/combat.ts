@@ -1,4 +1,4 @@
-import { ABYSS_FROM, B, DEF_MAX, DIVINE_ORE, LANDS, MOUNTS_UNLOCK_LAND, ORES, PETS_UNLOCK_LAND, SETS, SKILLS, SKILLS_UNLOCK_G, SLOT_ORDER, TUTORIAL, isAbyss, isRareOre, oreShares, setOfLand, skillValue, landDef } from '../data';
+import { ABYSS_FROM, B, DEF_MAX, DIVINE_ORE, LANDS, MOUNTS_UNLOCK_LAND, ORES, PETS_UNLOCK_LAND, SETS, SKILLS, SKILLS_UNLOCK_G, SLOT_ORDER, TUTORIAL, isAbyss, isRareOre, oreShares, setOfLand, skillSub, skillValue, landDef } from '../data';
 import { shortNum } from './num';
 import { buffMult } from './shop';
 import { toast, type Ctx } from './context';
@@ -105,7 +105,7 @@ export function stepCombat(ctx: Ctx, ms: number): void {
     guard = 0;
     while (b.pt >= st.petInt && e.hp > 0 && guard++ < 20) { b.pt -= st.petInt; petHit(ctx, st, e); }
   }
-  const eInt = (e.int * (1 + (a.elem ? st.slow : 0) / 100)) / a.pace;
+  const eInt = (e.int * (1 + (a.elem ? st.slow : 0) / 100) * (1 + ((b.fx.slowT ?? 0) > 0 ? b.fx.slowV ?? 0 : 0) / 100)) / a.pace;
   if (b.fx.stunT <= 0) b.et += ms;
   guard = 0;
   while (b.et >= eInt && e.hp > 0 && b.heroHp > 0 && guard++ < 50) { b.et -= eInt; enemyHit(ctx, st, e); }
@@ -124,7 +124,8 @@ export function stepCombat(ctx: Ctx, ms: number): void {
 function tickPoison(ctx: Ctx, e: Enemy, ms: number): void {
   if (!e.poisonT || e.poisonT <= 0 || e.hp <= 0) return;
   const t = Math.min(ms, e.poisonT);
-  const d = (e.poisonDps ?? 0) * t / 1000;
+  const dps = Math.min((e.poisonDps ?? 0) * markOf(ctx.b.fx), e.cap ? e.max * B.BOSS_DOT_CAP : Infinity);
+  const d = dps * t / 1000;
   e.hp -= d; e.poisonT -= ms;
   e.poisonAcc = (e.poisonAcc ?? 0) + d; e.poisonTick = (e.poisonTick ?? 0) + t;
   if (e.poisonTick >= 1000 || e.poisonT <= 0) {
@@ -136,6 +137,7 @@ function tickPoison(ctx: Ctx, e: Enemy, ms: number): void {
 function tickFx(fx: Fx, ms: number): void {
   for (let i = 0; i < fx.cd.length; i++) fx.cd[i] = Math.max(0, fx.cd[i] - ms);
   fx.dmgT -= ms; fx.spdT -= ms; fx.lsT -= ms; fx.stunT -= ms; fx.defT -= ms;
+  fx.critT = (fx.critT ?? 0) - ms; fx.markT = (fx.markT ?? 0) - ms; fx.slowT = (fx.slowT ?? 0) - ms;
   fx.shieldT -= ms;
   if (fx.shieldT <= 0) fx.shield = 0;
 }
@@ -153,6 +155,18 @@ function bonusVs(ctx: Ctx, st: Stats, e: Enemy): number {
 
 /** Limit trafienia umiejętności: boss albo strażnik traci najwyżej część zdrowia na jedno trafienie (`cap`). */
 const capHit = (e: Enemy, d: number) => (e.cap ? Math.min(d, e.max * e.cap) : d);
+/** Ogłuszenie bossa i strażnika trwa krócej (B.BOSS_STUN), zwykłych wrogów pełny czas. */
+const stunOn = (e: Enemy) => (e.cap ? B.BOSS_STUN : 1);
+/** Znak Łowcy: wróg otrzymuje więcej obrażeń ze wszystkich źródeł. */
+const markOf = (fx: Fx) => ((fx.markT ?? 0) > 0 ? 1 + (fx.markV ?? 0) / 100 : 1);
+/** Trucizna albo podpalenie: łącznie `total` przez `dur` ms; mocniejsza zostaje, czas się wydłuża (Jad i Oddech razem). */
+function poison(e: Enemy, total: number, dur: number): void {
+  const dps = total / (dur / 1000);
+  const live = (e.poisonT ?? 0) > 0;
+  e.poisonDps = live ? Math.max(e.poisonDps ?? 0, dps) : dps;
+  e.poisonT = Math.max(live ? e.poisonT ?? 0 : 0, dur);
+  if (!live) { e.poisonAcc = 0; e.poisonTick = 0; }
+}
 
 /** Umiejętności rzucają się same, gdy są gotowe i jest w kogo. */
 function castSkills(ctx: Ctx, st: Stats, e: Enemy): void {
@@ -162,43 +176,66 @@ function castSkills(ctx: Ctx, st: Stats, e: Enemy): void {
   s.skills.eq.forEach((id, i) => {
     if (!id || fx.cd[i] > 0) return;
     const S = SKILLS[id];
-    const v = skillValue(id, s.skills.lv[id] ?? 1);
+    const lv = s.skills.lv[id] ?? 1;
+    const v = skillValue(id, lv);
     switch (S.kind) {
       case 'dmg': {
-        const d = capHit(e, st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg);
+        const d = capHit(e, st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg * markOf(fx));
         e.hp -= d;
+        // Oddech Smoka: do tego podpalenie (rośnie z poziomem).
+        if (S.burn && S.burnDur) poison(e, st.dmg * (skillSub(S.burn, lv) / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg, S.burnDur);
         ctx.emit({ t: 'float', side: 'foe', text: `${S.n}! ${fmtN(d)}`, cls: 'crit', force: true });
         ctx.emit({ t: 'bump', who: 'foe', cls: 'hit' });
         break;
       }
+      case 'multi': {
+        // Podwójne Cięcie: kilka ciosów, każdy może być krytyczny.
+        let sum = 0;
+        for (let k = 0; k < (S.hits ?? 2) && e.hp > 0; k++) {
+          let d = st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg * markOf(fx);
+          if (ctx.rng.next() < (st.crit + ((fx.critT ?? 0) > 0 ? fx.critV ?? 0 : 0)) / 100) d *= 1 + st.critd / 100;
+          d = capHit(e, d);
+          e.hp -= d; sum += d;
+        }
+        ctx.emit({ t: 'float', side: 'foe', text: `${S.n}! ${fmtN(sum)}`, cls: 'crit', force: true });
+        ctx.emit({ t: 'bump', who: 'foe', cls: 'hit' });
+        break;
+      }
+      case 'slow': fx.slowT = S.dur; fx.slowV = v; ctx.emit({ t: 'float', side: 'foe', text: `${S.n}!`, cls: 'ctl', force: true }); break;
+      case 'mark': fx.markT = S.dur; fx.markV = v; ctx.emit({ t: 'float', side: 'foe', text: `${S.n}!`, cls: 'ctl', force: true }); break;
       case 'heal':
-        if (b.heroHp > 0.6 * b.heroMax) return; // czeka, aż będzie potrzebny
+        if (b.heroHp > (S.below ?? 0.6) * b.heroMax) return; // czeka, aż będzie potrzebny
         b.heroHp = Math.min(b.heroMax, b.heroHp + b.heroMax * v / 100);
         ctx.emit({ t: 'float', side: 'hero', text: `${S.n} +${fmtN(b.heroMax * v / 100)}`, cls: 'loot', force: true });
         break;
       case 'shield': fx.shield = b.heroMax * v / 100; fx.shieldT = S.dur; break;
       case 'buffDmg': fx.dmgT = S.dur; fx.dmgV = v; break;
-      case 'buffSpd': fx.spdT = S.dur; fx.spdV = v; break;
-      case 'buffLs': fx.lsT = S.dur; fx.lsV = v; break;
-      case 'stun': fx.stunT = v * 1000; break;
+      case 'buffSpd':
+        fx.spdT = S.dur; fx.spdV = v;
+        if (S.xCrit) { fx.critT = S.dur; fx.critV = S.xCrit; } // Gniew Burzy: też szansa na krytyk
+        break;
+      case 'buffLs':
+        fx.lsT = S.dur; fx.lsV = v;
+        if (S.xDmg) { fx.dmgV = Math.max(fx.dmgT > 0 ? fx.dmgV : 0, skillSub(S.xDmg, lv)); fx.dmgT = Math.max(fx.dmgT, S.dur); } // Krwawe Ostrze: też obrażenia
+        break;
+      case 'stun': fx.stunT = v * 1000 * stunOn(e); ctx.emit({ t: 'float', side: 'foe', text: `${S.n}!`, cls: 'ctl', force: true }); break;
       case 'buffDef': fx.defT = S.dur; fx.defV = Math.min(DEF_MAX, v); break;
       case 'dot': {
         // Jadowy Pocisk: obrażenia rozłożone na czas działania; ponowne trafienie odświeża zatrucie.
-        const total = st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg;
-        e.poisonDps = Math.min(total / (S.dur / 1000), e.cap ? e.max * B.BOSS_DOT_CAP : Infinity); e.poisonT = S.dur; e.poisonAcc = 0; e.poisonTick = 0;
+        poison(e, st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg, S.dur);
         ctx.emit({ t: 'float', side: 'foe', text: `${S.n}!`, cls: 'poison', force: true });
         break;
       }
       case 'meteor': {
-        const d = capHit(e, st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg);
+        const d = capHit(e, st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg * markOf(fx));
         e.hp -= d;
-        fx.stunT = Math.max(fx.stunT, (S.stun ?? 0) * 1000);
+        fx.stunT = Math.max(fx.stunT, (S.stun ?? 0) * 1000 * stunOn(e));
         ctx.emit({ t: 'float', side: 'foe', text: `${S.n}! ${fmtN(d)}`, cls: 'crit', force: true });
         ctx.emit({ t: 'bump', who: 'foe', cls: 'hit' });
         break;
       }
     }
-    if (S.kind !== 'dmg' && S.kind !== 'heal' && S.kind !== 'dot' && S.kind !== 'meteor') ctx.emit({ t: 'float', side: 'hero', text: S.n, cls: 'loot', force: true });
+    if (S.kind !== 'dmg' && S.kind !== 'heal' && S.kind !== 'dot' && S.kind !== 'meteor' && S.kind !== 'multi') ctx.emit({ t: 'float', side: 'hero', text: S.n, cls: 'loot', force: true });
     ctx.emit({ t: 'sfx', k: 'skill' });
     fx.cd[i] = S.cd;
   });
@@ -206,8 +243,9 @@ function castSkills(ctx: Ctx, st: Stats, e: Enemy): void {
 
 function heroHit(ctx: Ctx, st: Stats, e: Enemy, again = false): void {
   const a = arena(ctx);
-  let d = st.dmg * rnd(ctx.rng, 0.92, 1.08) * (1 + bonusVs(ctx, st, e) / 100) * a.dmg;
-  const crit = ctx.rng.next() < st.crit / 100;
+  const fx = ctx.b.fx;
+  let d = st.dmg * rnd(ctx.rng, 0.92, 1.08) * (1 + bonusVs(ctx, st, e) / 100) * a.dmg * markOf(fx);
+  const crit = ctx.rng.next() < (st.crit + ((fx.critT ?? 0) > 0 ? fx.critV ?? 0 : 0)) / 100;
   if (crit) d *= 1 + st.critd / 100;
   e.hp -= d;
   const ls = (st.ls + a.ls + (ctx.b.fx.lsT > 0 ? ctx.b.fx.lsV : 0)) * a.lsMul;
@@ -221,7 +259,7 @@ function heroHit(ctx: Ctx, st: Stats, e: Enemy, again = false): void {
 }
 
 function petHit(ctx: Ctx, st: Stats, e: Enemy): void {
-  const d = st.petAtk * rnd(ctx.rng, 0.9, 1.1) * arena(ctx).dmg;
+  const d = st.petAtk * rnd(ctx.rng, 0.9, 1.1) * arena(ctx).dmg * markOf(ctx.b.fx);
   e.hp -= d;
   ctx.emit({ t: 'float', side: 'foe', text: fmtN(d), cls: 'pet' });
 }

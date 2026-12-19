@@ -1,4 +1,4 @@
-import { B, DEF_MAX, ELEM, PETS, REVIVE_MAX, SKILLS, SLOTS, STAT_CAPS, petAtkPct, skillValue, R } from '../data';
+import { B, DEF_MAX, ELEM, PETS, REVIVE_MAX, SKILLS, SLOTS, STAT_CAPS, petAtkPct, skillSub, skillValue, R } from '../data';
 import type { Ctx } from './context';
 import { asEquipped, mainVal } from './formulas';
 import { allMods, techMods } from './mods';
@@ -27,13 +27,21 @@ export function skillFactor(skills: Extra['skills'], spd: number): [number, numb
     const S = SKILLS[id];
     const v = skillValue(id, lvl);
     const per = S.cd / 1000;
+    const up = S.dur / S.cd; // jaką część czasu działa
     switch (S.kind) {
-      case 'dmg': d += v / 100 / per / (1 + spd / 100); break;
-      case 'buffDmg': d += (v / 100) * (S.dur / S.cd); break;
-      case 'buffSpd': d += (v / 100) * (S.dur / S.cd) / (1 + spd / 100); break;
-      case 'buffLs': h += (v / 100) * (S.dur / S.cd) * 0.5; break;
-      case 'shield': h += (v / 100) * Math.min(1, 10000 / S.cd); break;
-      case 'heal': h += (v / 100) * Math.min(1, 10000 / S.cd); break;
+      case 'dmg':
+        d += v / 100 / per / (1 + spd / 100);
+        if (S.burn) d += skillSub(S.burn, lvl) / 100 / per / (1 + spd / 100) * 0.9; // podpalenie Oddechu Smoka
+        break;
+      case 'multi': d += (S.hits ?? 2) * v / 100 / per / (1 + spd / 100) * 0.85; break; // część ciosów trafia w padającego wroga
+      case 'mark': d += (v / 100) * up * 0.9; break; // wzmacnia też chowańca i inne umiejętności, ale nie od pierwszej sekundy
+      case 'slow': h += (1 - 1 / (1 + v / 100)) * up * 1.5; break;
+      case 'buffDmg': d += (v / 100) * up; break;
+      case 'buffSpd': d += (v / 100) * up / (1 + spd / 100) + ((S.xCrit ?? 0) / 100) * up * 0.5; break;
+      case 'buffLs': h += (v / 100) * up * 0.5; d += (skillSub(S.xDmg ?? 0, lvl) / 100) * up; break;
+      // Tarcza i leczenie: w walce ok. 10 s wchodzą zwykle więcej niż raz (pomiar na Arenie, grudzień 2026).
+      case 'shield': h += (v / 100) * Math.min(1, 10000 / S.cd) * 1.8; break;
+      case 'heal': h += (v / 100) * Math.min(1, 10000 / S.cd) * 1.8; break;
       case 'stun': h += Math.min(0.5, (v * 1000) / S.cd); break;
       case 'dot': d += v / 100 / per / (1 + spd / 100) * 0.9; break; // część jadu przepada, gdy wróg padnie wcześniej
       case 'meteor': d += v / 100 / per / (1 + spd / 100); h += Math.min(0.5, ((S.stun ?? 0) * 1000) / S.cd); break;

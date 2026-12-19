@@ -10,9 +10,10 @@ import { fullStats } from '../src/engine/stats';
 import { makeGame } from './helpers';
 
 describe('poprawki rzadkości', () => {
-  it('Oddech Smoka bije wyraźnie mocniej na sekundę niż Ognista Kula', () => {
-    const dps = (id: 'kula' | 'oddech') => SKILLS[id].v / (SKILLS[id].cd / 1000);
-    expect(dps('oddech')).toBeGreaterThan(dps('kula') * 1.4);
+  it('Oddech Smoka z podpaleniem bije mocniej na sekundę niż Ognista Kula, ale nie kilka razy', () => {
+    const dps = (id: 'kula' | 'oddech') => (SKILLS[id].v + (SKILLS[id].burn ?? 0)) / (SKILLS[id].cd / 1000);
+    expect(dps('oddech')).toBeGreaterThan(dps('kula') * 1.1);
+    expect(dps('oddech')).toBeLessThan(dps('kula') * 1.6);
   });
 
   it('Feniks: Odrodzenie rośnie z poziomem, najwyżej 50%; Wilkor: kradzież życia i podwójny cios', () => {

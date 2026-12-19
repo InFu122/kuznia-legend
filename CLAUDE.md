@@ -147,13 +147,17 @@ with sync_playwright() as p:
 - **Po wydaniu 19 grudnia (do następnego „Co nowego”):** walka na Arenie i w wojnie klanów w oknie nad grą zamiast na całym
   ekranie (wariant A wybrany przez Adama): `DuelReplay` w `.dxw` (przyciemnione tło, ekran Areny pod spodem), układ zwarty
   `.dxf.cmp.win`, liczniki w jednym pasku `.dxf-stats4`, kronika 3 ostatnie wpisy. Tylko aplikacja, bez serwera.
-- **Umiejętności, etap 1 (19.12, w repo, do następnego „Co nowego”; najpierw wdrożenie serwera):** limit trafienia
-  umiejętności `B.BOSS_SKILL_CAP` 25% zdrowia bossa i strażnika (`Enemy.cap`, `capHit` w `combat.ts`; bossowie krain, Leże,
-  Minotaur, boss sezonowy, strażnicy Wieży i Krypty), trucizna `B.BOSS_DOT_CAP` 5%/s; w pojedynku `B.PVP_SKILL_CAP` 20%,
-  `B.PVP_DOT_CAP` 4%/s. Umiejętności ruszają po kolei (`SKILL_START_MS` 1,5/3/4,5 s, `newFx`, `side` w `duel.ts`). Pojedynek
-  bez przewagi atakującego: losowa kolejność stron w kroku, strona, która padła w kroku, oddaje ciosy (`act(..., last)`), remis
-  według zdrowia. Claude Doc „Kuźnia Legend: umiejętności na nowo (propozycja)” (decyzje odhaczone 19.12); **etap 2** (nowe
-  wartości 15 umiejętności, 3 nowe: Rzut Sieci, Podwójne Cięcie, Znak Łowcy, prezent 3 Zwoje) w następnej wersji.
+- **Umiejętności na nowo (19.12, w repo, do następnego „Co nowego”; najpierw wdrożenie serwera):** Claude Doc
+  „Kuźnia Legend: umiejętności na nowo (propozycja)” (decyzje i wynik symulatora). **Etap 1:** limit trafienia
+  umiejętności `B.BOSS_SKILL_CAP` 25% zdrowia bossa i strażnika (`Enemy.cap`, `capHit` w `combat.ts`), trucizna i podpalenie
+  `B.BOSS_DOT_CAP` 5%/s; w pojedynku `B.PVP_SKILL_CAP` 20%, `B.PVP_DOT_CAP` 4%/s; start po kolei (`SKILL_START_MS` 1,5/3/4,5 s);
+  pojedynek bez przewagi atakującego (losowa kolejność stron w kroku, `act(..., last)`, remis według zdrowia).
+  **Etap 2:** nowe wartości 15 umiejętności (po 3 na rzadkość, odnowienie 4–9 s), nowe: Rzut Sieci (`slow`), Podwójne Cięcie
+  (`multi`), Znak Łowcy (`mark`), połączenia `burn` (Oddech), `xCrit` (Burza), `xDmg` (Krwawe, `skillSub`), próg leczenia `below`;
+  ogłuszenie bossa `B.BOSS_STUN` 0,75; wzór Mocy (`skillFactor`) przeliczony dla nowych rodzajów, tarczy i leczenia.
+  Prezent 3 Zwoje raz na gracza z odblokowanymi umiejętnościami: lista `gifts` w zapisie, `oneTimeGifts` (daje aplikacja,
+  serwer tylko przechowuje). Arena: stany Spowolniony, Naznaczony, Podpalony w `DuelReplay`. Symulator: legendarne ok. 15%
+  statystyk nad zwykłymi, Arena 7–10 s, tempo kampanii ok. 10% szybsze.
 - **Dostęp do produkcji przyznany 18 grudnia 2026.** Decyzja Adama: najpierw **wcześniejszy dostęp (Early access) tylko w Polsce**
   z otwartymi zaproszeniami, żeby dopracować grę i sprawdzić serwer z obcymi graczami; pełne wydanie produkcyjne później.
   Test otwarty pominięty (działa tylko w krajach z wersją produkcyjną). Testerów testu zamkniętego nie usuwać.

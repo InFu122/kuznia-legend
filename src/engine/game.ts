@@ -4,7 +4,7 @@ import { applyClanHelp, applyClanHelpTech, buyClanShop, takeServerRewards, type 
 import { challengeBoss, goLand, releaseHold, restoreHold } from './combat';
 import { toast, type Ctx } from './context';
 import { dungContinue, dungEnd, dungKeys, dungTick, dungTier, dungUnlocked, labChoose, startDungeon } from './dungeon';
-import { buyStoneItem, claimHatch, equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
+import { buyStoneItem, claimHatch, equipBestSkills, equipSkill, levelPreview, levelUp, oneTimeGifts, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
 import { canClaimLogin, claimAllMissions, claimBox, claimLogin, claimMission, claimable, ensureMissions, missionClanSync, rerollMission, track, type ClanDay } from './missions';
 import { heroWaits, tutTick } from './tutorial';
 import { autoHandle, autoTarget, autoTargets, canSmelt, equip, refine, sell, smelt, startUpgrade, tickForge, upgradeCost, upgradeTime, refineTo } from './forge';
@@ -76,7 +76,19 @@ export class Game {
     invalidate(this.ctx);
     this.ctx.b.heroHp = this.ctx.b.heroMax;
     restoreHold(this.ctx);
+    this.gifts();
   }
+  /** Prezent po aktualizacji (raz na gracza): od razu w zasobach, z krótkim komunikatem. */
+  private gifts(): void {
+    const n = oneTimeGifts(this.ctx.s);
+    if (!n) return;
+    this.ctx.dirty = true;
+    const msg = `Umiejętności na nowo! Prezent: ${n} Zwoje zaklęć na wypróbowanie nowych umiejętności.`;
+    if (this.listeners.size) toast(this.ctx, msg, 'good');
+    else this.giftMsg = msg; // gra jeszcze bez interfejsu: komunikat po chwili gry (tick)
+  }
+  private giftMsg = '';
+  private giftWait = 0;
 
   get s() { return this.ctx.s; }
   get b() { return this.ctx.b; }
@@ -105,6 +117,7 @@ export class Game {
   /** Upływ `realMs` milisekund prawdziwego czasu (z uwzględnieniem tempa testowego). */
   tick(realMs: number): void {
     const ctx = this.ctx;
+    if (this.giftMsg && this.listeners.size && (this.giftWait += realMs) > 2000) { toast(ctx, this.giftMsg, 'good'); this.giftMsg = ''; }
     const ms = realMs * ctx.s.speed;
     if (tickForge(ctx, ms)) this.changed();
     if (tickResearch(ctx, ms).length) this.changed();
@@ -686,6 +699,7 @@ export class Game {
     invalidate(this.ctx);
     this.ctx.b.heroHp = this.ctx.b.heroMax;
     restoreHold(this.ctx);
+    this.gifts();
     this.changed();
   }
   takeDirty(): boolean { const d = this.ctx.dirty; this.ctx.dirty = false; return d; }

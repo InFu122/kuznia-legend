@@ -1,5 +1,5 @@
 import { unlockedNow } from './unlocks';
-import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, NICKS, SKILLS, SKILL_DUPE_BOOKS, SKILL_MAX, SKILL_SLOTS, SKILL_START_MS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type NickId, type SkinId, rRank } from '../data';
+import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, NICKS, SKILLS, SKILL_DUPE_BOOKS, SKILL_MAX, SKILL_GIFT, SKILL_SLOTS, SKILL_START_MS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type NickId, type SkinId, rRank } from '../data';
 import { awakeningFor, normAwakening, oldAwakening } from './formulas';
 import { techCost, techMaxAll } from './tech';
 import type { Battle, DungId, Fx, GameState, SkillId, TechId } from './types';
@@ -38,7 +38,7 @@ export function newState(now: number): GameState {
     auto: false, autoStop: 0, oreSel: 1, elSel: null, autoEl: null,
     smith: { fame: 0, sent: [], log: [], v: 1 },
     dungeons: newDungeons(), books: 0, uniq: {}, uniqSel: null, tech: { lv: {}, cur: null, q: [] },
-    scrolls: 0, skills: { lv: {}, cards: {}, eq: Array(SKILL_SLOTS).fill(null) },
+    scrolls: 0, gifts: [SKILL_GIFT.id], skills: { lv: {}, cards: {}, eq: Array(SKILL_SLOTS).fill(null) },
     eggs: [0, 0, 0, 0, 0], hatch: null, pets: {}, petSel: null,
     saddles: 0, mounts: {}, mountSel: null, stones: 0, stoneShop: {}, seals: 0, found: [],
     missions: { day: '', daily: [], chest: false, week: '', weekly: [] }, login: { last: '', idx: 0 }, offers: {}, tut: 0, unl: [], unlNew: [],
@@ -167,6 +167,8 @@ export function migrate(raw: unknown, now: number): GameState {
   for (const k of ['pets', 'mounts'] as const) if (!isObj(out[k])) out[k] = {};
   for (const k of ['scrolls', 'saddles', 'stones', 'seals'] as const) if (typeof out[k] !== 'number') out[k] = 0;
   if (!Array.isArray(out.found)) out.found = [];
+  // Zapis sprzed prezentów po aktualizacji: prezenty jeszcze czekają (nowa gra ma je od razu jako odebrane).
+  out.gifts = Array.isArray(raw.gifts) ? (raw.gifts as unknown[]).filter((x): x is string => typeof x === 'string') : [];
   out.missions = Object.assign(fresh.missions, isObj(raw.missions) ? raw.missions : {});
   if (!Array.isArray(out.missions.daily) || !Array.isArray(out.missions.weekly)) out.missions = fresh.missions;
   out.login = Object.assign(fresh.login, isObj(raw.login) ? raw.login : {});
