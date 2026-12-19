@@ -267,10 +267,8 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
     });
   };
   if (ad.view) return ad.view;
-  if (fight) {
-    const replay = <DuelReplay f={fight} title={fight.bonus?.rv ? 'Rewanż' : 'Pojedynek'} ko={fight.bonus?.rv ? (fight.win ? 'Rewanż udany!' : 'Rewanż nieudany') : undefined} outro={<ArenaOutro r={fight} prevStreak={prevStreak} />} onDone={() => setFight(null)} />;
-    return inline ? <section class="card arena-inline">{replay}</section> : replay;
-  }
+  // Walka w oknie nad Areną: ekran Areny zostaje pod spodem.
+  const replay = fight && <DuelReplay f={fight} title={fight.bonus?.rv ? 'Rewanż' : 'Pojedynek'} ko={fight.bonus?.rv ? (fight.win ? 'Rewanż udany!' : 'Rewanż nieudany') : undefined} outro={<ArenaOutro r={fight} prevStreak={prevStreak} />} onDone={() => setFight(null)} />;
   const brief = lg ? { tier: lg.tier, rank: lg.rank, tokens: lg.tokens } : st?.league ?? null;
   const adBtn = adLeft > 0 && (
     <button class="btn small adbtn" disabled={busy || ad.loading} onClick={() => ad.watch(adFight)}>
@@ -312,6 +310,7 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
         </section>
       )}
       {!inline && <button class="btn" onClick={close}>Zamknij</button>}
+      {replay}
     </>
   );
   return body;

@@ -70,13 +70,7 @@ export function ClanWarTab({ game }: { game: Game }) {
   };
   const { err, live } = useServerState(() => getLink()?.warState(), take);
 
-  if (fight) {
-    return (
-      <section class="card">
-        <DuelReplay f={fight} title="Bitwa klanów" summary={fight.win ? `+${fight.pts} pkt dla klanu` : `+${fight.pts} pkt za walkę`} onDone={() => setFight(null)} />
-      </section>
-    );
-  }
+  const replay = fight && <DuelReplay f={fight} title="Bitwa klanów" summary={fight.win ? `+${fight.pts} pkt dla klanu` : `+${fight.pts} pkt za walkę`} onDone={() => setFight(null)} />;
   if (!w) return <Waiting err={err} text="Wczytywanie wojny…" />;
 
   const D = WAR_DAYS[w.day];
@@ -249,6 +243,7 @@ export function ClanWarTab({ game }: { game: Game }) {
           </ul>
         </details>
       </section>
+      {replay}
     </>
   );
 }

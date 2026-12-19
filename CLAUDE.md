@@ -143,7 +143,10 @@ with sync_playwright() as p:
   rywali, nowa liga i Runy, animacja prezentu dnia, okno Skrzyni tygodnia klanu, kafelki Przygody, łatwiejszy loch sezonowy,
   mniej rudy w Sztolni, naprawiony powrót na front, a w tle sezony przepustki i kalendarz wydarzeń na rok (widoczne od 18.01.2027).
   **Wymaga najpierw wdrożenia serwera** (`PVP_HP`, `rf` na Arenie, nagrody przepustki, Klejnoty za duplikaty wydarzeń), potem AAB.
-  Poprzedni AAB: `86dd1d5` (wydanie 18 grudnia). Następne „Co nowego” obejmuje wszystko po commicie tego AAB.
+  AAB tej wersji zbudowany 19 grudnia z `e32e9d1`. Następne „Co nowego” obejmuje wszystko po tym commicie.
+- **Po wydaniu 19 grudnia (do następnego „Co nowego”):** walka na Arenie i w wojnie klanów w oknie nad grą zamiast na całym
+  ekranie (wariant A wybrany przez Adama): `DuelReplay` w `.dxw` (przyciemnione tło, ekran Areny pod spodem), układ zwarty
+  `.dxf.cmp.win`, liczniki w jednym pasku `.dxf-stats4`, kronika 3 ostatnie wpisy. Tylko aplikacja, bez serwera.
 - **Dostęp do produkcji przyznany 18 grudnia 2026.** Decyzja Adama: najpierw **wcześniejszy dostęp (Early access) tylko w Polsce**
   z otwartymi zaproszeniami, żeby dopracować grę i sprawdzić serwer z obcymi graczami; pełne wydanie produkcyjne później.
   Test otwarty pominięty (działa tylko w krajach z wersją produkcyjną). Testerów testu zamkniętego nie usuwać.
@@ -156,7 +159,8 @@ with sync_playwright() as p:
 - **Arena i ekrany (w wydaniu 19 grudnia):** Arena to kafelek w Menu (`NAV_OF.arena = 'menu'`),
   Przygoda ma dwa kafelki z obrazkiem (Krainy: tło i nazwa bieżącej krainy, Lochy: klucze na dziś, `dungKeysLeft`).
   Pojedynek: `PVP_HP = 3` w `src/engine/duel.ts` (walka ok. 11 s zamiast 3–4 s; liczy serwer, także bitwy wojny klanów),
-  odtworzenie na całym ekranie w tempie walki (`DuelReplay`: wejście VS, stany, paski umiejętności z odnowieniem, liczniki, kronika).
+  odtworzenie w tempie walki (`DuelReplay`: wejście VS, stany, paski umiejętności z odnowieniem, liczniki, kronika; w wersji 19.12
+  na całym ekranie, po niej w oknie nad grą).
   Inni rywale: 3 darmowe odświeżenia dziennie, potem złoto (`arenaRefreshCost`, płaci gra), serwer liczy `rf` i pozwala na 30.
   Liga z odliczaniem do końca tygodnia, Runy w karcie `runy` (krąg poziomów, premie w trzech polach), prezent dnia otwiera się
   animacją (`RewardOpen`), Skrzynia tygodnia klanu pokazuje zwykłe okno nagród (`ClaimReveal`).

@@ -1,4 +1,4 @@
-// Odtworzenie pojedynku policzonego przez serwer (arena, bitwa wojny klanów) na całym ekranie: wejście „VS”,
+// Odtworzenie pojedynku policzonego przez serwer (arena, bitwa wojny klanów) w oknie nad grą: wejście „VS”,
 // karty obu wojowników (ramka, Moc, życie w %, stany: tarcza, ogłuszenie, wzmocnienie, jad), duża scena z ciosami,
 // krytykami, unikami i umiejętnościami, paski umiejętności z odnowieniem, liczniki walki na żywo i kronika
 // najważniejszych chwil. Ostatnie pół sekundy w zwolnionym tempie. Starszy serwer nie przysyła przebiegu (`ev`):
@@ -283,7 +283,7 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
   const card = (side: Side) => (
     <div class={`dxf-card${side ? ' foe' : ''}${ko && lost === side ? ' lost' : ''}${ko && lost !== side ? ' won' : ''}${low(side) ? ' low' : ''}`}>
       <div class="dxf-who">
-        <Avatar skin={who[side].sk} frame={who[side].fr} size={40} />
+        <Avatar skin={who[side].sk} frame={who[side].fr} size={32} />
         <div class="dxf-nm">
           <Nick name={who[side].name} ns={who[side].ns} />
           <small>Moc <b class="num">{fmtShort(who[side].power)}</b>{side === 1 && f.foe.ghost ? ' · duch' : ''}</small>
@@ -325,11 +325,12 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
       )}
     </div>
   );
-  const row = (n: string, a: ComponentChildren, b: ComponentChildren, lead: number) => (
-    <li><b class={`num${lead > 0 ? ' lead' : ''}`}>{a}</b><small>{n}</small><b class={`num${lead < 0 ? ' lead' : ''}`}>{b}</b></li>
+  /** Liczniki w jednym pasku: nazwa nad wynikiem „my : rywal”. */
+  const cell = (n: string, a: ComponentChildren, b: ComponentChildren, lead: number) => (
+    <li><small>{n}</small><span class="num"><b class={lead > 0 ? 'lead' : ''}>{a}</b><i>:</i><b class={lead < 0 ? 'lead' : ''}>{b}</b></span></li>
   );
   const view = (
-    <div class={`dxf${ko ? ' over' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+    <div class={`dxf cmp win${ko ? ' over' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
       <div class="dxf-top">
         <span class="eyebrow">{title}</span>
         <span class={`dxf-time num${t >= FATIGUE_MS && !ko ? ' tired' : ''}`}>{ko ? 'koniec' : `${Math.floor(t / 1000)} s`}</span>
@@ -360,14 +361,14 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
       </div>
       {!done ? (
         <>
-          <ul class="dxf-stats" aria-label="Przebieg walki">
-            {row('obrażenia', fmtShort(S0.dmg[0]), fmtShort(S0.dmg[1]), S0.dmg[0] - S0.dmg[1])}
-            {row('krytyki', S0.crit[0], S0.crit[1], S0.crit[0] - S0.crit[1])}
-            {row('uniki', S0.dodge[0], S0.dodge[1], S0.dodge[0] - S0.dodge[1])}
-            {row('umiejętności', S0.skill[0], S0.skill[1], S0.skill[0] - S0.skill[1])}
+          <ul class="dxf-stats4" aria-label="Przebieg walki">
+            {cell('obrażenia', fmtShort(S0.dmg[0]), fmtShort(S0.dmg[1]), S0.dmg[0] - S0.dmg[1])}
+            {cell('krytyki', S0.crit[0], S0.crit[1], S0.crit[0] - S0.crit[1])}
+            {cell('uniki', S0.dodge[0], S0.dodge[1], S0.dodge[0] - S0.dodge[1])}
+            {cell('umiejętności', S0.skill[0], S0.skill[1], S0.skill[0] - S0.skill[1])}
           </ul>
           <ul class="dxf-log" aria-live="polite">
-            {lines.length ? lines.map(l => <li key={l.id} class={`${l.cls} s${l.side}`}>{l.c}</li>) : <li class="muted">{intro ? 'Wojownicy wchodzą na arenę…' : 'Walka trwa…'}</li>}
+            {lines.length ? lines.slice(-3).map(l => <li key={l.id} class={`${l.cls} s${l.side}`}>{l.c}</li>) : <li class="muted">{intro ? 'Wojownicy wchodzą na arenę…' : 'Walka trwa…'}</li>}
           </ul>
         </>
       ) : (
@@ -381,5 +382,5 @@ export function DuelReplay({ f, summary, outro, ko: koText, title = 'Pojedynek',
       )}
     </div>
   );
-  return createPortal(view, document.body);
+  return createPortal(<div class="dxw">{view}</div>, document.body);
 }

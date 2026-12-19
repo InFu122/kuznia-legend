@@ -4328,11 +4328,6 @@ body.dxf-open{overflow:hidden}
 .dxf-ski small{position:absolute; z-index:2; font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000}
 .dxf-ski.lit{animation:dxfLit .5s ease-out}
 @keyframes dxfLit{0%{transform:scale(1.35); box-shadow:0 0 20px var(--rc)}100%{transform:scale(1)}}
-.dxf-stats{list-style:none; margin:0; padding:6px 10px; display:grid; gap:2px; border-radius:12px; background:var(--plate); border:1px solid var(--rivet)}
-.dxf-stats li{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px}
-.dxf-stats li b{font-size:15px; color:#e6dccb} .dxf-stats li b:last-child{text-align:right}
-.dxf-stats li b.lead{color:var(--straw)}
-.dxf-stats li small{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ash); text-align:center}
 .dxf-log{list-style:none; margin:0; padding:8px 10px; display:flex; flex-direction:column; gap:3px; min-height:96px; border-radius:12px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.06); font-size:12.5px}
 .dxf-log li{animation:tin .25s ease-out; line-height:1.3; padding-left:8px; border-left:3px solid #6a5a48}
 .dxf-log li.s0{border-left-color:#5a8ad8} .dxf-log li.s1{border-left-color:#d85a5a}
@@ -4474,3 +4469,38 @@ body.dxf-open{overflow:hidden}
 .ar-refresh{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
 .ar-refresh small{display:inline-flex; align-items:center; gap:3px; padding:1px 7px; border-radius:999px; background:rgba(0,0,0,.3); font-size:11.5px; font-weight:800}
 .ar-refresh.paid small{color:var(--straw)} .ar-refresh small.lack{color:var(--blood)}
+
+/* ---------- Pojedynek w oknie nad grą (`.win`), układ zwarty `.cmp` ---------- */
+.dxw{position:fixed; inset:0; z-index:400; display:grid; place-items:center; padding:calc(var(--safe-top, 0px) + 12px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background:rgba(8,5,3,.74); animation:dxfIn .2s ease-out both}
+.dxf.cmp{position:relative; inset:auto; z-index:auto; overflow:visible; padding:0; gap:6px; background:none; animation:none}
+.dxf.win{width:min(100%, 390px); max-height:100%; overflow-y:auto; overscroll-behavior:contain; padding:10px; border-radius:16px;
+  background:radial-gradient(120% 40% at 50% 0%, rgba(140,80,30,.28), transparent 70%), var(--plate); border:1px solid var(--rivet);
+  box-shadow:0 16px 44px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.45); animation:dxwIn .28s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes dxwIn{from{opacity:0; transform:scale(.94)}to{opacity:1; transform:none}}
+.dxf.cmp .dxf-top{min-height:30px}
+.dxf.cmp .dxf-ctl .btn{min-width:56px}
+.dxf.cmp .dxf-card{padding:6px 7px; gap:4px}
+.dxf.cmp .dxf-nm .nick{font-size:13px}
+.dxf.cmp .dxf-hp{height:14px}
+.dxf.cmp .dxf-vs{font-size:16px}
+.dxf.cmp .dxf-box{flex:none; min-height:0; max-height:none}
+.dxf.cmp .dxf-stage{flex:none; height:180px; min-height:0}
+.dxf.cmp .dxf-stage .dx-a{bottom:10px}
+.dxf.cmp .dxf-stage .dx-a .sprite{width:112px; height:112px}
+.dxf.cmp .dxf-intro i, .dxf.cmp .dxf-go{font-size:38px}
+.dxf.cmp .dxf-intro b{font-size:17px}
+.dxf.cmp .dx-ko{font-size:34px}
+.dxf.cmp .dxf-skrow{padding:5px 7px 6px}
+.dxf.cmp .dxf-skills{min-height:30px; gap:4px}
+.dxf.cmp .dxf-ski{width:30px; height:30px}
+.dxf.cmp .dxf-ski .px, .dxf.cmp .dxf-ski img{width:19px; height:19px}
+.dxf-stats4{list-style:none; margin:0; padding:6px 4px; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:2px;
+  border-radius:12px; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.07)}
+.dxf-stats4 li{display:flex; flex-direction:column; align-items:center; gap:1px; min-width:0}
+.dxf-stats4 small{font-size:9.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ash); white-space:nowrap}
+.dxf-stats4 span{font-size:13.5px; white-space:nowrap}
+.dxf-stats4 b{font-weight:800; color:#e6dccb} .dxf-stats4 b.lead{color:var(--straw)}
+.dxf-stats4 i{font-style:normal; color:var(--ash); margin:0 3px}
+.dxf.cmp .dxf-log{min-height:62px; padding:6px 9px; font-size:12px}
+@media (max-width:360px){ .dxf.cmp .dxf-stage .dx-a .sprite{width:96px; height:96px} .dxf-stats4 small{font-size:8.5px} }
