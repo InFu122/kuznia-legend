@@ -143,7 +143,11 @@ with sync_playwright() as p:
   rywali, nowa liga i Runy, animacja prezentu dnia, okno Skrzyni tygodnia klanu, kafelki Przygody, łatwiejszy loch sezonowy,
   mniej rudy w Sztolni, naprawiony powrót na front, a w tle sezony przepustki i kalendarz wydarzeń na rok (widoczne od 18.01.2027).
   **Wymaga najpierw wdrożenia serwera** (`PVP_HP`, `rf` na Arenie, nagrody przepustki, Klejnoty za duplikaty wydarzeń), potem AAB.
-  AAB tej wersji zbudowany 19 grudnia z `e32e9d1`. Następne „Co nowego” obejmuje wszystko po tym commicie.
+  AAB tej wersji zbudowany 19 grudnia z `e32e9d1`.
+- **Wydanie 20 grudnia** (wpis „Co nowego” `2026-12-20`, przygotowane 19.12 wieczorem): walka w oknie, nowe zadania, ikonki Run,
+  umiejętności na nowo (etap 1 i 2, prezent 3 Zwojów) i nowa zakładka Umiejętności. **Najpierw wdrożenie serwera** (pojedynki
+  na Arenie i w wojnie klanów liczy serwer, a nowe umiejętności musi znać `validate.ts`), potem AAB. Następne „Co nowego”
+  obejmuje wszystko po commicie tego wydania.
 - **Po wydaniu 19 grudnia (do następnego „Co nowego”):** walka na Arenie i w wojnie klanów w oknie nad grą zamiast na całym
   ekranie (wariant A wybrany przez Adama): `DuelReplay` w `.dxw` (przyciemnione tło, ekran Areny pod spodem), układ zwarty
   `.dxf.cmp.win`, liczniki w jednym pasku `.dxf-stats4`, kronika 3 ostatnie wpisy. Tylko aplikacja, bez serwera.

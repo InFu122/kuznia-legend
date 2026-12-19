@@ -20,6 +20,41 @@ export interface LogEntry {
 
 export const CHANGELOG: LogEntry[] = [
   {
+    id: '2026-12-20',
+    date: '20 grudnia 2026',
+    add: [
+      'Trzy nowe umiejętności: Rzut Sieci (wróg atakuje wolniej), Podwójne Cięcie (dwa ciosy, każdy może być krytyczny) i Znak Łowcy (wróg otrzymuje więcej obrażeń ze wszystkich źródeł).',
+      'Prezent: 3 Zwoje zaklęć na wypróbowanie nowych umiejętności (dla graczy, którzy mają już umiejętności).',
+      'Nowe zadania dzienne: po jednym z każdej części gry. Każde daje od razu Księgę i złoto, a punkty aktywności otwierają skrzynie na pasku dnia i tygodnia.',
+      'Przycisk Idź przy zadaniu prowadzi tam, gdzie je wykonasz. Jedno zadanie dziennie możesz wymienić na inne.',
+    ],
+    change: [
+      'Umiejętności na nowo: działają kilka razy w każdej walce i ruszają po kolei (slot 1, 2, 3). Legendarne są najmocniejsze, ale nie pokonują bossa ani rywala jednym uderzeniem.',
+      'Nowa zakładka Umiejętności: założone w jednym rzędzie, kolekcja według rzadkości (widać też brakujące) i okno umiejętności z zamianą slotu jednym dotknięciem.',
+      'Na Arenie nie ma już przewagi atakującego: ciosy obu stron z tej samej chwili liczą się jednocześnie.',
+      'Walka na Arenie i w wojnie klanów pokazuje się w oknie nad grą. Nowe stany w walce: Spowolniony, Naznaczony i Podpalony.',
+      'Ogłuszenie trwa na bossie krócej niż na zwykłym wrogu.',
+      'Spokojniejsze ikonki miejsc w Runach.',
+    ],
+    en: {
+      date: '20 December 2026',
+      add: [
+        'Three new skills: Net Throw (the enemy attacks slower), Double Slash (two blows, each can crit) and Hunter\'s Mark (the enemy takes more damage from every source).',
+        'Gift: 3 Spell Scrolls to try the new skills (for players who already have skills).',
+        'New daily tasks: one from each part of the game. Each gives a Tome and gold right away, and activity points open chests on the daily and weekly bars.',
+        'The Go button next to a task takes you where you can do it. You can swap one task for another once a day.',
+      ],
+      change: [
+        'Skills reworked: they trigger several times in every fight and start one after another (slot 1, 2, 3). Legendary skills are the strongest, but no longer defeat a boss or a rival in one hit.',
+        'New Skills tab: equipped skills in one row, a collection by rarity (missing ones shown too) and a skill window that swaps slots with one tap.',
+        'No more attacker advantage in the Arena: blows from both sides at the same moment count at the same time.',
+        'Arena and clan war fights now play in a window over the game. New fight states: Slowed, Marked and Burning.',
+        'Stuns last shorter on bosses than on regular enemies.',
+        'Calmer slot icons in Runes.',
+      ],
+    },
+  },
+  {
     id: '2026-12-19',
     date: '19 grudnia 2026',
     add: [
