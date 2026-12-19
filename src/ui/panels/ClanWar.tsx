@@ -80,6 +80,7 @@ export function ClanWarTab({ game }: { game: Game }) {
     const l = getLink();
     if (!l) throw new Error();
     const r = await l.warAttack(id);
+    game.trackMission('war');
     if (!live.current) return;
     take(r);
     if (r.fight) setFight(r.fight);
@@ -190,7 +191,7 @@ export function ClanWarTab({ game }: { game: Game }) {
                     <b class="hname"><Nick name={d.n} ns={d.ghost ? undefined : d.ns} />{d.ghost && <span class="tag">Cień</span>}{d.beaten > 0 && <span class="tag">pokonany{d.beaten > 1 ? ` ×${d.beaten}` : ''}</span>}</b>
                     <small><span class={`wr-pw${r > 1.15 ? ' hard' : r < 0.85 ? ' easy' : ''}`}>Moc {fmt(d.power)}</span> · wygrana ≈ <b>{win} pkt</b></small>
                   </div>
-                  <button class="btn primary small" disabled={a.busy || w.me.atkLeft < 1} onClick={() => attack(d.id)}>Atakuj</button>
+                  <button class="btn primary small" data-go="war" disabled={a.busy || w.me.atkLeft < 1} onClick={() => attack(d.id)}>Atakuj</button>
                 </li>
               );
             })}
@@ -273,6 +274,7 @@ export function ClanRaidTab({ game }: { game: Game }) {
     if (!l) throw new Error();
     const was = r;
     const x = await l.raidAttack();
+    game.trackMission('dragon');
     if (!live.current) return;
     take(x, STRIKE_QUIET);
     const h = x.hit;
@@ -334,7 +336,7 @@ export function ClanRaidTab({ game }: { game: Game }) {
         </div>
       )}
       {!r.done && (
-        <button class="btn primary big cb-go" disabled={a.busy || sk.active || r.left <= 0} onClick={attack}>
+        <button class="btn primary big cb-go" data-go="dragon" disabled={a.busy || sk.active || r.left <= 0} onClick={attack}>
           <span class="cb-go-t">{r.left > 0 ? 'Atakuj smoka' : 'Ataki na dziś zużyte'}</span>
           <Pips n={r.left} max={RAID.ATTACKS} />
         </button>

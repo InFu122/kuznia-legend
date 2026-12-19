@@ -309,7 +309,7 @@ function PetRow({ game, id }: { game: Game; id: PetId }) {
       </div>
       <div class="cbtns">
         {on ? <span class="tech-busy">Walczy</span> : <button class="btn small" onClick={() => game.selectPet(id)}>Wybierz</button>}
-        {c.lvl < COMPANION_MAX && <button class="btn small primary" onClick={() => game.openModal({ kind: 'compUp', what: 'pet', id })}>Ulepsz</button>}
+        {c.lvl < COMPANION_MAX && <button class="btn small primary comp-up" onClick={() => game.openModal({ kind: 'compUp', what: 'pet', id })}>Ulepsz</button>}
       </div>
     </li>
   );
@@ -544,7 +544,7 @@ export function MountsView({ game }: { game: Game }) {
         <div class="saddle">
           <Px src={resUrl('siodlo')} size={40} />
           <div class="cmain"><b>Siodła: {fmt(s.saddles)}</b><small class="muted">Siodło losuje wierzchowca. Kopie dają gwiazdki.</small></div>
-          <button class="btn primary small" disabled={s.saddles < 1} onClick={() => game.openSaddle()}>Otwórz Siodło</button>
+          <button class="btn primary small saddle-go" disabled={s.saddles < 1} onClick={() => game.openSaddle()}>Otwórz Siodło</button>
         </div>
         <Odds />
       </section>
@@ -587,7 +587,7 @@ function MountRow({ game, id }: { game: Game; id: MountId }) {
       </div>
       <div class="cbtns">
         {on ? <span class="tech-busy">Dosiadasz</span> : <button class="btn small" onClick={() => game.selectMount(id)}>Dosiądź</button>}
-        {c.lvl < COMPANION_MAX && <button class="btn small primary" onClick={() => game.openModal({ kind: 'compUp', what: 'mount', id })}>Ulepsz</button>}
+        {c.lvl < COMPANION_MAX && <button class="btn small primary comp-up" onClick={() => game.openModal({ kind: 'compUp', what: 'mount', id })}>Ulepsz</button>}
       </div>
     </li>
   );

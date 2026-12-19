@@ -86,7 +86,10 @@ export function startDungeon(ctx: Ctx, id: DungId, land = -1, el?: ElemKey): boo
   const { s, b } = ctx;
   if (b.mode === 'dung' || !dungUnlocked(ctx, id) || dungKeys(ctx, id) < 1) return false;
   if (id === 'leza' && !lezaBosses(ctx).includes(land)) return false;
-  if (DUNGEONS[id].keys > 0) { s.dungeons[id].keys--; s.stats.keys++; }
+  if (DUNGEONS[id].keys > 0) { s.dungeons[id].keys--; s.stats.keys++; track(ctx, 'dung'); }
+  track(ctx, 'dungMix', 1, id);
+  if (id === 'sezon') track(ctx, 'dungEv');
+  if (id === 'leza') track(ctx, 'bossTry');
   b.mode = 'dung';
   b.dung = {
     id, floor: id === 'wieza' ? s.dungeons.wieza.best + 1 : 1, loot: {}, tier: dungTier(ctx),
@@ -457,7 +460,6 @@ export function dungEnd(ctx: Ctx, lost: boolean): void {
   b.heroHp = b.heroMax;
   b.pause = 400;
   if (d.items.length) addFound(ctx, d.items);
-  track(ctx, 'dung');
   ctx.emit({ t: 'sfx', k: lost ? 'lose' : 'win' });
   ctx.dirty = true;
   ctx.emit({ t: 'modal', m: { kind: 'dungEnd', id: d.id, lost, floor, reward, items: d.items.length, evp: d.evp } });

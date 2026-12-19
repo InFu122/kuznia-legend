@@ -75,6 +75,7 @@ export function ClanForgeTab({ game }: { game: Game }) {
     if (!game.clanPay(cost)) return 'Za mało złota na datek.';
     try {
       const r = await clanLife.act(game, (l, up) => l.clanDonate(up));
+      game.trackMission('donate');
       return r.levelUp ? `Wspólna Kuźnia osiąga ${r.levelUp}. poziom!` : `Dziękujemy! +${CLAN.DONATE_XP} Doświadczenia klanu.`;
     } catch (e) { game.clanRefund(cost); throw e; }
   });
@@ -109,7 +110,7 @@ export function ClanForgeTab({ game }: { game: Game }) {
             </div>
           </div>
         </div>
-        <button class="btn primary big cb-go" disabled={a.busy || d.left.don <= 0 || s.gold < cost} onClick={donate}>
+        <button class="btn primary big cb-go" data-go="donate" disabled={a.busy || d.left.don <= 0 || s.gold < cost} onClick={donate}>
           <span class="cb-go-t">{d.left.don > 0 ? (s.gold < cost ? 'Za mało złota' : 'Wpłać') : 'Na dziś wpłacone'}</span>
           <span class="cb-pips" aria-label={`wpłacono ${CLAN.DONATE_PER_DAY - d.left.don} z ${CLAN.DONATE_PER_DAY}`}>{pips.map((x, i) => <i key={i} class={x ? '' : 'on'} />)}</span>
         </button>
@@ -185,6 +186,7 @@ export function ClanBossTab({ game }: { game: Game }) {
     const was = b;
     const r = await clanLife.act(game, (l, up) => l.clanBossAttack(up), STRIKE_QUIET);
     const h = r.hit;
+    if (h) game.trackMission('cboss');
     if (!h) return;
     setPrev(was);
     sk.start({
@@ -204,7 +206,7 @@ export function ClanBossTab({ game }: { game: Game }) {
         <StrikeStage game={game} foe={foeOf(b)} run={sk.run} active={sk.active} busy={a.busy} downText="Boss pokonany!"
           label={(hp, max) => `${fmt(hp)} / ${fmt(max)} · ${Math.round((hp / Math.max(1, max)) * 100)}%`} />
       </section>
-      <button class="btn primary big cb-go" disabled={a.busy || sk.active || left <= 0} onClick={attack}>
+      <button class="btn primary big cb-go" data-go="cboss" disabled={a.busy || sk.active || left <= 0} onClick={attack}>
         <span class="cb-go-t">{left > 0 ? 'Atakuj' : 'Ataki na dziś zużyte'}</span>
         <span class="cb-pips" aria-label={`zostało ${left} z ${CLAN.BOSS_ATTACKS}`}>{Array.from({ length: CLAN.BOSS_ATTACKS }, (_, i) => <i key={i} class={i < left ? 'on' : ''} />)}</span>
       </button>

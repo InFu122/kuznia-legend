@@ -15,6 +15,7 @@ import { rnd, type Rng } from './rng';
 import { computeStats, extraOf, invalidate } from './stats';
 import type { GameState, Item, SlotId } from './types';
 import { dec } from '../i18n/core';
+import { track } from './missions';
 
 export interface Cost { ore: number; n: number; gold: number }
 
@@ -111,6 +112,7 @@ export function upgradeRune(ctx: Ctx, slot: SlotId): boolean {
   s.ores[c.ore] -= c.n;
   s.gold -= c.gold;
   s.runes = { ...s.runes, [slot]: L };
+  track(ctx, 'rune');
   invalidate(ctx);
   ctx.dirty = true;
   toast(ctx, `Runa ${SLOTS[slot].n} ${L}: +${L * B.RUNE_PCT}% ${runeStat(slot)} dla ${RUNE_FOR[slot]}, na zawsze.`, 'good');

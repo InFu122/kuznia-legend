@@ -131,7 +131,7 @@ export function ClanTabs({ tab, dots, setTab }: { tab: ClanTab; dots: Partial<Re
         {CLAN_GROUPS.map(g => {
           const n = g.tabs.filter(([t]) => dots[t]).length;
           return (
-            <button key={g.id} role="tab" aria-selected={g.id === cur.id} class={g.id === cur.id ? 'on' : ''} onClick={() => go(g)}>
+            <button key={g.id} role="tab" data-cgroup={g.id} aria-selected={g.id === cur.id} class={g.id === cur.id ? 'on' : ''} onClick={() => go(g)}>
               <Px src={icUrl(g.ic)} size={24} />
               <span>{g.n}</span>
               {n > 0 && (g.tabs.length > 1 ? <i class="tab-num" aria-label={`czeka: ${n}`}>{n}</i> : <i class="tab-dot" aria-label="coś czeka" />)}
@@ -142,7 +142,7 @@ export function ClanTabs({ tab, dots, setTab }: { tab: ClanTab; dots: Partial<Re
       {cur.tabs.length > 1 && (
         <div class={`csub n${cur.tabs.length}`} role="tablist" aria-label={cur.n}>
           {cur.tabs.map(([t, n]) => (
-            <button key={t} role="tab" aria-selected={t === tab} class={t === tab ? 'on' : ''} onClick={() => sub(t)}>
+            <button key={t} role="tab" data-ctab={t} aria-selected={t === tab} class={t === tab ? 'on' : ''} onClick={() => sub(t)}>
               <Px src={icUrl(TAB_IC[t])} size={16} />{n}{dots[t] && <i class="csub-dot" aria-label="coś czeka" />}
             </button>
           ))}
@@ -192,7 +192,7 @@ export function ClanCard({ c, mode, lang, weak, label, disabled, onJoin }: {
         </div>
         {c.desc && <small class="cf-desc">{c.desc}</small>}
       </div>
-      <button class={`btn small${!disabled && !full ? ' primary' : ''}`} disabled={disabled} onClick={onJoin}>{label}</button>
+      <button class={`btn small${!disabled && !full ? ' primary' : ''}`} data-go="join" disabled={disabled} onClick={onJoin}>{label}</button>
     </li>
   );
 }

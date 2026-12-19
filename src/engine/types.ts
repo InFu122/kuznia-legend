@@ -30,8 +30,17 @@ export type PetId = 'wilczek' | 'kruk' | 'zolw' | 'salamandra' | 'sowa' | 'gryfi
 export type MountId = 'kon' | 'dzik' | 'wilk' | 'ogar' | 'niedzwiedz' | 'jaszczur' | 'jednorozec' | 'gryf' | 'smok' | 'wywerna';
 export type LabDoorKind = 'walka' | 'elita' | 'skarb' | 'zrodlo' | 'oltarz';
 export type KryptaRuleId = 'zywioly' | 'szybkosc' | 'krew' | 'giganci';
-export type MissionKind = 'smelt' | 'wave' | 'boss' | 'jump' | 'sell' | 'equip' | 'dung' | 'research' | 'scroll';
-export interface Mission { kind: MissionKind; goal: number; n: number; claimed: boolean }
+export type MissionKind =
+  | 'smelt' | 'jump' | 'refine' | 'mix' | 'bossTry' | 'stage' | 'boss' | 'dung' | 'dungEv' | 'dungMix' | 'arena' | 'arenaWin'
+  | 'donate' | 'cboss' | 'dragon' | 'war' | 'join' | 'clanPts' | 'rune' | 'scroll' | 'pet' | 'saddle' | 'research' | 'evpts';
+/**
+ * Zadanie. `part` — część gry, `pts` — punkty aktywności, `fill` — zastępuje część gry jeszcze zamkniętą (miejsce na „Nowość”),
+ * `nw` — zadanie „Nowość”, `base` — punkty wydarzenia na starcie (zadanie liczone z różnicy), `ids` — lochy już zaliczone.
+ */
+export interface Mission {
+  kind: MissionKind; goal: number; n: number; claimed: boolean;
+  part?: string; pts?: number; fill?: string; nw?: boolean; base?: number; ids?: string[];
+}
 export type SfxKind = 'smelt' | 'jump' | 'hit' | 'crit' | 'hurt' | 'dodge' | 'block' | 'kill' | 'skill' | 'boss' | 'win' | 'lose' | 'levelup' | 'claim' | 'rare' | 'alert';
 
 /** Nagroda do przyznania i pokazania w podsumowaniu. */
@@ -162,7 +171,17 @@ export interface GameState {
   stoneShop: Partial<Record<StoneShopId, string>>;
   seals: number;                                       // Pieczęcie Legendy
   found: Item[];                                       // znaleziska ze Zbrojowni czekające na decyzję
-  missions: { day: string; daily: Mission[]; chest: boolean; week: string; weekly: Mission[]; wchest?: boolean }; // wchest: skrzynia tygodniowa odebrana
+  /**
+   * Zadania. `v: 2` — zadania z punktami aktywności (grudzień 2026; starsze zapisy przechodzą w `ensureMissions`).
+   * `pts`/`wpts` — punkty dnia i tygodnia, `box`/`wbox` — otwarte skrzynie paska (bity), `rr` — dzień użytej wymiany,
+   * `intro` — funkcje, które już dostały zadanie „Nowość”, `joined` — zadanie „Dołącz do klanu” już było,
+   * `hint` — ile zadań z części gry gracz odebrał (podpis o funkcji przy pierwszych). `chest`/`wchest` — dawne skrzynie za komplet.
+   */
+  missions: {
+    day: string; daily: Mission[]; chest: boolean; week: string; weekly: Mission[]; wchest?: boolean;
+    v?: number; pts?: number; wpts?: number; box?: number; wbox?: number; rr?: string; intro?: string[]; joined?: boolean;
+    hint?: Record<string, number>;
+  };
   login: { last: string; idx: number };                // kalendarz logowania: ostatni odbiór, następny dzień 0–6
   /** Oferty specjalne: początek (ms); `skip` — kamień milowy osiągnięty przed wprowadzeniem ofert. Kupione: `shop.once`. */
   offers?: Partial<Record<OfferId, { t: number; skip?: boolean }>>;

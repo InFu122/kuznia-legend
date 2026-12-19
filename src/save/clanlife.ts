@@ -41,6 +41,7 @@ class ClanLifeStore {
     }
     game.setClanLvl(r.clan ? r.lvl ?? 0 : 0);
     this.data = r;
+    this.missions(game);
     this.at = Date.now();
     for (const fn of this.listeners) fn();
     return r;
@@ -61,6 +62,13 @@ class ClanLifeStore {
     const l = getLink();
     if (!l) throw new Error('Brak połączenia z serwerem.');
     return this.take(game, await fn(l, this.up(game)), quiet);
+  }
+
+  /** Zadania klanowe: czy dziś jest bitwa wojny i smok, ile punktów gracz ma w Skrzyni tygodnia. */
+  missions(game: Game): void {
+    const d = this.data;
+    if (!d?.clan) return;
+    game.clanMissions({ war: (d.war?.atk ?? 0) > 0, raid: (d.raid?.left ?? 0) > 0 && !d.raid?.done, weekPts: d.week?.mine });
   }
 
   /** Ile rzeczy czeka w klanie (kropka na zakładce Klan). */

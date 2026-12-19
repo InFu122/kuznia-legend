@@ -241,6 +241,8 @@ export function ArenaView({ game, close, inline = false }: { game: Game; close: 
 
   const fought = (r: ArenaFight) => {
     game.arenaReward(r.gold);
+    game.trackMission('arena');
+    if (r.win) game.trackMission('arenaWin');
     setPrevStreak(st?.streak ?? 0);
     setFight(r);
     setSt(r);

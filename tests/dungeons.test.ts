@@ -149,7 +149,8 @@ describe('lochy', () => {
     const before = s.ores[tier];
     g.startDung('sztolnia');
     g.b.dung!.loot.ores = { [tier]: 9 };
-    simulate(g, 30000);
+    // Do końca wyprawy (bez dalszej walki w krainie, która też daje rudę).
+    for (let i = 0; i < 600 && ctx.b.mode === 'dung'; i++) g.tick(50);
     expect(ctx.b.mode).toBe('camp');
     expect(s.ores[tier]).toBe(before + 4);
   });

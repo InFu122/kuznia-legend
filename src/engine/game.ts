@@ -5,7 +5,7 @@ import { challengeBoss, goLand, releaseHold, restoreHold } from './combat';
 import { toast, type Ctx } from './context';
 import { dungContinue, dungEnd, dungKeys, dungTick, dungTier, dungUnlocked, labChoose, startDungeon } from './dungeon';
 import { buyStoneItem, claimHatch, equipBestSkills, equipSkill, levelPreview, levelUp, openSaddle, openScroll, selectBestMount, selectBestPet, selectMount, selectPet, startHatch, tickHatch, useSeal } from './companions';
-import { canClaimLogin, claimChest, claimLogin, claimMission, claimWeekChest, claimable, ensureMissions } from './missions';
+import { canClaimLogin, claimAllMissions, claimBox, claimLogin, claimMission, claimable, ensureMissions, missionClanSync, rerollMission, track, type ClanDay } from './missions';
 import { heroWaits, tutTick } from './tutorial';
 import { autoHandle, autoTarget, autoTargets, canSmelt, equip, refine, sell, smelt, startUpgrade, tickForge, upgradeCost, upgradeTime, refineTo } from './forge';
 import { itemName, type AwStat } from './formulas';
@@ -27,7 +27,7 @@ import {
 } from './shop';
 import { claimEvent, dungName, eventUnclaimed, tickEvent } from './events';
 import { buyLook, setFrame, setNick, setSkin, syncShopLook, wearLook } from './cosmetics';
-import type { DungId, ElemKey, EventTrack, GameEvent, GameState, Item, ModalData, MountId, PetId, Reward, SetId, SkillId, SlotId, TechId } from './types';
+import type { DungId, ElemKey, EventTrack, GameEvent, GameState, Item, MissionKind, ModalData, MountId, PetId, Reward, SetId, SkillId, SlotId, TechId } from './types';
 import { locale } from '../i18n/core';
 import { activeOffers, buyOfferLocal, checkOffers } from './offers';
 
@@ -433,8 +433,14 @@ export class Game {
   /* ---------- misje, kalendarz, ustawienia ---------- */
 
   claimMission(scope: 'daily' | 'weekly', i: number) { const r = claimMission(this.ctx, scope, i); this.changed(); return r; }
-  claimChest() { const r = claimChest(this.ctx); this.changed(); return r; }
-  claimWeekChest() { const r = claimWeekChest(this.ctx); this.changed(); return r; }
+  /** Skrzynia paska zadań (dzień albo tydzień, numer progu). */
+  claimBox(scope: 'daily' | 'weekly', j: number) { const r = claimBox(this.ctx, scope, j); this.changed(); return r; }
+  claimAllMissions() { const r = claimAllMissions(this.ctx); this.changed(); return r; }
+  rerollMission(i: number) { const ok = rerollMission(this.ctx, i); this.changed(); return ok; }
+  /** Postęp zadań za akcje liczone poza silnikiem (Arena, klan na serwerze). */
+  trackMission(kind: MissionKind, n = 1) { track(this.ctx, kind, n); this.changed(); }
+  /** Klan z serwera: dzisiejsza wojna i smok, punkty gracza w Skrzyni tygodnia klanu. */
+  clanMissions(d: ClanDay & { weekPts?: number }) { missionClanSync(this.ctx, d); this.changed(); }
   claimLogin() {
     const r = claimLogin(this.ctx);
     // 7. dzień: epicka umiejętność odsłania się jak przy otwieraniu Zwoju, a pod nią nagroda dnia.

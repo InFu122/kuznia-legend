@@ -1,86 +1,153 @@
 import { useState } from 'preact/hooks';
-import { LOGIN_DAYS, missionText } from '../../data';
+import { LOGIN_DAYS, MISSIONS, PART_HINT, PART_HINTS, PART_NAME, missionText, type MissionPart } from '../../data';
 import type { Game } from '../../engine/game';
-import { canClaimLogin, chestReady, chestReward, loginGold, loginItem, missionReward, weekChestReady, weekChestReward } from '../../engine/missions';
+import { boxReady, canClaimLogin, dayBoxReward, loginGold, loginItem, missionBar, missionReward, rerollLeft, rerollOptions, weekBoxEpic, weekBoxReward } from '../../engine/missions';
 import type { Mission, MissionKind, Reward } from '../../engine/types';
 import { fmt, tfmt, untilReset } from '../format';
 import { RewardIcons, rewardChips, short } from '../RewardIcons';
 import { Px } from '../Px';
 import { resUrl, skillUrl, techUrl } from '../../art/render';
 import { achCount } from '../../engine/achievements';
-import { skillsUnlocked } from '../../engine/companions';
 import { AchievementsView } from './Achievements';
 import { ChestIcon } from './ClanUi';
 import { ClaimReveal } from './Track';
 import { tap } from '../haptics';
 
 type Tab = 'daily' | 'weekly' | 'login' | 'ach';
+type Scope = 'daily' | 'weekly';
 const TABS: [Tab, string][] = [['daily', 'Dzienne'], ['weekly', 'Tygodniowe'], ['login', 'Logowanie'], ['ach', 'Osiągnięcia']];
 
-/** Ikona misji: od razu widać, czego dotyczy. */
+/** Ikona zadania: od razu widać, czego dotyczy. */
 const MICON: Record<MissionKind, () => string> = {
-  smelt: () => resUrl('kowadlo'), wave: () => resUrl('moc'), boss: () => techUrl('w_pogromca'), jump: () => resUrl('iskra'),
-  sell: () => resUrl('zloto'), equip: () => skillUrl('tarcza'), dung: () => resUrl('klucz'), research: () => resUrl('ksiega'), scroll: () => resUrl('zwoj'),
+  smelt: () => resUrl('kowadlo'), jump: () => resUrl('iskra'), refine: () => techUrl('k_miech'), mix: () => resUrl('blyskawica'),
+  bossTry: () => techUrl('w_pogromca'), boss: () => techUrl('w_pogromca'), stage: () => resUrl('moc'),
+  dung: () => resUrl('klucz'), dungEv: () => resUrl('swieca'), dungMix: () => resUrl('klucz'),
+  arena: () => resUrl('zeton'), arenaWin: () => resUrl('puchar'),
+  donate: () => resUrl('moneta'), cboss: () => techUrl('golem'), dragon: () => resUrl('luska'), war: () => skillUrl('tarcza'), join: () => resUrl('moneta'), clanPts: () => resUrl('moneta'),
+  rune: () => resUrl('runa'), scroll: () => resUrl('zwoj'), pet: () => resUrl('lapa'), saddle: () => resUrl('siodlo'), research: () => resUrl('ksiega'), evpts: () => resUrl('trofeum'),
 };
+const iconOf = (k: MissionKind) => (MICON[k] ?? MICON.smelt)();
 
-/** Nagroda krótko: ikonka i liczba (pełny opis w podpowiedzi). */
-/** Nagroda misji: Księgi (główna) i złoto pod spodem. */
+/** Nagroda za zadanie: Księga i złoto (małe kafelki). */
 function RewardPill({ r }: { r: Reward }) {
   const cs = rewardChips(r).sort((a, b) => Number(a.key === 'gold') - Number(b.key === 'gold'));
-  if (!cs.length) return null;
-  return <span class="mis-rws">{cs.map(c => <span key={c.key} class="mis-rw" title={c.t}><Px src={c.ic!} size={16} /><b>{c.n}</b></span>)}</span>;
+  return <span class="mis-rws">{cs.map(c => <span key={c.key} class="mis-rw" title={c.t}><Px src={c.ic!} size={14} /><b>{c.n}</b></span>)}</span>;
 }
 
-function MissionRow({ m, reward, onClaim }: { m: Mission; reward: Reward; onClaim: () => void }) {
+function MissionRow({ m, reward, hint, swap, onClaim, onGo, onSwap }: {
+  m: Mission; reward: Reward; hint: string | null; swap: boolean; onClaim: () => void; onGo?: () => void; onSwap: () => void;
+}) {
   const done = m.n >= m.goal;
+  const part = (m.part ?? MISSIONS[m.kind]?.part ?? 'kuznia') as MissionPart;
   return (
-    <li class={`mis${m.claimed ? ' claimed' : done ? ' done' : ''}`}>
-      <span class="mis-ic"><Px src={MICON[m.kind]()} size={26} />{m.claimed && <i class="mis-ok" aria-label="odebrano">✓</i>}</span>
+    <li class={`mis mis2${m.claimed ? ' claimed' : done ? ' done' : ''}${m.nw ? ' is-new' : ''}`} data-mission={m.kind}>
+      <span class="mis-ic"><Px src={iconOf(m.kind)} size={26} />{m.claimed && <i class="mis-ok" aria-label="odebrano">✓</i>}</span>
       <div class="mis-main">
+        <div class="mis-tag"><span class={`mis-part p-${part}`}>{PART_NAME[part]}</span>{m.nw && <span class="mis-new">Nowość</span>}{!m.claimed && <RewardPill r={reward} />}</div>
         <div class="mis-n">{missionText(m.kind, m.goal)}</div>
+        {hint && !m.claimed && <div class="mis-hint">{hint}</div>}
         <div class="mis-bar" aria-label={`${m.n} z ${m.goal}`}><i style={{ width: Math.min(100, (m.n / m.goal) * 100) + '%' }} /><span>{fmt(m.n)} / {fmt(m.goal)}</span></div>
       </div>
-      {m.claimed ? <span class="mis-got">Odebrano</span>
-        : done ? <button class="btn small primary mis-go" onClick={onClaim}>Odbierz<RewardPill r={reward} /></button>
-        : <RewardPill r={reward} />}
+      <div class="mis-side">
+        <span class="mis-pts" title="punkty aktywności"><b>+{m.pts ?? 0}</b> pkt</span>
+        {m.claimed ? <span class="mis-got">Odebrano</span>
+          : done ? <button class="btn small primary mis-go" onClick={onClaim}>Odbierz</button>
+          : onGo && <button class="btn small mis-idz" onClick={onGo}>Idź</button>}
+        {swap && !done && !m.claimed && <button class="mis-swap" onClick={onSwap} aria-label="Wymień zadanie na inne" title="Wymień zadanie (raz dziennie za darmo)">⟳ wymień</button>}
+      </div>
     </li>
   );
 }
 
-/** Skrzynia za komplet: odcinki paska to misje (odebrane świecą), skrzynia otwiera się po ostatniej. */
-function ChestCard({ title, list, ready, opened, reward, tier, epic, onOpen }: {
-  title: string; list: Mission[]; ready: boolean; opened: boolean; reward: Reward; tier: number; epic?: boolean; onOpen: () => void;
-}) {
-  const got = list.filter(m => m.claimed).length;
+/** Pasek punktów ze skrzyniami: skrzynia świeci, gdy pasek do niej dojdzie; dotknięcie zamkniętej pokazuje nagrodę. */
+function PtsBar({ game, scope, onOpen }: { game: Game; scope: Scope; onOpen: (r: Reward, t: string) => void }) {
+  const s = game.s;
+  const bar = missionBar(s, scope);
+  const [peek, setPeek] = useState<number | null>(null);
+  const top = bar.at[bar.at.length - 1];
+  const scale = scope === 'daily' ? bar.max : top + 100; // tydzień: ostatnia skrzynia nie na samym końcu (do 900 jest zapas)
+  const pct = (v: number) => Math.min(100, (v / scale) * 100);
+  const rw = (j: number) => (scope === 'daily' ? dayBoxReward(s, j) : weekBoxReward(s, j));
+  const tap2 = (j: number) => {
+    if (boxReady(s, scope, j)) {
+      void tap('medium');
+      const x = game.claimBox(scope, j);
+      if (x) onOpen(x.reward, scope === 'daily' ? 'Skrzynia dnia otwarta!' : 'Skrzynia tygodnia otwarta!');
+      setPeek(null);
+    } else setPeek(peek === j ? null : j);
+  };
   return (
-    <div class={`mchest${ready ? ' ready' : ''}${opened ? ' opened' : ''}`}>
-      <span class="mchest-ic"><ChestIcon tier={tier} state={opened ? 'got' : 'open'} size={46} /></span>
-      <div class="mchest-main">
-        <div class="mchest-h"><b>{title}</b><span>{opened ? 'odebrana' : `${got}/${list.length}`}</span></div>
-        <div class="mchest-seg" aria-hidden="true">{list.map((m, i) => <i key={i} class={m.claimed ? 'on' : m.n >= m.goal ? 'half' : ''} />)}</div>
-        <div class="mchest-rw">
-          {epic && <span class="rwi"><span class="rwc rt3"><Px src={resUrl('zwoj')} size={16} /><span><b>Epicka</b> umiejętność</span></span></span>}
-          <RewardIcons r={reward} size={16} />
-        </div>
+    <div class={`mbar2 ${scope}`}>
+      <div class="mbar2-h">
+        <b>{scope === 'daily' ? 'Punkty dnia' : 'Punkty tygodnia'}</b>
+        <span class="num"><b>{fmt(bar.pts)}</b> / {fmt(scope === 'daily' ? bar.max : top)}</span>
       </div>
-      {ready && <button class="btn small primary" onClick={onOpen}>Otwórz</button>}
+      <div class="mbar2-track">
+        <div class="mbar2-rail"><i style={{ width: pct(bar.pts) + '%' }} /></div>
+        {bar.at.map((v, j) => {
+          const got = bar.opened(j), ready = boxReady(s, scope, j);
+          const tier = scope === 'daily' ? j + 1 : j + 2;
+          return (
+            <button key={j} class={`mbox${ready ? ' ready' : ''}${got ? ' got' : ''}${peek === j ? ' peek' : ''}`} style={{ left: pct(v) + '%' }} onClick={() => tap2(j)}
+              aria-label={got ? `Skrzynia przy ${v} pkt: odebrana` : ready ? `Otwórz skrzynię przy ${v} pkt` : `Skrzynia przy ${v} pkt`}>
+              <ChestIcon tier={tier} state={got ? 'got' : ready ? 'open' : 'lock'} size={j === bar.at.length - 1 ? 46 : 38} />
+              <small class="num">{v}</small>
+            </button>
+          );
+        })}
+      </div>
+      {peek !== null && (
+        <div class="mbox-peek" role="status">
+          <span>{bar.opened(peek) ? 'Odebrana' : `Przy ${bar.at[peek]} pkt:`}</span>
+          {scope === 'weekly' && weekBoxEpic(s, peek) && <span class="rwi"><span class="rwc rt3"><Px src={resUrl('zwoj')} size={16} /><span><b>Epicka</b> umiejętność</span></span></span>}
+          <RewardIcons r={rw(peek)} size={16} />
+        </div>
+      )}
+      <small class="mbar2-sub">{scope === 'daily'
+        ? 'Zadania dają punkty, a punkty otwierają skrzynie. Wszystkie skrzynie są przy 80, więc jedno zadanie możesz pominąć.'
+        : 'Punkty z zadań dziennych też się liczą. Na wszystkie skrzynie wystarczy 5 dni gry.'}</small>
     </div>
   );
 }
 
-
-export function MissionsView({ game, initial, close }: { game: Game; initial?: Tab; close: () => void }) {
+function ScopeView({ game, scope, onOpen, onGo }: { game: Game; scope: Scope; onOpen: (r: Reward, t: string) => void; onGo?: (k: MissionKind) => void }) {
   const ms = game.missions();
   const s = game.s;
-  const dot = (t: Tab) => {
-    const ready = (l: Mission[]) => l.some(m => m.n >= m.goal && !m.claimed);
-    return t === 'daily' ? ready(ms.daily) || chestReady(s) : t === 'weekly' ? ready(ms.weekly) || weekChestReady(s) : t === 'ach' ? achCount(s) > 0 : canClaimLogin(game.ctx);
+  const list = ms[scope];
+  const swapLeft = scope === 'daily' ? rerollLeft(s, game.ctx.now()) : 0;
+  const hintOf = (m: Mission) => {
+    const part = (m.part ?? MISSIONS[m.kind]?.part) as MissionPart | undefined;
+    return part && (ms.hint?.[part] ?? 0) < PART_HINTS ? PART_HINT[part] : null;
   };
+  const claim = (i: number) => { void tap('medium'); game.claimMission(scope, i); };
+  return (
+    <>
+      <PtsBar game={game} scope={scope} onOpen={onOpen} />
+      <ul class="mlist">
+        {list.map((m, i) => (
+          <MissionRow key={m.kind + i} m={m} reward={missionReward(s, scope)} hint={hintOf(m)}
+            swap={swapLeft > 0 && rerollOptions(game.ctx, i).length > 0}
+            onClaim={() => claim(i)} onGo={onGo ? () => onGo(m.kind) : undefined} onSwap={() => { void tap('light'); game.rerollMission(i); }} />
+        ))}
+      </ul>
+      <p class="sub mreset"><Px src={resUrl('czas')} size={14} /> {scope === 'daily' ? 'Nowe zadania' : 'Nowe zadania tygodniowe'} za {tfmt(untilReset(game.ctx.now(), scope === 'weekly'))}
+        {scope === 'daily' && <> · {swapLeft > 0 ? 'wymiana: 1 za darmo' : 'wymiana wykorzystana'}</>}</p>
+    </>
+  );
+}
+
+export function MissionsView({ game, initial, close, onGo }: { game: Game; initial?: Tab; close: () => void; onGo?: (k: MissionKind) => void }) {
+  const ms = game.missions();
+  const s = game.s;
+  const todo = (scope: Scope) => ms[scope].some(m => m.n >= m.goal && !m.claimed) || missionBar(s, scope).at.some((_, j) => boxReady(s, scope, j));
+  const dot = (t: Tab) => (t === 'daily' || t === 'weekly' ? todo(t) : t === 'ach' ? achCount(s) > 0 : canClaimLogin(game.ctx));
   // Bez wskazanej zakładki: pierwsza, w której jest coś do odebrania (inaczej „1 do odebrania” w Menu prowadzi w pustkę).
   const [tab, setTab] = useState<Tab>(() => initial ?? TABS.find(([id]) => dot(id))?.[0] ?? 'daily');
-  // Otwarta skrzynia: okno z wyskakującymi kafelkami nagród (jak kalendarz i przepustka).
+  // Otwarta skrzynia albo „Odbierz wszystko”: okno z wyskakującymi kafelkami nagród (jak kalendarz i przepustka).
   const [chest, setChest] = useState<{ r: Reward; t: string } | null>(null);
-  const claim = (t: 'daily' | 'weekly', i: number) => { void tap('medium'); game.claimMission(t, i); };
+  const many = (tab === 'daily' || tab === 'weekly') && game.claimable() - (canClaimLogin(game.ctx) ? 1 : 0) - achCount(s) >= 2;
+  const all = () => { void tap('medium'); const x = game.claimAllMissions(); if (x.n) setChest({ r: x.reward, t: 'Nagrody odebrane!' }); };
+  const go = onGo ? (k: MissionKind) => { void tap('light'); onGo(k); } : undefined;
   return (
     <>
       <div class="eyebrow">Zadania</div>
@@ -91,25 +158,8 @@ export function MissionsView({ game, initial, close }: { game: Game; initial?: T
           </button>
         ))}
       </div>
-      {tab === 'daily' && (
-        <>
-          <ChestCard title="Skrzynia za komplet" list={ms.daily} ready={chestReady(s)} opened={ms.chest} reward={chestReward(s)} tier={2} onOpen={() => { const r = game.claimChest(); if (r) setChest({ r, t: 'Skrzynia otwarta!' }); }} />
-          <ul class="mlist">
-            {ms.daily.map((m, i) => <MissionRow key={m.kind} m={m} reward={missionReward(s, 'daily')} onClaim={() => claim('daily', i)} />)}
-          </ul>
-          <p class="sub mreset"><Px src={resUrl('czas')} size={14} /> Nowe misje za {tfmt(untilReset(game.ctx.now(), false))}</p>
-        </>
-      )}
-      {tab === 'weekly' && (
-        <>
-          <ChestCard title="Skrzynia tygodnia" list={ms.weekly} ready={weekChestReady(s)} opened={!!ms.wchest} reward={weekChestReward(s)} tier={4}
-            epic={skillsUnlocked(s)} onOpen={() => { const x = game.claimWeekChest(); if (x) setChest({ r: x.reward, t: 'Skrzynia tygodnia otwarta!' }); }} />
-          <ul class="mlist">
-            {ms.weekly.map((m, i) => <MissionRow key={m.kind} m={m} reward={missionReward(s, 'weekly')} onClaim={() => claim('weekly', i)} />)}
-          </ul>
-          <p class="sub mreset"><Px src={resUrl('czas')} size={14} /> Nowe misje tygodniowe za {tfmt(untilReset(game.ctx.now(), true))}</p>
-        </>
-      )}
+      {many && <button class="btn primary mall" onClick={all}>Odbierz wszystko</button>}
+      {(tab === 'daily' || tab === 'weekly') && <ScopeView key={tab} game={game} scope={tab} onOpen={(r, t) => setChest({ r, t })} onGo={go} />}
       {tab === 'login' && <LoginView game={game} />}
       {tab === 'ach' && <AchievementsView game={game} />}
       {chest && <ClaimReveal r={chest.r} title={chest.t} onClose={() => setChest(null)} />}

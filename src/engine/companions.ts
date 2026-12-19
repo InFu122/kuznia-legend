@@ -150,6 +150,7 @@ export function openSaddle(ctx: Ctx): DrawResult<MountId> | null {
   const s = ctx.s;
   if (s.saddles < 1 || !mountsUnlocked(s)) return null;
   s.saddles--;
+  track(ctx, 'saddle');
   return drawMount(ctx, 0);
 }
 
@@ -221,6 +222,7 @@ export function levelUp(ctx: Ctx, kind: 'pet' | 'mount', id: PetId | MountId): b
   if (s.stones < cost) return false;
   s.stones -= cost;
   c.lvl++;
+  track(ctx, 'pet');
   invalidate(ctx);
   ctx.dirty = true;
   return true;

@@ -166,11 +166,17 @@ with sync_playwright() as p:
   animacją (`RewardOpen`), Skrzynia tygodnia klanu pokazuje zwykłe okno nagród (`ClaimReveal`).
   Sztolnia: `sztolniaOre` 1 + połowa piętra w górę. Powrót na front po wycofaniu: `holdBack` w zapisie, `restoreHold`.
   Loch sezonowy: `EVENT.FRONT_GAP`, `BOSS_HP`, punkty 4 + piętro, kontrola zapisu liczy dawne punkty (`RUN_CHECK`).
-- **Nowe zadania dzienne i tygodniowe (zatwierdzone 19.12, prototyp po sygnale Adama):** Claude Doc
-  „Kuźnia Legend: nowe zadania dzienne i tygodniowe (propozycja)”. 6 zadań dziennie, po jednym z części gry (Kuźnia, Krainy,
-  Lochy, Arena, Klan, Rozwój), każde daje 1 Księgę, złoto i punkty; skrzynie dnia przy 20/40/60/80 ze 100 pkt, tygodnia
-  przy 200/400/600 z 900; 4 zadania tygodniowe po 50 pkt; przycisk Idź, zadanie „Nowość” w dniu odblokowania, jedna darmowa
-  wymiana dziennie; suma nagród jak dotąd. **Adam najpierw wydaje wersję 19 grudnia i sam napisze, kiedy robić prototyp.**
+- **Nowe zadania dzienne i tygodniowe (zatwierdzone 19.12, w repo, do następnego „Co nowego”):** Claude Doc
+  „Kuźnia Legend: nowe zadania dzienne i tygodniowe (propozycja)”. 6 zadań dziennie, po jednym z części gry (`MISSION_PARTS`:
+  Kuźnia, Krainy, Lochy, Arena, Klan, Rozwój; punkty `PART_PTS`, razem 100), 4 tygodniowe po 50 pkt. Każde zadanie daje od razu
+  1 Księgę i 30 fal złota (tygodniowe 3 Księgi i 200 fal), punkty otwierają skrzynie paska (`DAY_BOXES` 20/40/60/80, `WEEK_BOXES`
+  200/400/600, `dayBoxReward`, `weekBoxReward`, `claimBox`). Suma nagród jak dawniej; symulator (30 dni): tempo ok. 10% szybsze.
+  Losowanie tylko wykonalnych zadań (`canDo` w `src/engine/missions.ts`), zastępstwa zamkniętych części (`fill`), „Nowość” w dniu
+  odblokowania Areny, klanu, Run, chowańców (`introduce`, +10 pkt), wymiana raz dziennie (`rerollMission`), auto-odbiór po północy
+  (`settle`), stare zapisy przechodzą w `ensureMissions` (`v: 2`, `upgrade` wypłaca dawne misje). Klan z serwera:
+  `clanLife.missions` → `game.clanMissions` (wojna, smok, punkty Skrzyni tygodnia). Arena i akcje klanu liczy interfejs
+  (`game.trackMission`). „Idź”: `src/ui/missionGuide.ts` (`GuideId` = źródło złota albo `m:<rodzaj>`, cele `data-go`, `data-ctab`,
+  `data-cgroup`). Tylko aplikacja, bez serwera.
 - **Plan na rok:** Claude Doc „Kuźnia Legend: plan przepustek i wydarzeń na rok” (Adam zatwierdził decyzje 18.12): kalendarz
   13 sezonów i 26 wydarzeń wraca co rok od 18.01.2027, 6 nowych wydarzeń w 1. roku, kosmetyki sezonów i wydarzeń wracają po roku,
   duplikat = 50 Klejnotów za pelerynę, 25 za ramkę. Silnik kalendarza jest w wydaniu 19 grudnia (wdrożyć przed 18.01.2027).

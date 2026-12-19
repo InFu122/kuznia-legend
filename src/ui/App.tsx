@@ -14,7 +14,8 @@ import { ForgeDock } from './Dock';
 import { ChatPop, GoalStrip } from './Goal';
 import { menuTodo } from './Menu';
 import { Coach, findTarget, type CoachMark } from './Coach';
-import { guideDest, guideModalKind, guideSteps, type GoldSrcId } from './goldSources';
+import { anyGuideDest, anyGuideModalKind, anyGuideSteps, type GuideId } from './missionGuide';
+import { openClanTab } from './panels/ClanUi';
 import { ClanPanel } from './panels/Clan';
 import { CodexPanel } from './panels/Codex';
 import { dungeonBgUrl, landBgUrl, resUrl } from '../art/render';
@@ -148,7 +149,7 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   /** Wskazówka po ogłoszeniu nowej funkcji („Pokaż”). */
   const [feat, setFeat] = useState<FeatureId | null>(null);
   /** „Pokaż” w oknie „Skąd wziąć złoto?”: gra prowadzi do źródła złota i wskazuje przycisk palcem (jak samouczek). */
-  const [guide, setGuide] = useState<GoldSrcId | null>(null);
+  const [guide, setGuide] = useState<GuideId | null>(null);
   /** Samouczek Run (po odblokowaniu, raz na konto) — prowadzi palcem jak samouczek. */
   const [runeGuide, setRuneGuide] = useState(false);
   /** Zakładka, w której gracz właśnie obejrzał nową funkcję — póki w niej jest, samouczek nie ciągnie go gdzie indziej. */
@@ -213,22 +214,23 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
     if (scroll) panelRef.current?.scrollIntoView?.({ behavior: 'smooth' });
   };
   /** „Pokaż” przy źródle złota: zamyka okno, otwiera miejsce (zakładkę albo okno) i włącza wskazówkę palcem. */
-  const startGuide = (id: GoldSrcId) => {
+  const startGuide = (id: GuideId) => {
     // Zamyka okno złota i okna, z których gracz do niego przyszedł (np. przedmiot z przekuwaniem), ale nie nagrody w kolejce.
     while (queue.current[0] && GUIDE_CLOSES.has(queue.current[0].kind)) queue.current.shift();
     force(x => x + 1);
     setGuide(id);
     setFeat(null);
-    const d = guideDest(id);
+    const d = anyGuideDest(id, game);
     if (d.tab) goTab(d.tab, true);
+    if (d.clan) openClanTab(d.clan);
     if (d.modal) open(d.modal);
   };
   // Prowadzenie się kończy, gdy gracz zamknie okno docelowe (Sklep, Zadania) albo wyjdzie z zakładki docelowej.
   const modalKind = modal?.kind ?? null;
   useEffect(() => {
     if (!guide) return;
-    const mk = guideModalKind(guide);
-    const d = guideDest(guide);
+    const mk = anyGuideModalKind(guide, game);
+    const d = anyGuideDest(guide, game);
     if (mk ? modalKind !== mk : !!d.tab && tab !== d.tab && !modalKind) setGuide(null);
   }, [tab, modalKind]);
   /** Krainy · Lochy · Arena: po przełączeniu pasek zakładek jedzie na górę ekranu — widać go i treść od początku. */
@@ -282,12 +284,12 @@ export function App({ game, save, onReady }: { game: Game; save: SaveInfo; onRea
   let mark: (CoachMark & { key: string }) | null = null;
   let navHint = false;
   /** Bieżący krok prowadzenia do źródła złota (pierwszy pasujący, którego cel widać). */
-  let gstep: ReturnType<typeof guideSteps>[number] | null = null;
+  let gstep: ReturnType<typeof anyGuideSteps>[number] | null = null;
   /** Bieżący krok samouczka Run. */
   let rstep: ReturnType<typeof runeGuideSteps>[number] | null = null;
   const runeOn = !guide && (runeGuide || feat === 'runy');
   if (guide) {
-    const steps = guideSteps(guide, game);
+    const steps = anyGuideSteps(guide, game);
     gstep = steps.find(x => x.when(tab, modal) && !!findTarget(x.target)) ?? null;
     if (gstep) mark = { key: `g:${guide}:${steps.indexOf(gstep)}`, target: gstep.target, title: gstep.title, text: gstep.text, act: gstep.act };
   } else if (runeOn) {

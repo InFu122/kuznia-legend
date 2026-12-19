@@ -1,95 +1,167 @@
 import { describe, expect, it } from 'vitest';
-import { DAILY_BOOKS, DAILY_COUNT, EQUIP_MISSION_MAX_FORGE, FREE_SPEEDUP, SKILLS, TECH_UNLOCK_FORGE, TUTORIAL, WEEKLY_BOOKS, WEEKLY_COUNT } from '../src/data';
-import { smelt } from '../src/engine/forge';
+import { B, DAILY_BOOKS, DAILY_COUNT, DAY_PTS_MAX, FREE_SPEEDUP, MISSION_PARTS, NEW_BONUS, PART_PTS, SKILLS, TUTORIAL, WEEKLY_COUNT, WEEKLY_PTS } from '../src/data';
 import { upTime } from '../src/engine/formulas';
 import { bestOre, speedupCost, speedupFree } from '../src/engine/shop';
-import { canClaimLogin, chestReady, claimChest, claimLogin, claimMission, claimWeekChest, ensureMissions, loginReward, missionReward, track, weekChestReady } from '../src/engine/missions';
+import { boxReady, canClaimLogin, claimAllMissions, claimBox, claimLogin, claimMission, ensureMissions, loginReward, missionReward, rerollLeft, rerollMission, rerollOptions, track } from '../src/engine/missions';
+import { goldWaveOf } from '../src/engine/formulas';
+import type { EventTrack, Mission, MissionKind } from '../src/engine/types';
 import { dungKeys } from '../src/engine/dungeon';
 import { gearHint, tutView } from '../src/engine/tutorial';
 import { makeGame, simulate } from './helpers';
 
-describe('misje', () => {
-  it('codziennie 5 misji (zawsze z wytopem), co tydzień 4; nowy dzień losuje nowe', () => {
-    const { ctx, s, advance } = makeGame();
+describe('zadania', () => {
+  /** Gracz w połowie gry: wszystkie części gry otwarte, w klanie, z serwerem. */
+  const mid = () => {
+    const G = makeGame(3);
+    const { s } = G;
+    s.cleared = s.cleared.map(() => true);
+    s.maxLand = 8; s.bestG = 80; s.forge.lvl = 30; s.clanLvl = 3; s.scrolls = 5; s.saddles = 2; s.stones = 10_000;
+    (G.ctx as { net: boolean }).net = true;
+    return G;
+  };
+
+  it('codziennie 6 zadań, po jednym z każdej części gry, razem 100 punktów; nowy dzień losuje nowe', () => {
+    const { ctx, s, advance } = mid();
     ensureMissions(ctx);
     expect(s.missions.daily.length).toBe(DAILY_COUNT);
-    expect(s.missions.daily[0].kind).toBe('smelt');
-    expect(s.missions.weekly.length).toBeLessThanOrEqual(WEEKLY_COUNT);
-    s.missions.daily[0].n = 7;
+    expect(s.missions.daily.map(m => m.part)).toEqual(MISSION_PARTS);
+    expect(s.missions.daily.reduce((a, m) => a + (m.pts ?? 0), 0)).toBe(DAY_PTS_MAX);
+    s.missions.daily[0].n = 1;
     const day = s.missions.day;
     advance(24 * 3600 * 1000);
     ensureMissions(ctx);
     expect(s.missions.day).not.toBe(day);
-    expect(s.missions.daily[0].n).toBe(0);
+    expect(s.missions.daily.every(m => m.n === 0 && !m.claimed)).toBe(true);
   });
 
-  it('wytop liczy się do misji, nagrodę odbiera się po wykonaniu, a komplet otwiera skrzynię', () => {
-    const { ctx, s } = makeGame();
-    s.ores[1] = 100;
+  it('nowy gracz: zamknięte części gry zastępują inne zadania, dzień i tak ma 100 punktów', () => {
+    const { ctx, s } = makeGame(5);
+    ensureMissions(ctx);
+    expect(s.missions.daily.reduce((a, m) => a + (m.pts ?? 0), 0)).toBe(DAY_PTS_MAX);
+    expect(s.missions.daily.some(m => ['arena', 'arenaWin', 'donate', 'cboss', 'join'].includes(m.kind))).toBe(false);
+  });
+
+  it('zadanie daje Księgę i złoto od razu, punkty idą na pasek dnia i tygodnia, skrzynie otwierają się przy progach', () => {
+    const { ctx, s } = mid();
     ensureMissions(ctx);
     const m = s.missions.daily[0];
     expect(claimMission(ctx, 'daily', 0)).toBeNull();
-    for (let i = 0; i < m.goal; i++) smelt(ctx, 1, null);
-    expect(m.n).toBe(m.goal);
-    const books0 = s.books;
-    expect(claimMission(ctx, 'daily', 0)).not.toBeNull();
-    expect(s.books).toBe(books0 + DAILY_BOOKS); // misja dzienna: Księgi Wiedzy
-    expect(claimMission(ctx, 'daily', 0)).toBeNull(); // drugi raz nie
-    for (const x of s.missions.daily) { x.n = x.goal; }
-    s.missions.daily.forEach((_, i) => claimMission(ctx, 'daily', i));
-    expect(chestReady(s)).toBe(true);
-    const best = bestOre(s), ore = s.ores[best];
-    expect(claimChest(ctx)).not.toBeNull();
-    expect(s.ores[best]).toBe(ore + 15); // skrzynia: najlepsza ruda, którą kuźnia wytapia
-    expect(claimChest(ctx)).toBeNull();
-  });
-
-  it('w puli są tylko misje wykonalne: badania tylko tygodniowe, bossowie z Leżem, zakładanie do 25. poziomu kuźni', () => {
-    const { ctx, s, advance } = makeGame();
-    const seen = (scope: 'daily' | 'weekly', days = 60) => {
-      const k = new Set<string>();
-      for (let d = 0; d < days; d++) { advance((scope === 'daily' ? 1 : 7) * 24 * 3600 * 1000); ensureMissions(ctx); s.missions[scope].forEach(m => k.add(m.kind)); }
-      return k;
-    };
-    let d = seen('daily');
-    expect(d.has('boss')).toBe(false); // jeszcze bez Leża Bossów
-    expect(d.has('research')).toBe(false);
-    expect(d.has('equip')).toBe(true);
-    s.cleared = s.cleared.map(() => true);
-    s.forge.lvl = EQUIP_MISSION_MAX_FORGE;
-    d = seen('daily');
-    expect(d.has('boss')).toBe(true);
-    expect(d.has('equip')).toBe(false);
-    expect(d.has('research')).toBe(false);
-    s.forge.lvl = Math.max(TECH_UNLOCK_FORGE, EQUIP_MISSION_MAX_FORGE);
-    expect(seen('weekly', 40).has('research')).toBe(true);
-  });
-
-  it('komplet misji tygodniowych otwiera Skrzynię tygodnia (raz na tydzień)', () => {
-    const { ctx, s, advance } = makeGame();
-    ensureMissions(ctx);
-    expect(weekChestReady(s)).toBe(false);
-    s.missions.weekly.forEach((m, i) => { m.n = m.goal; claimMission(ctx, 'weekly', i); });
-    expect(weekChestReady(s)).toBe(true);
-    const books = s.books, seals = s.seals;
-    expect(claimWeekChest(ctx)).not.toBeNull();
-    expect(s.books).toBe(books + 5);
-    expect(s.seals).toBe(seals + 1); // Pieczęć Legendy w Skrzyni tygodnia
-    expect(claimWeekChest(ctx)).toBeNull();
-    advance(7 * 24 * 3600 * 1000);
-    ensureMissions(ctx);
-    expect(s.missions.wchest).toBe(false);
-    expect(weekChestReady(s)).toBe(false);
-  });
-
-  it('misja tygodniowa daje Księgi Wiedzy', () => {
-    const { ctx, s } = makeGame();
-    ensureMissions(ctx);
-    const m = s.missions.weekly[0];
-    track(ctx, m.kind, m.goal);
+    track(ctx, m.kind, m.goal, 'skarbiec');
     const books = s.books;
-    claimMission(ctx, 'weekly', 0);
-    expect(s.books).toBe(books + WEEKLY_BOOKS);
+    expect(claimMission(ctx, 'daily', 0)).toMatchObject({ books: DAILY_BOOKS });
+    expect(s.books).toBe(books + DAILY_BOOKS);
+    expect(s.missions.pts).toBe(m.pts);
+    expect(s.missions.wpts).toBe(m.pts);
+    expect(claimMission(ctx, 'daily', 0)).toBeNull(); // drugi raz nie
+    expect(boxReady(s, 'daily', 0)).toBe(false); // 10 punktów z Kuźni: jeszcze bez skrzyni
+    for (const [i, x] of s.missions.daily.entries()) if (i < 4) { x.n = x.goal; claimMission(ctx, 'daily', i); }
+    expect(s.missions.pts).toBe(70);
+    expect([0, 1, 2, 3].map(j => boxReady(s, 'daily', j))).toEqual([true, true, true, false]);
+    const best = bestOre(s), ore = s.ores[best];
+    expect(claimBox(ctx, 'daily', 2)).not.toBeNull();
+    expect(s.ores[best]).toBe(ore + 15); // 3. skrzynia: najlepsza ruda
+    expect(claimBox(ctx, 'daily', 2)).toBeNull();
+    expect(claimBox(ctx, 'daily', 3)).toBeNull(); // 80 punktów jeszcze nie ma
+  });
+
+  it('pełny dzień daje tyle co dawniej: 10 Ksiąg, złoto za 500 fal, 15 rudy, Zwój i 15 Kamieni', () => {
+    const { ctx, s } = mid();
+    ensureMissions(ctx);
+    for (const m of s.missions.daily) m.n = m.goal;
+    const b0 = s.books, g0 = s.gold, sc0 = s.scrolls, st0 = s.stones;
+    s.missions.weekly = []; // bez skrzyń tygodnia w rachunku
+    claimAllMissions(ctx);
+    expect(s.books - b0).toBe(10);
+    expect(s.gold - g0).toBe(goldWaveOf(s) * 500);
+    expect(s.scrolls - sc0).toBe(1);
+    expect(s.stones - st0).toBe(15);
+  });
+
+  it('jedna darmowa wymiana dziennie, na zadanie z tej samej części gry', () => {
+    const { ctx, s, advance } = mid();
+    ensureMissions(ctx);
+    const i = s.missions.daily.findIndex(m => rerollOptions(ctx, i0(m)).length > 0);
+    function i0(m: Mission) { return s.missions.daily.indexOf(m); }
+    expect(i).toBeGreaterThanOrEqual(0);
+    const before = s.missions.daily[i];
+    expect(rerollMission(ctx, i)).toBe(true);
+    const after = s.missions.daily[i];
+    expect(after.kind).not.toBe(before.kind);
+    expect(after.part).toBe(before.part);
+    expect(after.pts).toBe(before.pts);
+    expect(rerollLeft(s, ctx.now())).toBe(0);
+    expect(rerollMission(ctx, i)).toBe(false);
+    advance(24 * 3600 * 1000);
+    ensureMissions(ctx);
+    expect(rerollLeft(s, ctx.now())).toBe(1);
+  });
+
+  it('odblokowane Runy w ciągu dnia: zadanie „Nowość” z dodatkowymi punktami', () => {
+    const { ctx, s } = makeGame(2);
+    s.cleared[0] = true; s.maxLand = 1; s.bestG = 15; s.forge.lvl = 5;
+    s.ores = s.ores.map(() => 10_000); s.gold = 1e9; // stać na runę
+    ensureMissions(ctx);
+    expect(s.missions.daily.some(m => m.kind === 'rune')).toBe(false);
+    s.forge.lvl = B.RUNE_FORGE_LVL;
+    ensureMissions(ctx);
+    const r = s.missions.daily.find(m => m.kind === 'rune');
+    expect(r?.nw).toBe(true);
+    expect(r!.pts).toBe(PART_PTS.rozwoj + NEW_BONUS);
+    ensureMissions(ctx);
+    expect(s.missions.daily.filter(m => m.nw).length).toBe(1); // raz
+  });
+
+  it('co tydzień 4 zadania z różnych części gry po 50 punktów; ostatnia skrzynia: Pieczęć i epicka umiejętność', () => {
+    const { ctx, s } = mid();
+    ensureMissions(ctx);
+    expect(s.missions.weekly.length).toBe(WEEKLY_COUNT);
+    expect(new Set(s.missions.weekly.map(m => m.part)).size).toBe(WEEKLY_COUNT);
+    expect(s.missions.weekly.every(m => m.pts === WEEKLY_PTS)).toBe(true);
+    s.missions.wpts = 600;
+    const seals = s.seals;
+    const x = claimBox(ctx, 'weekly', 2)!;
+    expect(s.seals).toBe(seals + 1);
+    expect(SKILLS[x.skill!.id].r).toBeGreaterThanOrEqual(3);
+    expect(claimBox(ctx, 'weekly', 2)).toBeNull();
+  });
+
+  it('po północy wykonane, a nieodebrane zadania i skrzynie trafiają do gracza same', () => {
+    const { ctx, s, advance } = mid();
+    ensureMissions(ctx);
+    for (const m of s.missions.daily) m.n = m.goal;
+    const b0 = s.books;
+    advance(24 * 3600 * 1000);
+    ensureMissions(ctx);
+    expect(s.books - b0).toBe(10);
+    expect(s.missions.pts).toBe(0);
+  });
+
+  it('stary zapis: nieodebrane misje dają dawne nagrody, zadania losują się od nowa', () => {
+    const { ctx, s } = mid();
+    s.missions = { day: 'x', daily: [{ kind: 'smelt', goal: 60, n: 60, claimed: false }, { kind: 'wave' as MissionKind, goal: 250, n: 3, claimed: false }], chest: false, week: 'y', weekly: [], wchest: false };
+    const b0 = s.books;
+    ensureMissions(ctx);
+    expect(s.books - b0).toBe(2);
+    expect(s.missions.v).toBe(2);
+    expect(s.missions.daily.length).toBe(DAILY_COUNT);
+  });
+
+  it('„różne lochy” liczy różne lochy, punkty wydarzenia liczą się od startu zadania', () => {
+    const { ctx, s } = mid();
+    ensureMissions(ctx);
+    const m: Mission = { kind: 'dungMix', goal: 2, n: 0, claimed: false, part: 'lochy', pts: 20 };
+    s.missions.daily[2] = m;
+    track(ctx, 'dungMix', 1, 'skarbiec');
+    track(ctx, 'dungMix', 1, 'skarbiec');
+    expect(m.n).toBe(1);
+    track(ctx, 'dungMix', 1, 'wieza');
+    expect(m.n).toBe(2);
+    s.event = { ev: 1, pts: 100, d: '', base: {} as EventTrack['base'], dpts: 0, got: 0, best: 0 };
+    const e: Mission = { kind: 'evpts', goal: 30, n: 0, claimed: false, part: 'rozwoj', pts: 10, base: 100, ids: ['1'] };
+    s.missions.daily[5] = e;
+    s.event.pts = 120;
+    ensureMissions(ctx);
+    expect(e.n).toBe(20);
   });
 });
 
@@ -221,7 +293,7 @@ describe('samouczek', () => {
     g.smeltManual(); g.tick(16); g.equipPending(); g.tick(16);
     expect(s.eq.bron).toBeTruthy();
     simulate(g, 2000);
-    expect(ctx.b.enemy).not.toBeNull();
+    expect(ctx.b.enemy !== null || s.stats.kills > 0).toBe(true); // walka ruszyła (wróg na arenie albo już pokonany)
   });
 
   it('w samouczku nowe funkcje odblokowują się bez okien, a komunikaty misji czekają na Zadania', () => {
@@ -231,7 +303,7 @@ describe('samouczek', () => {
     expect(s.unl).toEqual(expect.arrayContaining(['bohater', 'zadania', 'sklep', 'umiejetnosci']));
     expect(s.unlNew).toEqual(expect.arrayContaining(['zadania', 'sklep']));
     expect(events.some(e => e.t === 'modal' && e.m.kind === 'unlocked')).toBe(false);
-    expect(events.some(e => e.t === 'toast' && /Misja wykonana|Odblokowano umiejętności/.test(e.msg))).toBe(false);
+    expect(events.some(e => e.t === 'toast' && /Misja wykonana|Zadanie wykonane|Odblokowano umiejętności/.test(e.msg))).toBe(false);
   });
 
   it('podpowiada wypełnienie ekwipunku, gdy bohater ma puste miejsca, a w kuźni jest ruda', () => {

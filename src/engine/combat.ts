@@ -65,6 +65,7 @@ export function challengeBoss(ctx: Ctx): boolean {
   spawnBoss(ctx);
   ctx.b.pause = 0;
   toast(ctx, landDef(ctx.s.cur.land).boss + ' wychodzi do walki!');
+  track(ctx, 'bossTry');
   return true;
 }
 
@@ -276,7 +277,6 @@ function onEnemyDown(ctx: Ctx, e: Enemy): void {
   ctx.emit({ t: 'loot', drops });
   addFame(ctx, e.count, e.type, false);
   s.stats.kills += e.count;
-  track(ctx, 'wave');
   b.heroHp = Math.min(b.heroMax, b.heroHp + B.WAVE_HEAL * b.heroMax);
   b.stuck = undefined; // fala pokonana — bohater daje sobie radę
   if (b.hold && stats(ctx).power >= b.hold.pow * B.HOLD_RELEASE) releaseHold(ctx, true);
@@ -292,6 +292,7 @@ function onEnemyDown(ctx: Ctx, e: Enemy): void {
   if (s.cur.land === s.maxLand && !s.cleared[s.cur.land]) s.frontStage = Math.max(s.frontStage, s.cur.stage);
   const before = s.bestG;
   s.bestG = Math.max(s.bestG, curG(s));
+  if (s.bestG > before) track(ctx, 'stage'); // zadanie „Zdobądź nowe etapy”
   if (before < SKILLS_UNLOCK_G && s.bestG >= SKILLS_UNLOCK_G) {
     s.scrolls += B.SCROLLS_START;
     if (s.tut >= TUTORIAL.length) toast(ctx, `Odblokowano umiejętności: masz ${B.SCROLLS_START} Zwoje zaklęć (zakładka Bohater)`, 'good');

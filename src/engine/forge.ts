@@ -109,6 +109,7 @@ export function smelt(ctx: Ctx, ore: number, el: ElemKey | null): Item | null {
   if (jump > 0) s.stats.jumps++;
   track(ctx, 'smelt');
   if (jump > 0) track(ctx, 'jump');
+  if (elKey) track(ctx, 'mix');
   ctx.dirty = true;
   const it: Item = {
     id: s.nid++, slot, kind: kind[0], g: kind[1], ore, r, lvl: itemLevelFor(s.forge.lvl, d.lvl),
@@ -148,7 +149,6 @@ export function equip(ctx: Ctx, it: Item, quiet: boolean): void {
   }
   if (!it.owners.includes(s.name)) it.owners.push(s.name);
   s.eq[it.slot] = it;
-  track(ctx, 'equip');
   checkLegend(ctx, it, quiet);
   invalidate(ctx);
   ctx.dirty = true;
@@ -156,7 +156,6 @@ export function equip(ctx: Ctx, it: Item, quiet: boolean): void {
 
 export function sell(ctx: Ctx, it: Item, _quiet: boolean): void {
   ctx.s.gold += sellFor(ctx.s, it);
-  track(ctx, 'sell');
   ctx.dirty = true;
 }
 
@@ -208,6 +207,7 @@ export function refine(ctx: Ctx, from: number, times: number): number {
   if (!n) return 0;
   s.ores[from] -= n * k;
   s.ores[refineTo(from)] += n;
+  track(ctx, 'refine');
   ctx.dirty = true;
   return n;
 }

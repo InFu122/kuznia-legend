@@ -12,7 +12,7 @@ import { OfferView, offerIcon } from './Offer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LockIcon } from './icons';
 import { GoldHelpView } from './GoldHelp';
-import type { GoldSrcId } from './goldSources';
+import { missionGuide, type GuideId } from './missionGuide';
 import { toast } from '../engine/context';
 import { canOpenNotifySettings, enableNotify, notifyState, onComeBack, openNotifySettings, type NotifyState } from './native';
 import { unlockProgress, unlockWhen } from '../engine/unlocks';
@@ -112,7 +112,7 @@ export function ModalShell({ locked, onClose, children, cls = '', name }: { lock
 const Close = ({ onClose, label }: { onClose: () => void; label: string }) => <button class="btn primary" onClick={onClose}>{label}</button>;
 
 
-export function ModalView({ m, game, close, goTab, onFeature, onGuide }: { m: ModalData; game: Game; close: () => void; goTab?: (t: Tab) => void; onFeature?: (id: FeatureId) => void; onGuide?: (id: GoldSrcId) => void }): JSX.Element {
+export function ModalView({ m, game, close, goTab, onFeature, onGuide }: { m: ModalData; game: Game; close: () => void; goTab?: (t: Tab) => void; onFeature?: (id: FeatureId) => void; onGuide?: (id: GuideId) => void }): JSX.Element {
   const s = game.s;
   switch (m.kind) {
     case 'gold':
@@ -277,7 +277,7 @@ export function ModalView({ m, game, close, goTab, onFeature, onGuide }: { m: Mo
     case 'feedback':
       return <FeedbackView game={game} close={close} />;
     case 'missions':
-      return <MissionsView game={game} initial={m.tab} close={close} />;
+      return <MissionsView game={game} initial={m.tab} close={close} onGo={k => onGuide?.(missionGuide(k))} />;
     case 'ranking':
       return <RankingView initial={m.board} close={close} />;
     case 'arena':

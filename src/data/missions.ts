@@ -1,39 +1,79 @@
-// Misje dzienne i tygodniowe, kalendarz logowania, samouczek.
+// Zadania dzienne i tygodniowe, kalendarz logowania, samouczek.
 import type { MissionKind } from '../engine/types';
 import { locale } from '../i18n/core';
 
+/** Część gry, do której prowadzi zadanie. Codziennie po jednym zadaniu z każdej odblokowanej części. */
+export type MissionPart = 'kuznia' | 'krainy' | 'lochy' | 'arena' | 'klan' | 'rozwoj';
+export const MISSION_PARTS: MissionPart[] = ['kuznia', 'krainy', 'lochy', 'arena', 'klan', 'rozwoj'];
+export const PART_NAME: Record<MissionPart, string> = { kuznia: 'Kuźnia', krainy: 'Krainy', lochy: 'Lochy', arena: 'Arena', klan: 'Klan', rozwoj: 'Rozwój' };
+/** Punkty aktywności za zadanie dzienne z danej części (razem 100). */
+export const PART_PTS: Record<MissionPart, number> = { kuznia: 10, krainy: 20, lochy: 20, arena: 20, klan: 20, rozwoj: 10 };
+/** Jedno zdanie o części gry: podpis przy pierwszych zadaniach z niej (PART_HINTS razy). */
+export const PART_HINT: Record<MissionPart, string> = {
+  kuznia: 'Kuźnia: z rudy powstają przedmioty, a lepsza kuźnia daje rzadsze.',
+  krainy: 'Krainy: boss na 10. etapie otwiera drogę do następnej krainy.',
+  lochy: 'Lochy: klucze wracają codziennie, a każdy loch daje coś innego.',
+  arena: 'Arena: walczysz z kopiami innych graczy, wygrane dają Żetony na sklep Areny.',
+  klan: 'Klan: datki i ataki dają Monety klanowe i skrzynie dla całego klanu.',
+  rozwoj: 'Rozwój: runy, umiejętności i towarzysze wzmacniają bohatera na stałe.',
+};
+export const PART_HINTS = 3;
+
 export interface MissionDef {
   kind: MissionKind;
+  part: MissionPart;
   n: string;          // opis z {n} = cel (przy celu 1 część „: {n}” znika)
   daily: number;      // cel dzienny (0 = nie ma w dziennych)
   weekly: number;     // cel tygodniowy (0 = nie ma w tygodniowych)
 }
 
 /**
- * Pula misji. Silnik losuje 5 dziennych spośród odblokowanych i 4 tygodniowe. Listopad 2026: dzienne nieco trudniejsze
- * (testerzy robili je w kilka minut), a w puli są tylko misje wykonalne każdego dnia: badanie trwa często dłużej niż
- * dobę (jest tylko w tygodniowych), lepsze przedmioty do założenia trafiają się rzadko po 25. poziomie kuźni, bossa
- * zawsze można pokonać w Leżu Bossów (3 klucze dziennie).
+ * Zadania (grudzień 2026): każde prowadzi do konkretnego miejsca w grze i daje się zrobić w zwykłej sesji, bez szczęścia
+ * i bez czekania na innych. Dzienne to akcje gracza (bez liczników, które rosną same w tle), tygodniowe to cele na kilka dni.
+ * Silnik losuje tylko zadania, które gracz na pewno może dziś wykonać (`canDo` w silniku).
  */
 export const MISSIONS: Record<MissionKind, MissionDef> = {
-  smelt: { kind: 'smelt', n: 'Przetop rudy: {n}', daily: 60, weekly: 500 },
-  wave: { kind: 'wave', n: 'Pokonaj fale wrogów: {n}', daily: 250, weekly: 2000 },
-  boss: { kind: 'boss', n: 'Pokonaj bossów: {n}', daily: 2, weekly: 12 },
-  jump: { kind: 'jump', n: 'Wykuj przedmioty z przeskokiem: {n}', daily: 6, weekly: 40 },
-  sell: { kind: 'sell', n: 'Sprzedaj przedmioty: {n}', daily: 20, weekly: 0 },
-  equip: { kind: 'equip', n: 'Załóż nowe przedmioty: {n}', daily: 3, weekly: 0 },
-  dung: { kind: 'dung', n: 'Ukończ wyprawy do lochów: {n}', daily: 2, weekly: 12 },
-  research: { kind: 'research', n: 'Rozpocznij badania w Akademii: {n}', daily: 0, weekly: 2 },
-  scroll: { kind: 'scroll', n: 'Otwórz Zwój zaklęć: {n}', daily: 1, weekly: 0 },
+  smelt: { kind: 'smelt', part: 'kuznia', n: 'Wytop przedmioty: {n}', daily: 30, weekly: 400 },
+  jump: { kind: 'jump', part: 'kuznia', n: 'Wykuj przedmioty z przeskokiem: {n}', daily: 3, weekly: 0 },
+  refine: { kind: 'refine', part: 'kuznia', n: 'Użyj rafinacji rud', daily: 1, weekly: 0 },
+  mix: { kind: 'mix', part: 'kuznia', n: 'Wytop przedmiot z domieszką żywiołu', daily: 1, weekly: 0 },
+  bossTry: { kind: 'bossTry', part: 'krainy', n: 'Wyzwij bossa', daily: 1, weekly: 0 },
+  stage: { kind: 'stage', part: 'krainy', n: 'Zdobądź nowe etapy: {n}', daily: 2, weekly: 0 },
+  boss: { kind: 'boss', part: 'krainy', n: 'Pokonaj bossów: {n}', daily: 0, weekly: 6 },
+  dung: { kind: 'dung', part: 'lochy', n: 'Zużyj klucze w lochach: {n}', daily: 2, weekly: 12 },
+  dungEv: { kind: 'dungEv', part: 'lochy', n: 'Zagraj w Loch sezonowy', daily: 1, weekly: 0 },
+  dungMix: { kind: 'dungMix', part: 'lochy', n: 'Zagraj w różnych lochach: {n}', daily: 2, weekly: 0 },
+  arena: { kind: 'arena', part: 'arena', n: 'Stocz walki na Arenie: {n}', daily: 2, weekly: 0 },
+  arenaWin: { kind: 'arenaWin', part: 'arena', n: 'Wygraj walki na Arenie: {n}', daily: 1, weekly: 8 },
+  donate: { kind: 'donate', part: 'klan', n: 'Wpłać datek do Wspólnej Kuźni', daily: 1, weekly: 0 },
+  cboss: { kind: 'cboss', part: 'klan', n: 'Zaatakuj bossa klanu', daily: 1, weekly: 0 },
+  dragon: { kind: 'dragon', part: 'klan', n: 'Zaatakuj smoka w Smoczym Leżu', daily: 1, weekly: 0 },
+  war: { kind: 'war', part: 'klan', n: 'Zaatakuj w wojnie klanów', daily: 1, weekly: 0 },
+  join: { kind: 'join', part: 'klan', n: 'Dołącz do klanu', daily: 1, weekly: 0 },
+  clanPts: { kind: 'clanPts', part: 'klan', n: 'Zdobądź punkty do Skrzyni tygodnia klanu: {n}', daily: 0, weekly: 40 },
+  rune: { kind: 'rune', part: 'rozwoj', n: 'Ulepsz runy: {n}', daily: 1, weekly: 5 },
+  scroll: { kind: 'scroll', part: 'rozwoj', n: 'Otwórz Zwój zaklęć', daily: 1, weekly: 0 },
+  pet: { kind: 'pet', part: 'rozwoj', n: 'Ulepsz chowańca albo wierzchowca', daily: 1, weekly: 0 },
+  saddle: { kind: 'saddle', part: 'rozwoj', n: 'Otwórz Siodło', daily: 1, weekly: 0 },
+  research: { kind: 'research', part: 'rozwoj', n: 'Rozpocznij badania w Akademii: {n}', daily: 1, weekly: 2 },
+  evpts: { kind: 'evpts', part: 'rozwoj', n: 'Zdobądź punkty wydarzenia: {n}', daily: 30, weekly: 300 },
 };
-export const DAILY_COUNT = 5;
+export const DAILY_COUNT = 6;
 export const WEEKLY_COUNT = 4;
-/** Nagroda za każdą misję dzienną: Księgi Wiedzy (grudzień 2026; dawniej złoto za 25 fal, niewidoczne na tle walki). */
-export const DAILY_BOOKS = 2;
-/** Nagroda tygodniowa za każdą misję: Księgi Wiedzy. */
-export const WEEKLY_BOOKS = 5;
-/** Misja „Załóż nowe przedmioty” tylko do tego poziomu kuźni (później lepszy przedmiot trafia się rzadko). */
-export const EQUIP_MISSION_MAX_FORGE = 25;
+/** Nagroda za każde zadanie (od razu przy odbiorze): Księgi Wiedzy i złoto w falach z najdalszego etapu. */
+export const DAILY_BOOKS = 1;
+export const WEEKLY_BOOKS = 3;
+export const MISSION_GOLD_WAVES = { daily: 30, weekly: 200 } as const;
+/** Punkty za zadanie tygodniowe; punkty z zadań dziennych też wchodzą do paska tygodnia. */
+export const WEEKLY_PTS = 50;
+/** Dodatkowe punkty za zadanie „Nowość” (pojawia się w dniu odblokowania Areny, klanu, Run albo chowańców). */
+export const NEW_BONUS = 10;
+/** Progi skrzyń na pasku dnia (ze 100 punktów) i tygodnia (z 900: 7 dni po 100 i 4 zadania po 50). */
+export const DAY_BOXES = [20, 40, 60, 80] as const;
+export const WEEK_BOXES = [200, 400, 600] as const;
+export const DAY_PTS_MAX = 100;
+/** Darmowe wymiany zadania dziennie. */
+export const MISSION_REROLLS = 1;
 
 /** Kalendarz logowania: 7 dni, 7. dnia epicka umiejętność (od razu losowanie od rzadkości Epicki wzwyż, to nie przedmiot). */
 /** Złoto w kalendarzu: codziennie, z każdym dniem więcej (w falach złota z najdalszego etapu). */
@@ -44,8 +84,6 @@ export const LOGIN_GOLD_WAVES = [500, 600, 700, 800, 1000, 1200, 1500] as const;
  */
 export const LOGIN_WEEK_GEMS = 10;
 export const LOGIN_GEMS_GAP_MS = 5.5 * 86400000;
-/** Złoto za misję obok Ksiąg (w falach złota z najdalszego etapu). */
-export const MISSION_GOLD_WAVES = { daily: 100, weekly: 400 } as const;
 
 export const LOGIN_DAYS = [
   { n: 'Księgi Wiedzy' },
@@ -85,6 +123,9 @@ export const TUTORIAL: TutStep[] = [
   { id: 'dung1', t: 'Pierwszy loch', d: 'Lochy dają złoto i rudy. Wejdź do Skarbca Złota.', tab: 'lochy', target: ['.di-go', '.dungrow'] },
 ];
 
-/** Tekst misji z celem. */
-export const missionText = (kind: MissionKind, goal: number) =>
-  goal === 1 ? MISSIONS[kind].n.replace(': {n}', '') : MISSIONS[kind].n.replace('{n}', goal.toLocaleString(locale()));
+/** Tekst zadania z celem (nieznany rodzaj ze starego zapisu: pusty). */
+export const missionText = (kind: MissionKind, goal: number) => {
+  const d = MISSIONS[kind];
+  if (!d) return '';
+  return goal === 1 ? d.n.replace(': {n}', '') : d.n.replace('{n}', goal.toLocaleString(locale()));
+};
