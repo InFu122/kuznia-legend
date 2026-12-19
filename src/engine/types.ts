@@ -228,6 +228,8 @@ export interface Enemy {
   atk: number;
   boss: boolean;
   int: number;          // odstęp między atakami w ms
+  /** Limit trafienia umiejętności jako część zdrowia (bossowie i strażnicy, B.BOSS_SKILL_CAP). */
+  cap?: number;
   /** Bohater już się odrodził w walce z tym przeciwnikiem (Feniks: raz na przeciwnika). */
   revived?: boolean;
   /** Jadowy Pocisk: pozostały czas zatrucia (ms), obrażenia na sekundę i licznik do pokazywania liczb co sekundę. */

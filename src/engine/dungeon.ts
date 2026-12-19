@@ -134,13 +134,14 @@ export function spawnDung(ctx: Ctx): void {
   const e = early(g) * extra;
   const wHp = B.WAVE_HP_MULT * Dstar(g) * e;
   const wAtk = (Hstar(g) / B.WAVE_ATK_DIV) * e;
-  const foe = (name: string, type: 'Bestie' | 'Nieumarli' | 'Demony' | 'Smoki', hp: number, atk: number, boss = false) => {
-    b.enemy = { name, count: 1, type, max: hp, hp, atk, boss, int: boss ? 1300 : 1200 };
+  // `cap`: limit trafienia umiejętności (bossowie i strażnicy Wieży i Krypty, B.BOSS_SKILL_CAP).
+  const foe = (name: string, type: 'Bestie' | 'Nieumarli' | 'Demony' | 'Smoki', hp: number, atk: number, boss = false, cap = boss) => {
+    b.enemy = { name, count: 1, type, max: hp, hp, atk, boss, int: boss ? 1300 : 1200, ...(cap ? { cap: B.BOSS_SKILL_CAP } : {}) };
   };
   switch (d.id) {
     case 'sztolnia': foe(pick(ctx.rng, DUNGEON_FOES), 'Bestie', wHp, wAtk * 0.9); break;
     case 'skarbiec': foe('Goblin z workiem', 'Bestie', wHp * 0.6, wAtk * 0.5); break;
-    case 'wieza': foe(`Strażnik ${d.floor}. piętra`, 'Demony', 5 * Dstar(g) * e, Hstar(g) * 0.12 * e); break;
+    case 'wieza': foe(`Strażnik ${d.floor}. piętra`, 'Demony', 5 * Dstar(g) * e, Hstar(g) * 0.12 * e, false, true); break;
     case 'leza': {
       const L = landDef(d.bossLand);
       foe(L.boss, L.type, B.BOSS_HP_MULT * Dstar(g) * e, Hstar(g) * B.BOSS_ATK_MULT * e, true);
@@ -166,7 +167,7 @@ export function spawnDung(ctx: Ctx): void {
       const dps = f.dmg * (1 + (f.crit / 100) * (f.critd / 100)) * (1 + f.spd / 100);
       let hp = dps * (4 + 2 * d.floor), atk = f.hp * (0.02 + 0.01 * d.floor);
       if (d.rule === 'giganci') { hp *= 2; atk *= 0.6; }
-      foe(`Strażnik Krypty ${d.floor}/${KRYPTA_FLOORS}`, 'Nieumarli', hp, atk);
+      foe(`Strażnik Krypty ${d.floor}/${KRYPTA_FLOORS}`, 'Nieumarli', hp, atk, false, true);
       break;
     }
   }

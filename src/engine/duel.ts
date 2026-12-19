@@ -3,7 +3,7 @@
 // regeneracja, chowaniec i umiejętności. Po 20 s narasta zmęczenie, więc walka zawsze się kończy.
 // Zdrowie obu stron jest na arenie potrójne (PVP_HP): walka trwa ok. 10–15 s, a nie 3–4 s, więc umiejętności
 // zdążą zadziałać dwa razy, a wynik zależy od statystyk bardziej niż od tego, kto pierwszy trafi.
-import { DEF_MAX, SKILLS, skillValue } from '../data';
+import { B, DEF_MAX, SKILLS, SKILL_START_MS, skillValue } from '../data';
 import { mulberry32, rnd, type Rng } from './rng';
 import type { SkillId, Stats } from './types';
 
@@ -37,6 +37,8 @@ export const EV_MAX = 700;
 const FATIGUE_FROM = 20000;
 const STUN_PVP = 0.5;           // na arenie zamrożenie trwa o połowę krócej
 const REVIVE_PVP = 0.5;         // i Odrodzenie (Feniks) daje połowę zdrowia
+/** Limit trafienia umiejętności (grudzień 2026, B.PVP_SKILL_CAP i B.PVP_DOT_CAP): część zdrowia rywala na trafienie
+ *  i trucizna na sekundę. Wcześniej dwie legendarne kończyły pojedynek po 1,5 s. */
 /** Mnożnik zdrowia w pojedynku (grudzień 2026: dawniej 1, walki trwały 3–4 s). */
 export const PVP_HP = 3;
 
@@ -61,7 +63,7 @@ interface Side {
 }
 
 const side = (f: Fighter, i: 0 | 1): Side => ({
-  i, f, hp: f.st.hp * PVP_HP, max: f.st.hp * PVP_HP, ht: 0, pt: 0, cd: f.skills.map(() => 1500),
+  i, f, hp: f.st.hp * PVP_HP, max: f.st.hp * PVP_HP, ht: 0, pt: 0, cd: f.skills.map((_, k) => SKILL_START_MS[k] ?? 1500),
   dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, crits: 0, casts: 0, revived: false,
   defT: 0, defV: 0, poisonT: 0, poisonDps: 0,
 });
@@ -76,12 +78,13 @@ function hurt(x: Side, d: number): void {
 
 type Rec = (s: 0 | 1, k: DuelEv[2], v: number, id?: SkillId) => void;
 
-function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Rec): void {
+/** Jeden krok strony. `last`: strona padła w tym kroku od ciosu rywala, ale jeszcze oddaje swoje ciosy. */
+function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Rec, last = false): void {
   const st = me.f.st;
   for (let i = 0; i < me.cd.length; i++) me.cd[i] = Math.max(0, me.cd[i] - ms);
   me.dmgT -= ms; me.spdT -= ms; me.lsT -= ms; me.stunT -= ms; me.shieldT -= ms; me.defT -= ms;
   if (me.shieldT <= 0) me.shield = 0;
-  if (me.poisonT > 0) { hurt(me, me.poisonDps * Math.min(ms, me.poisonT) / 1000); me.poisonT -= ms; if (me.hp <= 0) return; }
+  if (me.poisonT > 0) { hurt(me, me.poisonDps * Math.min(ms, me.poisonT) / 1000); me.poisonT -= ms; if (me.hp <= 0 && !last) return; }
   const bonus = 1 + (st.eldmg + (me.dmgT > 0 ? me.dmgV : 0)) / 100;
 
   me.f.skills.forEach(({ id, lvl }, i) => {
@@ -90,7 +93,7 @@ function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Re
     const v = skillValue(id, lvl);
     let shown = 0;
     switch (S.kind) {
-      case 'dmg': shown = st.dmg * (v / 100) * bonus * fatigue; hurt(foe, shown); break;
+      case 'dmg': shown = Math.min(st.dmg * (v / 100) * bonus * fatigue, foe.max * B.PVP_SKILL_CAP); hurt(foe, shown); break;
       case 'heal': { if (me.hp > 0.6 * me.max) return; const was = me.hp; me.hp = Math.min(me.max, me.hp + me.max * v / 100); shown = me.hp - was; break; }
       case 'shield': me.shield = me.max * v / 100; me.shieldT = S.dur; shown = me.shield; break;
       case 'buffDmg': me.dmgT = S.dur; me.dmgV = v; break;
@@ -98,9 +101,12 @@ function act(rng: Rng, me: Side, foe: Side, ms: number, fatigue: number, rec: Re
       case 'buffLs': me.lsT = S.dur; me.lsV = v; break;
       case 'stun': shown = v * 1000 * STUN_PVP; foe.stunT = Math.max(foe.stunT, shown); break;
       case 'buffDef': me.defT = S.dur; me.defV = Math.min(DEF_MAX, v); break;
-      case 'dot': shown = st.dmg * (v / 100) * bonus * fatigue; foe.poisonT = S.dur; foe.poisonDps = shown / (S.dur / 1000); break;
+      case 'dot':
+        foe.poisonDps = Math.min(st.dmg * (v / 100) * bonus * fatigue / (S.dur / 1000), foe.max * B.PVP_DOT_CAP);
+        foe.poisonT = S.dur; shown = foe.poisonDps * S.dur / 1000;
+        break;
       case 'meteor':
-        shown = st.dmg * (v / 100) * bonus * fatigue; hurt(foe, shown);
+        shown = Math.min(st.dmg * (v / 100) * bonus * fatigue, foe.max * B.PVP_SKILL_CAP); hurt(foe, shown);
         foe.stunT = Math.max(foe.stunT, (S.stun ?? 0) * 1000 * STUN_PVP);
         break;
     }
@@ -159,14 +165,21 @@ export function duel(a: Fighter, b: Fighter, seed: number): DuelResult {
   while (t < DUEL_MAX_MS && A.hp > 0 && Bs.hp > 0) {
     t += DUEL_STEP_MS;
     const fatigue = t > FATIGUE_FROM ? 1 + (t - FATIGUE_FROM) / 5000 : 1;
-    act(rng, A, Bs, DUEL_STEP_MS, fatigue, rec);
-    if (Bs.hp > 0) act(rng, Bs, A, DUEL_STEP_MS, fatigue, rec);
+    // Ciosy z tej samej chwili liczą się jednocześnie: kolejność stron w kroku losowa, a strona, która padła
+    // w tym kroku, i tak oddaje swoje ciosy (bez leczenia). Wcześniej atakujący wygrywał 83% walk z identycznym rywalem.
+    const [P, Q] = rng.next() < 0.5 ? [A, Bs] : [Bs, A];
+    act(rng, P, Q, DUEL_STEP_MS, fatigue, rec);
+    const q0 = Q.hp;
+    if (q0 > 0 || P.hp > 0) {
+      act(rng, Q, P, DUEL_STEP_MS, fatigue, rec, q0 <= 0);
+      if (q0 <= 0) Q.hp = Math.min(Q.hp, q0);
+    }
     if (t % DUEL_FRAME_MS === 0) frames.push([pct(A), pct(Bs)]);
   }
   const last: [number, number] = [pct(A), pct(Bs)];
   if (frames[frames.length - 1][0] !== last[0] || frames[frames.length - 1][1] !== last[1]) frames.push(last);
-  // Remis albo koniec czasu: wygrywa ten, komu zostało więcej zdrowia (przy równym — obrońca).
-  const win = Bs.hp <= 0 ? true : A.hp <= 0 ? false : A.hp / A.max > Bs.hp / Bs.max;
+  // Koniec czasu albo obie strony padły w tym samym kroku: wygrywa ta, której zostało więcej zdrowia (przy równym obrońca).
+  const win = Bs.hp <= 0 && A.hp > 0 ? true : A.hp <= 0 && Bs.hp > 0 ? false : A.hp / A.max > Bs.hp / Bs.max;
   return { win, ms: t, frames, crits: [A.crits, Bs.crits], skills: [A.casts, Bs.casts], ev };
 }
 

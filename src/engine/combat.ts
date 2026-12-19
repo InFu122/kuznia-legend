@@ -35,7 +35,7 @@ export function spawnBoss(ctx: Ctx): void {
   const g = gOf(ctx.s.cur.land, B.STAGES_PER_LAND);
   const e = early(g);
   const max = B.BOSS_HP_MULT * Dstar(g) * e;
-  ctx.b.enemy = { name: L.boss, count: 1, type: L.type, max, hp: max, atk: Hstar(g) * B.BOSS_ATK_MULT * e, boss: true, int: 1300 };
+  ctx.b.enemy = { name: L.boss, count: 1, type: L.type, max, hp: max, atk: Hstar(g) * B.BOSS_ATK_MULT * e, boss: true, int: 1300, cap: B.BOSS_SKILL_CAP };
   ctx.b.et = 0;
   ctx.b.ht = 0;
 }
@@ -151,6 +151,9 @@ function bonusVs(ctx: Ctx, st: Stats, e: Enemy): number {
   return bonus;
 }
 
+/** Limit trafienia umiejętności: boss albo strażnik traci najwyżej część zdrowia na jedno trafienie (`cap`). */
+const capHit = (e: Enemy, d: number) => (e.cap ? Math.min(d, e.max * e.cap) : d);
+
 /** Umiejętności rzucają się same, gdy są gotowe i jest w kogo. */
 function castSkills(ctx: Ctx, st: Stats, e: Enemy): void {
   const { b, s } = ctx;
@@ -162,7 +165,7 @@ function castSkills(ctx: Ctx, st: Stats, e: Enemy): void {
     const v = skillValue(id, s.skills.lv[id] ?? 1);
     switch (S.kind) {
       case 'dmg': {
-        const d = st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg;
+        const d = capHit(e, st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg);
         e.hp -= d;
         ctx.emit({ t: 'float', side: 'foe', text: `${S.n}! ${fmtN(d)}`, cls: 'crit', force: true });
         ctx.emit({ t: 'bump', who: 'foe', cls: 'hit' });
@@ -182,12 +185,12 @@ function castSkills(ctx: Ctx, st: Stats, e: Enemy): void {
       case 'dot': {
         // Jadowy Pocisk: obrażenia rozłożone na czas działania; ponowne trafienie odświeża zatrucie.
         const total = st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg;
-        e.poisonDps = total / (S.dur / 1000); e.poisonT = S.dur; e.poisonAcc = 0; e.poisonTick = 0;
+        e.poisonDps = Math.min(total / (S.dur / 1000), e.cap ? e.max * B.BOSS_DOT_CAP : Infinity); e.poisonT = S.dur; e.poisonAcc = 0; e.poisonTick = 0;
         ctx.emit({ t: 'float', side: 'foe', text: `${S.n}!`, cls: 'poison', force: true });
         break;
       }
       case 'meteor': {
-        const d = st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg;
+        const d = capHit(e, st.dmg * (v / 100) * (1 + bonusVs(ctx, st, e) / 100) * arena(ctx).dmg);
         e.hp -= d;
         fx.stunT = Math.max(fx.stunT, (S.stun ?? 0) * 1000);
         ctx.emit({ t: 'float', side: 'foe', text: `${S.n}! ${fmtN(d)}`, cls: 'crit', force: true });

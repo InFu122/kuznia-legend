@@ -45,7 +45,7 @@ describe('umiejętności', () => {
     s.skills.lv = { deszcz: 1, tarcza: 1, nova: 1 };
     s.skills.eq = ['deszcz', 'tarcza', 'nova'];
     g.ctx.cache = null;
-    simulate(g, 5000);
+    simulate(g, 9000); // umiejętności ruszają po kolei: 3. miejsce po 4,5 s
     const texts = events.filter(e => e.t === 'float').map(e => (e as { text: string }).text);
     expect(texts.some(t => t.startsWith('Deszcz Strzał!'))).toBe(true);
     expect(texts).toContain('Tarcza Run');

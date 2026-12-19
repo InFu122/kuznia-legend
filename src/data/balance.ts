@@ -186,6 +186,15 @@ export const B = {
   LEGEND_TRANSFER: 0.5,
   AW_CHANGE_WAVES: 100,         // zmiana cechy przebudzenia (druga i kolejne; pierwsza za darmo): złoto za tyle fal
   BOSS_HP_MULT: 8,
+  /** Limit trafienia umiejętności (grudzień 2026): najwyżej taka część zdrowia bossa albo strażnika na jedno trafienie,
+   *  a trucizna najwyżej taka część na sekundę. Wcześniej legendarne kładły bossa jednym uderzeniem (walka 1,5 s).
+   *  Symulator: przy 20% zwykłe i rzadkie traciły wygrane z bossem (Ognista Kula też trafia w limit), przy 25% bez zmian. */
+  BOSS_SKILL_CAP: 0.25,
+  BOSS_DOT_CAP: 0.05,
+  /** To samo w pojedynku (Arena, wojna klanów). Symulator: przy 15% legendarne przegrywały ze zwykłymi (14% wygranych),
+   *  przy 20% wygrywają 83% walk przy równej sile, walka ok. 8 s zamiast 1,5 s. */
+  PVP_SKILL_CAP: 0.2,
+  PVP_DOT_CAP: 0.04,
   BOSS_ATK_MULT: 0.11,
   WAVE_HP_MULT: 2.6,
   WAVE_ATK_DIV: 10,

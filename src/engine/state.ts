@@ -1,5 +1,5 @@
 import { unlockedNow } from './unlocks';
-import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, NICKS, SKILLS, SKILL_DUPE_BOOKS, SKILL_MAX, SKILL_SLOTS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type NickId, type SkinId, rRank } from '../data';
+import { ACHIEVEMENTS, ELEM, LATEST_LOG, achFame, DUNGEONS, DUNG_ORDER, FRAMES, LANDS, NICKS, SKILLS, SKILL_DUPE_BOOKS, SKILL_MAX, SKILL_SLOTS, SKILL_START_MS, SKINS, TECH, TECH_QUEUE, TUTORIAL, type AchId, type FrameId, type NickId, type SkinId, rRank } from '../data';
 import { awakeningFor, normAwakening, oldAwakening } from './formulas';
 import { techCost, techMaxAll } from './tech';
 import type { Battle, DungId, Fx, GameState, SkillId, TechId } from './types';
@@ -256,7 +256,7 @@ export function migrate(raw: unknown, now: number): GameState {
 }
 
 export function newFx(): Fx {
-  return { cd: Array(SKILL_SLOTS).fill(1500), dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, defT: 0, defV: 0 };
+  return { cd: Array.from({ length: SKILL_SLOTS }, (_, i) => SKILL_START_MS[i] ?? 1500), dmgT: 0, dmgV: 0, spdT: 0, spdV: 0, lsT: 0, lsV: 0, shield: 0, shieldT: 0, stunT: 0, defT: 0, defV: 0 };
 }
 
 export function newBattle(): Battle {

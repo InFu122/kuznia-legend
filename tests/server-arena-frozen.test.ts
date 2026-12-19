@@ -147,7 +147,7 @@ describe('arena na serwerze po zamrożeniu zmiennych globalnych', () => {
       const res = JSON.parse(g.rpcArenaFight(c('a1'), log, nk, JSON.stringify({ i, id: list.opp[i].id })) as string);
       expect(res.win).toBe(true);
       expect(res.ev.length).toBeGreaterThan(0);
-      expect(res.ev[0][1]).toBe(0);
+      expect(res.ev.some((e: [number, number]) => e[1] === 0)).toBe(true); // ciosy atakującego są w przebiegu
       streaks.push(res.streak);
       bonus.push({ gold: res.bonus.gold, tk: res.bonus.tk });
     }

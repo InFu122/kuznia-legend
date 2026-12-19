@@ -38,6 +38,8 @@ export const SKILLS: Record<SkillId, SkillDef> = {
 export const DEF_MAX = 60;
 export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
 export const SKILL_SLOTS = 3;
+/** Pierwsze rzucenie w walce: umiejętności po kolei (miejsca 1, 2, 3), żeby nie wchodziły wszystkie naraz. */
+export const SKILL_START_MS = [1500, 3000, 4500];
 export const SKILL_MAX = 10;
 /** Wartość umiejętności rośnie o 8% bazowej na poziom. */
 export const SKILL_GROWTH = 0.08;

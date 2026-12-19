@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { B, DUNGEONS, DUNG_ORDER } from '../src/data';
+import { SKILL_START_MS, B, DUNGEONS, DUNG_ORDER } from '../src/data';
 import { equip, smelt } from '../src/engine/forge';
 import type { DungId } from '../src/engine/types';
 import { dungUnlockText, elemChoiceDay, elementOfDay, lezaStage, sztolniaOre } from '../src/engine/dungeon';
@@ -78,7 +78,7 @@ describe('lochy', () => {
     g.b.fx.cd = g.b.fx.cd.map(() => 20000);
     g.b.fx.dmgT = 3000; g.b.fx.dmgV = 25;
     g.startDung('sztolnia');
-    expect(g.b.fx.cd.every(c => c === 1500)).toBe(true);
+    expect(g.b.fx.cd).toEqual(SKILL_START_MS); // po kolei: 1,5 s, 3 s, 4,5 s
     expect(g.b.fx.dmgT).toBe(0);
   });
 
