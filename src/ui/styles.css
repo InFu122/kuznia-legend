@@ -2208,16 +2208,8 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .bl-v{font:800 15px var(--f-ui); color:var(--straw); font-variant-numeric:tabular-nums}
 
 /* umiejętności: zwoje, karty umiejętności */
-.scrollbox{display:flex; align-items:center; gap:12px; margin-top:10px; padding:10px 12px; border-radius:14px; background:var(--plate); border:1px solid var(--rivet)}
-.scrollbox.has{border-color:color-mix(in srgb, #a77bff 55%, var(--rivet)); background:radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, #a77bff 16%, var(--plate)), var(--plate))}
-.sb-ic{position:relative; flex:none; display:grid; place-items:center; width:54px; height:54px}
-.scrollbox.has .sb-ic{animation:sbBob 2.4s ease-in-out infinite}
-.sb-n{position:absolute; right:-4px; bottom:-2px; min-width:22px; padding:1px 6px; border-radius:999px; background:#a77bff; color:#1a0f2e; font:800 12px var(--f-ui); text-align:center}
-.scrollbox:not(.has) .sb-n{background:#4a3c30; color:var(--ash)}
-.scrollbox .cmain{display:flex; flex-direction:column; gap:2px; min-width:0}
 .btn.btn-scroll{display:inline-flex; align-items:center; gap:6px; flex:none; min-height:44px; padding:8px 14px; color:#f3eaff; border-color:#8d63e6;
   background:linear-gradient(180deg, #7f55d9, #5b37a8); box-shadow:0 2px 0 #3b2370, 0 0 14px -4px #a77bff}
-.scrollbox.has .btn-scroll{animation:sbGlow 2.4s ease-in-out infinite}
 .btn.btn-scroll:disabled{filter:grayscale(.8); opacity:.55; box-shadow:none; animation:none}
 .skslot .sk-off{font-size:10px; opacity:.6}
 .sklist{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:8px}
@@ -2349,7 +2341,7 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 @keyframes doSpin{to{transform:rotate(360deg)}}
 @keyframes doShake{0%,100%{transform:rotate(0) scale(1)} 25%{transform:rotate(-6deg) scale(1.04)} 75%{transform:rotate(6deg) scale(1.04)}}
 @keyframes doPop{0%{transform:scale(.2); opacity:0} 100%{transform:scale(1); opacity:1}}
-@media (prefers-reduced-motion: reduce){ .do-glow, .do-rays, .do-ic, .scrollbox.has .sb-ic, .scrollbox.has .btn-scroll, .draw.revealed .dec-ico{animation:none} }
+@media (prefers-reduced-motion: reduce){ .do-glow, .do-rays, .do-ic, .draw.revealed .dec-ico{animation:none} }
 .draw-sk{display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; margin:4px 0 8px}
 .draw-sk .sk-main{justify-content:center}
 .draw-sk .sk-cd{margin-left:6px}
@@ -2377,9 +2369,6 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 @keyframes cupBounce{0%{transform:scale(1)} 40%{transform:scale(1.12)} 100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){ .cup-port.fx, .cup-port.fx::after, .cup-lvl .cup-pop{animation:none} }
 .sk-btn{margin-left:auto}
-.scrollbox{flex-wrap:wrap}
-.scrollbox .cmain{flex:1}
-.scrollbox .btn-scroll{flex-basis:100%; justify-content:center; font-size:16px}
 .btn.cup-go{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; line-height:1.15}
 .btn.cup-go small{font-size:11.5px; font-weight:600; opacity:.8}
 
@@ -2582,38 +2571,9 @@ button.card.dung.tile{font:inherit; color:var(--frost); text-align:left; cursor:
 .tab-dot:not(.new), .badge.dotb:not(.new), .dot{animation:todo-dot 1.8s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){ .tab-dot, .badge.dotb, .dot{animation:none} }
 /* Umiejętności: sloty jak karty ekwipunku, krótkie wiersze listy */
-.odds-mini{margin-top:8px; font-size:12px; color:var(--ash)}
-.odds-mini summary{cursor:pointer; list-style:none; color:var(--straw); font-weight:600}
-.odds-mini summary::-webkit-details-marker{display:none}
-.odds-mini summary::after{content:" ▾"}
-.odds-mini[open] summary::after{content:" ▴"}
-.odds-mini .sub{margin-top:4px}
-.skeq{display:flex; flex-direction:column; gap:6px; margin-top:10px}
-.eqc.skc{grid-template-columns:44px minmax(0,1fr) auto}
-.eqc.skc .eqc-t b{-webkit-line-clamp:1}
 .skc-k{font-weight:700}
 .skc-k.k-atk{color:#ff9a8a} .skc-k.k-def{color:#8fc7ff} .skc-k.k-heal{color:#8ee08a} .skc-k.k-buff{color:#ffd27a} .skc-k.k-ctl{color:#9fe0f0}
-.skc-off{align-self:center}
-.eqc.skc .ghost{opacity:.25; filter:grayscale(1)}
 .sk-hint{margin:6px 0 0; font-size:12px}
-.skrows{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:6px}
-.skrow{--rc:var(--rivet); display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 8px; padding:6px 8px 6px 6px; border-radius:12px; background:var(--plate-2); border:1px solid var(--rivet); border-left:3px solid var(--rc)}
-.skrow.r0{--rc:var(--r0)} .skrow.r1{--rc:var(--r1)} .skrow.r2{--rc:var(--r2)} .skrow.r3{--rc:var(--r3)} .skrow.r4{--rc:var(--r4)}
-.skrow.on{background:linear-gradient(90deg, color-mix(in srgb, var(--rc) 16%, var(--plate-2)), var(--plate-2) 70%)}
-.skr-main{display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; gap:8px; background:none; border:0; padding:0; text-align:left; color:var(--frost); min-width:0}
-.skr-ic{display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:#140f0c; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--rc) 60%, transparent)}
-.skr-t{display:flex; flex-direction:column; gap:2px; min-width:0}
-.skr-top{display:flex; align-items:center; gap:6px; min-width:0}
-.skr-top b{font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.skr-top .sk-tag{flex:none}
-.skr-fx{font-size:12px; color:var(--ash)}
-.skr-fx b{color:var(--frost); font-size:13px}
-.skr-lv{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px; font-size:11px; color:var(--ash)}
-.skr-lv .bar{height:4px}
-.skr-on{font-size:12px; font-weight:700; color:var(--straw); padding:0 4px}
-.skr-btn{min-width:64px; justify-content:center}
-.skr-more{grid-column:1 / -1; font-size:12px; color:var(--ash); padding:6px 4px 2px 48px; border-top:1px solid var(--rivet)}
-.skr-more b{color:var(--good)}
 /* Lochy: szerokie karty jak Krainy, pasek kluczy, lista zamkniętych */
 .dstrip{display:flex; align-items:center; gap:10px; padding:10px 14px; font-size:13px; color:var(--ash)}
 .dstrip b{color:var(--frost)}
@@ -4563,3 +4523,76 @@ body.dxf-open{overflow:hidden}
 .mbar2-rail{top:26px}
 .mis-tag .mis-rws{flex-direction:row; gap:3px; margin-left:auto}
 .mis-tag .mis-rw{padding:0 5px; font-size:10.5px; box-shadow:none; background:rgba(0,0,0,.3)}
+
+/* ---------- Umiejętności: Księga zaklęć (sk2, grudzień 2026) ---------- */
+.sk2-scroll{display:flex; align-items:center; gap:10px; margin-top:10px; padding:8px 10px; border-radius:14px; background:var(--plate); border:1px solid var(--rivet)}
+.sk2-scroll.has{border-color:color-mix(in srgb, #a77bff 55%, var(--rivet)); background:radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, #a77bff 16%, var(--plate)), var(--plate))}
+.sk2-sic{position:relative; flex:none; display:grid; place-items:center; width:44px; height:44px}
+.sk2-sic b{position:absolute; right:-4px; bottom:-2px; min-width:20px; padding:1px 5px; border-radius:999px; background:#a77bff; color:#1a0f2e; font:800 11px var(--f-ui); text-align:center}
+.sk2-scroll:not(.has) .sk2-sic b{background:#4a3c30; color:var(--ash)}
+.sk2-st{flex:1; display:flex; flex-direction:column; gap:1px; min-width:0}
+.sk2-st b{font-size:14px}
+.sk2-st small{font-size:11.5px; color:var(--ash)}
+.sk2-hint{margin-top:6px; font-size:11.5px}
+.sk2-ic{--rc:var(--rivet); position:relative; display:grid; place-items:center; width:52px; height:52px; border-radius:12px; background:#140f0c; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 10px -4px var(--rc)}
+.sk2-lv{position:absolute; right:-6px; bottom:-6px; min-width:19px; height:19px; padding:0 5px; border-radius:999px; background:var(--rc); color:#120d16; font:800 11px/19px var(--f-ui); font-style:normal; text-align:center; box-shadow:0 1px 0 #000}
+.sk2-on{position:absolute; left:-6px; top:-6px; width:18px; height:18px; border-radius:50%; background:var(--straw); color:#1a1208; font:800 10.5px/18px var(--f-ui); font-style:normal; text-align:center; box-shadow:0 1px 0 #000}
+.sk2-lock{position:absolute; inset:0; display:grid; place-items:center; color:#8a7f72; font:800 18px var(--f-ui); font-style:normal}
+.r0 > .sk2-ic, .sk2-tile.r0 .sk2-ic{--rc:var(--r0)}
+.r1 > .sk2-ic, .sk2-tile.r1 .sk2-ic{--rc:var(--r1)}
+.r2 > .sk2-ic, .sk2-tile.r2 .sk2-ic{--rc:var(--r2)}
+.r3 > .sk2-ic, .sk2-tile.r3 .sk2-ic{--rc:var(--r3)}
+.r4 > .sk2-ic, .sk2-tile.r4 .sk2-ic{--rc:var(--r4)}
+.sk2-slots{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:10px}
+.sk2-slot{--rc:var(--rivet); display:flex; flex-direction:column; align-items:center; gap:5px; padding:8px 6px 10px; border-radius:12px; background:var(--plate-2); border:1px solid var(--rivet); border-bottom:3px solid var(--rc); color:var(--frost); text-align:center; min-width:0}
+.sk2-slot.r0{--rc:var(--r0)} .sk2-slot.r1{--rc:var(--r1)} .sk2-slot.r2{--rc:var(--r2)} .sk2-slot.r3{--rc:var(--r3)} .sk2-slot.r4{--rc:var(--r4)}
+.sk2-slot.empty{border-style:dashed; border-bottom-width:1px; opacity:.85}
+.sk2-slot .ghost{opacity:.25; filter:grayscale(1)}
+.sk2-slot > b{font-size:12.5px; line-height:1.15; min-height:2.3em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.sk2-sn{font:700 10px var(--f-ui); letter-spacing:.04em; text-transform:uppercase; color:var(--ash)}
+.sk2-main{font-size:11px; color:var(--ash); line-height:1.25}
+.sk2-main b{color:var(--frost); font-size:12.5px}
+.sk2-copies{display:flex; align-items:center; gap:4px; width:100%; font-size:10.5px; color:var(--ash)}
+.sk2-copies .bar{flex:1; height:4px}
+.sk2-copies.max{justify-content:center; color:var(--straw); font-weight:700}
+.sk2-coll{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+.sk2-crow{--rc:var(--rivet); display:grid; grid-template-columns:70px repeat(3, minmax(0,1fr)); gap:6px; padding:6px; border-radius:12px; border-left:3px solid var(--rc); background:linear-gradient(90deg, color-mix(in srgb, var(--rc) 14%, var(--plate-2)), var(--plate-2) 60%)}
+.sk2-crow.r0{--rc:var(--r0)} .sk2-crow.r1{--rc:var(--r1)} .sk2-crow.r2{--rc:var(--r2)} .sk2-crow.r3{--rc:var(--r3)} .sk2-crow.r4{--rc:var(--r4)}
+.sk2-rname{display:flex; flex-direction:column; justify-content:center; gap:2px; font:800 12px var(--f-ui); line-height:1.1}
+.sk2-rname small{font:600 10px var(--f-ui); color:var(--ash)}
+.sk2-tile{display:flex; flex-direction:column; align-items:center; gap:4px; padding:7px 4px 6px; border-radius:10px; background:rgba(0,0,0,.22); border:1px solid transparent; color:var(--frost); min-width:0}
+.sk2-tile .sk2-ic{width:46px; height:46px}
+.sk2-tile > b{font-size:11px; line-height:1.15; min-height:2.3em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-align:center}
+.sk2-tile.on{border-color:color-mix(in srgb, var(--straw) 60%, transparent); background:color-mix(in srgb, var(--straw) 8%, rgba(0,0,0,.22))}
+.sk2-tile.none .px{filter:grayscale(1) brightness(.3)}
+.sk2-tile.none > b{color:var(--ash)}
+.sk2-tile.none .sk2-ic{box-shadow:inset 0 0 0 1px var(--rivet)}
+.sk2-info{display:flex; flex-direction:column; gap:10px}
+.sk2-ihead{display:flex; align-items:center; gap:14px}
+.sk2-ibig{--rc:var(--rivet); flex:none; display:grid; place-items:center; width:84px; height:84px; border-radius:18px; background:#140f0c; box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--rc) 75%, transparent), 0 0 22px -6px var(--rc)}
+.sk2-info.r0 .sk2-ibig{--rc:var(--r0)} .sk2-info.r1 .sk2-ibig{--rc:var(--r1)} .sk2-info.r2 .sk2-ibig{--rc:var(--r2)} .sk2-info.r3 .sk2-ibig{--rc:var(--r3)} .sk2-info.r4 .sk2-ibig{--rc:var(--r4)}
+.sk2-imain{font-size:13px; color:var(--ash); margin-top:2px}
+.sk2-imain b{font-size:20px; color:var(--frost)}
+.sk2-stats{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px}
+.sk2-stats li{display:flex; flex-direction:column; gap:1px; padding:6px 9px; border-radius:10px; background:var(--plate-2); border:1px solid var(--rivet)}
+.sk2-stats small{font-size:10.5px; color:var(--ash)}
+.sk2-stats b{font-size:14px}
+.sk2-next{display:grid; grid-template-columns:auto minmax(0,1fr); align-items:baseline; gap:2px 8px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--good) 8%, var(--plate-2)); border:1px solid color-mix(in srgb, var(--good) 30%, var(--rivet)); font-size:12px; color:var(--ash)}
+.sk2-next > small{color:var(--good); font-weight:700}
+.sk2-next .sk2-copies{grid-column:1 / -1}
+.sk2-eye{margin-top:2px}
+.sk2-pick{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px}
+.sk2-p{--rc:var(--rivet); display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 4px 8px; border-radius:10px; background:var(--plate-2); border:1px solid var(--rivet); border-bottom:3px solid var(--rc); color:var(--frost); min-width:0}
+.sk2-p.r0{--rc:var(--r0)} .sk2-p.r1{--rc:var(--r1)} .sk2-p.r2{--rc:var(--r2)} .sk2-p.r3{--rc:var(--r3)} .sk2-p.r4{--rc:var(--r4)}
+.sk2-p small{font:700 10px var(--f-ui); text-transform:uppercase; letter-spacing:.04em; color:var(--ash)}
+.sk2-p span{font-size:11px; line-height:1.15; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-align:center}
+.sk2-p.here{opacity:.55; border-style:dashed}
+.sk2-pe{width:28px; height:28px; border-radius:8px; border:1px dashed var(--rivet)}
+.sk2-none{padding:8px 10px; border-radius:10px; background:var(--plate-2); border:1px dashed var(--rivet)}
+.sk2-nv{color:var(--good); font-size:14px}
+.sk2-sn i{font-style:normal; text-transform:none; letter-spacing:0; font-weight:600}
+
+.sk2-scroll.has .sk2-sic{animation:sbBob 2.4s ease-in-out infinite}
+.sk2-scroll.has .btn-scroll{animation:sbGlow 2.4s ease-in-out infinite}
+.sk2-scroll .btn-scroll{min-height:40px; padding:6px 12px}
+@media (prefers-reduced-motion: reduce){ .sk2-scroll.has .sk2-sic, .sk2-scroll.has .btn-scroll{animation:none} }

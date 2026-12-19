@@ -158,6 +158,11 @@ with sync_playwright() as p:
   Prezent 3 Zwoje raz na gracza z odblokowanymi umiejętnościami: lista `gifts` w zapisie, `oneTimeGifts` (daje aplikacja,
   serwer tylko przechowuje). Arena: stany Spowolniony, Naznaczony, Podpalony w `DuelReplay`. Symulator: legendarne ok. 15%
   statystyk nad zwykłymi, Arena 7–10 s, tempo kampanii ok. 10% szybsze.
+- **Nowa zakładka Umiejętności (wariant A zatwierdzony 19.12, do następnego „Co nowego”; tylko aplikacja):**
+  `src/ui/panels/SkillsBook.tsx`: Zwoje w jednym wierszu (`.sk2-scroll`, przycisk `.btn-scroll` zostaje dla Idź i samouczka),
+  założone jako trzy kafelki, kolekcja w pięciu rzędach według rzadkości (brakujące jako cienie), okno `kind: 'skill'`
+  (`SkillInfoView`: opis, poziom, kopie, następny poziom, zamiana w wybranym slocie, Zdejmij). Procenty bez części dziesiętnych
+  od 10% (`rv` w `skillText.ts`), znacznik wzmocnień „Wsparcie” zamiast „Wzmocnienie”.
 - **Dostęp do produkcji przyznany 18 grudnia 2026.** Decyzja Adama: najpierw **wcześniejszy dostęp (Early access) tylko w Polsce**
   z otwartymi zaproszeniami, żeby dopracować grę i sprawdzić serwer z obcymi graczami; pełne wydanie produkcyjne później.
   Test otwarty pominięty (działa tylko w krajach z wersją produkcyjną). Testerów testu zamkniętego nie usuwać.

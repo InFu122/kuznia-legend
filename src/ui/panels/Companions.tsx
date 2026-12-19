@@ -1,12 +1,12 @@
-import { companionUrl, dungeonBgUrl, landBgUrl, resUrl, skillUrl } from '../../art/render';
+import { companionUrl, dungeonBgUrl, landBgUrl, resUrl } from '../../art/render';
 import { Banner, IconEyebrow } from '../Banner';
 import { InfoBtn } from './Forge';
 import { Px } from '../Px';
 import {
   COMPANION_MAX, DRAW_ODDS, DUPE_STONES, HATCH_MS, MOUNTS, MOUNTS_UNLOCK_LAND, MOUNT_IDS, PETS, PETS_UNLOCK_LAND, PET_IDS, RAR,
-  SKILLS, SKILL_IDS, SKILL_MAX, STARS_MAX, STONE_SHOP, STONE_SHOP_IDS, capTrait, type StoneShopId, companionMult, mountTraitValue, petAtkPct, petAwakenValue, petAwakened, petTrait2Value, petTraitValue,
+  STARS_MAX, STONE_SHOP, STONE_SHOP_IDS, capTrait, type StoneShopId, companionMult, mountTraitValue, petAtkPct, petAwakenValue, petAwakened, petTrait2Value, petTraitValue,
 } from '../../data';
-import { hatchReady, mountsUnlocked, petsUnlocked, skillNeed, skillsUnlocked, stoneShopBlock, stoneShopBought, stoneShopOpen, upgradeCost } from '../../engine/companions';
+import { hatchReady, mountsUnlocked, petsUnlocked, skillsUnlocked, stoneShopBlock, stoneShopBought, stoneShopOpen, upgradeCost } from '../../engine/companions';
 import type { Game } from '../../engine/game';
 import { mountBonus, petTrait, techMods } from '../../engine/mods';
 import type { MountId, PetId } from '../../engine/types';
@@ -16,7 +16,7 @@ import { buzz, buzzRank, tap } from '../haptics';
 import { chipPop, flash, flyImg, sparks } from '../fx';
 import { LockIcon } from '../icons';
 import { play } from '../sound';
-import { skillFx } from '../skillText';
+import { SkillsBook } from './SkillsBook';
 
 /** Gwiazdki zawsze widoczne: zdobyte złote, brakujące przygaszone (od razu widać, ile kopii jeszcze się przyda). */
 const Stars = ({ n }: { n: number }) => (
@@ -30,111 +30,6 @@ const Odds = () => <p class="sub">Szanse: {DRAW_ODDS.map((p, r) => <span key={r}
 
 /** „Załóż najlepsze” — wybiera to, co daje najwięcej Mocy. */
 const BestBtn = ({ onClick }: { onClick: () => void }) => <button class="btn small primary best-btn" onClick={onClick}>Załóż najlepsze</button>;
-
-/** Zwój zaklęć do otwarcia (animacja i wygląd bez zmian). */
-function ScrollBox({ game }: { game: Game }) {
-  const n = game.s.scrolls;
-  return (
-    <div class={`scrollbox${n > 0 ? ' has' : ''}`}>
-      <span class="sb-ic"><Px src={resUrl('zwoj')} size={44} /><b class="sb-n">{fmt(n)}</b></span>
-      <div class="cmain">
-        <b>{n > 0 ? `Zwoje zaklęć: ${fmt(n)}` : 'Brak zwojów'}</b>
-        <small class="muted">{n > 0 ? 'Nowa umiejętność albo kopia, która podnosi jej poziom.' : 'Zwoje dają bossowie krain i lochy, osiągnięcia, wydarzenia, Przepustka i sklep areny.'}</small>
-      </div>
-      <button class="btn primary btn-scroll" disabled={n < 1} onClick={() => game.openScroll()}><Px src={resUrl('zwoj')} size={18} />Otwórz</button>
-    </div>
-  );
-}
-
-/** Umiejętności: zwój do otwarcia, założone sloty jak karty ekwipunku, pozostałe umiejętności w krótkich wierszach. */
-function SkillsBook({ game }: { game: Game }) {
-  const s = game.s;
-  const [open, setOpen] = useState<string | null>(null);
-  const owned = SKILL_IDS.filter(id => s.skills.lv[id]);
-  const rest = owned.filter(id => !s.skills.eq.includes(id));
-  const full = !s.skills.eq.includes(null);
-  return (
-    <>
-      <section class="card">
-        <Banner bg={dungeonBgUrl('wieza')} icon={<Px src={resUrl('zwoj')} size={32} />} eyebrow="Umiejętności" cls="fb-i" title="Księga zaklęć">
-          <InfoBtn corner onClick={() => game.openModal({ kind: 'info', k: 'skills' })} label="Jak działają umiejętności" />
-        </Banner>
-        <ScrollBox game={game} />
-        <details class="odds-mini">
-          <summary>Szanse ze zwoju</summary>
-          <Odds />
-        </details>
-      </section>
-      <section class="card">
-        <div class="row"><IconEyebrow icon={<Px src={resUrl('zwoj')} size={16} />}>Założone · rzucają się same</IconEyebrow>{owned.length > 0 && <BestBtn onClick={() => game.equipBest('skills')} />}</div>
-        <div class="skeq">
-          {s.skills.eq.map((id, i) => {
-            if (!id) return (
-              <div key={i} class="eqc empty skc">
-                <span class="eqc-ic"><Px src={resUrl('zwoj')} size={26} cls="ghost" /></span>
-                <span class="eqc-t"><small>Slot {i + 1}</small><b>pusty slot</b><span>wybierz umiejętność z listy niżej</span></span>
-              </div>
-            );
-            const S = SKILLS[id];
-            const lvl = s.skills.lv[id] ?? 1;
-            const fx = skillFx(id, lvl);
-            const have = s.skills.cards[id] ?? 0;
-            return (
-              <div key={i} class={`eqc skc r${S.r}`}>
-                <span class="eqc-ic"><Px src={skillUrl(id)} size={36} /></span>
-                <span class="eqc-t">
-                  <small>Slot {i + 1} · <span class={`skc-k k-${fx.kind}`}>{fx.tag}</span></small>
-                  <b class={`rt${S.r}`}>{S.n}</b>
-                  <span class="eqc-st">{fx.main} {fx.label}</span>
-                  <span>poz. {lvl}/{SKILL_MAX}{lvl < SKILL_MAX ? ` · kopie ${have}/${skillNeed(lvl)}` : ' · maks.'} · co {f1(S.cd / 1000)} s</span>
-                </span>
-                <button class="btn small skc-off" onClick={() => game.equipSkill(null, i)} aria-label={`Zdejmij: ${S.n}`}>Zdejmij</button>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-      {rest.length > 0 && (
-        <section class="card">
-          <div class="row"><IconEyebrow icon={<Px src={resUrl('zwoj')} size={16} />}>Pozostałe umiejętności · {rest.length}</IconEyebrow><span class="num sub">masz {owned.length}/{SKILL_IDS.length}</span></div>
-          <p class="sub sk-hint">{full ? 'Sloty pełne, zdejmij jedną wyżej, żeby założyć inną. ' : ''}Dotknij, żeby zobaczyć opis.</p>
-          <ul class="skrows">
-            {rest.map(id => {
-              const S = SKILLS[id];
-              const lvl = s.skills.lv[id] ?? 1;
-              const on = s.skills.eq.includes(id);
-              const fx = skillFx(id, lvl);
-              const nx = lvl < SKILL_MAX ? skillFx(id, lvl + 1) : null;
-              const have = s.skills.cards[id] ?? 0;
-              const need = skillNeed(lvl);
-              const isOpen = open === id;
-              return (
-                <li key={id} class={`skrow r${S.r}${on ? ' on' : ''}`}>
-                  <button class="skr-main" onClick={() => setOpen(isOpen ? null : id)} aria-expanded={isOpen}>
-                    <span class="skr-ic"><Px src={skillUrl(id)} size={36} /></span>
-                    <span class="skr-t">
-                      <span class="skr-top"><b class={`rt${S.r}`}>{S.n}</b><span class={`sk-tag k-${fx.kind}`}>{fx.tag}</span></span>
-                      <span class="skr-fx"><b>{fx.main}</b> {fx.label} · co {f1(S.cd / 1000)} s</span>
-                      <span class="skr-lv"><small>poz. {lvl}</small>{nx ? <><span class="bar"><i style={{ width: Math.min(100, (have / need) * 100) + '%' }} /></span><small>{have}/{need}</small></> : <small class="sk-max">maks.</small>}</span>
-                    </span>
-                  </button>
-                  {on ? <span class="skr-on">Założona</span>
-                    : !full && <button class="btn small skr-btn" onClick={() => game.equipSkill(id, s.skills.eq.indexOf(null))}>Załóż</button>}
-                  {isOpen && (
-                    <div class="skr-more">
-                      {fx.text}
-                      {nx && <> Następny poziom ({have}/{need} kopii): <b>{nx.main}</b>.</>}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-    </>
-  );
-}
 
 export function SkillsView({ game }: { game: Game }) {
   const s = game.s;

@@ -37,6 +37,7 @@ import { f1, fmt, pct, pctS } from './format';
 import { booksShort, pl } from './texts';
 import { OddsBar } from './panels/Forge';
 import { CompUpgrade, StoneBuyView, mountTraitText, petAwakenText, petTraitText } from './panels/Companions';
+import { SkillInfoView } from './panels/SkillsBook';
 import { MissionsView } from './panels/Missions';
 import { AdOfferView, LookBuyView, ShopView, TechSlotView } from './panels/Shop';
 import { EGG_REVEAL_MS, EGG_STAGES, EggOpen, GATE_OPEN_MS, GateOpen } from './DrawAnim';
@@ -316,6 +317,8 @@ export function ModalView({ m, game, close, goTab, onFeature, onGuide }: { m: Mo
       return <MusicSheet game={game} />;
     case 'compUp':
       return <CompUpgrade game={game} what={m.what} id={m.id} close={close} />;
+    case 'skill':
+      return <SkillInfoView game={game} id={m.id} close={close} />;
     case 'stoneBuy':
       return <StoneBuyView game={game} id={m.id} close={close} />;
     case 'changelog':

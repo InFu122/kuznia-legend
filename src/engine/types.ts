@@ -365,6 +365,7 @@ export type ModalData =
   | { kind: 'auto' }
   | { kind: 'music' }
   | { kind: 'compUp'; what: 'pet' | 'mount'; id: string }
+  | { kind: 'skill'; id: SkillId }                    // okno umiejętności: opis, poziomy, założenie w wybrany slot
   | { kind: 'stoneBuy'; id: StoneShopId }
   | { kind: 'changelog'; all?: boolean }
   | { kind: 'google' }
