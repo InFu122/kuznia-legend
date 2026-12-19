@@ -36,6 +36,9 @@ export const CHANGELOG: LogEntry[] = [
       'Ogłuszenie trwa na bossie krócej niż na zwykłym wrogu.',
       'Spokojniejsze ikonki miejsc w Runach.',
     ],
+    fix: [
+      'Okno Zadań otwiera się już bez błędu u graczy w klanie.',
+    ],
     en: {
       date: '20 December 2026',
       add: [
@@ -51,6 +54,9 @@ export const CHANGELOG: LogEntry[] = [
         'Arena and clan war fights now play in a window over the game. New fight states: Slowed, Marked and Burning.',
         'Stuns last shorter on bosses than on regular enemies.',
         'Calmer slot icons in Runes.',
+      ],
+      fix: [
+        'The Tasks window opens without an error for players in a clan.',
       ],
     },
   },

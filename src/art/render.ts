@@ -28,7 +28,8 @@ function cached(key: string, make: () => string): string {
 }
 const once = (key: string, make: () => [Sprite, Palette]) => cached(key, () => { const [s, p] = make(); return toUrl(s, p); });
 
-const icon = (d: IconData | undefined): [Sprite, Palette] => (d ? [sprite(d.rows), d.pal] : [sprite(['']), {}]);
+// Brak ikony (zła nazwa) daje pusty piksel zamiast wyjątku: obrazek o szerokości 0 wywracał całe okno.
+const icon = (d: IconData | undefined): [Sprite, Palette] => (d ? [sprite(d.rows), d.pal] : [sprite(['.']), {}]);
 
 /**
  * Przedmiot: rodzaj (np. „Miecz”) z rudy `ore`. Z rzadkością `r` dostaje margines 1 px i obwódkę w kolorze

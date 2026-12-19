@@ -6,7 +6,7 @@ import type { Mission, MissionKind, Reward } from '../../engine/types';
 import { fmt, tfmt, untilReset } from '../format';
 import { RewardIcons, rewardChips, short } from '../RewardIcons';
 import { Px } from '../Px';
-import { resUrl, skillUrl, techUrl } from '../../art/render';
+import { bossUrl, resUrl, skillUrl, techUrl } from '../../art/render';
 import { achCount } from '../../engine/achievements';
 import { AchievementsView } from './Achievements';
 import { ChestIcon } from './ClanUi';
@@ -23,7 +23,7 @@ const MICON: Record<MissionKind, () => string> = {
   bossTry: () => techUrl('w_pogromca'), boss: () => techUrl('w_pogromca'), stage: () => resUrl('moc'),
   dung: () => resUrl('klucz'), dungEv: () => resUrl('swieca'), dungMix: () => resUrl('klucz'),
   arena: () => resUrl('zeton'), arenaWin: () => resUrl('puchar'),
-  donate: () => resUrl('moneta'), cboss: () => techUrl('golem'), dragon: () => resUrl('luska'), war: () => skillUrl('tarcza'), join: () => resUrl('moneta'), clanPts: () => resUrl('moneta'),
+  donate: () => resUrl('moneta'), cboss: () => bossUrl('golem'), dragon: () => resUrl('luska'), war: () => skillUrl('tarcza'), join: () => resUrl('moneta'), clanPts: () => resUrl('moneta'),
   rune: () => resUrl('runa'), scroll: () => resUrl('zwoj'), pet: () => resUrl('lapa'), saddle: () => resUrl('siodlo'), research: () => resUrl('ksiega'), evpts: () => resUrl('trofeum'),
 };
 const iconOf = (k: MissionKind) => (MICON[k] ?? MICON.smelt)();
